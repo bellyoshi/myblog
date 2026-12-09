@@ -18,6 +18,7 @@
 <h2>ActiveBasic 4 の ABDX と同じ書き方</h2>
 <p>ActiveBasic 4 には ABDX という DirectX 9 用のライブラリがありました。ActBa64 のライブラリ（<code>Include\d3d11\</code>）は、この ABDX と同じ名前・同じ引数の関数とクラスを DirectX 11 で作り直したものです。
 <code>dx_Init</code>、<code>CImage2D</code>、<code>CMeshModel</code>、<code>CAudio</code>、<code>CInputKeyboard</code> などがそのまま使えます。</p>
+<p>構造体の初期値（<code>Dim v=[0,2,-4] As D3DVECTOR</code>）のような AB4 の書き方も、そのまま使えます。</p>
 <p>そのため、<b>AB4 の ABDX で書いたプログラムは、ほとんど書き直さずに ActBa64 でビルドして動かせます</b>。手元に昔のソースがある人は、ActBa64 で開いてみてください。
 直す必要があるのは、次の表の「違い」に当たる所だけです。</p>
 <table class="t">
@@ -27,7 +28,6 @@
 <tr><td>CInputKeyboard は DirectInput</td><td>同じ使い方の CInputKeyboard を、Windows のキー状態から作っている。手軽な <code>dx_KeyDown(VK_LEFT)</code> もある</td></tr>
 <tr><td>CAudio・CAudio3D・CListener は DirectMusic / DirectSound</td><td>同じ名前のクラスを XAudio2 で鳴らす。エフェクトと 3D サウンドは自前の計算。MIDI は再生と停止だけ</td></tr>
 <tr><td>CMeshModel の X ファイルはテキストでもバイナリでもよい</td><td>テキスト形式の X ファイルだけ。テクスチャは .bmp だけ</td></tr>
-<tr><td>構造体に初期値を書ける（<code>Dim v=[0,2,-4] As D3DVECTOR</code>）</td><td>まだ書けない。<code>v.x=0 : v.y=2 : v.z=-4</code> のように 1 つずつ入れる</td></tr>
 </table>
 
 <h2>なぜ DirectX 12 ではなく DirectX 11 なのか</h2>
