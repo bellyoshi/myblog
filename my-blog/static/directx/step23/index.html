@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol23. 【横スクロール シューティング】爆発のアニメーション - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol23</p>
+<h1>【横スクロール シューティング】爆発のアニメーション</h1>
+
+<p>敵が消えるだけでは物足りないので、爆発のアニメーションを出します。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="爆発のアニメーション"></p>
+<h2>爆発も入れ物で持つ</h2>
+<div class="cap">グローバル変数に足す行</div><pre class="code">&#x27;爆発
+Type BOOM
+    used As Long
+    x As Single
+    y As Single
+    frame As Long            &#x27;0～15（2 フレームで 1 コマ進む）
+End Type
+Const BOOM_MAX=12
+Dim Booms[BOOM_MAX-1] As BOOM</pre>
+<pre class="code">Sub Explode(x As Single, y As Single)
+    Dim i As Long
+    For i=0 To BOOM_MAX-1
+        If Booms[i].used=0 Then
+            Booms[i].used=1
+            Booms[i].x=x
+            Booms[i].y=y
+            Booms[i].frame=0
+            Exit Sub
+        End If
+    Next
+End Sub
+
+Sub MoveBooms()
+    Dim i As Long
+    For i=0 To BOOM_MAX-1
+        If Booms[i].used Then
+            Booms[i].frame=Booms[i].frame+1
+            If Booms[i].frame&gt;=16 Then Booms[i].used=0
+        End If
+    Next
+End Sub</pre>
+<p>当たった所に爆発を 1 つ置き、毎フレーム <code>frame</code> を進めます。絵は 8 コマですが、1 コマを 2 フレーム見せたいので、frame は 0～15 まで数えて、描くときに 2 で割ります。最後まで進んだら入れ物を空けます。</p>
+<div class="cap">RenderProc に足す行</div><pre class="code">&#x27;爆発（64×64 のコマが 8 つ）
+For i=0 To BOOM_MAX-1
+    If Booms[i].used Then
+        pSprites-&gt;DrawStretch(Booms[i].x,Booms[i].y,64,64,(Booms[i].frame\2)*64,96,64,64)
+    End If
+Next</pre>
+<p>CheckHits の中で、敵を消すときと自機がやられたときに <code>Explode</code> を呼びます。爆発の絵は 64×64 で敵より大きいので、敵の左上から少しずらした所に置いています。</p>
+<p class="dl">サンプル プロジェクト: <a href="step23_shooter.zip">step23_shooter.zip</a>（shooter プロジェクト）</p>
+
+<div class="nav"><span><a href="../step22/">&lt;&lt; Vol22. 【横スクロール シューティング】当たり判定とゲームオーバー</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step24/">Vol24. 【横スクロール シューティング】効果音とハイスコア &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

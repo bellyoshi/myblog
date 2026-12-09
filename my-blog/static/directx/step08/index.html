@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol8. キーで動かす - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol8</p>
+<h1>キーで動かす</h1>
+
+<p>矢印キーで四角形を動かします。ゲームの操作の基本です。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="矢印キーで四角形を動かす"></p>
+<h2>dx_KeyDown</h2>
+<pre class="api">dx_KeyDown(仮想キーコード)   '押されていれば 1、離していれば 0</pre>
+<p>キーは Windows の仮想キーコードで指定します。よく使うのは <code>VK_LEFT</code>・<code>VK_RIGHT</code>・<code>VK_UP</code>・<code>VK_DOWN</code>・<code>VK_SPACE</code>・<code>VK_RETURN</code>・<code>VK_SHIFT</code>・<code>VK_ESCAPE</code> です。
+文字や数字のキーは、その文字のコード（A なら <code>&amp;H41</code>、1 なら <code>&amp;H31</code>）です。</p>
+<h2>コード</h2>
+<div class="cap">グローバル変数</div><pre class="code">Dim pBox As *CImage2D
+Dim PlayerX=300 As Single
+Dim PlayerY=220 As Single
+Dim ColorNo As Long
+Dim SpaceWas As Long        &#x27;前のフレームでスペースが押されていたか</pre>
+<div class="cap">InputActionProc</div><pre class="code">Dim speed As Single
+speed=4
+If dx_KeyDown(VK_SHIFT) Then speed=10      &#x27;Shift を押している間は速く
+
+If dx_KeyDown(VK_LEFT) Then PlayerX=PlayerX-speed
+If dx_KeyDown(VK_RIGHT) Then PlayerX=PlayerX+speed
+If dx_KeyDown(VK_UP) Then PlayerY=PlayerY-speed
+If dx_KeyDown(VK_DOWN) Then PlayerY=PlayerY+speed
+
+&#x27;画面の外に出ないようにする
+If PlayerX&lt;0 Then PlayerX=0
+If PlayerX&gt;640-40 Then PlayerX=640-40
+If PlayerY&lt;0 Then PlayerY=0
+If PlayerY&gt;480-40 Then PlayerY=480-40
+
+&#x27;スペースは押した瞬間だけ数える
+If dx_KeyDown(VK_SPACE) Then
+    If SpaceWas=0 Then ColorNo=(ColorNo+1) Mod 3
+    SpaceWas=1
+Else
+    SpaceWas=0
+End If
+
+&#x27;Esc キーで終わる
+If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
+<p>押している間ずっと動かしたいときは、そのまま <code>If dx_KeyDown(...) Then</code> と書きます。</p>
+<p>一方、スペースで色を 1 つ進める、のような「押した瞬間に 1 回だけ」したいことは、そのまま書くと押している間に何十回も進んでしまいます。
+前のフレームで押されていたかを <code>SpaceWas</code> に覚えておき、「今は押されていて、前は押されていなかった」ときだけ処理します。</p>
+<div class="cap">RenderProc</div><pre class="code">Dim s As String
+Select Case ColorNo
+    Case 0
+        pBox-&gt;SetColor(D3DCOLOR_XRGB(255,120,80))
+    Case 1
+        pBox-&gt;SetColor(D3DCOLOR_XRGB(80,255,120))
+    Case 2
+        pBox-&gt;SetColor(D3DCOLOR_XRGB(120,160,255))
+End Select
+pBox-&gt;Draw(PlayerX,PlayerY,40,40)
+
+s=&quot;X=&quot;+Str$(Int(PlayerX))+&quot;  Y=&quot;+Str$(Int(PlayerY))
+dx_DrawText(20,20,StrPtr(s),D3DCOLOR_XRGB(255,255,255))
+dx_DrawText(20,440,&quot;矢印キーで移動、Shift で速く、スペースで色を変える&quot;,D3DCOLOR_XRGB(180,180,180))</pre>
+<p class="dl">サンプル プロジェクト: <a href="step08_keys.zip">step08_keys.zip</a>（keys プロジェクト）</p>
+
+<div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. FPS を測る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. 3D の板でサイコロを作る &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

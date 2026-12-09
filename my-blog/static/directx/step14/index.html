@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol14. 3D の中でカートを走らせる - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol14</p>
+<h1>3D の中でカートを走らせる</h1>
+
+<p>3D の中を、自分で操作するカートで走ります。コーンを並べたコースと、カートを後ろから追いかけるカメラを作ります。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="カートを後ろから見る"></p>
+<h2>向きと進み方</h2>
+<p>カートの向きを角度 <code>KartAngle</code>（0 で +z 方向）で持ちます。この向きに速さ <code>KartSpeed</code> で進むと、1 秒あたりの移動は x 方向に sin、z 方向に cos を掛けた分です。</p>
+<div class="cap">グローバル変数</div><pre class="code">Dim pKart As *CMeshModel
+Dim pCone As *CMeshModel
+Dim pRoad As *CRectPolygon
+Dim KartX As Single, KartZ As Single
+Dim KartAngle As Single       &#x27;向き（ラジアン。0 で +z）
+Dim KartSpeed As Single       &#x27;速さ（メートル毎秒）
+Dim LastTick As DWord
+Const MAX_SPEED=14
+Const CONE_COUNT=12</pre>
+<pre class="code">&#x27;アクセル・ブレーキ・ハンドル（dt は前のフレームからの秒数）
+Sub Drive(accel As Long, brake As Long, steer As Long, dt As Single)
+    If accel Then
+        KartSpeed=KartSpeed+8*dt
+    ElseIf brake Then
+        KartSpeed=KartSpeed-12*dt
+    Else
+        KartSpeed=KartSpeed-3*dt      &#x27;何もしなければ少しずつ止まる
+    End If
+    If KartSpeed&gt;MAX_SPEED Then KartSpeed=MAX_SPEED
+    If KartSpeed&lt;0 Then KartSpeed=0
+    KartAngle=KartAngle+steer*1.8*dt*(KartSpeed/MAX_SPEED)    &#x27;走っているときだけ曲がる
+    KartX=KartX+Sin(KartAngle)*KartSpeed*dt
+    KartZ=KartZ+Cos(KartAngle)*KartSpeed*dt
+End Sub</pre>
+<p>アクセルで速くなり、ブレーキと「何もしない」で遅くなります。ハンドルは、止まっているときは効かず、速いほどよく曲がるようにしています。
+<code>dt</code> は前のフレームからの秒数で、Vol7 と同じくパソコンの速さに左右されない動きにしています。</p>
+<pre class="code">Function FrameSeconds() As Single
+    Dim now As DWord
+    now=GetTickCount()
+    FrameSeconds=(now-LastTick)/1000
+    LastTick=now
+End Function</pre>
+<h2>追いかけるカメラ</h2>
+<pre class="code">&#x27;カートの後ろ上からカートを見る
+Sub FollowCamera()
+    Dim eye As D3DVECTOR, at As D3DVECTOR, up As D3DVECTOR
+    SetVec(VarPtr(eye),KartX-Sin(KartAngle)*6,3.2,KartZ-Cos(KartAngle)*6)
+    SetVec(VarPtr(at),KartX+Sin(KartAngle)*2,0.5,KartZ+Cos(KartAngle)*2)
+    SetVec(VarPtr(up),0,1,0)
+    dx_SetCamera(VarPtr(eye),VarPtr(at),VarPtr(up))
+End Sub</pre>
+<p>目はカートの 6m 後ろ、3.2m の高さに置き、カートの 2m 前を見ます。カートの向きが変わればカメラも回り込みます。</p>
+<h2>描く</h2>
+<div class="cap">RenderProc</div><pre class="code">Dim pos As D3DVECTOR, dir As D3DVECTOR, i As Long, a As Single, s As String
+FollowCamera()
+SetVec(VarPtr(pos),0,0,0)
+SetVec(VarPtr(dir),0,0,0)
+pRoad-&gt;Draw(VarPtr(pos),VarPtr(dir))
+
+&#x27;コーンを半径 20m の円に並べる
+For i=0 To CONE_COUNT-1
+    a=i*2*D3DX_PI/CONE_COUNT
+    SetVec(VarPtr(pos),20*Sin(a),0,20*Cos(a))
+    pCone-&gt;Draw(VarPtr(pos),VarPtr(dir))
+Next
+
+SetVec(VarPtr(pos),KartX,0,KartZ)
+SetVec(VarPtr(dir),0,KartAngle,0)
+pKart-&gt;Draw(VarPtr(pos),VarPtr(dir))
+
+s=&quot;速さ &quot;+Str$(Int(KartSpeed*3.6))+&quot; km/h&quot;
+dx_DrawText(20,20,StrPtr(s),D3DCOLOR_XRGB(255,255,255))
+dx_DrawText(20,440,&quot;↑ アクセル  ↓ ブレーキ  ←→ ハンドル&quot;,D3DCOLOR_XRGB(220,220,220))</pre>
+<p>コーンは 1 つの CMeshModel を、場所を変えて 12 回描いています。同じ形を何度も使うときは、読み込みは 1 回で済みます。</p>
+<div class="cap">InputActionProc</div><pre class="code">Dim steer As Long
+steer=0
+If dx_KeyDown(VK_LEFT) Then steer=-1
+If dx_KeyDown(VK_RIGHT) Then steer=1
+Drive(dx_KeyDown(VK_UP),dx_KeyDown(VK_DOWN),steer,FrameSeconds())
+
+&#x27;Esc キーで終わる
+If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
+<p class="dl">サンプル プロジェクト: <a href="step14_kart.zip">step14_kart.zip</a>（kart プロジェクトと kart.x・cone.x）</p>
+
+<div class="nav"><span><a href="../step13/">&lt;&lt; Vol13. 3D サウンド ― まわりを飛ぶドローン</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step15/">Vol15. 速さに合わせてエンジン音を変える &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

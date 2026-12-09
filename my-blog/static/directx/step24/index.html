@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol24. 【横スクロール シューティング】効果音とハイスコア - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol24</p>
+<h1>【横スクロール シューティング】効果音とハイスコア</h1>
+
+<p>最後に、撃つ音と爆発の音を付け、ハイスコアを表示して完成です。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="完成したシューティングゲーム"></p>
+<h2>効果音</h2>
+<div class="cap">グローバル変数に足す行</div><pre class="code">Dim pShotSe As *CAudio
+Const BOOM_SE=3              &#x27;爆発の音は 3 つ用意して、重ねて鳴らせるようにする
+Dim pBoomSe[BOOM_SE-1] As *CAudio
+Dim BoomSeNo As Long
+Dim HiScore As Long</pre>
+<pre class="code">Function LoadSe(file As String) As *CAudio
+    LoadSe=New CAudio
+    LoadSe-&gt;Load(StrPtr(file))
+End Function</pre>
+<div class="cap">InitProc に足す行</div><pre class="code">Dim i As Long
+pShotSe=LoadSe(&quot;shot.wav&quot;)
+For i=0 To BOOM_SE-1
+    pBoomSe[i]=LoadSe(&quot;boom.wav&quot;)
+Next</pre>
+<p>CAudio は、鳴っている途中で Play を呼ぶとはじめから鳴らし直します。爆発がいくつも続けて起きたとき、1 つの CAudio だと前の音が途中で切れてしまいます。
+そこで同じ boom.wav を 3 つ読み込んでおき、順番に使います。</p>
+<pre class="code">Sub Explode(x As Single, y As Single)
+    Dim i As Long
+    pBoomSe[BoomSeNo]-&gt;Play()
+    BoomSeNo=(BoomSeNo+1) Mod BOOM_SE
+    For i=0 To BOOM_MAX-1
+        If Booms[i].used=0 Then
+            Booms[i].used=1
+            Booms[i].x=x
+            Booms[i].y=y
+            Booms[i].frame=0
+            Exit Sub
+        End If
+    Next
+End Sub</pre>
+<p>撃つ音は <code>Fire</code> の中で、弾を出したときに鳴らします。</p>
+<h2>ハイスコア</h2>
+<p>点数がハイスコアを超えたら、ハイスコアを書き換えます。やり直しても HiScore は 0 に戻さないので、プログラムを終わるまで最高点が残ります。</p>
+<div class="cap">InputActionProc</div><pre class="code">ScrollBack()
+
+If GameOver Then
+    If dx_KeyDown(VK_RETURN) Then Restart()
+Else
+    MoveShip()
+    MoveShots()
+    MoveEnemies()
+    CheckHits()
+End If
+MoveBooms()
+If Score&gt;HiScore Then HiScore=Score
+
+&#x27;Esc キーで終わる
+If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
+<h2>完成</h2>
+<p>これで横スクロール シューティングの完成です。ここから先は自由に作り変えてみてください。</p>
+<ul>
+<li>敵が弾を撃ってくるようにする（弾の入れ物をもう 1 組作る）</li>
+<li>自機に残り機数を持たせる</li>
+<li>何点かごとに敵を速くする、新しい種類の敵を足す</li>
+<li>Vol11 の CAudio で BGM を流す</li>
+</ul>
+<p class="dl">サンプル プロジェクト: <a href="step24_shooter.zip">step24_shooter.zip</a>（完成した shooter プロジェクトと画像・効果音）</p>
+
+<div class="nav"><span><a href="../step23/">&lt;&lt; Vol23. 【横スクロール シューティング】爆発のアニメーション</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

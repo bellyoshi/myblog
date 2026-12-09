@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol17. 【横スクロール シューティング】ゲームの作りを考える - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol17</p>
+<h1>【横スクロール シューティング】ゲームの作りを考える</h1>
+
+<p>ここからは、これまでの知識を使って横スクロールのシューティングゲームを作ります。この章ではコードを書く前に、ゲームの作りを考えます。</p>
+<p class="shot"><img src="../step24/scr.png" width="640" height="480" alt="完成したゲーム"></p>
+<h2>どんなゲームか</h2>
+<ul>
+<li>自機は画面の左側にいて、右を向いている。矢印キーで上下左右に動く</li>
+<li>スペースキーで右へ弾を撃つ</li>
+<li>敵は右から現れて左へ飛んでくる。波打って飛ぶ円盤と、まっすぐ速いダートの 2 種類</li>
+<li>弾が敵に当たると爆発して 100 点。敵が自機に当たるとゲームオーバー。Enter でやり直し</li>
+<li>背景の星空と丘が左へ流れ、前へ進んでいるように見える</li>
+</ul>
+<h2>1 フレームの流れ</h2>
+<div class="flow">
+<div>InputActionProc: 背景を流す → 自機を動かす → 弾を動かす → 敵を出す・動かす → 当たりを調べる → 爆発を進める</div>
+<div>RenderProc: 遠い景色 → 近い景色 → 弾 → 敵 → 自機 → 爆発 → 点数</div>
+</div>
+<p>動かす処理はすべて InputActionProc に、描く処理はすべて RenderProc に入れます。描く順番は奥から手前です。</p>
+<h2>たくさんの弾や敵をどう持つか</h2>
+<p>弾や敵は、同時にいくつも画面にあり、出たり消えたりします。この講座では、決まった数の入れ物を配列で用意しておき、「使っているか」の印 <code>used</code> で管理します。</p>
+<pre class="code">Type SHOT
+    used As Long     '0 ならあいている
+    x As Single
+    y As Single
+End Type
+Dim Shots[15] As SHOT</pre>
+<ul>
+<li>撃つときは、<code>used</code> が 0 の入れ物を探して 1 にし、場所を入れる</li>
+<li>動かすときと描くときは、<code>used</code> が 1 のものだけを扱う</li>
+<li>画面の外に出たり当たったりしたら、<code>used</code> を 0 に戻す</li>
+</ul>
+<p>New と Delete をくり返すより簡単で、数の上限もはっきりします。敵と爆発も同じ形で持ちます。</p>
+<h2>絵は 1 枚にまとめる</h2>
+<p>自機・弾・敵・爆発の絵は、1 枚の <code>sprites.bmp</code> に並べ、<code>DrawStretch</code> で切り出して描きます（Vol5 の宝石と同じ方法）。</p>
+<p class="shot"><img src="sprites.png" width="512" height="160" alt="sprites.bmp"></p>
+<table class="t">
+<tr><th>絵</th><th>画像の中の位置</th><th>大きさ</th></tr>
+<tr><td>自機（上昇・水平・下降）</td><td>(0,0) (64,0) (128,0)</td><td>64×32</td></tr>
+<tr><td>弾</td><td>(192,12)</td><td>16×8</td></tr>
+<tr><td>敵（円盤・ダート）</td><td>(0,32) (48,32)</td><td>48×32</td></tr>
+<tr><td>爆発（8 コマ）</td><td>(0,96) から 64 ずつ右へ</td><td>64×64</td></tr>
+</table>
+<p>マゼンタの部分は透明になります。次の章から、少しずつ作っていきます。</p>
+
+<div class="nav"><span><a href="../step16/">&lt;&lt; Vol16. CInputKeyboard でキーを読む</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step18/">Vol18. 【横スクロール シューティング】背景を流して自機を出す &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

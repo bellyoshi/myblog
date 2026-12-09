@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol19. 【横スクロール シューティング】自機を動かす - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol19</p>
+<h1>【横スクロール シューティング】自機を動かす</h1>
+
+<p>矢印キーで自機を動かします。上下に動くときは、機体を傾けた絵に切り替えます。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="自機を動かしたところ"></p>
+<h2>コード</h2>
+<pre class="code">Sub MoveShip()
+    ShipTilt=0
+    If dx_KeyDown(VK_UP) Then ShipY=ShipY-5 : ShipTilt=-1
+    If dx_KeyDown(VK_DOWN) Then ShipY=ShipY+5 : ShipTilt=1
+    If dx_KeyDown(VK_LEFT) Then ShipX=ShipX-5
+    If dx_KeyDown(VK_RIGHT) Then ShipX=ShipX+4
+    If ShipX&lt;0 Then ShipX=0
+    If ShipX&gt;400 Then ShipX=400
+    If ShipY&lt;0 Then ShipY=0
+    If ShipY&gt;440-SHIP_H Then ShipY=440-SHIP_H
+End Sub</pre>
+<p>毎フレーム、まず <code>ShipTilt</code> を 0（水平）にしておき、↑ が押されていれば -1、↓ なら 1 にします。<code>Then</code> の後ろに <code>:</code> で 2 つの文を書くと、両方とも条件が成り立つときだけ実行されます。</p>
+<p>右へは少し遅く、左へは少し速く動くようにしました。画面は右へ進んでいるので、こうすると前へ出るのに少し力がいる感じになります。
+自機が右に行きすぎると敵をよけられなくなるので、x は 400 までにしています。</p>
+<div class="cap">InputActionProc</div><pre class="code">ScrollBack()
+MoveShip()
+
+&#x27;Esc キーで終わる
+If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
+<p class="dl">サンプル プロジェクト: <a href="step19_shooter.zip">step19_shooter.zip</a>（shooter プロジェクト）</p>
+
+<div class="nav"><span><a href="../step18/">&lt;&lt; Vol18. 【横スクロール シューティング】背景を流して自機を出す</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step20/">Vol20. 【横スクロール シューティング】弾を撃つ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

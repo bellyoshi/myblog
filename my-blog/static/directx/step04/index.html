@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol4. 色のついた四角形を描く - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol4</p>
+<h1>色のついた四角形を描く</h1>
+
+<p><code>CImage2D</code> は 2D の画像を描くクラスですが、画像を読み込まなければ、色をつけた四角形を描けます。これで夜の街を描いてみます。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="ビルが並ぶ夜の街"></p>
+<h2>CImage2D の使い方</h2>
+<pre class="api">Dim p As *CImage2D
+p = New CImage2D            '作る
+p-&gt;SetColor(色)             '色を決める
+p-&gt;Draw(x, y, 幅, 高さ)      '四角形を描く
+Delete p                    '使い終わったら消す</pre>
+<p>1 つの CImage2D で、色を変えながら何回でも描けます。描いた順に重なるので、背景から先に描きます。</p>
+<h2>コード</h2>
+<div class="cap">グローバル変数</div><pre class="code">Dim pBox As *CImage2D       &#x27;テクスチャを貼らない四角形
+Dim Height[11] As Long      &#x27;ビルの高さ</pre>
+<div class="cap">InitProc</div><pre class="code">Dim i As Long
+pBox=New CImage2D
+For i=0 To 11
+    Height[i]=90+((i*73+40) Mod 230)
+Next</pre>
+<p>ビルの高さは、乱数の代わりに簡単な計算でばらつかせています。<code>Mod</code> は割り算の余りです。</p>
+<div class="cap">RenderProc</div><pre class="code">Dim i As Long, x As Long, y As Long
+
+&#x27;夜空と月
+pBox-&gt;SetColor(D3DCOLOR_XRGB(20,30,70))
+pBox-&gt;Draw(0,0,640,480)
+pBox-&gt;SetColor(D3DCOLOR_XRGB(250,240,180))
+pBox-&gt;Draw(520,50,48,48)
+
+&#x27;ビルと窓
+For i=0 To 11
+    x=i*54
+    pBox-&gt;SetColor(D3DCOLOR_XRGB(50+i*6,50,70))
+    pBox-&gt;Draw(x,480-Height[i],50,Height[i])
+    For y=480-Height[i]+12 To 460 Step 24
+        If ((i*7+y\24) Mod 3)&lt;&gt;0 Then
+            pBox-&gt;SetColor(D3DCOLOR_XRGB(255,220,110))
+            pBox-&gt;Draw(x+10,y,10,12)
+            pBox-&gt;Draw(x+30,y,10,12)
+        End If
+    Next
+Next</pre>
+<p>窓は、ビルの番号と高さの位置から 3 回に 1 回だけ消しておくと、明かりのついた窓とついていない窓がまざって見えます。</p>
+<div class="cap">QuitProc</div><pre class="code">Delete pBox</pre>
+<p class="note">New で作ったものは、QuitProc で必ず Delete します。</p>
+<p class="dl">サンプル プロジェクト: <a href="step04_shapes.zip">step04_shapes.zip</a>（shapes プロジェクト）</p>
+
+<div class="nav"><span><a href="../step03/">&lt;&lt; Vol3. 画面に文字を出す</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step05/">Vol5. 画像を貼る（テクスチャ） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

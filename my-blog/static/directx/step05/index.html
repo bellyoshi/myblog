@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol5. 画像を貼る（テクスチャ） - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol5</p>
+<h1>画像を貼る（テクスチャ）</h1>
+
+<p>こんどは CImage2D に画像を貼ります。画像を貼った面を「テクスチャ」と呼びます。床のタイルを敷きつめ、その上で宝石をくるくる回します。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="タイルの床と回る宝石"></p>
+<h2>画像を読み込む</h2>
+<pre class="api">p-&gt;SetTexture("ファイル名.bmp", 透明にする色)</pre>
+<p>画像は 24 ビットの .bmp です。2 つ目の引数に色を渡すと、その色の画素が透明になります。透明にしないときは 0 です。
+この講座の画像は、透明にする部分をマゼンタ <code>D3DCOLOR_XRGB(255,0,255)</code> で塗っています。</p>
+<table class="t imgs"><tr><td><img src="tile.png" width="64" height="64" alt="tile.bmp"></td><td><img src="gem.png" width="192" height="48" alt="gem.bmp"></td></tr>
+<tr><td>tile.bmp（64×64）</td><td>gem.bmp（48×48 のコマが 4 つ）</td></tr></table>
+<h2>コード</h2>
+<div class="cap">グローバル変数</div><pre class="code">Dim pTile As *CImage2D    &#x27;床のタイル（64×64）
+Dim pGem As *CImage2D     &#x27;宝石（48×48 のコマが横に 4 つ）</pre>
+<div class="cap">InitProc</div><pre class="code">pTile=New CImage2D
+pTile-&gt;SetTexture(&quot;tile.bmp&quot;,0)
+pGem=New CImage2D
+pGem-&gt;SetTexture(&quot;gem.bmp&quot;,D3DCOLOR_XRGB(255,0,255))    &#x27;マゼンタを透明にする</pre>
+<div class="cap">RenderProc</div><pre class="code">Dim x As Long, y As Long, i As Long, frame As Long, bob As Single
+
+&#x27;タイルを敷きつめる
+For y=0 To 480-1 Step 64
+    For x=0 To 640-1 Step 64
+        pTile-&gt;Draw(x,y,64,64)
+    Next
+Next
+
+&#x27;宝石を 3 つ。0.12 秒ごとにコマを進める
+For i=0 To 2
+    frame=(GetTickCount()\120+i) Mod 4
+    bob=Sin(GetTickCount()/300+i)*10
+    pGem-&gt;DrawStretch(160+i*120,200+bob,96,96,frame*48,0,48,48)
+Next</pre>
+<p>タイルは 2 重の For で 64 ピクセルずつずらして描きます。</p>
+<p>宝石は、1 枚の画像に並べた 4 つのコマから 1 つを切り出して描きます。そのために使うのが <code>DrawStretch</code> です。</p>
+<pre class="api">DrawStretch(x, y, 幅, 高さ, 画像の中の x, 画像の中の y, 画像の中の幅, 画像の中の高さ)</pre>
+<p>前の 4 つが画面のどこにどの大きさで描くか、後ろの 4 つが画像のどこを使うかです。ここでは 48×48 のコマを 96×96 に拡大しています。
+コマの番号は <code>GetTickCount()\120 Mod 4</code> で、0.12 秒ごとに 0→1→2→3→0 と進みます。<code>Sin</code> で上下にゆらすと、浮いているように見えます。</p>
+<p class="dl">サンプル プロジェクト: <a href="step05_tiles.zip">step05_tiles.zip</a>（tiles プロジェクトと画像）</p>
+
+<div class="nav"><span><a href="../step04/">&lt;&lt; Vol4. 色のついた四角形を描く</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">Vol6. 半透明にする（アルファブレンド） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol22. 【横スクロール シューティング】当たり判定とゲームオーバー - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol22</p>
+<h1>【横スクロール シューティング】当たり判定とゲームオーバー</h1>
+
+<p>弾が敵に当たったら敵を消し、敵が自機に当たったらゲームオーバーにします。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="弾を当てて点数が入る"></p>
+<h2>四角形どうしの重なり</h2>
+<p>2 つの四角形 A と B が重ならないのは、「A が B より完全に左」「B が A より完全に左」「A が完全に上」「B が完全に上」のどれかのときです。どれでもなければ重なっています。</p>
+<pre class="code">&#x27;2 つの四角形が重なっているか
+Function Overlap(ax As Single, ay As Single, aw As Single, ah As Single, bx As Single, by As Single, bw As Single, bh As Single) As Long
+    Overlap=0
+    If ax+aw&lt;=bx Or bx+bw&lt;=ax Then Exit Function
+    If ay+ah&lt;=by Or by+bh&lt;=ay Then Exit Function
+    Overlap=1
+End Function</pre>
+<h2>当たりを調べる</h2>
+<div class="cap">グローバル変数に足す行</div><pre class="code">Dim Score As Long
+Dim GameOver As Long</pre>
+<pre class="code">Sub CheckHits()
+    Dim i As Long, j As Long
+    For j=0 To ENEMY_MAX-1
+        If Enemies[j].used Then
+            &#x27;弾と敵
+            For i=0 To SHOT_MAX-1
+                If Shots[i].used Then
+                    If Overlap(Shots[i].x,Shots[i].y,16,8,Enemies[j].x+4,Enemies[j].y+4,40,24) Then
+                        Shots[i].used=0
+                        Enemies[j].used=0
+                        Score=Score+100
+                        Exit For
+                    End If
+                End If
+            Next
+        End If
+        If Enemies[j].used Then
+            &#x27;敵と自機（当たりの四角は絵より少し小さくする）
+            If Overlap(ShipX+8,ShipY+10,48,12,Enemies[j].x+6,Enemies[j].y+6,36,20) Then
+                Enemies[j].used=0
+                GameOver=1
+            End If
+        End If
+    Next
+End Sub</pre>
+<p>敵 1 機ごとに、すべての弾と重なりを調べます。当たったら弾と敵の両方を空け、100 点を足します。</p>
+<p>自機との当たりは、絵より小さい四角で調べています。絵のすみが少しかすっただけでやられると、遊ぶ人は理不尽に感じるからです。逆に、弾が敵に当たる四角は少し大きめでもかまいません。</p>
+<h2>ゲームオーバーとやり直し</h2>
+<div class="cap">InputActionProc</div><pre class="code">ScrollBack()
+
+If GameOver Then
+    If dx_KeyDown(VK_RETURN) Then Restart()
+Else
+    MoveShip()
+    MoveShots()
+    MoveEnemies()
+    CheckHits()
+End If
+
+&#x27;Esc キーで終わる
+If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
+<pre class="code">&#x27;Enter で最初から
+Sub Restart()
+    Dim i As Long
+    For i=0 To SHOT_MAX-1 : Shots[i].used=0 : Next
+    For i=0 To ENEMY_MAX-1 : Enemies[i].used=0 : Next
+    ShipX=60 : ShipY=224
+    Score=0
+    GameOver=0
+End Sub</pre>
+<p>ゲームオーバーの間は、背景だけを流して自機や敵を止め、Enter を待ちます。</p>
+<p class="dl">サンプル プロジェクト: <a href="step22_shooter.zip">step22_shooter.zip</a>（shooter プロジェクト）</p>
+
+<div class="nav"><span><a href="../step21/">&lt;&lt; Vol21. 【横スクロール シューティング】敵を出す</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step23/">Vol23. 【横スクロール シューティング】爆発のアニメーション &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>
