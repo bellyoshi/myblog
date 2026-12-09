@@ -14,7 +14,7 @@
       <div class="box pink">
         <div class="box-title">ビギナーズ</div>
         <div class="box-body">
-          {{ with .Site.GetPage "/posts/my-first-blog-post" }}<a href="{{ .RelPermalink }}">このサイトは何？</a><br>{{ end }}
+          {{ with .Site.GetPage "/posts/about-this-site" }}<a href="{{ .RelPermalink }}">このサイトは何？</a><br>{{ end }}
           {{ with .Site.GetPage "/posts/actba64-50-questions" }}<a href="{{ .RelPermalink }}">管理人に50の質問</a><br>{{ end }}
           <a href="{{ "/posts/" | relURL }}">記事一覧</a>
         </div>
