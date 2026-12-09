@@ -1,4 +1,4 @@
-baseURL = 'https://your-site-name.netlify.app/'
+baseURL = 'https://yoshiby2nd.netlify.app/'
 languageCode = 'ja-jp'
 title = 'Active Basic By Yoshi 2nd'
 theme = 'ananke'
