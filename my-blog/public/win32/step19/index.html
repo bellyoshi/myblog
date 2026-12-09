@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol19. ツールバー③　ホット イメージ - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol19</p>
+<h1>ツールバー③　ホット イメージ</h1>
+
+<p>ふだんは灰色の絵で、マウスを乗せたボタンだけ色が付く、という見せ方をします。乗せたときの絵を「ホット イメージ」といいます。</p>
+<p class="shot"><img src="scr.png" alt="マウスを乗せたボタンだけ色が付いたツールバー"></p>
+<h2>2 組の絵</h2>
+<p>色の付いた絵（<code>tools.bmp</code>）と、灰色の絵（<code>tools_gray.bmp</code>）を用意します。こちらはフルカラー（24 ビット）で保存します。</p>
+<p><img src="tools_gray.png" alt="灰色の絵" width="240" height="48" style="image-rendering:pixelated"></p>
+<h2>イメージ リスト</h2>
+<p>同じ大きさの絵をまとめたものを「イメージ リスト」といいます。<code>ImageList_LoadImage</code> でビットマップから作り、ツールバーに <code>TB_SETIMAGELIST</code>（ふだんの絵）と <code>TB_SETHOTIMAGELIST</code>（乗せたときの絵）で渡します。</p>
+<div class="cap">MainWnd.sbp</div><pre class="code">Sub MainWnd_Create(ByRef CreateStruct As CREATESTRUCT)
+    Dim btn[5] As TBBUTTON
+    padColor = RGB(255, 255, 255)
+
+    SetButton(btn[0], 0, IDM_RED, TBSTYLE_BUTTON)
+    SetButton(btn[1], 1, IDM_GREEN, TBSTYLE_BUTTON)
+    SetButton(btn[2], 2, IDM_BLUE, TBSTYLE_BUTTON)
+    SetButton(btn[3], 3, IDM_WHITE, TBSTYLE_BUTTON)
+    SetButton(btn[4], 0, 0, TBSTYLE_SEP)          '区切り
+    SetButton(btn[5], 4, IDM_ABOUT, TBSTYLE_BUTTON)
+
+    'ボタンの並びからツールバーを作る。絵はあとでイメージ リストで渡すので、ここでは渡さない（0, 0, 0）
+    hToolbar = CreateToolbarEx(hMainWnd, WS_CHILD Or WS_VISIBLE, ID_TOOLBAR, _
+        0, 0, 0, VarPtr(btn[0]), 6, _
+        0, 0, 16, 16, Len(btn[0]))
+
+    'TBSTYLE_FLAT を足すと、ボタンは平らになり、マウスを乗せたときだけ浮き上がる
+    SetWindowLong(hToolbar, GWL_STYLE, GetWindowLong(hToolbar, GWL_STYLE) Or TBSTYLE_FLAT)
+
+    '2 つのイメージ リストを作る。RGB(192,192,192) の所は透明になる
+    hImgNormal = ImageList_LoadImage(GetModuleHandle(0), MAKEINTRESOURCE(IDB_TOOLS_GRAY), 16, 0, RGB(192, 192, 192), IMAGE_BITMAP, LR_CREATEDIBSECTION)
+    hImgHot = ImageList_LoadImage(GetModuleHandle(0), MAKEINTRESOURCE(IDB_TOOLS), 16, 0, RGB(192, 192, 192), IMAGE_BITMAP, LR_CREATEDIBSECTION)
+    SendMessage(hToolbar, TB_SETIMAGELIST, 0, hImgNormal As LPARAM)
+    SendMessage(hToolbar, TB_SETHOTIMAGELIST, 0, hImgHot As LPARAM)
+End Sub
+
+Sub MainWnd_Destroy()
+    ImageList_Destroy(hImgNormal)
+    ImageList_Destroy(hImgHot)
+    ColorPad_DestroyObjects()
+    PostQuitMessage(0)
+End Sub</pre>
+<ul><li>絵はイメージ リストで渡すので、<code>CreateToolbarEx</code> には絵を渡しません（絵の数・リソースを 0 にする）。</li><li><code>ImageList_LoadImage</code> の 5 つ目の引数の色（灰色）は透明になります。</li><li>作ったイメージ リストは、終わるときに <code>ImageList_Destroy</code> で捨てます。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step19_toolbar3.zip">step19_toolbar3.zip</a>（ColorPad プロジェクト）</p>
+
+<div class="nav"><span><a href="../step18/">&lt;&lt; Vol18. ツールバー②　平らなボタン</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step20/">Vol20. ツールバー④　ツールチップ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

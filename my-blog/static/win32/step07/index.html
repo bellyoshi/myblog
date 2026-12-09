@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol7. メニューを付ける - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol7</p>
+<h1>メニューを付ける</h1>
+
+<p>ウィンドウの上に、メニューを付けます。まずは押すとすぐ動く項目が 2 つだけのメニューです。</p>
+<h2>メニューを書く</h2>
+<p>メニューは <code>.wnd</code> の中に <code>MENU:</code> で書きます。AB4デザイナーの F12 でコードの表示にして、ウィンドウの <code>END</code> の後ろに足します。</p>
+<div class="cap">MenuFirst.wnd（後ろに足す）</div><pre class="code">MENU:MainMenu
+    ITEM      = IDM_HELLO,"あいさつ(&amp;H)",0
+    ITEM      = IDM_EXIT,"終了(&amp;X)",0
+END</pre>
+<p><code>ITEM = ID,"見出し",0</code> が 1 つの項目です。<code>&amp;H</code> のように <code>&amp;</code> を付けた文字は、Alt と押すとその項目を選べる文字（アクセス キー）になります。書いたら AB4デザイナーに戻り、ウィンドウのプロパティの「メニュー」を押して <code>MainMenu</code> にします（<code>.wnd</code> の <code>MENUID = MainMenu</code> の行）。</p>
+<h2>メニューのイベント</h2>
+<p>メニューを選んだときのプロシージャは「ウィンドウ名_メニューのID_MenuClick」です。</p>
+<div class="cap">MainWnd.sbp</div><pre class="code">Sub MainWnd_IDM_HELLO_MenuClick()
+    MessageBox(hMainWnd, "メニューから呼ばれました。", "あいさつ", MB_OK)
+End Sub
+
+Sub MainWnd_IDM_EXIT_MenuClick()
+    If MessageBox(hMainWnd, "終了しますか？", "確認", MB_YESNO Or MB_ICONQUESTION) = IDYES Then
+        DestroyWindow(hMainWnd)
+    End If
+End Sub</pre>
+<p class="shot"><img src="scr.png" alt="メニューの付いたウィンドウ"></p>
+<p>「終了」では「はい」「いいえ」を尋ね、「はい」のときだけ <code>DestroyWindow</code> でウィンドウを壊します。ウィンドウが壊れると <code>MainWnd_Destroy</code> が呼ばれ、その中の <code>PostQuitMessage</code> でプログラムが終わります。</p>
+<p class="dl">サンプル プロジェクト: <a href="step07_menu.zip">step07_menu.zip</a>（MenuFirst プロジェクト）</p>
+
+<div class="nav"><span><a href="../step06/">&lt;&lt; Vol6. ボタンを使う</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">Vol8. ポップアップ メニュー（おみくじ） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

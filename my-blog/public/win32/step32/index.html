@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol32. キャラクターを歩かせる - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol32</p>
+<h1>キャラクターを歩かせる</h1>
+
+<p>マップの上にキャラクターを出し、矢印キーで歩かせます。1 マスを 8 回に分けてなめらかに動き、足を交互に出します。画面はキャラクターについてスクロールします。</p>
+<p class="shot"><img src="scr.png" alt="マップの上を歩くキャラクター"></p>
+<h2>キャラクターの絵</h2>
+<p><code>chara.bmp</code> は、向き（下・左・右・上）ごとの行に、右足・立ち・左足の 3 こまを並べたものです。まわりはマゼンタ RGB(255,0,255) で塗ってあり、ここを透明にして重ねます。</p>
+<p><img src="chara.png" alt="キャラクターの絵" width="192" height="256" style="image-rendering:pixelated"></p>
+<p>透明色を使って重ねる <code>TransparentBlt</code> は Include に宣言が無いので、Vol21 と同じように自分で宣言します（<code>msimg32.dll</code> の関数です）。</p>
+<div class="cap">MainWnd.sbp</div><pre class="code">Declare Function TransparentBlt Lib "msimg32" (hdcDest As HDC, xDest As Long, yDest As Long, wDest As Long, hDest As Long, hdcSrc As HDC, xSrc As Long, ySrc As Long, wSrc As Long, hSrc As Long, crTransparent As DWord) As Long</pre>
+<h2>ゲームのループ</h2>
+<p>タイマーで 30 ミリ秒ごとに <code>MainWnd_Timer</code> を呼び、そのたびに「動かす → 描く」をします。</p>
+<div class="cap">MainWnd.sbp（MainWnd_Timer）</div><pre class="code">Sub MainWnd_Timer(TimerID As Long)
+    Dim k As Long
+    If moving Then
+        moved = moved + SPEED
+        If moved &gt;= TILE Then
+            '次のマスに着いた
+            posX = posX + DirDX(dir)
+            posY = posY + DirDY(dir)
+            moved = 0
+            moving = 0
+            stepCount = stepCount + 1
+        End If
+    End If
+
+    If moving = 0 Then
+        k = KeyDir()
+        If k &gt;= 0 Then
+            dir = k
+            If CanWalk(posX + DirDX(dir), posY + DirDY(dir)) Then moving = 1
+        End If
+    End If
+    DrawScene()
+End Sub</pre>
+<ul><li>歩いている途中（<code>moving</code> が 1）は、<code>moved</code> を 4 ピクセルずつ増やし、32 になったら次のマスに着いたことにします。</li><li>止まっているときだけキーを見て、向きを変え、歩き始めます。歩いている途中にキーを放しても、次のマスまでは歩き切ります。</li><li>キーは <code>GetAsyncKeyState</code> で「今押されているか」を調べます。押しっぱなしで歩き続けられます。ウィンドウが前面にないときは見ません（<code>KeyDir</code>）。</li></ul>
+<div class="cap">MainWnd.sbp（KeyDir）</div><pre class="code">Function KeyDir() As Long
+    KeyDir = -1
+    If GetForegroundWindow() &lt;&gt; hMainWnd Then Exit Function
+    If GetAsyncKeyState(VK_DOWN) And &amp;H8000 Then KeyDir = DIR_DOWN
+    If GetAsyncKeyState(VK_LEFT) And &amp;H8000 Then KeyDir = DIR_LEFT
+    If GetAsyncKeyState(VK_RIGHT) And &amp;H8000 Then KeyDir = DIR_RIGHT
+    If GetAsyncKeyState(VK_UP) And &amp;H8000 Then KeyDir = DIR_UP
+End Function</pre>
+<h2>スクロールして描く</h2>
+<div class="cap">MainWnd.sbp（DrawScene）</div><pre class="code">Sub DrawScene()
+    Dim px As Long, py As Long, cx As Long, cy As Long
+    Dim tx0 As Long, ty0 As Long, x As Long, y As Long, frame As Long
+
+    'キャラクターのピクセル位置（歩いている途中も入れる）
+    px = posX * TILE + DirDX(dir) * moved
+    py = posY * TILE + DirDY(dir) * moved
+    'カメラはキャラクターを真ん中に置くが、マップの端では止める
+    cx = Clamp(px - (VIEW_W \ 2) * TILE, 0, (MAP_W - VIEW_W) * TILE)
+    cy = Clamp(py - (VIEW_H \ 2) * TILE, 0, (MAP_H - VIEW_H) * TILE)
+
+    'カメラがマスの途中にあるときは、1 マス多く描いてはみ出させる
+    tx0 = cx \ TILE : ty0 = cy \ TILE
+    For y = 0 To VIEW_H
+        For x = 0 To VIEW_W
+            If ty0 + y &lt; MAP_H And tx0 + x &lt; MAP_W Then
+                BitBlt(hBackDC, x * TILE - cx Mod TILE, y * TILE - cy Mod TILE, TILE, TILE, _
+                    hTileDC, mapData[ty0 + y, tx0 + x] * TILE, 0, SRCCOPY)
+            End If
+        Next
+    Next
+
+    '歩いている間は前半と後半で足を替える。止まっているときは真ん中のこま
+    frame = 1
+    If moving Then
+        If moved &lt; TILE \ 2 Then frame = (stepCount Mod 2) * 2
+    End If
+    TransparentBlt(hBackDC, px - cx, py - cy, TILE, TILE, hCharDC, frame * TILE, dir * TILE, TILE, TILE, RGB(255, 0, 255))
+    InvalidateRect(hMainWnd, ByVal 0, FALSE)
+End Sub</pre>
+<ul><li>カメラ（画面の左上）は、キャラクターが画面の真ん中に来る位置です。ただしマップの外が見えないように、端では止めます（<code>Clamp</code>）。そのため、マップの端の近くではキャラクターが真ん中からずれます。</li><li>カメラはピクセル単位で動くので、マスの途中から始まることがあります。そのときは 1 マス多く描いて、はみ出た分を画面の外に出しています。</li><li>こまは、止まっていれば真ん中、歩いている前半は右足か左足（1 マスごとに入れ替え）、後半は真ん中です。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step32_walk.zip">step32_walk.zip</a>（Field プロジェクト）</p>
+
+<div class="nav"><span><a href="../step31/">&lt;&lt; Vol31. マップを描く</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step33/">Vol33. 通れない所と看板 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

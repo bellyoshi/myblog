@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol13. アプリのアイコンを付ける - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol13</p>
+<h1>アプリのアイコンを付ける</h1>
+
+<p>ウィンドウの左上と、exe のファイルに、自分で作ったアイコンを付けます。Vol6 のカウンターに付けてみます。</p>
+<p class="shot"><img src="scr.png" alt="アイコンの付いたカウンター"></p>
+<h2>アイコンをリソースにする</h2>
+<p>アイコン（.ico）は、「リソース」として exe の中に入れます。次の 3 つのファイルを用意します。</p>
+<table class="t"><tr><th>ファイル</th><th>中身</th></tr><tr><td><code>app.ico</code></td><td>アイコン。16×16・32×32・48×48 などの大きさを 1 つのファイルに入れておく</td></tr><tr><td><code>IconCounter.rc</code></td><td><code>IDI_APP ICON "app.ico"</code>（名前・種類・ファイル）</td></tr><tr><td><code>resource.sbp</code></td><td><code>Const IDI_APP=101</code>（名前に番号を付ける）</td></tr></table>
+<p>そして <code>.idx</code> の最後に、次の 2 行を足します。<code>#resource</code> で、ビルドのときに .rc の中身が exe に入ります。</p>
+<pre class="code">#include "resource.sbp"
+#resource "IconCounter.rc"</pre>
+<h2>ウィンドウのアイコンにする</h2>
+<p>AB4デザイナーのウィンドウ プロパティの「アイコン」に <code>IDI_APP</code> と入れます（<code>.wnd</code> の <code>ICONID = IDI_APP</code> の行）。これでウィンドウ クラスのアイコンになり、タイトル バーとタスク バーに出ます。</p>
+<p>exe のファイルのアイコンは、exe に入っている最初のアイコンが使われるので、エクスプローラーでも同じ絵になります。</p>
+<p class="note">アイコンは、お絵かきソフトや、PNG から変換するツールで作れます。サンプルの <code>app.ico</code> も zip に入っています。</p>
+<p class="dl">サンプル プロジェクト: <a href="step13_icon.zip">step13_icon.zip</a>（IconCounter プロジェクト）</p>
+
+<div class="nav"><span><a href="../step12/">&lt;&lt; Vol12. テキスト エディターを作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step14/">Vol14. ステータスバー①　1 つの欄 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

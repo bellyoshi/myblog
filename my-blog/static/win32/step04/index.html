@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol4. Sub と Function を作る - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol4</p>
+<h1>Sub と Function を作る</h1>
+
+<p>まとまった処理に名前を付けておくと、何度でも呼び出せて、プログラムが読みやすくなります。値を返さないものを <code>Sub</code>、値を返すものを <code>Function</code> といいます（まとめて「プロシージャ」）。</p>
+<h2>BMI を求める</h2>
+<p>身長と体重から体格指数（BMI）を求め、ことばにして表示するプログラムです。</p>
+<div class="cap">bmi.abp</div><pre class="code">' 体格指数（BMI）を求める Function と、結果を出す Sub
+
+' 身長（cm）と体重（kg）から BMI を返す
+Function Bmi(heightCm As Double, weightKg As Double) As Double
+    Dim m As Double
+    m = heightCm / 100
+    Bmi = weightKg / (m * m)
+End Function
+
+' BMI の値をことばにする
+Function BmiWord(b As Double) As String
+    If b &lt; 18.5 Then
+        BmiWord = "やせ"
+    ElseIf b &lt; 25 Then
+        BmiWord = "ふつう"
+    Else
+        BmiWord = "肥満"
+    End If
+End Function
+
+' 1 人分の結果をメッセージ ボックスに出す
+Sub ShowResult(who As String, heightCm As Double, weightKg As Double)
+    Dim b As Double
+    b = Bmi(heightCm, weightKg)
+    MessageBox(0, who + " さんの BMI は " + Str$(Int(b * 10) / 10) + "（" + BmiWord(b) + "）です。", "BMI", MB_OK)
+End Sub
+
+ShowResult("たろう", 172, 64)
+ShowResult("はなこ", 158, 43)
+ShowResult("じろう", 180, 90)</pre>
+<p class="shot"><img src="scr.png" alt="BMI のメッセージ ボックス"></p>
+<ul><li><code>Function 名前(引数 As 型, ...) As 戻り値の型</code> で作ります。関数の名前に値を入れると、それが戻り値になります（<code>Bmi = ...</code>）。</li><li><code>Sub</code> は戻り値がありません。<code>ShowResult(...)</code> のように呼び出すだけです。</li><li>プロシージャの中で <code>Dim</code> した変数（<code>m</code> や <code>b</code>）は、その中だけで使えます（ローカル変数）。</li></ul>
+<h2>引数の渡し方</h2>
+<p>引数は、ふつうは値の写しが渡ります（<code>ByVal</code>）。<code>ByRef</code> を付けると変数そのものが渡り、プロシージャの中で書き換えると呼んだ側の変数も変わります。Vol9 では、<code>ByRef</code> で構造体に値を入れてもらう使い方をします。</p>
+<pre class="code">Sub AddTax(ByRef price As Long)
+    price = price * 110 \ 100
+End Sub
+
+Dim p As Long
+p = 1000
+AddTax(p)       'p は 1100 になる</pre>
+<p class="dl">サンプル プロジェクト: <a href="step04_procedure.zip">step04_procedure.zip</a>（bmi.abp）</p>
+
+<div class="nav"><span><a href="../step03/">&lt;&lt; Vol3. If・Select Case・くり返し</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step05/">Vol5. RAD でウィンドウを作る &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol25. アナログ時計を作る - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol25</p>
+<h1>アナログ時計を作る</h1>
+
+<p>針が動くアナログ時計を作ります。線や円を描く GDI の関数と、三角関数を使います。右クリックのメニューで「いつも手前に表示」と「秒針」を切り替えられます。</p>
+<p class="shot"><img src="scr.png" alt="アナログ時計"></p>
+<h2>針の先の位置</h2>
+<p>12 時の方向を 0 度として時計回りに <code>angle</code> 度、中心から <code>r</code> の点は、<code>Sin</code> と <code>Cos</code> で求まります。画面の y は下向きなので、<code>Cos</code> の方を引きます。</p>
+<div class="cap">MainWnd.sbp</div><pre class="code">Sub ClockPoint(cx As Long, cy As Long, angle As Double, r As Double, ByRef p As POINTAPI)
+    p.x = cx + Int(Sin(angle * PI / 180) * r)
+    p.y = cy - Int(Cos(angle * PI / 180) * r)
+End Sub
+
+Sub DrawHand(hDC As HDC, cx As Long, cy As Long, angle As Double, r As Double, width As Long, color As DWord)
+    Dim p As POINTAPI, back As POINTAPI
+    Dim hPen As HPEN, hOld As HANDLE
+    ClockPoint(cx, cy, angle, r, p)
+    ClockPoint(cx, cy, angle + 180, r / 8, back)     '中心の少し反対側から
+    hPen = CreatePen(PS_SOLID, width, color)
+    hOld = SelectObject(hDC, hPen)
+    MoveToEx(hDC, back.x, back.y, ByVal 0)
+    LineTo(hDC, p.x, p.y)
+    SelectObject(hDC, hOld)
+    DeleteObject(hPen)
+End Sub</pre>
+<ul><li>線は <code>MoveToEx</code> で始点に動いてから <code>LineTo</code> で引きます。</li><li>線の太さと色は、<code>CreatePen</code> で作ったペンを <code>SelectObject</code> で DC に選んで決めます。使い終わったら元のペンに戻し、<code>DeleteObject</code> で捨てます。</li><li>時針の角度は、1 時間で 30 度、1 分で 0.5 度です。</li></ul>
+<h2>文字盤</h2>
+<div class="cap">MainWnd.sbp（DrawClock）</div><pre class="code">Sub DrawClock(hDC As HDC, w As Long, h As Long)
+    Dim st As SYSTEMTIME
+    Dim cx As Long, cy As Long, r As Long, i As Long, len As Long
+    Dim a As POINTAPI, b As POINTAPI, rc As RECT
+    Dim s As String
+    Dim hBrush As HBRUSH
+
+    '背景
+    rc.left = 0 : rc.top = 0 : rc.right = w : rc.bottom = h
+    FillRect(hDC, rc, GetStockObject(WHITE_BRUSH))
+
+    cx = w \ 2 : cy = h \ 2
+    r = cx : If cy &lt; r Then r = cy
+    r = r - 8
+
+    '外の円
+    hBrush = CreateSolidBrush(RGB(250, 248, 240))
+    SelectObject(hDC, hBrush)
+    Ellipse(hDC, cx - r, cy - r, cx + r, cy + r)
+    SelectObject(hDC, GetStockObject(WHITE_BRUSH))
+    DeleteObject(hBrush)
+
+    '目盛り（5 分ごとは長く）
+    For i = 0 To 59
+        If i Mod 5 = 0 Then len = r \ 8 Else len = r \ 20
+        ClockPoint(cx, cy, i * 6, r - 4, a)
+        ClockPoint(cx, cy, i * 6, r - 4 - len, b)
+        MoveToEx(hDC, a.x, a.y, ByVal 0)
+        LineTo(hDC, b.x, b.y)
+    Next
+
+    '数字
+    SetBkMode(hDC, TRANSPARENT)
+    For i = 1 To 12
+        ClockPoint(cx, cy, i * 30, r * 0.72, a)
+        s = Str$(i)
+        rc.left = a.x - 20 : rc.top = a.y - 10 : rc.right = a.x + 20 : rc.bottom = a.y + 10
+        DrawText(hDC, s, Len(s), rc, DT_CENTER Or DT_VCENTER Or DT_SINGLELINE)
+    Next
+
+    '針（時針は分の進み具合も足す）
+    GetLocalTime(st)
+    DrawHand(hDC, cx, cy, (st.wHour Mod 12) * 30 + st.wMinute * 0.5, r * 0.5, 6, RGB(40, 40, 40))
+    DrawHand(hDC, cx, cy, st.wMinute * 6 + st.wSecond * 0.1, r * 0.75, 4, RGB(40, 40, 40))
+    If showSecond Then DrawHand(hDC, cx, cy, st.wSecond * 6, r * 0.85, 1, RGB(220, 40, 40))
+End Sub</pre>
+<h2>ちらつかせない</h2>
+<p>ウィンドウに直接、消して描いてをくり返すと、ちらついて見えます。見えないメモリの DC に全部描いてから、<code>BitBlt</code> で一度に写します（ダブル バッファ）。</p>
+<div class="cap">MainWnd.sbp</div><pre class="code">Sub MainWnd_Timer(TimerID As Long)
+    Dim st As SYSTEMTIME
+    GetLocalTime(st)
+    If st.wSecond = lastSec Then Exit Sub
+    lastSec = st.wSecond
+    InvalidateRect(hMainWnd, ByVal 0, FALSE)
+End Sub
+
+Sub MainWnd_Paint(hDC As HDC)
+    Dim rc As RECT
+    Dim memDC As HDC, hBmp As HBITMAP, hOld As HANDLE
+    GetClientRect(hMainWnd, rc)
+    memDC = CreateCompatibleDC(hDC)
+    hBmp = CreateCompatibleBitmap(hDC, rc.right, rc.bottom)
+    hOld = SelectObject(memDC, hBmp)
+    DrawClock(memDC, rc.right, rc.bottom)
+    BitBlt(hDC, 0, 0, rc.right, rc.bottom, memDC, 0, 0, SRCCOPY)
+    SelectObject(memDC, hOld)
+    DeleteObject(hBmp)
+    DeleteDC(memDC)
+End Sub</pre>
+<p><code>InvalidateRect</code> の最後の引数を <code>FALSE</code> にすると、背景を消さずに <code>Paint</code> を呼んでもらえます。どうせ全部を描き直すので、消さない方がちらつきません。</p>
+<h2>右クリックのメニュー</h2>
+<p>メニューを <code>.wnd</code> に書き、ウィンドウの <code>MENUID</code> には付けません。RAD は <code>hMenu_ClockMenu_0</code> という名前で、最初の <code>POPUP</code> の中身をメニューにしてくれます。これを <code>TrackPopupMenu</code> でマウスの所に出します。</p>
+<div class="cap">AnalogClock.wnd（メニュー）</div><pre class="code">MENU:ClockMenu
+    POPUP     = "dummy",0
+        ITEM      = IDM_TOPMOST,"いつも手前に表示(&amp;T)",0
+        ITEM      = IDM_SECOND,"秒針を表示(&amp;S)",0
+        SEPARATOR
+        ITEM      = IDM_EXIT,"終了(&amp;X)",0
+    END
+END</pre>
+<div class="cap">MainWnd.sbp</div><pre class="code">Sub MainWnd_RButtonUp(flags As Long, x As Integer, y As Integer)
+    Dim pt As POINTAPI
+    GetCursorPos(pt)
+    TrackPopupMenu(hMenu_ClockMenu_0, TPM_LEFTALIGN Or TPM_RIGHTBUTTON, pt.x, pt.y, 0, hMainWnd, ByVal 0)
+End Sub
+
+Sub MainWnd_IDM_TOPMOST_MenuClick()
+    topMost = 1 - topMost
+    If topMost Then
+        SetWindowPos(hMainWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE Or SWP_NOSIZE)
+    Else
+        SetWindowPos(hMainWnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE Or SWP_NOSIZE)
+    End If
+    UpdateChecks()
+End Sub
+
+Sub CheckItem(id As Long, on As Long)
+    If on Then
+        CheckMenuItem(hMenu_ClockMenu_0, id, MF_BYCOMMAND Or MF_CHECKED)
+    Else
+        CheckMenuItem(hMenu_ClockMenu_0, id, MF_BYCOMMAND Or MF_UNCHECKED)
+    End If
+End Sub</pre>
+<p><code>SetWindowPos</code> に <code>HWND_TOPMOST</code> を渡すと、ほかのウィンドウより常に手前に出ます。<code>CheckMenuItem</code> でメニューの項目にチェックの印を付けます。</p>
+<p class="dl">サンプル プロジェクト: <a href="step25_clock.zip">step25_clock.zip</a>（AnalogClock プロジェクト）</p>
+
+<div class="nav"><span><a href="../step24/">&lt;&lt; Vol24. MCI で音楽を再生する</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step26/">Vol26. N88BASIC スタイルで描く &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol15. ステータスバー②　欄を分ける - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol15</p>
+<h1>ステータスバー②　欄を分ける</h1>
+
+<p>ステータスバーを 3 つの欄に分けて、「マウスの位置」「押しているボタン」「ウィンドウの大きさ」を出します。</p>
+<p class="shot"><img src="scr.png" alt="3 つの欄に分けたステータスバー"></p>
+<h2>欄を分ける</h2>
+<p><code>SB_SETPARTS</code> を送ると欄が分かれます。<code>wParam</code> が欄の数、<code>lParam</code> が「それぞれの欄の右端の位置」を並べた Long の配列です。最後の欄を <code>-1</code> にすると右の端までになります。</p>
+<div class="cap">MainWnd.sbp（欄を分ける・文を入れる）</div><pre class="code">Sub SetParts(width As Long)
+    Dim right[2] As Long
+    right[0] = width * 35 \ 100
+    right[1] = width * 70 \ 100
+    right[2] = -1              '-1 は「右の端まで」
+    SendMessage(hStatus, SB_SETPARTS, 3, VarPtr(right[0]) As LPARAM)
+End Sub
+
+Sub SetPart(n As Long, s As String)
+    SendMessage(hStatus, SB_SETTEXT, n, StrPtr(s) As LPARAM)
+End Sub</pre>
+<p>ウィンドウの幅に合わせて、35%・70% の所で分けています。幅が変わるたびに <code>MainWnd_Resize</code> から呼び直します。<code>SB_SETTEXT</code> の <code>wParam</code> に欄の番号（0 から）を入れると、その欄の文が変わります。</p>
+<h2>押しているボタン</h2>
+<p>マウスのイベントの <code>flags</code> には、そのとき押しているボタンが <code>MK_LBUTTON</code>（左）・<code>MK_MBUTTON</code>（中）・<code>MK_RBUTTON</code>（右）のビットで入っています。<code>And</code> で調べます。</p>
+<div class="cap">MainWnd.sbp（ButtonText）</div><pre class="code">Function ButtonText(flags As Long) As String
+    Dim s As String
+    s = ""
+    If flags And MK_LBUTTON Then s = s + "左 "
+    If flags And MK_MBUTTON Then s = s + "中 "
+    If flags And MK_RBUTTON Then s = s + "右 "
+    If s = "" Then s = "なし"
+    ButtonText = "ボタン: " + s
+End Function</pre>
+<div class="cap">MainWnd.sbp（イベント。ボタンを放したときなども同じ）</div><pre class="code">Sub MainWnd_Create(ByRef CreateStruct As CREATESTRUCT)
+    'SBARS_SIZEGRIP で右下にサイズ グリップを付ける
+    hStatus = CreateStatusWindow(WS_CHILD Or WS_VISIBLE Or SBARS_SIZEGRIP, "", hMainWnd, ID_STATUS)
+End Sub
+
+Sub MainWnd_Resize(SizeType As Long, cx As Integer, cy As Integer)
+    SendMessage(hStatus, WM_SIZE, 0, 0)
+    SetParts(cx)
+    SetPart(2, "大きさ: " + Str$(cx) + " × " + Str$(cy))
+End Sub
+
+Sub MainWnd_MouseMove(flags As Long, x As Integer, y As Integer)
+    SetPart(0, "X: " + Str$(x) + "   Y: " + Str$(y))
+    SetPart(1, ButtonText(flags))
+End Sub
+
+Sub MainWnd_LButtonDown(flags As Long, x As Integer, y As Integer)
+    SetPart(1, ButtonText(flags))
+End Sub</pre>
+<p><code>SBARS_SIZEGRIP</code> を付けると、右下に、引っぱって大きさを変えるための印（サイズ グリップ）が付きます。</p>
+<p class="dl">サンプル プロジェクト: <a href="step15_status2.zip">step15_status2.zip</a>（MouseStatus プロジェクト）</p>
+
+<div class="nav"><span><a href="../step14/">&lt;&lt; Vol14. ステータスバー①　1 つの欄</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step16/">Vol16. ステータスバー③　アイコンを付ける &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol22. システム モニター②　設定とレジストリ - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol22</p>
+<h1>システム モニター②　設定とレジストリ</h1>
+
+<p>SysMonitor に、更新の間隔を選ぶダイアログを付けます。選んだ間隔はレジストリに保存して、次に起動したときも使います。</p>
+<p class="shot"><img src="scr.png" alt="更新の間隔を選ぶダイアログ"></p>
+<h2>2 つ目のウィンドウ（ダイアログ）</h2>
+<p><code>.wnd</code> には、ウィンドウをいくつでも書けます。<code>OptionDlg</code> を足し、<code>TYPE = 1</code>（モーダル ダイアログ）にします。イベントは <code>FILEPATH</code> に書いた <code>OptionDlg.sbp</code> に書きます。このファイルを <code>.pj</code> の <code>#SOURCE</code> と <code>.idx</code> にも足しておきます。</p>
+<div class="cap">SysMonitor.wnd（OptionDlg）</div><pre class="code">WINDOW:OptionDlg
+    HANDLE    = hOptionDlg
+    POINT     = -2147483648,-2147483648
+    SIZE      = 250,150
+    CAPTION   = "更新の間隔"
+    STYLE     = &amp;H00c80000
+    EXSTYLE   = &amp;H00000000
+    ID        = 0
+    BGCOLOR   = 15
+    FONT      = -12,0,0,0,400,0,0,0,128,3,2,1,32,"ＭＳ Ｐゴシック"
+    CLASS     = "NORMAL"
+    CALLBACK  = OptionDlgProc
+    TYPE      = 1
+    FILEPATH  = OptionDlg.sbp
+    ITEM      = Radio_Half,20,20,120,16,"0.5 秒ごと",&amp;H50020009,&amp;H00000000,10
+    ITEM      = Radio_One,20,44,120,16,"1 秒ごと",&amp;H50000009,&amp;H00000000,10
+    ITEM      = Radio_Five,20,68,120,16,"5 秒ごと",&amp;H50000009,&amp;H00000000,10
+    ITEM      = OkButton,150,16,80,24,"OK",&amp;H50000001,&amp;H00000000,1
+    ITEM      = CancelButton,150,46,80,24,"キャンセル",&amp;H50000000,&amp;H00000000,1
+END</pre>
+<p>同じグループのラジオ ボタンは、1 つを選ぶとほかの印が外れます。グループの最初の部品にだけ「グループ」のスタイル（<code>&amp;H00020000</code>）を付けます。</p>
+<h2>ダイアログを出す・閉じる</h2>
+<div class="cap">MainWnd.sbp</div><pre class="code">Sub MainWnd_OptionButton_Click()
+    Dim ret As Long
+    'モーダル ダイアログを出す。閉じるまで次の行へは進まない
+    ret = DialogBox(hMainWnd, "OptionDlg")
+    If ret &lt;= 0 Then Exit Sub        'キャンセル
+    interval = ret
+    SaveSetting()
+    KillTimer(hMainWnd, ID_UPDATE)
+    SetTimer(hMainWnd, ID_UPDATE, interval, 0)
+End Sub</pre>
+<div class="cap">OptionDlg.sbp</div><pre class="code">' ダイアログが出たら、今の間隔のラジオ ボタンに印を付ける
+Sub OptionDlg_Create(ByRef CreateStruct As CREATESTRUCT)
+    Dim id As Long
+    Select Case interval
+        Case 500
+            id = Radio_Half
+        Case 5000
+            id = Radio_Five
+        Case Else
+            id = Radio_One
+    End Select
+    SendMessage(GetDlgItem(hOptionDlg, id), BM_SETCHECK, BST_CHECKED, 0)
+End Sub
+
+Function Checked(id As Long) As Long
+    Checked = (SendMessage(GetDlgItem(hOptionDlg, id), BM_GETCHECK, 0, 0) = BST_CHECKED)
+End Function
+
+' 選んだ間隔（ミリ秒）を DialogBox の戻り値にして閉じる
+Sub OptionDlg_OkButton_Click()
+    Dim ms As Long
+    ms = 1000
+    If Checked(Radio_Half) Then ms = 500
+    If Checked(Radio_Five) Then ms = 5000
+    EndDialog(hOptionDlg, ms)
+End Sub
+
+Sub OptionDlg_CancelButton_Click()
+    EndDialog(hOptionDlg, 0)
+End Sub</pre>
+<ul><li><code>DialogBox(親, "OptionDlg")</code> でダイアログが出て、閉じるまで戻ってきません。</li><li>ダイアログの中で <code>EndDialog(hOptionDlg, 値)</code> を呼ぶと閉じ、その値が <code>DialogBox</code> の戻り値になります。ここでは選んだミリ秒を返し、キャンセルなら 0 を返しています。</li><li>ラジオ ボタンの印は <code>BM_SETCHECK</code> で付け、<code>BM_GETCHECK</code> で調べます。</li></ul>
+<h2>レジストリに保存する</h2>
+<p>レジストリは、Windows が設定をしまっておく場所です。<code>HKEY_CURRENT_USER\Software\...</code> の下に、自分のアプリのキーを作って使います。</p>
+<div class="cap">MainWnd.sbp</div><pre class="code">Sub LoadSetting()
+    Dim hKey As HKEY
+    Dim v As DWord, size As DWord
+    interval = 1000
+    If RegOpenKeyEx(HKEY_CURRENT_USER, REG_KEY, 0, KEY_READ, hKey) &lt;&gt; ERROR_SUCCESS Then Exit Sub
+    size = Len(v)
+    If RegQueryValueEx(hKey, "Interval", 0, 0, VarPtr(v), VarPtr(size)) = ERROR_SUCCESS Then interval = v
+    RegCloseKey(hKey)
+End Sub
+
+Sub SaveSetting()
+    Dim hKey As HKEY
+    Dim v As DWord
+    If RegCreateKeyEx(HKEY_CURRENT_USER, REG_KEY, 0, 0, 0, KEY_WRITE, ByVal 0, hKey, ByVal 0) &lt;&gt; ERROR_SUCCESS Then Exit Sub
+    v = interval
+    RegSetValueEx(hKey, "Interval", 0, REG_DWORD, VarPtr(v), Len(v))
+    RegCloseKey(hKey)
+End Sub</pre>
+<table class="t"><tr><th>関数</th><th>すること</th></tr><tr><td><code>RegOpenKeyEx</code></td><td>キーを開く（無ければ失敗する）</td></tr><tr><td><code>RegCreateKeyEx</code></td><td>キーを開く。無ければ作る</td></tr><tr><td><code>RegQueryValueEx</code></td><td>値を読む。最後の引数に受け取る場所の大きさを入れて渡す</td></tr><tr><td><code>RegSetValueEx</code></td><td>値を書く。<code>REG_DWORD</code> は 32 ビットの数</td></tr><tr><td><code>RegCloseKey</code></td><td>キーを閉じる</td></tr></table>
+<p class="note">サンプルは <code>HKEY_CURRENT_USER\Software\ActBa64Samples\SysMonitor</code> に書きます。要らなくなったら、レジストリ エディターでこのキーを消してください。</p>
+<p class="dl">サンプル プロジェクト: <a href="step22_monitor2.zip">step22_monitor2.zip</a>（SysMonitor プロジェクト）</p>
+
+<div class="nav"><span><a href="../step21/">&lt;&lt; Vol21. システム モニター①</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step23/">Vol23. WAVE を鳴らす（PlaySound） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

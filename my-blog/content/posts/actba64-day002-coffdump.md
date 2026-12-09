@@ -1,7 +1,6 @@
 ---
 title: "リンカーの試作の試作：coffdump を作る - Day2"
 date: 2026-07-24T12:00:00+09:00
-draft: true
 description: "ActiveBasicでActiveBasicを作るプロジェクトDay2。リンカーの第一歩として、COFF（.obj）を読み込んで中身を表示する coffdump を作った。COFFヘッダー、セクションヘッダー、リロケーション、シンボルテーブルと文字列テーブルの読み方を整理する。"
 tags: ["Actba64", "ActiveBasic", "リンカ", "COFF", "coffdump", "NASM", "Cursor", "Day002"]
 categories: ["技術"]

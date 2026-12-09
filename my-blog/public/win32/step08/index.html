@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol8. ポップアップ メニュー（おみくじ） - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol8</p>
+<h1>ポップアップ メニュー（おみくじ）</h1>
+
+<p>ふつうのアプリのように、「ファイル」を押すと下に項目が並ぶメニュー（ポップアップ）を作ります。題材は、引くたびに運勢が変わるおみくじです。</p>
+<h2>ポップアップのあるメニュー</h2>
+<p><code>POPUP = "見出し",0</code> から <code>END</code> までが、1 つの見出しの下に並ぶ項目です。<code>SEPARATOR</code> は区切りの線です。</p>
+<div class="cap">Omikuji.wnd（メニュー）</div><pre class="code">MENU:MainMenu
+    POPUP     = "おみくじ(&amp;O)",0
+        ITEM      = IDM_DRAW,"引く(&amp;D)",0
+        ITEM      = IDM_CLEAR,"結果を消す(&amp;C)",0
+        SEPARATOR
+        ITEM      = IDM_EXIT,"終了(&amp;X)",0
+    END
+    POPUP     = "ヘルプ(&amp;H)",0
+        ITEM      = IDM_ABOUT,"バージョン情報(&amp;A)",0
+    END
+END</pre>
+<p>ウィンドウには、結果を出す <code>Static_Result</code> と、引いた回数を出す <code>Static_Count</code> を置いておきます。</p>
+<h2>コード</h2>
+<div class="cap">MainWnd.sbp（上のほう）</div><pre class="code">Dim drawCount As Long   '引いた回数
+
+' n 番目（0 から）の運勢を返す
+Function FortuneName(n As Long) As String
+    Select Case n
+        Case 0
+            FortuneName = "大吉"
+        Case 1, 2
+            FortuneName = "吉"
+        Case 3, 4
+            FortuneName = "中吉"
+        Case 5
+            FortuneName = "小吉"
+        Case Else
+            FortuneName = "末吉"
+    End Select
+End Function
+
+Sub SetText(id As Long, s As String)
+    SetWindowText(GetDlgItem(hMainWnd, id), s)
+End Sub</pre>
+<div class="cap">MainWnd.sbp（イベント プロシージャ）</div><pre class="code">Sub MainWnd_Create(ByRef CreateStruct As CREATESTRUCT)
+    Randomize
+End Sub
+
+Sub MainWnd_IDM_DRAW_MenuClick()
+    drawCount = drawCount + 1
+    SetText(Static_Result, "今日の運勢は「" + FortuneName(Int(Rnd() * 7)) + "」")
+    SetText(Static_Count, Str$(drawCount) + " 回引きました")
+End Sub
+
+Sub MainWnd_IDM_CLEAR_MenuClick()
+    drawCount = 0
+    SetText(Static_Result, "メニューから引いてください")
+    SetText(Static_Count, "")
+End Sub
+
+Sub MainWnd_IDM_EXIT_MenuClick()
+    SendMessage(hMainWnd, WM_CLOSE, 0, 0)
+End Sub
+
+Sub MainWnd_IDM_ABOUT_MenuClick()
+    MessageBox(hMainWnd, "おみくじ Ver1.0", "バージョン情報", MB_OK)
+End Sub</pre>
+<p class="shot"><img src="scr.png" alt="おみくじのウィンドウ"></p>
+<ul><li><code>MainWnd_Create</code> は、ウィンドウができたときに 1 回だけ呼ばれます。初めにしておくこと（ここでは <code>Randomize</code>）を書く場所です。</li><li>「終了」では <code>WM_CLOSE</code> を送っています。× ボタンを押したのと同じことになり、ウィンドウが閉じます。</li><li><code>FortuneName</code> のような、イベントではないプロシージャも、ファイルの上のほうに書けば使えます。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step08_omikuji.zip">step08_omikuji.zip</a>（Omikuji プロジェクト）</p>
+
+<div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. メニューを付ける</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. 構造体と「ファイルを開く」ダイアログ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

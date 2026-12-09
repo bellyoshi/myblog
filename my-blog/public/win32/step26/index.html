@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol26. N88BASIC スタイルで描く - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol26</p>
+<h1>N88BASIC スタイルで描く</h1>
+
+<p>ファイルの最初に <code>#N88BASIC</code> と書くと、昔の N88-BASIC のような 640×480 の黒い画面の窓が出て、<code>PSET</code>・<code>LINE</code>・<code>CIRCLE</code>・<code>LOCATE</code>・<code>PRINT</code> で手軽に絵や文字を出せます。ちょっと計算して絵にしてみたいときに便利です。</p>
+<p class="shot"><img src="scr.png" alt="三角形の点の模様"></p>
+<h2>点を打って模様を作る</h2>
+<p>三角形の 3 つの頂点のうちどれかをでたらめに選んで、今の点からその頂点へ半分だけ近づいた所に点を打つ、をくり返します。それだけで、三角形の中に三角形が入れ子になった模様（シェルピンスキーの三角形）が浮かび上がります。</p>
+<div class="cap">chaos.abp</div><pre class="code">#N88BASIC
+' 三角形の 3 つの頂点のどれかへ、半分だけ近づく点を打ち続けると……
+Dim ax(2), ay(2), x, y, i, k
+ax(0) = 320 : ay(0) = 30
+ax(1) = 60  : ay(1) = 450
+ax(2) = 580 : ay(2) = 450
+RANDOMIZE
+x = 320 : y = 240
+CLS 3
+FOR i = 1 TO 30000
+    k = INT(RND() * 3)
+    x = (x + ax(k)) / 2
+    y = (y + ay(k)) / 2
+    PSET (x, y), k + 2
+NEXT
+LOCATE 1, 1 : PRINT "CHAOS GAME"</pre>
+<table class="t"><tr><th>命令</th><th>すること</th></tr><tr><td><code>CLS 3</code></td><td>画面を消す</td></tr><tr><td><code>PSET (x, y), 色</code></td><td>点を打つ。色は 0〜7（0 黒、1 青、2 赤、3 紫、4 緑、5 水色、6 黄、7 白）</td></tr><tr><td><code>LINE (x1, y1)-(x2, y2), 色</code></td><td>線を引く。最後に <code>, B</code> で四角、<code>, BF</code> で塗った四角</td></tr><tr><td><code>CIRCLE (x, y), 半径, 色</code></td><td>円を描く</td></tr><tr><td><code>LOCATE 桁, 行</code> と <code>PRINT</code></td><td>文字を出す位置を決めて、出す</td></tr></table>
+<h2>スピログラフ</h2>
+<p>大きな円の内側を小さな円が転がるとき、小さな円の中のペン先がえがく線です。三角関数で 1 点ずつ求めて打ちます。</p>
+<div class="cap">spiro.abp</div><pre class="code">#N88BASIC
+' スピログラフ: 大きな円の内側を小さな円が転がるときの、ペン先の跡
+Dim R, r, d, t, x, y, c
+R = 150 : r = 52 : d = 70
+CLS 3
+FOR c = 0 TO 2
+    FOR t = 0 TO 360 * 13 STEP 0.5
+        x = (R - r) * COS(t * 3.14159 / 180) + d * COS((R - r) / r * t * 3.14159 / 180)
+        y = (R - r) * SIN(t * 3.14159 / 180) - d * SIN((R - r) / r * t * 3.14159 / 180)
+        PSET (320 + x + (c - 1) * 6, 240 + y), c + 4
+    NEXT
+NEXT
+LOCATE 1, 1 : PRINT "SPIROGRAPH"</pre>
+<p><img src="spiro.png" alt="スピログラフ" width="320" height="240"></p>
+<h2>キーで動かす</h2>
+<p><code>INKEY$()</code> は、押されたキーを 1 文字返します。押されていなければ空の文字列です。待たずにすぐ戻るので、キーを見ながら動き続けるプログラムが書けます。矢印キーは <code>CHR$(28)</code>（→）・<code>CHR$(29)</code>（←）・<code>CHR$(30)</code>（↑）・<code>CHR$(31)</code>（↓）で返ります。</p>
+<div class="cap">walker.abp</div><pre class="code">#N88BASIC
+' テンキーの 8・2・4・6 か矢印キーで ★ を動かす。Q で終わり
+Dim x, y, k$
+x = 40 : y = 12
+CLS 3
+LOCATE 0, 0 : PRINT "8 2 4 6 / ARROW KEYS : MOVE    Q : QUIT"
+LOCATE x, y : PRINT "*"
+WHILE 1
+    k$ = INKEY$()
+    IF k$ &lt;&gt; "" THEN
+        LOCATE x, y : PRINT " "
+        IF k$ = "8" OR k$ = CHR$(30) THEN IF y &gt; 2 THEN y = y - 1
+        IF k$ = "2" OR k$ = CHR$(31) THEN IF y &lt; 24 THEN y = y + 1
+        IF k$ = "4" OR k$ = CHR$(29) THEN IF x &gt; 0 THEN x = x - 1
+        IF k$ = "6" OR k$ = CHR$(28) THEN IF x &lt; 79 THEN x = x + 1
+        IF k$ = "Q" OR k$ = "q" THEN END
+        LOCATE x, y : PRINT "*"
+    END IF
+WEND</pre>
+<p class="note">ActiveBasic の書き方のまま使うので、関数には括弧を付けます（<code>RND()</code>、<code>INKEY$()</code>）。行番号の付いた昔のソースは、Basic メニューの「N88BASIC構文(-pN88)」を入れると、そのまま読めます。</p>
+<p class="dl">サンプル プロジェクト: <a href="step26_n88.zip">step26_n88.zip</a>（chaos.abp・spiro.abp・walker.abp）</p>
+
+<div class="nav"><span><a href="../step25/">&lt;&lt; Vol25. アナログ時計を作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step27/">Vol27. コンソール アプリケーション &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

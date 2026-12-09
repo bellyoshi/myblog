@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol13. 3D サウンド ― まわりを飛ぶドローン - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol13</p>
+<h1>3D サウンド ― まわりを飛ぶドローン</h1>
+
+<p>3D サウンドでは、音の出る場所と聞く人の場所から、左右の音量や高さが変わります。聞く人のまわりをドローンが回り、羽音が右から左へ、近くから遠くへ動くプログラムを作ります。ヘッドホンで聞くとよく分かります。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="草原の上を回るドローン"></p>
+<h2>聞き手と音源</h2>
+<pre class="api">'聞き手（1 つだけ）
+pL = New CListener
+pL-&gt;SetPosition(x, y, z)
+pL-&gt;SetOrientation(前の向き x,y,z, 頭の上の向き x,y,z)
+pL-&gt;CommitSettings()            '変えた設定をまとめて反映する
+
+'音源（CAudio と同じく Load / Play も使える）
+pS = New CAudio3D
+pS-&gt;SetPosition(x, y, z)        '場所（メートル）
+pS-&gt;SetVelocity(x, y, z)        '速度（メートル毎秒）
+pS-&gt;SetMinDistance(距離)        'これより近いと音量は同じ
+pS-&gt;SetMaxDistance(距離)        'これより遠いと小さくならない</pre>
+<p>音源の速度を設定すると、近づいてくる音は高く、遠ざかる音は低く聞こえます（ドップラー効果）。
+位置や速度を変えたら、最後に聞き手の <code>CommitSettings</code> を呼ぶと反映されます。</p>
+<h2>コード</h2>
+<div class="cap">InitProc</div><pre class="code">&#x27;聞き手は原点で +z を向く（頭の上は +y）
+pListener=New CListener
+pListener-&gt;SetPosition(0,1.5,0)
+pListener-&gt;SetOrientation(0,0,1,0,1,0)
+
+pBuzz=New CAudio3D
+pBuzz-&gt;Load(&quot;buzz.wav&quot;)
+pBuzz-&gt;SetMinDistance(2)
+pBuzz-&gt;SetMaxDistance(60)
+pBuzz-&gt;SetRepeats(DMUS_SEG_REPEAT_INFINITE)
+pBuzz-&gt;Play()
+
+pDrone=New CMeshModel(&quot;drone.x&quot;)
+pGrass=New CRectPolygon
+Dim v[3] As D3DVECTOR
+SetVec(VarPtr(v[0]),-30,0,30)
+SetVec(VarPtr(v[1]),30,0,30)
+SetVec(VarPtr(v[2]),-30,0,-30)
+SetVec(VarPtr(v[3]),30,0,-30)
+pGrass-&gt;SetVertices(v)
+pGrass-&gt;SetTexture(&quot;grass.bmp&quot;,0)
+
+dx_SetDefaultLight()
+&#x27;カメラは聞き手の上、少し後ろから見下ろす
+Dim eye As D3DVECTOR, at As D3DVECTOR, up As D3DVECTOR
+SetVec(VarPtr(eye),0,6,-15)
+SetVec(VarPtr(at),0,1,2)
+SetVec(VarPtr(up),0,1,0)
+dx_SetCamera(VarPtr(eye),VarPtr(at),VarPtr(up))
+dx_SetProjection(50*D3DX_PI/180,ScreenX/ScreenY,0.1,200)
+LastTick=GetTickCount()</pre>
+<pre class="code">&#x27;角度 Angle のときの位置と速度を、音源とドローンに使う
+Sub DronePos(ByRef x As Single, ByRef z As Single)
+    x=Radius*Sin(Angle)
+    z=Radius*Cos(Angle)
+End Sub</pre>
+<div class="cap">InputActionProc</div><pre class="code">Dim now As DWord, dt As Single, x As Single, z As Single
+now=GetTickCount()
+dt=(now-LastTick)/1000
+LastTick=now
+
+If dx_KeyDown(VK_UP) And Speed&lt;4 Then Speed=Speed+0.02
+If dx_KeyDown(VK_DOWN) And Speed&gt;0 Then Speed=Speed-0.02
+If dx_KeyDown(VK_LEFT) And Radius&gt;3 Then Radius=Radius-0.05
+If dx_KeyDown(VK_RIGHT) And Radius&lt;25 Then Radius=Radius+0.05
+Angle=Angle+Speed*dt
+
+&#x27;位置と、円の接線方向の速度（ドップラー効果に使う）
+DronePos(x,z)
+pBuzz-&gt;SetPosition(x,1.5,z)
+pBuzz-&gt;SetVelocity(Radius*Speed*Cos(Angle),0,-Radius*Speed*Sin(Angle))
+pListener-&gt;CommitSettings()     &#x27;変えた設定をまとめて反映する
+
+&#x27;Esc キーで終わる
+If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
+<p>ドローンは、角度 Angle の円の上を回ります。場所は (半径×sin, 半径×cos)、速度はそれを時間で微分した円の接線方向です。
+↑↓ で速さ、←→ で円の半径を変えて、音の変わり方をくらべてみてください。速く回すほどドップラー効果で音の高さが大きく変わります。</p>
+<div class="cap">RenderProc</div><pre class="code">Dim pos As D3DVECTOR, dir As D3DVECTOR, x As Single, z As Single, s As String
+SetVec(VarPtr(pos),0,0,0)
+SetVec(VarPtr(dir),0,0,0)
+pGrass-&gt;Draw(VarPtr(pos),VarPtr(dir))
+
+DronePos(x,z)
+SetVec(VarPtr(pos),x,1.5,z)
+SetVec(VarPtr(dir),0,Angle+D3DX_PI/2,0)    &#x27;進む向きに機首を向ける
+pDrone-&gt;Draw(VarPtr(pos),VarPtr(dir))
+
+s=&quot;速さ &quot;+Str$(Int(Radius*Speed*10)/10)+&quot; m/s   半径 &quot;+Str$(Int(Radius*10)/10)+&quot; m&quot;
+dx_DrawText(20,20,StrPtr(s),D3DCOLOR_XRGB(255,255,255))
+dx_DrawText(20,440,&quot;↑↓ 速さ  ←→ 半径（ヘッドホンで聞くとよく分かります）&quot;,D3DCOLOR_XRGB(220,220,220))</pre>
+<p class="dl">サンプル プロジェクト: <a href="step13_buzz.zip">step13_buzz.zip</a>（buzz プロジェクトと drone.x・buzz.wav）</p>
+
+<div class="nav"><span><a href="../step12/">&lt;&lt; Vol12. 音にエフェクトをかける</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step14/">Vol14. 3D の中でカートを走らせる &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

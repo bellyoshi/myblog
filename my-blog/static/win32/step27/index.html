@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol27. コンソール アプリケーション - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol27</p>
+<h1>コンソール アプリケーション</h1>
+
+<p>ウィンドウを作らず、コマンド プロンプトの黒い画面で動くプログラムを「コンソール アプリケーション」といいます。ファイルの最初に <code>#console</code> と書くだけで作れます。<code>Print</code> で文字を出し、<code>Input</code> で打ち込んだ値を受け取ります。</p>
+<h2>割り勘の計算</h2>
+<div class="cap">warikan.abp</div><pre class="code">#console
+' 割り勘の計算。0 を入れるまでくり返す
+Dim total As Long, people As Long, each As Long, rest As Long
+Dim again As String
+
+Print "=== 割り勘の計算 ==="
+Do
+    Print
+    Input "合計の金額（円。0 で終わり）"; total
+    If total &lt;= 0 Then Exit Do
+    Input "人数"; people
+    If people &lt;= 0 Then
+        Print "人数は 1 以上にしてください。"
+        Continue
+    End If
+
+    '100 円単位で切り上げた額を 1 人分にする
+    each = ((total \ people) + 99) \ 100 * 100
+    rest = each * people - total
+
+    Print "1 人 " + Str$(each) + " 円ずつ集めると、" + Str$(rest) + " 円余ります。"
+Loop
+Print "おしまい"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">=== 割り勘の計算 ===
+
+合計の金額（円。0 で終わり）? 10000
+人数? 3
+1 人 3400 円ずつ集めると、200 円余ります。
+
+合計の金額（円。0 で終わり）? 0
+おしまい</pre>
+<ul><li><code>Input "文"; 変数</code> は、文を出してから、打ち込んだ値を変数に入れます。</li><li><code>Continue</code> は、ループの残りを飛ばして次の回へ進みます。</li><li><code>(a + 99) \ 100 * 100</code> で、100 円単位に切り上げています。</li></ul>
+<p>ProjectEditor で「Basic」→「実行」すると、<code>#console</code> のプログラムはコマンド プロンプトの中で動き、終わったあとも画面が残ります。作った exe は、自分で開いたコマンド プロンプトから名前を打って動かすこともできます。</p>
+<p class="dl">サンプル プロジェクト: <a href="step27_console.zip">step27_console.zip</a>（warikan.abp）</p>
+
+<div class="nav"><span><a href="../step26/">&lt;&lt; Vol26. N88BASIC スタイルで描く</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step28/">Vol28. Byte の配列とポインタで文字列を扱う &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol7. FPS を測る - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol7</p>
+<h1>FPS を測る</h1>
+
+<p>1 秒間に何回画面を描き直しているかを「FPS（Frames Per Second）」と言います。FPS を画面に出して、プログラムの重さを確かめられるようにします。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="FPS と、1 フレームの時間"></p>
+<h2>数え方</h2>
+<p>フレームを描くたびに 1 を足し、1 秒たったら「数えた回数 ÷ かかった秒数」を FPS とします。そして数え直します。</p>
+<div class="cap">グローバル変数</div><pre class="code">Dim pBox As *CImage2D
+Dim FrameCount As Long      &#x27;数えているフレームの数
+Dim CountStart As DWord     &#x27;数えはじめた時刻
+Dim Fps As Double           &#x27;求めた FPS
+Dim LastTick As DWord       &#x27;前のフレームの時刻
+Dim FrameMs As Long         &#x27;1 フレームにかかった時間
+Dim BallX As Single</pre>
+<div class="cap">RenderProc</div><pre class="code">Dim now As DWord, s As String
+
+&#x27;1 秒たつごとに FPS を計算し直す
+FrameCount=FrameCount+1
+now=GetTickCount()
+If now-CountStart&gt;=1000 Then
+    Fps=FrameCount*1000/(now-CountStart)
+    FrameCount=0
+    CountStart=now
+End If
+
+s=&quot;FPS: &quot;+Str$(Int(Fps*10)/10)
+dx_DrawText(20,20,StrPtr(s),D3DCOLOR_XRGB(255,255,0))
+s=&quot;1 フレーム: &quot;+Str$(FrameMs)+&quot; ミリ秒&quot;
+dx_DrawText(20,50,StrPtr(s),D3DCOLOR_XRGB(200,200,200))
+
+pBox-&gt;SetColor(D3DCOLOR_XRGB(80,200,255))
+pBox-&gt;Draw(BallX,220,40,40)</pre>
+<p>ふつうの画面は 1 秒に 60 回書き換わるので、FPS はおよそ 60 になります。描く物が多すぎると、これより下がります。</p>
+<h2>パソコンの速さに左右されない動き</h2>
+<p>「1 フレームに 3 ピクセル動かす」と書くと、FPS が変わったときに動きの速さも変わってしまいます。
+そこで、前のフレームからの時間を測り、「1 秒に 200 ピクセル × 経った秒数」だけ動かします。</p>
+<div class="cap">InputActionProc</div><pre class="code">Dim now As DWord
+now=GetTickCount()
+FrameMs=now-LastTick
+LastTick=now
+
+&#x27;1 秒に 200 ピクセル。フレームの間隔に合わせて進める
+BallX=BallX+200*FrameMs/1000
+If BallX&gt;640 Then BallX=-40
+
+&#x27;Esc キーで終わる
+If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
+<p>この講座のシューティングでは分かりやすさを優先して 1 フレームごとに動かしていますが、3D のカート（Vol14）ではこの書き方を使います。</p>
+<p class="dl">サンプル プロジェクト: <a href="step07_fps.zip">step07_fps.zip</a>（fps プロジェクト）</p>
+
+<div class="nav"><span><a href="../step06/">&lt;&lt; Vol6. 半透明にする（アルファブレンド）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">Vol8. キーで動かす &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

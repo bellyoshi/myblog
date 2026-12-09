@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol14. ステータスバー①　1 つの欄 - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol14</p>
+<h1>ステータスバー①　1 つの欄</h1>
+
+<p>ウィンドウの下の端に付いている、小さな情報を出す帯が「ステータスバー」です。マウスの位置を出してみます。</p>
+<p class="shot"><img src="scr.png" alt="ステータスバーにマウスの位置が出たウィンドウ"></p>
+<h2>作る</h2>
+<p>ステータスバーは AB4デザイナーの部品にはないので、<code>MainWnd_Create</code> で <code>CreateStatusWindow</code> を呼んで作ります。</p>
+<div class="cap">MainWnd.sbp（上のほう）</div><pre class="code">Const ID_STATUS = 100     'ステータスバーの ID
+Dim hStatus As HWND       'ステータスバーのハンドル</pre>
+<div class="cap">MainWnd.sbp（イベント プロシージャ）</div><pre class="code">Sub MainWnd_Create(ByRef CreateStruct As CREATESTRUCT)
+    'ステータスバーを作る（親の下の端に付く）
+    hStatus = CreateStatusWindow(WS_CHILD Or WS_VISIBLE, "準備ができました", hMainWnd, ID_STATUS)
+End Sub
+
+' 親の大きさが変わったら、ステータスバーにも知らせる（自分で下の端に付き直す）
+Sub MainWnd_Resize(SizeType As Long, cx As Integer, cy As Integer)
+    SendMessage(hStatus, WM_SIZE, 0, 0)
+End Sub
+
+Sub MainWnd_MouseMove(flags As Long, x As Integer, y As Integer)
+    Dim s As String
+    s = "X: " + Str$(x) + "   Y: " + Str$(y)
+    SendMessage(hStatus, SB_SETTEXT, 0, StrPtr(s) As LPARAM)
+End Sub</pre>
+<table class="t"><tr><th>引数</th><th>意味</th></tr><tr><td><code>WS_CHILD Or WS_VISIBLE</code></td><td>子ウィンドウとして、見えるように作る</td></tr><tr><td><code>"準備ができました"</code></td><td>初めに出す文</td></tr><tr><td><code>hMainWnd</code></td><td>親のウィンドウ</td></tr><tr><td><code>ID_STATUS</code></td><td>ステータスバーの ID（ほかの部品と重ならない数）</td></tr></table>
+<ul><li>ステータスバーは、親の大きさが変わったときに <code>WM_SIZE</code> を送ってもらうと、自分で下の端に付き直します。</li><li><code>MainWnd_MouseMove</code> は、マウスがウィンドウの上で動くたびに呼ばれます。<code>x</code> と <code>y</code> はクライアント領域の左上からの位置です。</li><li>文を変えるには <code>SB_SETTEXT</code> を送ります。<code>lParam</code> には文字列の場所（<code>StrPtr(s)</code>）を渡します。</li></ul>
+<p class="note"><code>SendMessage</code> の 4 つ目の引数は <code>LPARAM</code> 型です。ポインタを渡すときは <code>As LPARAM</code> と書くと、<code>#strict</code> の警告が出ません。</p>
+<p class="note">ステータスバーやツールバーはコモン コントロールの部品です。Vol11 と同じく、<code>.idx</code> に <code>#include &lt;api_commctrl.sbp&gt;</code> を足し、<code>.pj</code> の <code>#OPTION</code> を <code>&amp;H00010002</code> にしておきます。</p>
+<p class="dl">サンプル プロジェクト: <a href="step14_status1.zip">step14_status1.zip</a>（MouseStatus プロジェクト）</p>
+
+<div class="nav"><span><a href="../step13/">&lt;&lt; Vol13. アプリのアイコンを付ける</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step15/">Vol15. ステータスバー②　欄を分ける &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

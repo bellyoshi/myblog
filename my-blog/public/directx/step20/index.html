@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol20. 【横スクロール シューティング】弾を撃つ - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol20</p>
+<h1>【横スクロール シューティング】弾を撃つ</h1>
+
+<p>スペースキーで弾を撃ちます。Vol17 で考えた「入れ物の配列」を使います。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="弾を撃っているところ"></p>
+<h2>コード</h2>
+<div class="cap">グローバル変数に足す行</div><pre class="code">&#x27;弾
+Type SHOT
+    used As Long
+    x As Single
+    y As Single
+End Type
+Const SHOT_MAX=16
+Dim Shots[SHOT_MAX-1] As SHOT
+Dim ShotWait As Long         &#x27;次の弾を撃てるまでのフレーム数</pre>
+<pre class="code">&#x27;あいている弾を 1 つ使う
+Sub Fire()
+    Dim i As Long
+    For i=0 To SHOT_MAX-1
+        If Shots[i].used=0 Then
+            Shots[i].used=1
+            Shots[i].x=ShipX+SHIP_W-8
+            Shots[i].y=ShipY+SHIP_H/2-4
+            Exit Sub
+        End If
+    Next
+End Sub</pre>
+<p>あいている入れ物を前から探し、見つけたら自機の先から撃ち出します。全部使っていれば撃てません。</p>
+<pre class="code">Sub MoveShots()
+    Dim i As Long
+    If ShotWait&gt;0 Then ShotWait=ShotWait-1
+    If dx_KeyDown(VK_SPACE) And ShotWait=0 Then
+        Fire()
+        ShotWait=6
+    End If
+    For i=0 To SHOT_MAX-1
+        If Shots[i].used Then
+            Shots[i].x=Shots[i].x+12
+            If Shots[i].x&gt;640 Then Shots[i].used=0
+        End If
+    Next
+End Sub</pre>
+<p>押しっぱなしで撃ち続けられますが、毎フレーム撃つと弾がつながってしまうので、<code>ShotWait</code> で 6 フレームに 1 発にしています。
+弾は 1 フレームに 12 ピクセル右へ進み、画面の右へ出たら入れ物を空けます。</p>
+<div class="cap">RenderProc</div><pre class="code">Dim i As Long, s As String
+&#x27;景色（遠い順に描く）
+DrawLoop(pSky,SkyX,0,640,480)
+DrawLoop(pHills,HillX,320,640,160)
+
+&#x27;弾
+For i=0 To SHOT_MAX-1
+    If Shots[i].used Then pSprites-&gt;DrawStretch(Shots[i].x,Shots[i].y,16,8,192,12,16,8)
+Next
+&#x27;自機（傾きで 3 つの絵を使い分ける）
+pSprites-&gt;DrawStretch(ShipX,ShipY,SHIP_W,SHIP_H,(ShipTilt+1)*64,0,SHIP_W,SHIP_H)</pre>
+<p class="dl">サンプル プロジェクト: <a href="step20_shooter.zip">step20_shooter.zip</a>（shooter プロジェクト）</p>
+
+<div class="nav"><span><a href="../step19/">&lt;&lt; Vol19. 【横スクロール シューティング】自機を動かす</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step21/">Vol21. 【横スクロール シューティング】敵を出す &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

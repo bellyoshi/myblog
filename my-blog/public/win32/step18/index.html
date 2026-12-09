@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol18. ツールバー②　平らなボタン - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol18</p>
+<h1>ツールバー②　平らなボタン</h1>
+
+<p>今のアプリのツールバーは、ふだんは平らで、マウスを乗せたボタンだけが浮き上がります。この形にするのは 1 行です。</p>
+<p class="shot"><img src="scr.png" alt="平らなボタンのツールバー"></p>
+<div class="cap">MainWnd.sbp（MainWnd_Create）</div><pre class="code">Sub MainWnd_Create(ByRef CreateStruct As CREATESTRUCT)
+    Dim btn[5] As TBBUTTON
+    padColor = RGB(255, 255, 255)
+
+    SetButton(btn[0], 0, IDM_RED, TBSTYLE_BUTTON)
+    SetButton(btn[1], 1, IDM_GREEN, TBSTYLE_BUTTON)
+    SetButton(btn[2], 2, IDM_BLUE, TBSTYLE_BUTTON)
+    SetButton(btn[3], 3, IDM_WHITE, TBSTYLE_BUTTON)
+    SetButton(btn[4], 0, 0, TBSTYLE_SEP)          '区切り
+    SetButton(btn[5], 4, IDM_ABOUT, TBSTYLE_BUTTON)
+
+    '絵（16 × 16 が 5 つ並んだビットマップ）とボタンの並びからツールバーを作る
+    hToolbar = CreateToolbarEx(hMainWnd, WS_CHILD Or WS_VISIBLE, ID_TOOLBAR, _
+        5, GetModuleHandle(0), IDB_TOOLS, VarPtr(btn[0]), 6, _
+        0, 0, 16, 16, Len(btn[0]))
+
+    'TBSTYLE_FLAT を足すと、ボタンは平らになり、マウスを乗せたときだけ浮き上がる
+    SetWindowLong(hToolbar, GWL_STYLE, GetWindowLong(hToolbar, GWL_STYLE) Or TBSTYLE_FLAT)
+End Sub</pre>
+<p><code>GetWindowLong</code> でツールバーのスタイルを読み、<code>TBSTYLE_FLAT</code> を <code>Or</code> で足して <code>SetWindowLong</code> で戻します。作るときの <code>CreateToolbarEx</code> の 2 つ目の引数に <code>TBSTYLE_FLAT</code> を足しても同じです。</p>
+<p>ほかは Vol17 と同じです。</p>
+<p class="dl">サンプル プロジェクト: <a href="step18_toolbar2.zip">step18_toolbar2.zip</a>（ColorPad プロジェクト）</p>
+
+<div class="nav"><span><a href="../step17/">&lt;&lt; Vol17. ツールバー①　ボタンを並べる</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step19/">Vol19. ツールバー③　ホット イメージ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

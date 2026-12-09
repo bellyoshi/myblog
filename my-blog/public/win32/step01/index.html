@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol1. はじめに - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol1</p>
+<h1>はじめに</h1>
+
+<p>ActBa64 は、ActiveBasic（4.20 / 4.24）の言語で書いたプログラムを、Windows の実行ファイル（exe）にするコンパイラです。この講座では、ActBa64 に付いている ProjectEditor でプログラムを書き、Win32 API を呼んで Windows のプログラムを作っていきます。</p>
+<h2>ActBa64 を用意する</h2>
+<p><a href="https://github.com/bellyoshi/ActBa64/releases">GitHub の Releases</a> から最新の zip を取ってきて、好きなフォルダーに展開します。インストールはいりません。展開したフォルダーの中のファイルは、ばらばらにしないでそのまま使います。</p>
+<table class="t"><tr><th>ファイル</th><th>役割</th></tr><tr><td><code>ProjectEditor.exe</code></td><td>エディター。プログラムを書いて、ビルドして、実行する</td></tr><tr><td><code>actba64.exe</code></td><td>コンパイラ。ProjectEditor が呼ぶ</td></tr><tr><td><code>ProjectCmd.exe</code></td><td>プロジェクトを作ったり、ウィンドウの定義からコードを作ったりする</td></tr><tr><td><code>Include\</code></td><td>Win32 API の宣言などが入ったファイル</td></tr></table>
+<h2>はじめてのプログラム</h2>
+<p><code>ProjectEditor.exe</code> を起動し、「ファイル」→「新規」で白い文書を出して、次の 1 行を書きます。</p>
+<div class="cap">hello.abp</div><pre class="code">MessageBox(0, "Hello world!", "はじめてのプログラム", MB_OK)</pre>
+<p>「ファイル」→「名前を付けて保存」で <code>hello.abp</code> という名前で保存し、「Basic」→「実行」を選びます。コンパイルがうまくいくと、すぐに実行されて、次のメッセージ ボックスが出ます。</p>
+<p class="shot"><img src="scr.png" alt="Hello world! のメッセージ ボックス"></p>
+<p><code>MessageBox</code> は、Windows に元からある関数（Win32 API）の 1 つです。4 つの値を渡して呼び出します。</p>
+<table class="t"><tr><th>順番</th><th>渡すもの</th><th>ここでは</th></tr><tr><td>1</td><td>親のウィンドウ（無ければ 0）</td><td><code>0</code></td></tr><tr><td>2</td><td>中に出す文</td><td><code>"Hello world!"</code></td></tr><tr><td>3</td><td>タイトル バーの文</td><td><code>"はじめてのプログラム"</code></td></tr><tr><td>4</td><td>ボタンやアイコンの種類</td><td><code>MB_OK</code>（OK ボタンだけ）</td></tr></table>
+<p>保存したフォルダーを見ると、<code>hello.exe</code> ができています。これは ActBa64 が無いパソコンでもそのまま動きます。</p>
+<h2>この講座の進め方</h2>
+<ul><li>基本編（Vol1〜4）は、1 つのファイル（.abp）だけのプログラムです。メッセージ ボックスで結果を見ながら、BASIC の書き方を覚えます。</li><li>Vol5 からは、ウィンドウのプログラムを「AB4プロジェクト」で作ります。部品の配置は絵で決め、ボタンを押したときなどの動き（イベント）だけを書きます。</li><li>各回の最後に、サンプル プロジェクトの zip があります。展開して .abp か .pj を ProjectEditor で開けば、そのままビルドして動かせます。</li></ul>
+<p class="note">Windows 10 / 11 で、ActBa64 Ver0.2.9 以降を使ってください。</p>
+<p class="dl">サンプル プロジェクト: <a href="step01_hello.zip">step01_hello.zip</a>（hello.abp）</p>
+
+<div class="nav"><span></span><span><a href="../">目次へ戻る</a></span><span><a href="../step02/">Vol2. 変数と演算子 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

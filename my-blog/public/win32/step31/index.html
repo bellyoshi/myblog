@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol31. マップを描く - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol31</p>
+<h1>マップを描く</h1>
+
+<p>ここから 3 回で、RPG のフィールドのように、タイルを並べたマップの上をキャラクターが歩くところまで作ります。まずはマップを描いて、矢印キーで見る所を動かせるようにします。</p>
+<p class="shot"><img src="scr.png" alt="タイルを並べたマップ"></p>
+<h2>タイルとマップのデータ</h2>
+<p>32×32 の絵（タイル）を横に並べた <code>tiles.bmp</code> を用意します。左から 0 番、1 番……と番号で呼びます。</p>
+<p><img src="tiles.png" alt="タイル: 0 草 1 花 2 道 3 水 4 木 5 岩 6 橋 7 看板" width="512" height="64" style="image-rendering:pixelated"></p>
+<table class="t"><tr><th>番号</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr><tr><td>タイル</td><td>草</td><td>花</td><td>道</td><td>水</td><td>木</td><td>岩</td><td>橋</td><td>看板</td></tr></table>
+<p>マップは、どのマスにどのタイルを置くかを、番号で並べた <code>map.csv</code> です。40 マス × 30 マスあります。メモ帳でも書き換えられます。</p>
+<div class="cap">map.csv（初めの 2 行）</div><pre class="api">4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
+4,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,1,0,3,3,3,1,0,0,0,0,0,0,0,0,0,0,4
+...</pre>
+<h2>読み込む</h2>
+<p><code>Open</code> で開いて <code>Input #1, v</code> とすると、カンマや改行で区切られた数を 1 つずつ読めます。2 次元の配列 <code>mapData[y, x]</code> に入れます。</p>
+<div class="cap">MainWnd.sbp（上のほう）</div><pre class="code">Const TILE = 32        '1 マスの大きさ（ピクセル）
+Const MAP_W = 40       'マップの幅（マス）
+Const MAP_H = 30
+Const VIEW_W = 15      '画面に見えるマスの数
+Const VIEW_H = 11
+
+Dim mapData[MAP_H - 1, MAP_W - 1] As Long   'マスごとのタイルの番号
+Dim hTileDC As HDC, hTileBmp As HBITMAP     'タイルの絵
+Dim hBackDC As HDC, hBackBmp As HBITMAP     '裏で描く画面
+Dim camX As Long, camY As Long              '画面の左上に見えるマス
+
+' map.csv を読む（カンマで区切った数が MAP_W 個ずつ MAP_H 行）
+Function LoadMap(path As String) As Long
+    Dim x As Long, y As Long, v As Long
+    LoadMap = 0
+    If GetFileAttributes(path) = -1 Then Exit Function
+    Open path For Input As #1
+    For y = 0 To MAP_H - 1
+        For x = 0 To MAP_W - 1
+            Input #1, v
+            mapData[y, x] = v
+        Next
+    Next
+    Close #1
+    LoadMap = 1
+End Function</pre>
+<h2>描く</h2>
+<p>画面に見えるのは 15 × 11 マスです。左上に見えるマス（<code>camX</code>, <code>camY</code>）から順に、タイルの絵の該当する所を <code>BitBlt</code> で写します。タイルの絵の何番目かは、横の位置 <code>t * TILE</code> で選べます。</p>
+<div class="cap">MainWnd.sbp（DrawMap）</div><pre class="code">Sub DrawMap()
+    Dim x As Long, y As Long, t As Long
+    For y = 0 To VIEW_H - 1
+        For x = 0 To VIEW_W - 1
+            t = mapData[camY + y, camX + x]
+            BitBlt(hBackDC, x * TILE, y * TILE, TILE, TILE, hTileDC, t * TILE, 0, SRCCOPY)
+        Next
+    Next
+    SetWindowText(hMainWnd, "Field - 左上 (" + Str$(camX) + ", " + Str$(camY) + ")")
+    InvalidateRect(hMainWnd, ByVal 0, FALSE)
+End Sub</pre>
+<div class="cap">MainWnd.sbp（イベント）</div><pre class="code">Sub MainWnd_Create(ByRef CreateStruct As CREATESTRUCT)
+    Dim hDC As HDC
+    If LoadMap("map.csv") = 0 Then
+        MessageBox(hMainWnd, "map.csv が読めません。", "Field", MB_OK Or MB_ICONEXCLAMATION)
+        PostQuitMessage(0)
+        Exit Sub
+    End If
+    hTileBmp = LoadImage(0, "tiles.bmp", IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE)
+
+    hDC = GetDC(hMainWnd)
+    hTileDC = CreateCompatibleDC(hDC)
+    SelectObject(hTileDC, hTileBmp)
+    hBackDC = CreateCompatibleDC(hDC)
+    hBackBmp = CreateCompatibleBitmap(hDC, VIEW_W * TILE, VIEW_H * TILE)
+    SelectObject(hBackDC, hBackBmp)
+    ReleaseDC(hMainWnd, hDC)
+
+    FitClient(VIEW_W * TILE, VIEW_H * TILE)
+    DrawMap()
+End Sub
+
+Sub MainWnd_Paint(hDC As HDC)
+    BitBlt(hDC, 0, 0, VIEW_W * TILE, VIEW_H * TILE, hBackDC, 0, 0, SRCCOPY)
+End Sub
+
+Sub MainWnd_KeyDown(key As Long, lParam As Long)
+    Select Case key
+        Case VK_LEFT
+            If camX &gt; 0 Then camX = camX - 1
+        Case VK_RIGHT
+            If camX &lt; MAP_W - VIEW_W Then camX = camX + 1
+        Case VK_UP
+            If camY &gt; 0 Then camY = camY - 1
+        Case VK_DOWN
+            If camY &lt; MAP_H - VIEW_H Then camY = camY + 1
+        Case Else
+            Exit Sub
+    End Select
+    DrawMap()
+End Sub</pre>
+<ul><li>裏の画面（<code>hBackDC</code>）に描いておき、<code>Paint</code> ではそれを写すだけにしています（Vol25 のダブル バッファと同じ）。</li><li><code>MainWnd_KeyDown</code> はキーが押されたときに呼ばれます。<code>VK_LEFT</code> などが矢印キーです。</li><li><code>FitClient</code> は、クライアント領域がちょうど 480×352（15×11 マス）になるように、<code>AdjustWindowRect</code> で枠の分を足して窓の大きさを決めています。</li></ul>
+<p class="note"><code>tiles.bmp</code> と <code>map.csv</code> は、exe と同じフォルダーに置きます（ProjectEditor の「実行」では、exe のフォルダーから動きます）。</p>
+<p class="dl">サンプル プロジェクト: <a href="step31_map.zip">step31_map.zip</a>（Field プロジェクト）</p>
+
+<div class="nav"><span><a href="../step30/">&lt;&lt; Vol30. デバッガーを使う</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step32/">Vol32. キャラクターを歩かせる &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

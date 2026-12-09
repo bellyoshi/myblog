@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol21. 【横スクロール シューティング】敵を出す - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol21</p>
+<h1>【横スクロール シューティング】敵を出す</h1>
+
+<p>敵を出します。種類によって飛び方を変えると、ゲームらしくなります。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="円盤とダートが飛んでくる"></p>
+<h2>敵の入れ物</h2>
+<div class="cap">グローバル変数に足す行</div><pre class="code">&#x27;敵
+Type ENEMY
+    used As Long
+    kind As Long             &#x27;0 円盤（波打って飛ぶ）、1 ダート（まっすぐ速い）
+    x As Single
+    y As Single
+    baseY As Single
+    t As Long                &#x27;出てからのフレーム数
+End Type
+Const ENEMY_MAX=12
+Dim Enemies[ENEMY_MAX-1] As ENEMY
+Dim SpawnWait As Long
+Dim FrameNo As Long</pre>
+<p>弾の入れ物に、種類 <code>kind</code>、波打つ中心の高さ <code>baseY</code>、出てからのフレーム数 <code>t</code> を足しました。</p>
+<h2>出す</h2>
+<pre class="code">Sub Spawn()
+    Dim i As Long
+    For i=0 To ENEMY_MAX-1
+        If Enemies[i].used=0 Then
+            Enemies[i].used=1
+            Enemies[i].kind=(FrameNo\90) Mod 2
+            Enemies[i].x=640
+            Enemies[i].baseY=40+((FrameNo*37) Mod 340)
+            Enemies[i].y=Enemies[i].baseY
+            Enemies[i].t=0
+            Exit Sub
+        End If
+    Next
+End Sub</pre>
+<p>35 フレームごとに 1 機、画面の右端に出します。種類は 90 フレームごとに入れ替え、高さはフレーム番号から計算してばらつかせています。</p>
+<h2>動かす</h2>
+<pre class="code">Sub MoveEnemies()
+    Dim i As Long
+    FrameNo=FrameNo+1
+    SpawnWait=SpawnWait-1
+    If SpawnWait&lt;=0 Then
+        Spawn()
+        SpawnWait=35
+    End If
+    For i=0 To ENEMY_MAX-1
+        If Enemies[i].used Then
+            Enemies[i].t=Enemies[i].t+1
+            If Enemies[i].kind=0 Then
+                Enemies[i].x=Enemies[i].x-2.5
+                Enemies[i].y=Enemies[i].baseY+Sin(Enemies[i].t/12)*40
+            Else
+                Enemies[i].x=Enemies[i].x-6
+            End If
+            If Enemies[i].x&lt;-48 Then Enemies[i].used=0
+        End If
+    Next
+End Sub</pre>
+<p>円盤はゆっくり左へ進みながら、<code>Sin</code> で上下に波打ちます。ダートはまっすぐ速く飛んできます。画面の左へ出たら入れ物を空けます。</p>
+<p class="dl">サンプル プロジェクト: <a href="step21_shooter.zip">step21_shooter.zip</a>（shooter プロジェクト）</p>
+
+<div class="nav"><span><a href="../step20/">&lt;&lt; Vol20. 【横スクロール シューティング】弾を撃つ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step22/">Vol22. 【横スクロール シューティング】当たり判定とゲームオーバー &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

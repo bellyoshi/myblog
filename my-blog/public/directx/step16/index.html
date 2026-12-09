@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol16. CInputKeyboard でキーを読む - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol16</p>
+<h1>CInputKeyboard でキーを読む</h1>
+
+<p>キー入力には、<code>dx_KeyDown</code> のほかに <code>CInputKeyboard</code> もあります。全部のキーの状態を一度に配列に読み込むクラスで、ABDX と同じ使い方です。前の章のカートを、これで操作するように書き換えます。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="CInputKeyboard で操作するカート"></p>
+<h2>CInputKeyboard</h2>
+<pre class="api">p = New CInputKeyboard
+p-&gt;GetState(256 バイトの配列)   'キーごとの状態を読む
+If 配列[DIK_UP] And &amp;H80 Then …  '押されていれば &amp;H80 が立つ</pre>
+<p>配列の番号は <code>DIK_</code> で始まるキーの番号（スキャンコード）で、仮想キーコードとは違う値です。
+<code>DIK_UP</code>・<code>DIK_SPACE</code>・<code>DIK_A</code>・<code>DIK_ESCAPE</code> のように、キーごとに名前が決まっています。</p>
+<h2>コード</h2>
+<pre class="code">&#x27;KeyState の中で、キーが押されているか
+Function Pressed(dik As Long) As Long
+    If KeyState[dik] And &amp;H80 Then Pressed=1 Else Pressed=0
+End Function</pre>
+<div class="cap">InputActionProc</div><pre class="code">Dim steer As Long
+&#x27;全部のキーの状態を一度に読む
+pKeyboard-&gt;GetState(KeyState)
+
+steer=0
+If Pressed(DIK_LEFT) Then steer=-1
+If Pressed(DIK_RIGHT) Then steer=1
+Drive(Pressed(DIK_UP),Pressed(DIK_DOWN),steer,FrameSeconds())
+
+&#x27;速いほど高い音にする（止まっているとき 1 倍、最高速で 2.5 倍）
+pEngine-&gt;SetFrequency(EngineBase*(1+1.5*KartSpeed/MAX_SPEED))
+
+If Pressed(DIK_ESCAPE) Then PostQuitMessage(0)</pre>
+<p>フレームの最初に 1 回 <code>GetState</code> を呼び、あとは配列を見るだけです。たくさんのキーを調べるときは、こちらのほうが整理しやすくなります。
+ゲームのウィンドウが手前にないときは、キーは押されていないものとして読まれます。</p>
+<table class="t">
+<tr><th></th><th>dx_KeyDown</th><th>CInputKeyboard</th></tr>
+<tr><td>キーの指定</td><td>仮想キーコード（VK_UP など）</td><td>DIK_UP などの番号</td></tr>
+<tr><td>読み方</td><td>1 つずつ関数を呼ぶ</td><td>全部を配列に読んでから調べる</td></tr>
+<tr><td>向いている場面</td><td>少しのキーを手軽に</td><td>多くのキーや、ABDX からの移植</td></tr>
+</table>
+<p class="dl">サンプル プロジェクト: <a href="step16_kart_input.zip">step16_kart_input.zip</a>（kart_input プロジェクト）</p>
+
+<div class="nav"><span><a href="../step15/">&lt;&lt; Vol15. 速さに合わせてエンジン音を変える</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step17/">Vol17. 【横スクロール シューティング】ゲームの作りを考える &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

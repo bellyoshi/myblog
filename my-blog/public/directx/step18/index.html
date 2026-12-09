@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol18. 【横スクロール シューティング】背景を流して自機を出す - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol18</p>
+<h1>【横スクロール シューティング】背景を流して自機を出す</h1>
+
+<p>まずは背景を流し、自機を表示します。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="流れる星空と丘、自機"></p>
+<h2>2 枚並べてスクロール</h2>
+<p>640 ピクセル幅の景色を、少しずつ左へずらして描きます。ずらすと右側にすき間ができるので、同じ景色をすぐ右にもう 1 枚描きます。ずらした量が 640 になったら 0 に戻せば、切れ目なく流れ続けます。</p>
+<pre class="code">&#x27;景色を 2 枚並べて描き、すき間なく横に流す
+Sub DrawLoop(pImg As *CImage2D, x As Single, y As Single, w As Single, h As Single)
+    pImg-&gt;Draw(-x,y,w,h)
+    pImg-&gt;Draw(-x+w,y,w,h)
+End Sub
+
+Sub ScrollBack()
+    SkyX=SkyX+0.5                 &#x27;遠くはゆっくり
+    If SkyX&gt;=640 Then SkyX=SkyX-640
+    HillX=HillX+2                 &#x27;近くは速く
+    If HillX&gt;=640 Then HillX=HillX-640
+End Sub</pre>
+<p>遠くの星空はゆっくり、近くの丘は速く流すと、奥行きが出ます（多重スクロール）。丘の画像は上半分がマゼンタなので、星空の上に重ねると丘だけが見えます。</p>
+<table class="t imgs"><tr><td><img src="sky.png" width="320" height="240" alt="sky.bmp"></td><td><img src="hills.png" width="320" height="80" alt="hills.bmp"></td></tr>
+<tr><td>sky.bmp（640×480）</td><td>hills.bmp（640×160）</td></tr></table>
+<h2>コード</h2>
+<div class="cap">グローバル変数</div><pre class="code">&#x27;スプライトの絵（sprites.bmp）の中の位置
+Const SHIP_W=64
+Const SHIP_H=32
+Dim pSprites As *CImage2D
+Dim pSky As *CImage2D        &#x27;遠くの景色（星空）
+Dim pHills As *CImage2D      &#x27;近くの景色（丘）
+Dim SkyX As Single           &#x27;スクロールした量
+Dim HillX As Single
+Dim ShipX=60 As Single
+Dim ShipY=224 As Single
+Dim ShipTilt As Long         &#x27;-1 上昇、0 水平、1 下降</pre>
+<div class="cap">InitProc</div><pre class="code">pSprites=New CImage2D
+pSprites-&gt;SetTexture(&quot;sprites.bmp&quot;,D3DCOLOR_XRGB(255,0,255))
+pSky=New CImage2D
+pSky-&gt;SetTexture(&quot;sky.bmp&quot;,0)
+pHills=New CImage2D
+pHills-&gt;SetTexture(&quot;hills.bmp&quot;,D3DCOLOR_XRGB(255,0,255))</pre>
+<div class="cap">InputActionProc</div><pre class="code">ScrollBack()
+
+&#x27;Esc キーで終わる
+If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
+<div class="cap">RenderProc</div><pre class="code">Dim i As Long, s As String
+&#x27;景色（遠い順に描く）
+DrawLoop(pSky,SkyX,0,640,480)
+DrawLoop(pHills,HillX,320,640,160)
+&#x27;自機（傾きで 3 つの絵を使い分ける）
+pSprites-&gt;DrawStretch(ShipX,ShipY,SHIP_W,SHIP_H,(ShipTilt+1)*64,0,SHIP_W,SHIP_H)</pre>
+<p>自機の絵は、上昇・水平・下降の 3 つが横に並んでいます。<code>ShipTilt</code> が -1・0・1 なので、<code>(ShipTilt+1)*64</code> がその絵の x になります。</p>
+<p class="dl">サンプル プロジェクト: <a href="step18_shooter.zip">step18_shooter.zip</a>（shooter プロジェクトと画像）</p>
+
+<div class="nav"><span><a href="../step17/">&lt;&lt; Vol17. 【横スクロール シューティング】ゲームの作りを考える</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step19/">Vol19. 【横スクロール シューティング】自機を動かす &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

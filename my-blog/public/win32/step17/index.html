@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol17. ツールバー①　ボタンを並べる - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol17</p>
+<h1>ツールバー①　ボタンを並べる</h1>
+
+<p>メニューの下に、絵のボタンが並ぶ「ツールバー」を付けます。ボタンを押すと、ウィンドウの色が変わる「ColorPad」を作ります。</p>
+<p class="shot"><img src="scr.png" alt="ツールバーの付いた ColorPad"></p>
+<h2>ボタンの絵</h2>
+<p>ボタンの絵は、16×16 の絵を横に並べた 1 枚のビットマップにします。5 つ並べるので 80×16 です。背景は灰色 RGB(192,192,192) にしておくと、ボタンの色に置き換わります。</p>
+<p><img src="tools.png" alt="ボタンの絵（赤・緑・青・白・情報）" width="240" height="48" style="image-rendering:pixelated"></p>
+<p class="note">このビットマップは 256 色（8 ビット）で、パレットを 256 色ぶん全部入れて保存します。<code>CreateToolbarEx</code> はパレットで色を置き換えるので、フルカラーのビットマップや、パレットを詰めて保存したビットマップでは、絵がずれたり落ちたりします。</p>
+<p>ビットマップもリソースにします（<code>IDB_TOOLS BITMAP "tools.bmp"</code>、<code>Const IDB_TOOLS=101</code>）。</p>
+<h2>作る</h2>
+<p>ボタン 1 つの情報は <code>TBBUTTON</code> 構造体です。絵の番号、押したときのコマンド、状態、種類を入れます。</p>
+<div class="cap">MainWnd.sbp（上のほう）</div><pre class="code">Const ID_TOOLBAR = 100
+Dim hToolbar As HWND
+Dim padColor As DWord     'ぬる色（RGB）
+
+' ボタン 1 つ分を b に入れる。image は絵の番号（0 から）、cmd は押したときのコマンド
+Sub SetButton(ByRef b As TBBUTTON, image As Long, cmd As Long, style As Byte)
+    b.iBitmap = image
+    b.idCommand = cmd
+    b.fsState = TBSTATE_ENABLED
+    b.fsStyle = style
+    b.dwData = 0
+    b.iString = 0
+End Sub
+
+' 色を変えて描き直す
+Sub ChangeColor(c As DWord)
+    padColor = c
+    InvalidateRect(hMainWnd, ByVal 0, TRUE)
+End Sub</pre>
+<div class="cap">MainWnd.sbp（作る・描く）</div><pre class="code">Sub MainWnd_Create(ByRef CreateStruct As CREATESTRUCT)
+    Dim btn[5] As TBBUTTON
+    padColor = RGB(255, 255, 255)
+
+    SetButton(btn[0], 0, IDM_RED, TBSTYLE_BUTTON)
+    SetButton(btn[1], 1, IDM_GREEN, TBSTYLE_BUTTON)
+    SetButton(btn[2], 2, IDM_BLUE, TBSTYLE_BUTTON)
+    SetButton(btn[3], 3, IDM_WHITE, TBSTYLE_BUTTON)
+    SetButton(btn[4], 0, 0, TBSTYLE_SEP)          '区切り
+    SetButton(btn[5], 4, IDM_ABOUT, TBSTYLE_BUTTON)
+
+    '絵（16 × 16 が 5 つ並んだビットマップ）とボタンの並びからツールバーを作る
+    hToolbar = CreateToolbarEx(hMainWnd, WS_CHILD Or WS_VISIBLE, ID_TOOLBAR, _
+        5, GetModuleHandle(0), IDB_TOOLS, VarPtr(btn[0]), 6, _
+        0, 0, 16, 16, Len(btn[0]))
+End Sub
+
+Sub MainWnd_Resize(SizeType As Long, cx As Integer, cy As Integer)
+    SendMessage(hToolbar, TB_AUTOSIZE, 0, 0)
+End Sub
+
+Sub MainWnd_Paint(hDC As HDC)
+    Dim rc As RECT, rcBar As RECT
+    Dim hBrush As HBRUSH
+    GetClientRect(hMainWnd, rc)
+    GetWindowRect(hToolbar, rcBar)
+    rc.top = rcBar.bottom - rcBar.top
+    hBrush = CreateSolidBrush(padColor)
+    FillRect(hDC, rc, hBrush)
+    DeleteObject(hBrush)
+End Sub</pre>
+<ul><li><code>CreateToolbarEx</code> に、ボタンの絵の数、絵のリソース、<code>TBBUTTON</code> の配列、ボタンの数、絵の大きさを渡します。</li><li><code>TBSTYLE_SEP</code> のボタンは区切りの隙間になります。</li><li>ツールバーのボタンを押すと、メニューと同じく <code>WM_COMMAND</code> が来ます。コマンドをメニューの ID と同じにしておくと、<code>MainWnd_IDM_RED_MenuClick</code> がそのまま呼ばれます。</li></ul>
+<div class="cap">MainWnd.sbp（色を変える。緑・青・白も同じ）</div><pre class="code">Sub MainWnd_IDM_RED_MenuClick()
+    ChangeColor(RGB(230, 60, 60))
+End Sub</pre>
+<p class="note">ステータスバーやツールバーはコモン コントロールの部品です。Vol11 と同じく、<code>.idx</code> に <code>#include &lt;api_commctrl.sbp&gt;</code> を足し、<code>.pj</code> の <code>#OPTION</code> を <code>&amp;H00010002</code> にしておきます。</p>
+<p class="dl">サンプル プロジェクト: <a href="step17_toolbar1.zip">step17_toolbar1.zip</a>（ColorPad プロジェクト）</p>
+
+<div class="nav"><span><a href="../step16/">&lt;&lt; Vol16. ステータスバー③　アイコンを付ける</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step18/">Vol18. ツールバー②　平らなボタン &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

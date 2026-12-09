@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol20. ツールバー④　ツールチップ - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol20</p>
+<h1>ツールバー④　ツールチップ</h1>
+
+<p>絵だけのボタンは、何をするボタンか分かりにくいものです。マウスを止めたときに説明（ツールチップ）を出します。</p>
+<p class="shot"><img src="scr.png" alt="ボタンの説明が出たところ"></p>
+<h2>ツールチップを有効にする</h2>
+<p><code>CreateToolbarEx</code> のスタイルに <code>TBSTYLE_TOOLTIPS</code> を足します。</p>
+<pre class="code">    hToolbar = CreateToolbarEx(hMainWnd, WS_CHILD Or WS_VISIBLE Or TBSTYLE_TOOLTIPS, ID_TOOLBAR, _</pre>
+<h2>説明の文を答える</h2>
+<p>マウスが止まると、ツールチップが親のウィンドウに「このボタンの説明は？」と <code>WM_NOTIFY</code> で尋ねてきます（コードは <code>TTN_NEEDTEXT</code>）。RAD では <code>MainWnd_Notify</code> が呼ばれます。</p>
+<div class="cap">MainWnd.sbp（MainWnd_Notify）</div><pre class="code">Sub MainWnd_Notify(ByRef nmHdr As NMHDR)
+    Dim tip As *TOOLTIPTEXT
+    If nmHdr.code &lt;&gt; TTN_NEEDTEXT Then Exit Sub
+    tip = VarPtr(nmHdr)           '同じ場所を TOOLTIPTEXT として見る
+    Select Case nmHdr.idFrom
+        Case IDM_RED
+            tip-&gt;lpszText = "赤でぬる"
+        Case IDM_GREEN
+            tip-&gt;lpszText = "緑でぬる"
+        Case IDM_BLUE
+            tip-&gt;lpszText = "青でぬる"
+        Case IDM_WHITE
+            tip-&gt;lpszText = "白に戻す"
+        Case IDM_ABOUT
+            tip-&gt;lpszText = "バージョン情報"
+    End Select
+End Sub</pre>
+<ul><li><code>nmHdr.code</code> で、何の知らせかが分かります。</li><li><code>nmHdr.idFrom</code> は、マウスが乗っているボタンのコマンド（ここではメニューの ID）です。</li><li><code>TTN_NEEDTEXT</code> のときは、<code>nmHdr</code> は実は <code>TOOLTIPTEXT</code> 構造体の先頭です。同じ場所を <code>TOOLTIPTEXT</code> へのポインタで見て、<code>lpszText</code> に文を入れて返します。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step20_toolbar4.zip">step20_toolbar4.zip</a>（ColorPad プロジェクト）</p>
+
+<div class="nav"><span><a href="../step19/">&lt;&lt; Vol19. ツールバー③　ホット イメージ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step21/">Vol21. システム モニター① &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

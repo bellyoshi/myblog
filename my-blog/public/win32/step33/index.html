@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol33. 通れない所と看板 - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol33</p>
+<h1>通れない所と看板</h1>
+
+<p>このままでは、水の上も木の上も歩けてしまいます。タイルによって通れない所を作り、看板の前で Enter を押すと文が読めるようにします。</p>
+<p class="shot"><img src="scr.png" alt="橋のある川と看板"></p>
+<h2>通れるかどうか</h2>
+<p>歩き出す前に、行き先のマスを <code>CanWalk</code> で調べています（Vol32 の <code>MainWnd_Timer</code>）。ここを、タイルの番号で通れるかを決めるように書き換えます。</p>
+<div class="cap">MainWnd.sbp（CanWalk）</div><pre class="code">' タイルの番号
+Const T_WATER = 3
+Const T_TREE = 4
+Const T_ROCK = 5
+Const T_SIGN = 7
+
+' 歩いてよいマスなら 1。水・木・岩・看板の上には乗れない
+Function CanWalk(x As Long, y As Long) As Long
+    CanWalk = 0
+    If x &lt; 0 Or y &lt; 0 Or x &gt;= MAP_W Or y &gt;= MAP_H Then Exit Function
+    Select Case mapData[y, x]
+        Case T_WATER, T_TREE, T_ROCK, T_SIGN
+            Exit Function
+    End Select
+    CanWalk = 1
+End Function</pre>
+<p>通れないマスへ向かってキーを押すと、向きだけ変わって、その場に止まります。橋（6 番）は通れるので、川は橋の所でだけ渡れます。</p>
+<h2>看板を読む</h2>
+<p>Enter か Space が押されたら、向いている先のマスが看板かどうかを見て、看板なら文を出します。どの看板かは、場所で見分けています。</p>
+<div class="cap">MainWnd.sbp</div><pre class="code">Function SignText(x As Long, y As Long) As String
+    If x &lt; 20 Then
+        SignText = "← 西の村　　東の川 →" + Chr$(13) + Chr$(10) + "川は橋をわたって越えてください。"
+    Else
+        SignText = "ここは東の野原。" + Chr$(13) + Chr$(10) + "岩と木のあいだを抜けると、行き止まりです。"
+    End If
+End Function
+
+Sub MainWnd_KeyDown(key As Long, lParam As Long)
+    Dim x As Long, y As Long
+    If key &lt;&gt; VK_RETURN And key &lt;&gt; VK_SPACE Then Exit Sub
+    If moving Then Exit Sub
+    x = posX + DirDX(dir)
+    y = posY + DirDY(dir)
+    If x &lt; 0 Or y &lt; 0 Or x &gt;= MAP_W Or y &gt;= MAP_H Then Exit Sub
+    If mapData[y, x] = T_SIGN Then
+        MessageBox(hMainWnd, SignText(x, y), "看板", MB_OK)
+    End If
+End Sub</pre>
+<p class="shot"><img src="sign.png" alt="看板の文が出たところ"></p>
+<h2>ここから先へ</h2>
+<p>ここまでで、RPG のフィールドの基本ができました。たとえば次のようなことを足していくと、ゲームらしくなっていきます。</p>
+<ul><li><code>map.csv</code> を書き換えて、自分のマップにする。タイルの絵を描き足す。</li><li>町の入り口のマスに乗ったら、別の <code>map.csv</code> を読み込んで、町の中のマップに切り替える。</li><li>人のキャラクターを置いて、話しかけると文が出るようにする（看板と同じ考え方）。</li><li>一定の歩数ごとに、でたらめに敵が出る。</li></ul>
+<p>お疲れさまでした。この講座で使った Win32 API の多くは、ActiveBasic でも C 言語でも同じ名前・同じ使い方なので、ほかの本やサイトの説明もそのまま役に立ちます。</p>
+<p class="dl">サンプル プロジェクト: <a href="step33_field.zip">step33_field.zip</a>（Field プロジェクト）</p>
+
+<div class="nav"><span><a href="../step32/">&lt;&lt; Vol32. キャラクターを歩かせる</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

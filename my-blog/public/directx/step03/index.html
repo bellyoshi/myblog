@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol3. 画面に文字を出す - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol3</p>
+<h1>画面に文字を出す</h1>
+
+<p>画面に文字を出す <code>dx_DrawText</code> を使います。点数や説明を出すのにいつも使う関数です。</p>
+<pre class="api">dx_DrawText(x, y, 文字列, 色)</pre>
+<p>(x, y) は文字の左上の位置で、画面の左上が (0, 0)、右へ x、下へ y が増えます。色は <code>D3DCOLOR_XRGB(赤, 緑, 青)</code> で、それぞれ 0～255 です。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="文字を表示したところ"></p>
+<h2>コード</h2>
+<div class="cap">グローバル変数</div><pre class="code">Dim StartTime As DWord    &#x27;起動した時刻（ミリ秒）</pre>
+<div class="cap">InitProc に足す行</div><pre class="code">StartTime=GetTickCount()</pre>
+<div class="cap">RenderProc</div><pre class="code">Dim s As String, i As Long
+
+dx_DrawText(40,40,&quot;ActBa64 で DirectX を始めよう&quot;,D3DCOLOR_XRGB(255,255,255))
+
+&#x27;変数の値を文字列にしてから表示する
+s=&quot;起動してから &quot;+Str$((GetTickCount()-StartTime)\1000)+&quot; 秒たちました&quot;
+dx_DrawText(40,80,StrPtr(s),D3DCOLOR_XRGB(255,220,80))
+
+&#x27;色を変えながら 6 行
+For i=0 To 5
+    s=&quot;色の見本 &quot;+Str$(i+1)
+    dx_DrawText(40+i*16,140+i*32,StrPtr(s),D3DCOLOR_XRGB(255-i*40,80+i*30,120+i*25))
+Next
+
+dx_DrawText(40,420,&quot;Esc キーで終わります&quot;,D3DCOLOR_XRGB(160,160,160))</pre>
+<p>文字列の変数を渡すときは <code>StrPtr(s)</code> と書きます。数は <code>Str$</code> で文字列にしてからつなぎます。
+<code>GetTickCount()</code> は Windows が起動してからのミリ秒なので、起動したときの値を覚えておき、差を 1000 で割れば秒になります。</p>
+<p>RenderProc は毎フレーム呼ばれるので、秒の数字は勝手に増えていきます。「毎回すべて描き直す」のが、ゲームの画面の基本です。</p>
+<h2>Esc キーで終わる</h2>
+<div class="cap">InputActionProc</div><pre class="code">&#x27;Esc キーで終わる
+If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
+<p><code>dx_KeyDown</code> は、キーが押されていれば 0 以外を返します。<code>PostQuitMessage(0)</code> でメインループが終わり、QuitProc が呼ばれます。キーについては Vol8 でくわしく扱います。</p>
+<p class="dl">サンプル プロジェクト: <a href="step03_text.zip">step03_text.zip</a>（text プロジェクト）</p>
+
+<div class="nav"><span><a href="../step02/">&lt;&lt; Vol2. DirectX のプロジェクトを作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step04/">Vol4. 色のついた四角形を描く &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

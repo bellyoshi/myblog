@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol15. 速さに合わせてエンジン音を変える - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol15</p>
+<h1>速さに合わせてエンジン音を変える</h1>
+
+<p>前の章のカートにエンジン音を付けます。速く走るほど高い音になるようにすると、ぐっとそれらしくなります。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="エンジン音の高さを表示"></p>
+<h2>音の高さを変える</h2>
+<pre class="api">p-&gt;GetFrequency(VarPtr(周波数))   'いまの再生の周波数（Hz）
+p-&gt;SetFrequency(周波数)            '周波数を変える</pre>
+<p>WAVE の再生の周波数を上げると、音は速く、高くなります。もとの周波数（engine.wav は 22050Hz）を覚えておき、それに倍率を掛けて設定します。</p>
+<h2>コード</h2>
+<div class="cap">グローバル変数に足す行</div><pre class="code">Dim pEngine As *CAudio
+Dim EngineBase As DWord       &#x27;engine.wav のもとの周波数</pre>
+<div class="cap">InitProc の後ろに足す行</div><pre class="code">pEngine=New CAudio
+pEngine-&gt;Load(&quot;engine.wav&quot;)
+pEngine-&gt;SetRepeats(DMUS_SEG_REPEAT_INFINITE)
+pEngine-&gt;GetFrequency(VarPtr(EngineBase))
+pEngine-&gt;Play()</pre>
+<div class="cap">InputActionProc</div><pre class="code">Dim steer As Long
+steer=0
+If dx_KeyDown(VK_LEFT) Then steer=-1
+If dx_KeyDown(VK_RIGHT) Then steer=1
+Drive(dx_KeyDown(VK_UP),dx_KeyDown(VK_DOWN),steer,FrameSeconds())
+
+&#x27;速いほど高い音にする（止まっているとき 1 倍、最高速で 2.5 倍）
+pEngine-&gt;SetFrequency(EngineBase*(1+1.5*KartSpeed/MAX_SPEED))
+
+&#x27;Esc キーで終わる
+If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
+<p>止まっているときは 1 倍、最高速で 2.5 倍の高さにしています。engine.wav は 0.5 秒の短い音で、くり返し鳴らしてもつなぎ目が目立たないように作ってあります。</p>
+<p class="note">ループさせる効果音は、最後と最初の波がつながるように作るのがこつです。途中で切れると「ぷつぷつ」という音が混ざります。</p>
+<p class="dl">サンプル プロジェクト: <a href="step15_kart_sound.zip">step15_kart_sound.zip</a>（kart_sound プロジェクト）</p>
+
+<div class="nav"><span><a href="../step14/">&lt;&lt; Vol14. 3D の中でカートを走らせる</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step16/">Vol16. CInputKeyboard でキーを読む &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

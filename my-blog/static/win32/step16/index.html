@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol16. ステータスバー③　アイコンを付ける - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol16</p>
+<h1>ステータスバー③　アイコンを付ける</h1>
+
+<p>ステータスバーの欄の左に、小さなアイコンを付けます。少しの手間で、ぐっと見やすくなります。</p>
+<p class="shot"><img src="scr.png" alt="アイコンの付いたステータスバー"></p>
+<h2>アイコンを用意する</h2>
+<p>16×16 のアイコンを 3 つ用意し、Vol13 と同じようにリソースにします。</p>
+<div class="cap">MouseStatus.rc</div><pre class="code">IDI_POS ICON "pos.ico"
+IDI_BUTTON ICON "button.ico"
+IDI_SIZE ICON "size.ico"</pre>
+<div class="cap">resource.sbp</div><pre class="code">Const IDI_POS=101
+Const IDI_BUTTON=102
+Const IDI_SIZE=103</pre>
+<h2>読み込んで付ける</h2>
+<p><code>LoadImage</code> に、リソースの番号と大きさ（16×16）を渡して読み込みます。欄に付けるのは <code>SB_SETICON</code> です。</p>
+<div class="cap">MainWnd.sbp</div><pre class="code">Sub MainWnd_Create(ByRef CreateStruct As CREATESTRUCT)
+    Dim i As Long
+    hStatus = CreateStatusWindow(WS_CHILD Or WS_VISIBLE Or SBARS_SIZEGRIP, "", hMainWnd, ID_STATUS)
+
+    'リソースのアイコンを 16 × 16 で読み込む
+    hIcons[0] = LoadImage(GetModuleHandle(0), MAKEINTRESOURCE(IDI_POS), IMAGE_ICON, 16, 16, 0)
+    hIcons[1] = LoadImage(GetModuleHandle(0), MAKEINTRESOURCE(IDI_BUTTON), IMAGE_ICON, 16, 16, 0)
+    hIcons[2] = LoadImage(GetModuleHandle(0), MAKEINTRESOURCE(IDI_SIZE), IMAGE_ICON, 16, 16, 0)
+End Sub
+
+Sub MainWnd_Destroy()
+    Dim i As Long
+    For i = 0 To 2
+        DestroyIcon(hIcons[i])
+    Next
+    MouseStatus_DestroyObjects()
+    PostQuitMessage(0)
+End Sub</pre>
+<div class="cap">MainWnd.sbp（SetParts）</div><pre class="code">Sub SetParts(width As Long)
+    Dim right[2] As Long
+    right[0] = width * 35 \ 100
+    right[1] = width * 70 \ 100
+    right[2] = -1              '-1 は「右の端まで」
+    SendMessage(hStatus, SB_SETPARTS, 3, VarPtr(right[0]) As LPARAM)
+
+    '欄を分け直すとアイコンが外れるので、付け直す
+    Dim i As Long
+    For i = 0 To 2
+        SendMessage(hStatus, SB_SETICON, i, hIcons[i])
+    Next
+End Sub</pre>
+<ul><li><code>MAKEINTRESOURCE(番号)</code> は、番号をリソースの名前の代わりに渡すための書き方です。</li><li>読み込んだアイコンは、終わるときに <code>DestroyIcon</code> で捨てます。</li><li><code>SB_SETPARTS</code> で欄を分け直すとアイコンが外れることがあるので、分けたあとで毎回付け直しています。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step16_status3.zip">step16_status3.zip</a>（MouseStatus プロジェクト）</p>
+
+<div class="nav"><span><a href="../step15/">&lt;&lt; Vol15. ステータスバー②　欄を分ける</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step17/">Vol17. ツールバー①　ボタンを並べる &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

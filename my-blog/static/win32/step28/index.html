@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol28. Byte の配列とポインタで文字列を扱う - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol28</p>
+<h1>Byte の配列とポインタで文字列を扱う</h1>
+
+<p>ふだんは String を使えば十分ですが、Win32 API は文字列を「文字が並んだメモリの先頭の場所（ポインタ）」で受け渡しします。Byte の配列とポインタで文字列を扱えるようになると、API の説明が読みやすくなり、1 文字ずつの処理も書けます。</p>
+<h2>文字列はバイトの並び</h2>
+<p><code>Dim path[255] As Byte</code> は 256 バイトの入れ物です。<code>lstrcpy(path, "...")</code> で文字列を写すと、1 文字目が <code>path[0]</code>、2 文字目が <code>path[1]</code>……と入り、最後に 0 が置かれます。この 0 が「ここで終わり」の印です。</p>
+<p><img src="bytes.png" alt="バイトの並び" width="540" height="92"></p>
+<h2>パスを分ける</h2>
+<div class="cap">pathparts.abp</div><pre class="code">#console
+' Byte の配列とポインタで、パスを「フォルダ」「ファイル名」「拡張子」に分ける
+
+' s の中で、最後に c が出てくる位置（0 から）。無ければ -1
+Function LastIndexOf(s As BytePtr, c As Byte) As Long
+    Dim i As Long
+    LastIndexOf = -1
+    i = 0
+    While s[i] &lt;&gt; 0
+        If s[i] = c Then LastIndexOf = i
+        i = i + 1
+    Wend
+End Function
+
+' 英字の小文字を大文字にする（その場で書き換える）
+Sub ToUpper(s As BytePtr)
+    Dim i As Long
+    i = 0
+    While s[i] &lt;&gt; 0
+        If s[i] &gt;= &amp;H61 And s[i] &lt;= &amp;H7A Then s[i] = s[i] - &amp;H20
+        i = i + 1
+    Wend
+End Sub
+
+Dim path[255] As Byte
+Dim folder[255] As Byte
+Dim p As BytePtr
+Dim sep As Long, dot As Long
+
+lstrcpy(path, "C:\work\samples\readme.txt")
+Print "パス      : " + MakeStr(path)
+
+'最後の \ の位置で 2 つに分ける
+sep = LastIndexOf(path, Asc("\"))
+lstrcpy(folder, path)
+folder[sep] = 0                    'ここで文字列を終わらせる
+Print "フォルダ  : " + MakeStr(folder)
+
+p = VarPtr(path[sep + 1])          'ファイル名の先頭を指すポインタ
+Print "ファイル名: " + MakeStr(p)
+
+dot = LastIndexOf(p, Asc("."))
+Print "拡張子    : " + MakeStr(VarPtr(p[dot + 1]))
+
+ToUpper(p)
+Print "大文字に  : " + MakeStr(path)</pre>
+<div class="cap">実行したところ</div><pre class="cmd">パス      : C:\work\samples\readme.txt
+フォルダ  : C:\work\samples
+ファイル名: readme.txt
+拡張子    : txt
+大文字に  : C:\work\samples\README.TXT</pre>
+<ul><li><code>folder[sep] = 0</code> で、最後の <code>\</code> の所に 0 を書いています。そこで文字列が終わるので、フォルダの部分だけになります。</li><li><code>VarPtr(path[sep + 1])</code> は、その要素の場所（ポインタ）です。<code>BytePtr</code> の変数に入れると、<code>p[0]</code> がファイル名の 1 文字目になります。配列の途中から始まる文字列として使えます。</li><li><code>MakeStr(ポインタ)</code> で、0 までのバイトを String にします。</li><li>小文字の a〜z は &amp;H61〜&amp;H7A で、大文字とちょうど &amp;H20 違います。</li></ul>
+<p class="note">日本語は 1 文字が何バイトにもなるので、ここの <code>ToUpper</code> のような 1 バイトずつの処理は英数字の所だけに当たるように書きます（日本語のバイトは &amp;H80 以上なので、a〜z の範囲には入りません）。</p>
+<p class="dl">サンプル プロジェクト: <a href="step28_bytes.zip">step28_bytes.zip</a>（pathparts.abp）</p>
+
+<div class="nav"><span><a href="../step27/">&lt;&lt; Vol27. コンソール アプリケーション</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step29/">Vol29. DLL を作る &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol2. 変数と演算子 - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol2</p>
+<h1>変数と演算子</h1>
+
+<p>「変数」は、数や文字列をしまっておく名前つきの入れ物です。使う前に <code>Dim</code> で、名前と型（何を入れるか）を決めます。</p>
+<pre class="code">Dim price As Long</pre>
+<p>これで、整数を入れる <code>price</code> という変数が使えるようになります。よく使う型は次のとおりです。</p>
+<table class="t"><tr><th>型</th><th>入るもの</th><th>例</th></tr><tr><td>Long</td><td>整数（およそ ±21 億まで）</td><td><code>480</code>、<code>-3</code></td></tr><tr><td>Double</td><td>小数のある数</td><td><code>0.08</code>、<code>3.14</code></td></tr><tr><td>String</td><td>文字列</td><td><code>"お弁当"</code></td></tr><tr><td>Byte</td><td>0〜255 の整数（Vol28 で使う）</td><td><code>65</code></td></tr></table>
+<h2>計算して表示する</h2>
+<p>お弁当をいくつか買ったときの合計と、税込みの金額を出してみます。</p>
+<div class="cap">bento.abp</div><pre class="code">' お弁当の会計
+Dim price As Long     '1 個の値段（円）
+Dim count As Long     '買う数
+Dim total As Long     '合計
+Dim taxRate As Double '消費税の割合
+Dim msg As String
+
+price = 480
+count = 3
+total = price * count
+taxRate = 0.08
+
+msg = "お弁当 " + Str$(count) + " 個で " + Str$(total) + " 円です。"
+msg = msg + Chr$(13) + Chr$(10)
+msg = msg + "税込みでは " + Str$(Int(total * (1 + taxRate))) + " 円です。"
+
+MessageBox(0, msg, "会計", MB_OK)</pre>
+<p class="shot"><img src="scr.png" alt="会計のメッセージ ボックス"></p>
+<ul><li><code>=</code> は「右の値を左の変数に入れる」という意味です。</li><li><code>Str$(数)</code> は数を文字列にします。文字列どうしは <code>+</code> でつなげます。</li><li><code>Chr$(13) + Chr$(10)</code> は改行です。</li><li><code>Int(x)</code> は小数を切り捨てた整数を返します。</li></ul>
+<h2>割り算と余り</h2>
+<p><code>/</code> は小数まで求める割り算、<code>\</code> は整数の割り算（小数を切り捨て）、<code>Mod</code> は余りです。</p>
+<div class="cap">seconds.abp</div><pre class="code">' 秒を「分」と「秒」に分ける
+Dim sec As Long
+Dim minutes As Long
+Dim rest As Long
+
+sec = 1000
+minutes = sec \ 60    '整数の割り算（小数は切り捨て）
+rest = sec Mod 60     '割った余り
+
+MessageBox(0, Str$(sec) + " 秒は " + Str$(minutes) + " 分 " + Str$(rest) + " 秒です。", "割り算と余り", MB_OK)</pre>
+<p>1000 秒は 16 分 40 秒、と出ます。主な演算子をまとめておきます。</p>
+<table class="t"><tr><th>演算子</th><th>意味</th><th>例（答え）</th></tr><tr><td><code>+ - * /</code></td><td>足す・引く・掛ける・割る</td><td><code>7 / 2</code>（3.5）</td></tr><tr><td><code>\</code></td><td>整数の割り算</td><td><code>7 \ 2</code>（3）</td></tr><tr><td><code>Mod</code></td><td>余り</td><td><code>7 Mod 2</code>（1）</td></tr><tr><td><code>^</code></td><td>べき乗</td><td><code>2 ^ 10</code>（1024）</td></tr><tr><td><code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code></td><td>比べる（次の回で使う）</td><td><code>a &lt;&gt; b</code></td></tr><tr><td><code>And Or Not Xor</code></td><td>条件をつなぐ・ビットの計算</td><td><code>a &gt; 0 And a &lt; 10</code></td></tr></table>
+<p class="dl">サンプル プロジェクト: <a href="step02_variables.zip">step02_variables.zip</a>（bento.abp・seconds.abp）</p>
+
+<div class="nav"><span><a href="../step01/">&lt;&lt; Vol1. はじめに</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step03/">Vol3. If・Select Case・くり返し &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

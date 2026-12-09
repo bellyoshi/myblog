@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol11. タイマーとプログレスバー - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol11</p>
+<h1>タイマーとプログレスバー</h1>
+
+<p>決めた秒数を数えて、時間になったら知らせる「キッチン タイマー」を作ります。一定の間隔で呼ばれる <code>Timer</code> イベントと、進み具合を見せるプログレスバーを使います。</p>
+<p class="shot"><img src="scr.png" alt="キッチン タイマー"></p>
+<h2>部品</h2>
+<table class="t"><tr><th>部品</th><th>ID</th><th>メモ</th></tr><tr><td>エディット</td><td><code>EditBox_Sec</code></td><td>秒数。スタイルの「番号」を入れると数字しか打てない</td></tr><tr><td>ボタン</td><td><code>StartButton</code>・<code>StopButton</code></td><td>ストップは初め「無効」にしておく</td></tr><tr><td>テキスト</td><td><code>Static_Left</code></td><td>残り時間</td></tr><tr><td>プログレス</td><td><code>ProgressBar1</code></td><td>進み具合</td></tr></table>
+<p class="note">プログレスバーはコモン コントロールという部品の仲間です。<code>.idx</code> に <code>#include &lt;api_commctrl.sbp&gt;</code> を足し、<code>.pj</code> の <code>#OPTION</code> を <code>&amp;H00010002</code> にして（コモン コントロールを使う印）おきます。サンプルではそうしてあります。</p>
+<h2>コード</h2>
+<div class="cap">MainWnd.sbp（上のほう）</div><pre class="code">Const ID_TICK = 1      'タイマーの番号
+Dim total As Long      '測る時間（秒）
+Dim elapsed As Long    'たった時間（秒）
+
+' 残りの秒を「残り m:ss」にして出す
+Sub ShowLeft(sec As Long)
+    SetWindowText(GetDlgItem(hMainWnd, Static_Left), "残り " + Str$(sec \ 60) + ":" + Right$("0" + Str$(sec Mod 60), 2))
+End Sub
+
+' 動いている間は、時間の欄とスタートを使えなくする
+Sub SetRunning(running As Long)
+    EnableWindow(GetDlgItem(hMainWnd, EditBox_Sec), running = 0)
+    EnableWindow(GetDlgItem(hMainWnd, StartButton), running = 0)
+    EnableWindow(GetDlgItem(hMainWnd, StopButton), running &lt;&gt; 0)
+End Sub</pre>
+<div class="cap">MainWnd.sbp（イベント プロシージャ）</div><pre class="code">Sub MainWnd_StartButton_Click()
+    Dim buf As String
+    buf = ZeroString(32)
+    GetWindowText(GetDlgItem(hMainWnd, EditBox_Sec), buf, 32)
+    total = Val(buf)
+    If total &lt;= 0 Then
+        MessageBox(hMainWnd, "1 秒以上の時間を入れてください。", "キッチンタイマー", MB_OK)
+        Exit Sub
+    End If
+    elapsed = 0
+
+    'プログレスバーの範囲を 0 ～ total にし、0 から始める
+    SendMessage(GetDlgItem(hMainWnd, ProgressBar1), PBM_SETRANGE32, 0, total)
+    SendMessage(GetDlgItem(hMainWnd, ProgressBar1), PBM_SETPOS, 0, 0)
+    ShowLeft(total)
+    SetRunning(1)
+
+    '1000 ミリ秒ごとに MainWnd_Timer を呼んでもらう
+    SetTimer(hMainWnd, ID_TICK, 1000, 0)
+End Sub
+
+Sub MainWnd_StopButton_Click()
+    KillTimer(hMainWnd, ID_TICK)
+    SetWindowText(GetDlgItem(hMainWnd, Static_Left), "止めました")
+    SetRunning(0)
+End Sub
+
+Sub MainWnd_Timer(TimerID As Long)
+    elapsed = elapsed + 1
+    SendMessage(GetDlgItem(hMainWnd, ProgressBar1), PBM_SETPOS, elapsed, 0)
+    If elapsed &lt; total Then
+        ShowLeft(total - elapsed)
+        Exit Sub
+    End If
+
+    '時間になった
+    KillTimer(hMainWnd, ID_TICK)
+    SetWindowText(GetDlgItem(hMainWnd, Static_Left), "時間です！")
+    SetRunning(0)
+    MessageBeep(MB_ICONEXCLAMATION)
+    MessageBox(hMainWnd, "時間になりました。", "キッチンタイマー", MB_OK Or MB_ICONINFORMATION)
+End Sub</pre>
+<ul><li><code>SetTimer(hMainWnd, 番号, ミリ秒, 0)</code> で、その間隔ごとに <code>MainWnd_Timer</code> が呼ばれるようになります。<code>KillTimer</code> で止めます。</li><li>プログレスバーには <code>SendMessage</code> でメッセージを送って指示します。<code>PBM_SETRANGE32</code> で範囲、<code>PBM_SETPOS</code> で今の位置です。</li><li><code>EnableWindow(部品, 0)</code> で部品を灰色にして押せなくします。<code>running = 0</code> のような比べた結果（真か偽）をそのまま渡しています。</li><li><code>Val(文字列)</code> は、文字列を数に直します。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step11_timer.zip">step11_timer.zip</a>（KitchenTimer プロジェクト）</p>
+
+<div class="nav"><span><a href="../step10/">&lt;&lt; Vol10. ビットマップ ビューアを作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step12/">Vol12. テキスト エディターを作る &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

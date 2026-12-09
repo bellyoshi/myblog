@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol10. X ファイルのモデルを表示する - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol10</p>
+<h1>X ファイルのモデルを表示する</h1>
+
+<p>複雑な形は、板を 1 枚ずつ並べるのでは大変です。3D の形をファイルにした「X ファイル」を <code>CMeshModel</code> で読み込んで表示します。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="X ファイルのロケット"></p>
+<h2>CMeshModel</h2>
+<pre class="api">p = New CMeshModel("rocket.x")   '読み込む
+p-&gt;Draw(位置, 向き)               '描く
+p-&gt;GetNumMaterials()              '材質の数
+p-&gt;GetMaterial(番号, 材質)  /  p-&gt;SetMaterial(番号, 材質)</pre>
+<p>X ファイルには、頂点・面・法線（面の向き）と「材質」が入っています。材質は面の色や光り方です。
+サンプルの <code>rocket.x</code> は、先端・胴体・帯・羽の 4 つの材質でできています。ActBa64 で読めるのはテキスト形式の X ファイルです。</p>
+<h2>光を当てる</h2>
+<p>CRectPolygon のサイコロは光を切って画像の色そのままで描きましたが、立体は光が当たって明暗がつかないと形が分かりません。
+<code>dx_SetDefaultLight()</code> で、白い平行光源とまわりの光（環境光）を入れます。</p>
+<h2>コード</h2>
+<pre class="code">&#x27;カメラを Distance だけ離れた斜め前に置く
+Sub PlaceCamera()
+    Dim eye As D3DVECTOR, at As D3DVECTOR, up As D3DVECTOR
+    SetVec(VarPtr(eye),0,Distance*0.4,-Distance)
+    SetVec(VarPtr(at),0,0.3,0)
+    SetVec(VarPtr(up),0,1,0)
+    dx_SetCamera(VarPtr(eye),VarPtr(at),VarPtr(up))
+End Sub</pre>
+<pre class="code">&#x27;材質 1（胴体）の色を変える
+Sub PaintBody(no As Long)
+    Dim m As D3DMATERIAL9
+    pRocket-&gt;GetMaterial(1,VarPtr(m))
+    Select Case no
+        Case 0
+            m.Diffuse.r=0.92 : m.Diffuse.g=0.92 : m.Diffuse.b=0.95
+        Case 1
+            m.Diffuse.r=0.3 : m.Diffuse.g=0.9 : m.Diffuse.b=0.4
+        Case 2
+            m.Diffuse.r=0.2 : m.Diffuse.g=0.2 : m.Diffuse.b=0.25
+    End Select
+    pRocket-&gt;SetMaterial(1,VarPtr(m))
+End Sub</pre>
+<div class="cap">InputActionProc</div><pre class="code">If dx_KeyDown(VK_LEFT) Then Turn=Turn+0.04
+If dx_KeyDown(VK_RIGHT) Then Turn=Turn-0.04
+If dx_KeyDown(VK_UP) And Distance&gt;3 Then Distance=Distance-0.1
+If dx_KeyDown(VK_DOWN) And Distance&lt;15 Then Distance=Distance+0.1
+PlaceCamera()
+
+&#x27;C キーで胴体の色を変える
+If dx_KeyDown(&amp;H43) Then
+    If CWas=0 Then
+        ColorNo=(ColorNo+1) Mod 3
+        PaintBody(ColorNo)
+    End If
+    CWas=1
+Else
+    CWas=0
+End If
+
+&#x27;Esc キーで終わる
+If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
+<p>←→ でロケットを回し、↑↓ でカメラを近づけたり離したりします。C キーを押すたびに、材質 1（胴体）の色 <code>Diffuse</code> を書き換えて、白・緑・黒と塗り替えます。</p>
+<div class="cap">RenderProc</div><pre class="code">Dim pos As D3DVECTOR, dir As D3DVECTOR, s As String
+SetVec(VarPtr(pos),0,0,0)
+SetVec(VarPtr(dir),0.25,Turn,0)
+pRocket-&gt;Draw(VarPtr(pos),VarPtr(dir))
+
+s=&quot;材質の数: &quot;+Str$(pRocket-&gt;GetNumMaterials())
+dx_DrawText(20,20,StrPtr(s),D3DCOLOR_XRGB(255,255,255))
+dx_DrawText(20,440,&quot;←→ 回す  ↑↓ 近づく・離れる  C 色を変える&quot;,D3DCOLOR_XRGB(200,200,200))</pre>
+<p class="dl">サンプル プロジェクト: <a href="step10_viewer.zip">step10_viewer.zip</a>（viewer プロジェクトと rocket.x）</p>
+
+<div class="nav"><span><a href="../step09/">&lt;&lt; Vol9. 3D の板でサイコロを作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">Vol11. CAudio で WAVE と MIDI を鳴らす &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

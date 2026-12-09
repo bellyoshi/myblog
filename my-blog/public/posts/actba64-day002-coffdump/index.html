@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ja-jp">
+  <head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="utf-8">
+    <title>リンカーの試作の試作：coffdump を作る - Day2 | Active Basic By Yoshi 2nd</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="ActiveBasicでActiveBasicを作るプロジェクトDay2。リンカーの第一歩として、COFF（.obj）を読み込んで中身を表示する coffdump を作った。COFFヘッダー、セクションヘッダー、リロケーション、シンボルテーブルと文字列テーブルの読み方を整理する。">
+    <meta name="generator" content="Hugo 0.153.4">
+    
+      <meta name="robots" content="noindex, nofollow">
+    
+    <link rel="stylesheet" href="/css/retro.css">
+    
+    <link rel="canonical" href="http://localhost:1313/posts/actba64-day002-coffdump/"><meta property="og:url" content="http://localhost:1313/posts/actba64-day002-coffdump/">
+  <meta property="og:site_name" content="Active Basic By Yoshi 2nd">
+  <meta property="og:title" content="リンカーの試作の試作：coffdump を作る - Day2">
+  <meta property="og:description" content="ActiveBasicでActiveBasicを作るプロジェクトDay2。リンカーの第一歩として、COFF（.obj）を読み込んで中身を表示する coffdump を作った。COFFヘッダー、セクションヘッダー、リロケーション、シンボルテーブルと文字列テーブルの読み方を整理する。">
+  <meta property="og:locale" content="ja_jp">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-07-24T12:00:00+09:00">
+    <meta property="article:modified_time" content="2026-07-24T12:00:00+09:00">
+
+  <meta itemprop="name" content="リンカーの試作の試作：coffdump を作る - Day2">
+  <meta itemprop="description" content="ActiveBasicでActiveBasicを作るプロジェクトDay2。リンカーの第一歩として、COFF（.obj）を読み込んで中身を表示する coffdump を作った。COFFヘッダー、セクションヘッダー、リロケーション、シンボルテーブルと文字列テーブルの読み方を整理する。">
+  <meta itemprop="datePublished" content="2026-07-24T12:00:00+09:00">
+  <meta itemprop="dateModified" content="2026-07-24T12:00:00+09:00">
+  <meta itemprop="wordCount" content="911">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="リンカーの試作の試作：coffdump を作る - Day2">
+  <meta name="twitter:description" content="ActiveBasicでActiveBasicを作るプロジェクトDay2。リンカーの第一歩として、COFF（.obj）を読み込んで中身を表示する coffdump を作った。COFFヘッダー、セクションヘッダー、リロケーション、シンボルテーブルと文字列テーブルの読み方を整理する。">
+
+  </head>
+  <body>
+    
+      <div class="site-bar">
+        <a href="/" class="site-bar-title">Active Basic By Yoshi 2nd</a>
+        <span class="site-bar-links">
+          [<a href="/">トップ</a>]
+          [<a href="/posts/">記事一覧</a>]
+          [<a href="/index.xml">RSS</a>]
+        </span>
+      </div>
+      <hr>
+    
+    <main>
+      
+<div class="page">
+  <div class="post-head">
+    <div class="post-title">リンカーの試作の試作：coffdump を作る - Day2</div>
+    <div class="post-meta">
+      2026年7月24日
+       ／ Actba64 ActiveBasic リンカ COFF coffdump NASM Cursor Day002
+    </div>
+  </div>
+
+<div class="post-body"><h1 id="リンカーの試作の試作coffdump-を作る---day2">リンカーの試作の試作：coffdump を作る - Day2</h1>
+<p>記事は２日目だが、実際にはactba64開発、１日目の午後の話だ。セミの鳴き声がうるさい。</p>
+<p>まずは COFF を表示するプログラム <strong>coffdump</strong> を作る。
+コンパイラーをつくるのに、字句解析でもなく、構文解析でもなく、PE（実行形式）の出力でもなく <strong>coffdump</strong> をつくるのには訳がある。
+それは、おいおいわかってくるので、まずはCOFFとはなにかを把握しておこう。</p>
+<h2 id="coff-ファイルとは">COFF ファイルとは</h2>
+<p>Common Object File Format（COFF）は、<strong>プログラムをコンパイル（アセンブル）した直後に生成される</strong>オブジェクトファイル（<code>.o</code> や <code>.obj</code>）の標準的なバイナリフォーマットだ。Windows の COFF は Unix のものを少し変えて使われている。ちなみに現在のLinux では ELF が使われているが初期のLinuxはCOFFもサポートしていたようだ。</p>
+<p>PE ファイル（=<code>.exe</code>つまり、われわれの最終生成目標）と違って、COFF はそのままでは実行できない。だが PE ファイルを作るための部品となる。</p>
+<h3 id="coff-ファイルの中身">COFF ファイルの中身</h3>
+<p>COFF ファイルの中には、ただの機械語ではなく、リンカが結合しやすいように以下のような情報が整理して入っている。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>┌─────────────────────────────────────────┐
+</span></span><span style="display:flex;"><span>│ 1. COFF ヘッダー                        │
+</span></span><span style="display:flex;"><span>│    (ターゲットCPU、セクション数、作成日時など)│
+</span></span><span style="display:flex;"><span>├─────────────────────────────────────────┤
+</span></span><span style="display:flex;"><span>│ 2. セクションヘッダー                   │
+</span></span><span style="display:flex;"><span>│    (各セクションのサイズや位置の情報)   │
+</span></span><span style="display:flex;"><span>├─────────────────────────────────────────┤
+</span></span><span style="display:flex;"><span>│ 3. セクションデータ                     │
+</span></span><span style="display:flex;"><span>│    ・.text セクション (実際のx86マシン語)│
+</span></span><span style="display:flex;"><span>│    ・.data セクション (初期化済み変数)  │
+</span></span><span style="display:flex;"><span>│    ・.bss  セクション (未初期化変数)    │
+</span></span><span style="display:flex;"><span>├─────────────────────────────────────────┤
+</span></span><span style="display:flex;"><span>│ 4. リロケーション情報 (Relocations)     │
+</span></span><span style="display:flex;"><span>│    (後でアドレスを書き換えるべき場所の目印)│
+</span></span><span style="display:flex;"><span>├─────────────────────────────────────────┤
+</span></span><span style="display:flex;"><span>│ 5. シンボルテーブル (Symbol Table)      │
+</span></span><span style="display:flex;"><span>│    (関数名や変数名と、その位置の対応表)  │
+</span></span><span style="display:flex;"><span>└─────────────────────────────────────────┘
+</span></span></code></pre></div><h3 id="なぜリロケーションとシンボルが必要なのか">なぜリロケーションとシンボルが必要なのか</h3>
+<p>コンパイルした時点（<code>.obj</code> の段階）では、<strong>その関数や変数が最終的な <code>.exe</code> のメモリ上のどこに配置されるかがまだ決まっていない。</strong></p>
+<p>例えば <code>call _ExitProcess@4</code> という命令を書いたとき、</p>
+<ol>
+<li><strong>アセンブラ</strong>は <code>ExitProcess</code> がどこにあるか知らないので、仮の値（<code>00 00 00 00</code>）を書いておき、「ここを後で書き換えてね」という目印（<strong>リロケーション情報</strong>）を COFF 内に残す。</li>
+<li><strong>リンカ</strong>が複数の <code>.obj</code> や <code>.lib</code>（DLL の接続情報）を集めたとき、初めて <code>ExitProcess</code> の実際のアドレスが決まる。</li>
+<li><strong>リンカ</strong>は COFF のリロケーション情報を頼りに、仮の値を本物のアドレスで上書きする。</li>
+</ol>
+<h3 id="coff-と-pe-の関係">COFF と PE の関係</h3>
+<p>実は Windows の実行ファイルである <strong>PE フォーマット（Portable Executable / <code>.exe</code> や <code>.dll</code>）は、COFF 形式をベースに拡張されたもの</strong>だ。専門的には <strong>PE/COFF</strong> と呼ばれたりする。</p>
+<table>
+  <thead>
+      <tr>
+          <th>フォーマット</th>
+          <th>拡張子</th>
+          <th>役割</th>
+          <th>特徴</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>COFF</strong></td>
+          <td><code>.obj</code> / <code>.o</code></td>
+          <td>結合前のパーツ</td>
+          <td>アドレス未確定、リロケーション情報あり</td>
+      </tr>
+      <tr>
+          <td><strong>PE (PE/COFF)</strong></td>
+          <td><code>.exe</code> / <code>.dll</code></td>
+          <td>完成品</td>
+          <td>Windows がそのままメモリに載せて実行できる</td>
+      </tr>
+  </tbody>
+</table>
+<ul>
+<li><strong>COFF</strong>：パーツ同士を繋ぐための「つなぎ目情報（シンボルやリロケーション）」がメイン。</li>
+<li><strong>PE</strong>：Windows のローダーが読み込んですぐ実行できるように、DOS ヘッダーやデータディレクトリなどを頭に追加したもの。</li>
+</ul>
+<h2 id="なぜ-coffdump-から始めるのか">なぜ coffdump から始めるのか</h2>
+<p>coffdump はコンパイラ群には含まれないが、最初に作るものとしては適している。</p>
+<p>アセンブラの出力が COFF になり、リンカにはその COFF ファイルを入力する。<strong>COFF を制すればアセンブラもリンカーも理解できる</strong>のだ。</p>
+<p>coffdump はリンカー（ablinker）の試作の試作というわけだ。機能は、COFF 形式のファイルを読み込み、人間が分かりやすい形でコンソールに表示すること。coffdump ができれば、それがそのままリンカの読み込み部分になる。</p>
+<p>リンカーが行う仕事は、大きく分けて 4 つのステップがある。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[ .obj ファイル ]
+</span></span><span style="display:flex;"><span>       │
+</span></span><span style="display:flex;"><span>       ▼
+</span></span><span style="display:flex;"><span> 1. COFFの解析              (マシン語データやリロケーション情報の読み込み)
+</span></span><span style="display:flex;"><span>       │
+</span></span><span style="display:flex;"><span>       ▼
+</span></span><span style="display:flex;"><span> 2. メモリレイアウトの決定  (各セクションを .exe 上のどこに置くか計算)
+</span></span><span style="display:flex;"><span>       │
+</span></span><span style="display:flex;"><span>       ▼
+</span></span><span style="display:flex;"><span> 3. リロケーション（補正）  (仮アドレスを決定した実アドレスで上書き)
+</span></span><span style="display:flex;"><span>       │
+</span></span><span style="display:flex;"><span>       ▼
+</span></span><span style="display:flex;"><span> 4. PEヘッダーの付加と出力  (Windows用ヘッダーをつけて .exe として保存)
+</span></span></code></pre></div><p>このうち <strong>1. COFF の解析</strong> の部分だけを、まずは作成する。</p>
+<p>使い方のイメージはこうだ。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>&gt; coffdump.exe sample.obj
+</span></span><span style="display:flex;"><span>（見やすい形に表示）
+</span></span></code></pre></div><h2 id="準備sampleobj-を作る">準備：sample.obj を作る</h2>
+<p><code>prototype1</code> フォルダを作り、ActiveBasic のプロジェクトエディタを開いて <code>coffdump.pj</code> プロジェクトを作成した。</p>
+<p>まだアセンブラができていないので、読み込ませる COFF ファイル（<code>.obj</code>）は外部ツールの NASM を使って作る。Day1 の sample.asm を再掲する。</p>
+<p><strong>sample.asm</strong></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-nasm" data-lang="nasm"><span style="display:flex;"><span><span style="color:#66d9ef">global</span> _main
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">extern</span> _ExitProcess@4
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">section</span> .text
+</span></span><span style="display:flex;"><span>_main:
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">push</span> <span style="color:#ae81ff">0</span>                  <span style="color:#75715e">; 終了コード 0 (正常終了)</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">call</span> _ExitProcess@4     <span style="color:#75715e">; Windowsを正常終了するAPI</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-powershell" data-lang="powershell"><span style="display:flex;"><span>nasm <span style="color:#f92672">-f</span> win32 sample.asm -o sample.obj
+</span></span></code></pre></div><p>これで obj ファイルが用意できた。あとは <code>coffdump.exe sample.obj</code> で中身が表示されるように、<code>coffdump.pj</code> を編集していく。</p>
+<h2 id="実装に必要なデータ構造">実装に必要なデータ構造</h2>
+<p>COFF（<code>.obj</code>）は先頭に構造体（ヘッダー）がくっついたバイナリファイルだ。ActiveBasic の <code>Type</code> 構文で定義して、ファイルから読み込む。</p>
+<h3 id="-coff-ヘッダーobj-の先頭">① COFF ヘッダー（.obj の先頭）</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-vb" data-lang="vb"><span style="display:flex;"><span><span style="color:#75715e">&#39; COFF File Header (20 バイト)
+</span></span></span><span style="display:flex;"><span>Type COFF_HEADER
+</span></span><span style="display:flex;"><span>    Machine              <span style="color:#f92672">As</span> Word   <span style="color:#75715e">&#39; CPUの種類 (x86なら 0x014C)
+</span></span></span><span style="display:flex;"><span>    NumberOfSections     <span style="color:#f92672">As</span> Word   <span style="color:#75715e">&#39; セクション数 (.text や .data の数)
+</span></span></span><span style="display:flex;"><span>    TimeDateStamp        <span style="color:#f92672">As</span> DWord  <span style="color:#75715e">&#39; タイムスタンプ
+</span></span></span><span style="display:flex;"><span>    PointerToSymbolTable <span style="color:#f92672">As</span> DWord  <span style="color:#75715e">&#39; シンボルテーブルの位置
+</span></span></span><span style="display:flex;"><span>    NumberOfSymbols      <span style="color:#f92672">As</span> DWord  <span style="color:#75715e">&#39; シンボルの数
+</span></span></span><span style="display:flex;"><span>    SizeOfOptionalHeader <span style="color:#f92672">As</span> Word   <span style="color:#75715e">&#39; オプションヘッダーのサイズ (OBJでは通常 0)
+</span></span></span><span style="display:flex;"><span>    Characteristics      <span style="color:#f92672">As</span> Word   <span style="color:#75715e">&#39; フラグ
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">End</span> Type
+</span></span></code></pre></div><h3 id="-セクションヘッダーtext-などの情報">② セクションヘッダー（.text などの情報）</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-vb" data-lang="vb"><span style="display:flex;"><span><span style="color:#75715e">&#39; Section Header (40 バイト)
+</span></span></span><span style="display:flex;"><span>Type SECTION_HEADER
+</span></span><span style="display:flex;"><span>    Name(7)              <span style="color:#f92672">As</span> <span style="color:#66d9ef">Byte</span>   <span style="color:#75715e">&#39; セクション名 (例: &#34;.text\0\0\0&#34;)
+</span></span></span><span style="display:flex;"><span>    VirtualSize          <span style="color:#f92672">As</span> DWord  <span style="color:#75715e">&#39; メモリ上のサイズ
+</span></span></span><span style="display:flex;"><span>    VirtualAddress       <span style="color:#f92672">As</span> DWord  <span style="color:#75715e">&#39; メモリ上の配置アドレス (RVA)
+</span></span></span><span style="display:flex;"><span>    SizeOfRawData        <span style="color:#f92672">As</span> DWord  <span style="color:#75715e">&#39; ファイル上のサイズ
+</span></span></span><span style="display:flex;"><span>    PointerToRawData     <span style="color:#f92672">As</span> DWord  <span style="color:#75715e">&#39; ファイル上の位置
+</span></span></span><span style="display:flex;"><span>    PointerToRelocations <span style="color:#f92672">As</span> DWord  <span style="color:#75715e">&#39; リロケーション情報へのポインタ ★重要
+</span></span></span><span style="display:flex;"><span>    PointerToLinenumbers <span style="color:#f92672">As</span> DWord  <span style="color:#75715e">&#39; デバッグ用行番号ポインタ
+</span></span></span><span style="display:flex;"><span>    NumberOfRelocations  <span style="color:#f92672">As</span> Word   <span style="color:#75715e">&#39; リロケーションの数 ★重要
+</span></span></span><span style="display:flex;"><span>    NumberOfLinenumbers  <span style="color:#f92672">As</span> Word   <span style="color:#75715e">&#39; 行番号の数
+</span></span></span><span style="display:flex;"><span>    Characteristics      <span style="color:#f92672">As</span> DWord  <span style="color:#75715e">&#39; 実行/読み/書き 権限フラグ
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">End</span> Type
+</span></span></code></pre></div><p>リロケーション（<code>COFF_RELOCATION</code>）とシンボル（<code>COFF_SYMBOL</code>）の定義は Day1 で紹介したとおりだ。</p>
+<p>これらを abp ファイルに用意し、Cursor にすべてを託した。</p>
+<p><strong>プロンプト</strong></p>
+<blockquote>
+<p>Coffdumpを作成</p>
+</blockquote>
+<p>しばらくコーヒーを淹れて、飲みながら待つ。</p>
+<h2 id="coffdump-のアルゴリズム">coffdump のアルゴリズム</h2>
+<p>出来上がった coffdump のアルゴリズムは、3 つの重要な部分に分けることができる。</p>
+<h3 id="1-coff-ヘッダーの解析ファイルの目次の読み取り">1. COFF ヘッダーの解析（ファイルの「目次」の読み取り）</h3>
+<p>プログラムはファイル先頭から <code>SIZEOF_COFF_HEADER</code>（20 バイト）分をメモリコピーし、構造体 <code>COFF_HEADER</code> に割り当てる。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[ファイル先頭 buf]
+</span></span><span style="display:flex;"><span> ├─ 0x00: Machine (2 Bytes)              -&gt; 0x014C なら i386 (32bit)
+</span></span><span style="display:flex;"><span> ├─ 0x02: NumberOfSections (2 Bytes)     -&gt; セクションの総数
+</span></span><span style="display:flex;"><span> ├─ 0x04: TimeDateStamp (4 Bytes)        -&gt; 作成日時
+</span></span><span style="display:flex;"><span> ├─ 0x08: PointerToSymbolTable (4 Bytes) -&gt; シンボルテーブルのファイル内オフセット ★重要
+</span></span><span style="display:flex;"><span> ├─ 0x0C: NumberOfSymbols (4 Bytes)      -&gt; シンボルの総数 ★重要
+</span></span><span style="display:flex;"><span> ├─ 0x10: SizeOfOptionalHeader (2 Bytes) -&gt; オプショナルヘッダーのサイズ（OBJでは通常0）
+</span></span><span style="display:flex;"><span> └─ 0x12: Characteristics (2 Bytes)      -&gt; フラグ情報
+</span></span></code></pre></div><p>ポイントは 2 つ。</p>
+<ul>
+<li><strong>オフセット計算の起点を作る</strong>：セクションヘッダーがどこから始まるかを決めるため、<code>sectOff = SIZEOF_COFF_HEADER + hdr.SizeOfOptionalHeader</code> を計算する。OBJ ファイルでは通常オプショナルヘッダーは 0 バイトだが、規格に忠実に加算して先頭位置を確定させている。</li>
+<li><strong>シンボル位置の確保</strong>：後続の処理で使う <code>hdr.PointerToSymbolTable</code>（ファイル先頭からのバイト数）と <code>hdr.NumberOfSymbols</code> をここで保持する。</li>
+</ul>
+<h3 id="2-セクションヘッダーとリロケーションの解析データコードの区画整理">2. セクションヘッダーとリロケーションの解析（データ・コードの区画整理）</h3>
+<h4 id="1-セクションヘッダーのループ解析">(1) セクションヘッダーのループ解析</h4>
+<p>各セクションヘッダーのサイズは <code>SIZEOF_SECTION_HEADER</code>（40 バイト）固定だ。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[配列要素のオフセット計算]
+</span></span><span style="display:flex;"><span>off = sectOff + (i * SIZEOF_SECTION_HEADER)
+</span></span></code></pre></div><ol>
+<li><strong>境界チェック（安全対策）</strong>：<code>off + SIZEOF_SECTION_HEADER &gt; fsiz</code> で、壊れたファイルなどによる領域外アクセス（アクセス違反）を防いでいる。</li>
+<li><strong>構造体の読み出し</strong>：<code>memcpy</code> で 40 バイト分を <code>SECTION_HEADER</code> 構造体に読み込む。
+<ul>
+<li><code>Name</code>：8 バイトのセクション名（<code>.text</code>、<code>.data</code>、<code>.rdata</code> など）。</li>
+<li><code>SizeOfRawData</code> / <code>PointerToRawData</code>：実際にコードやデータが格納されているファイル内の位置とサイズ。</li>
+<li><code>PointerToRelocations</code> / <code>NumberOfRelocations</code>：このセクションに紐づく再配置情報の位置と件数。</li>
+</ul>
+</li>
+</ol>
+<h4 id="2-リロケーション再配置情報の展開">(2) リロケーション（再配置情報）の展開</h4>
+<p>コンパイル時点では、関数や変数の最終的なアドレスが決まっていない。リンカに対して「ここを後で書き換えてね」と指示する情報がリロケーションだ。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[セクション i のリロケーション配列]
+</span></span><span style="display:flex;"><span>off = sect.PointerToRelocations + (j * SIZEOF_COFF_RELOCATION)
+</span></span></code></pre></div><ol>
+<li><strong>配列の走査</strong>：<code>sect.NumberOfRelocations</code> 回だけループを回し、リロケーション構造体（<code>SIZEOF_COFF_RELOCATION</code> = 10 バイト）を順に取得する。</li>
+<li><strong>情報の抽出</strong>：
+<ul>
+<li><strong><code>VirtualAddress</code>（4 Bytes）</strong>：セクション内での書き換え対象のオフセット（何バイト目か）。</li>
+<li><strong><code>SymbolTableIndex</code>（4 Bytes）</strong>：参照先が「シンボルテーブルの何番目の要素か」。</li>
+<li><strong><code>RelType</code>（2 Bytes）</strong>：書き換えの方式。
+<ul>
+<li><code>IMAGE_REL_I386_DIR32</code>：アドレスをそのまま絶対値（32bit）で書き込む。</li>
+<li><code>IMAGE_REL_I386_REL32</code>：呼び出し元からの相対距離（相対ジャンプ / CALL など）で書き込む。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="3-シンボルテーブルと文字列テーブルの解析名前解決">3. シンボルテーブルと文字列テーブルの解析（名前解決）</h3>
+<p>COFF 形式で最も複雑で、工夫が凝らされているのが<strong>名前（Symbol Name）の解釈</strong>だ。</p>
+<h4 id="1-文字列テーブルstring-tableの位置特定">(1) 文字列テーブル（String Table）の位置特定</h4>
+<p>COFF 形式では、ファイルサイズを減らすために「短い名前」と「長い名前」で管理方法を変えている。シンボルテーブル全体（1 個あたり 18 バイト × <code>nSym</code> 個）の<strong>すぐ直後</strong>に「文字列テーブル」が置かれている。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[バイナリ構造]
+</span></span><span style="display:flex;"><span>[COFF Header] ... [Sections] ... [Symbol 0][Symbol 1]...[Symbol N-1] [String Table]
+</span></span><span style="display:flex;"><span>                                 ▲                                   ▲
+</span></span><span style="display:flex;"><span>                     PointerToSymbolTable                     strTab (Pointer)
+</span></span></code></pre></div><p>コードでは次のようにして <code>strTab</code>（文字列テーブルの先頭アドレス）を割り出している。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-vb" data-lang="vb"><span style="display:flex;"><span>off <span style="color:#f92672">=</span> hdr.PointerToSymbolTable <span style="color:#f92672">+</span> nSym <span style="color:#f92672">*</span> SIZEOF_COFF_SYMBOL
+</span></span><span style="display:flex;"><span>memcpy(VarPtr(strTabSize), VarPtr(buf<span style="color:#f92672">[</span>off<span style="color:#f92672">]</span>), 4) <span style="color:#75715e">&#39; 先頭4バイトに文字列テーブル全体のサイズが入っている
+</span></span></span><span style="display:flex;"><span>strTab <span style="color:#f92672">=</span> VarPtr(buf<span style="color:#f92672">[</span>off<span style="color:#f92672">]</span>)
+</span></span></code></pre></div><h4 id="2-symbolname-関数の名前復元">(2) <code>SymbolName$</code> 関数の名前復元</h4>
+<p>シンボル構造体（18 バイト）の先頭 8 バイト（<code>Name</code> フィールド）の使われ方は 2 パターンある。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>【パターンA: 短い名前（8バイト以下）】
+</span></span><span style="display:flex;"><span>Name(0..7) : [ &#39;m&#39; ][ &#39;a&#39; ][ &#39;i&#39; ][ &#39;n&#39; ][ \0 ][   ][   ][   ]
+</span></span><span style="display:flex;"><span> -&gt; 先頭4バイトは 0 ではない。そのまま 8 バイト以内の文字列として扱う。
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>【パターンB: 長い名前（9バイト以上）】
+</span></span><span style="display:flex;"><span>Name(0..3) : [ 0x00 ][ 0x00 ][ 0x00 ][ 0x00 ]  -&gt; 先頭4バイト（Zeroes）が「0」
+</span></span><span style="display:flex;"><span>Name(4..7) : [    Offset (4 Bytes)    ]         -&gt; 文字列テーブル内へのオフセット値
+</span></span></code></pre></div><p><code>SymbolName$</code> は、この判定を次のように行っている。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-vb" data-lang="vb"><span style="display:flex;"><span>memcpy(VarPtr(zeroes), VarPtr(sym<span style="color:#f92672">-&gt;</span>Name(0)), 4)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">If</span> zeroes <span style="color:#f92672">=</span> 0 <span style="color:#66d9ef">Then</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">&#39; パターンB: 先頭4バイトが0なら、後半4バイトをオフセットとして文字列テーブルから取得
+</span></span></span><span style="display:flex;"><span>    memcpy(VarPtr(offset), VarPtr(sym<span style="color:#f92672">-&gt;</span>Name(4)), 4)
+</span></span><span style="display:flex;"><span>    SymbolName<span style="color:#960050;background-color:#1e0010">$</span> <span style="color:#f92672">=</span> MakeStr(VarPtr(strTab<span style="color:#f92672">[</span>offset<span style="color:#f92672">]</span>))
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">Else</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">&#39; パターンA: そのまま8バイト固定長の文字列を取り出す
+</span></span></span><span style="display:flex;"><span>    SymbolName<span style="color:#960050;background-color:#1e0010">$</span> <span style="color:#f92672">=</span> ShortName<span style="color:#960050;background-color:#1e0010">$</span>(VarPtr(sym<span style="color:#f92672">-&gt;</span>Name(0)))
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">End</span> <span style="color:#66d9ef">If</span>
+</span></span></code></pre></div><p>sample.obj の <code>_ExitProcess@4</code> は 14 文字あるので、パターン B で文字列テーブルに入っている。</p>
+<h4 id="3-補助シンボルauxiliary-symbolsのスキップ">(3) 補助シンボル（Auxiliary Symbols）のスキップ</h4>
+<p>COFF のシンボルテーブルには、関数定義の追加情報（関数サイズや行番号など）を持つ「補助シンボル（Aux Symbol）」が入ることがある。</p>
+<ul>
+<li>補助シンボルも通常シンボルと同じ <strong>18 バイト</strong>で、通常シンボルの直後に並ぶ。</li>
+<li>通常シンボルの <code>NumberOfAuxSymbols</code> フィールド（1 バイト）に「後ろに続く補助シンボルの個数」が記録されている。</li>
+</ul>
+<p>プログラムでは、これを <code>auxLeft</code> カウンタで次のようにスキップしている。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-vb" data-lang="vb"><span style="display:flex;"><span><span style="color:#66d9ef">If</span> auxLeft <span style="color:#f92672">&gt;</span> 0 <span style="color:#66d9ef">Then</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">&#39; 前のシンボルが「補助シンボルあり」と指示していた場合
+</span></span></span><span style="display:flex;"><span>    Print <span style="color:#e6db74">&#34;[&#34;</span> <span style="color:#f92672">+</span> Str<span style="color:#960050;background-color:#1e0010">$</span>(i) <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;] &lt;aux&gt;&#34;</span>
+</span></span><span style="display:flex;"><span>    auxLeft <span style="color:#f92672">=</span> auxLeft <span style="color:#f92672">-</span> 1  <span style="color:#75715e">&#39; 残り個数を減らす
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">Else</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">&#39; 通常のシンボル解析を実施
+</span></span></span><span style="display:flex;"><span>    ...
+</span></span><span style="display:flex;"><span>    auxLeft <span style="color:#f92672">=</span> sym.NumberOfAuxSymbols <span style="color:#75715e">&#39; 次の要素のために補助シンボル数をセット
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">End</span> <span style="color:#66d9ef">If</span>
+</span></span></code></pre></div><p>これで構造が崩れることなく、インデックス <code>i</code>（0 から <code>nSym - 1</code>）とバイナリデータを同期させたまま解析を終えられる。</p>
+<h2 id="ビルドと実行">ビルドと実行</h2>
+<p>完成したら、ActiveBasic で <code>coffdump.pj</code> を開き、リリースコンパイルする。ActiveBasic は GUI でコンパイルするので、ここは手作業だ。</p>
+<p>coffdump.exe ができたら、ターミナルで obj を見てみる。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-powershell" data-lang="powershell"><span style="display:flex;"><span>.\coffdump.exe .\sample.obj
+</span></span></code></pre></div><p><strong>実行結果</strong></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>File: .\sample.obj
+</span></span><span style="display:flex;"><span>Size: 132 bytes
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>=== COFF Header ===
+</span></span><span style="display:flex;"><span>Machine              : 0x014C (i386)
+</span></span><span style="display:flex;"><span>NumberOfSections     : 1
+</span></span><span style="display:flex;"><span>TimeDateStamp        : 0x00000000
+</span></span><span style="display:flex;"><span>PointerToSymbolTable : 0x0000004D
+</span></span><span style="display:flex;"><span>NumberOfSymbols      : 2
+</span></span><span style="display:flex;"><span>SizeOfOptionalHeader : 0
+</span></span><span style="display:flex;"><span>Characteristics      : 0x0000
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>=== Sections (1) ===
+</span></span><span style="display:flex;"><span>--- Section #1 : .text ---
+</span></span><span style="display:flex;"><span>  VirtualSize          : 0x00000000
+</span></span><span style="display:flex;"><span>  VirtualAddress       : 0x00000000
+</span></span><span style="display:flex;"><span>  SizeOfRawData        : 0x00000007
+</span></span><span style="display:flex;"><span>  PointerToRawData     : 0x0000003C
+</span></span><span style="display:flex;"><span>  PointerToRelocations : 0x00000043
+</span></span><span style="display:flex;"><span>  NumberOfRelocations  : 1
+</span></span><span style="display:flex;"><span>  Characteristics      : 0x60500020
+</span></span><span style="display:flex;"><span>  Relocations:
+</span></span><span style="display:flex;"><span>    [0] VA=0x00000003  Sym=1  Type=20 (REL32)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>=== Symbols (2) ===
+</span></span><span style="display:flex;"><span>StringTable size: 19
+</span></span><span style="display:flex;"><span>[0] _main  Value=0x00000000  Section=1  Type=0x0000  Class=2 (EXTERNAL)  Aux=0
+</span></span><span style="display:flex;"><span>[1] _ExitProcess@4  Value=0x00000000  Section=0  Type=0x0000  Class=2 (EXTERNAL)  Aux=0
+</span></span></code></pre></div><p>sample.asm と見比べると、ちゃんと読めているのが分かる。</p>
+<ul>
+<li><code>.text</code> は 7 バイト。<code>push 0</code>（<code>6A 00</code>）の 2 バイトと <code>call</code>（<code>E8 xx xx xx xx</code>）の 5 バイトだ。</li>
+<li>リロケーションは <code>VA=0x00000003</code> に 1 つ。<code>call</code> の opcode <code>E8</code> の次、つまりオフセット 3 からの 4 バイトが「後で書き換える場所」で、参照先はシンボル 1 の <code>_ExitProcess@4</code>、方式は相対（REL32）。</li>
+<li><code>_ExitProcess@4</code> は <code>Section=0</code>、つまりこの obj の中には定義がない（外部シンボル）。これをリンカが解決することになる。</li>
+<li>文字列テーブルのサイズ 19 は、サイズ欄の 4 バイト + <code>_ExitProcess@4\0</code> の 15 バイトだ。</li>
+</ul>
+<h2 id="まとめ">まとめ</h2>
+<p>COFF は exeの部品。
+CoffDumpは リンカー、アセンブラの試作。</p>
+</div>
+
+<p class="back">
+    <a href="/posts/actba64-day001-linker-first/">← 後ろから作る：リンカー → アセンブラ → コンパイラー - Day1</a><br>
+    <a href="/posts/actba64-50-questions/">→ Actba64を開発したbellyoshiさんに50の質問</a><br>
+    [<a href="/posts/">記事一覧へ戻る</a>] [<a href="/">トップへ戻る</a>]
+  </p>
+</div>
+
+    </main>
+    <hr>
+    <p class="copyright">Copyright(c) 2026 by bellyoshi All Rights Reserved.</p>
+  </body>
+</html>

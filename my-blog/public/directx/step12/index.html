@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol12. 音にエフェクトをかける - ActBa64 DirectXプログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 DirectXプログラミング講座</a></div>
+<p class="vol">Vol12</p>
+<h1>音にエフェクトをかける</h1>
+
+<p>CAudio には、音に響きやゆがみを加える「エフェクト」があります。同じフレーズに 9 種類のエフェクトをかけて聞きくらべます。</p>
+<p class="shot"><img src="scr.png" width="640" height="480" alt="エフェクトの一覧"></p>
+<h2>SetEffect</h2>
+<pre class="api">p-&gt;SetEffect(エフェクト)</pre>
+<table class="t">
+<tr><th>値</th><th>名前</th><th>どんな音か</th></tr>
+<tr><td>NO_EFFECT (0)</td><td>なし</td><td>もとの音</td></tr>
+<tr><td>EFFECT_STANDARD_CHORUS (1)</td><td>コーラス</td><td>少しずれた音を重ねて、厚みを出す</td></tr>
+<tr><td>EFFECT_STANDARD_COMPRESSOR (2)</td><td>コンプレッサー</td><td>大きい音を抑えて、音量をそろえる</td></tr>
+<tr><td>EFFECT_STANDARD_DISTORTION (3)</td><td>ディストーション</td><td>音をひずませる（エレキギターのような音）</td></tr>
+<tr><td>EFFECT_STANDARD_ECHO (4)</td><td>エコー</td><td>やまびこのように遅れて返ってくる</td></tr>
+<tr><td>EFFECT_STANDARD_FLANGER (5)</td><td>フランジャー</td><td>うねるような、ジェット機のような響き</td></tr>
+<tr><td>EFFECT_STANDARD_GARGLE (6)</td><td>ガーグル</td><td>音量を速くゆらして、ぶるぶるさせる</td></tr>
+<tr><td>EFFECT_STANDARD_I3DL2REVERB (7)</td><td>I3DL2 リバーブ</td><td>部屋の中のような残響</td></tr>
+<tr><td>EFFECT_STANDARD_PARAMEQ (8)</td><td>パラメトリック イコライザー</td><td>一部の高さの音を強める</td></tr>
+<tr><td>EFFECT_WAVES_REVERB (9)</td><td>Waves リバーブ</td><td>音楽向けのなめらかな残響</td></tr>
+</table>
+<p>ActBa64 では、読み込んだ音にエフェクトを計算してから鳴らします。そのため SetEffect を呼ぶと、その音ははじめから鳴らし直されます。</p>
+<h2>コード</h2>
+<div class="cap">InputActionProc</div><pre class="code">Dim i As Long
+&#x27;0～9 のキーでエフェクトを選ぶ
+For i=0 To 9
+    If KeyHit(&amp;H30+i) Then
+        Effect=i
+        pPhrase-&gt;SetEffect(Effect)    &#x27;選んだエフェクトで、はじめから鳴らし直す
+    End If
+Next
+
+&#x27;Esc キーで終わる
+If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
+<p>0～9 のキーは <code>&amp;H30</code>～<code>&amp;H39</code> なので、For で <code>&amp;H30+i</code> を調べると 10 個のキーをまとめて扱えます。
+エフェクトの値は 0～9 の数なので、押したキーの数字をそのまま SetEffect に渡しています。</p>
+<div class="cap">RenderProc</div><pre class="code">Dim i As Long, s As String, c As DWord
+dx_DrawText(40,30,&quot;0～9 のキーでエフェクトを選ぶ&quot;,D3DCOLOR_XRGB(255,255,255))
+For i=0 To 9
+    s=Str$(i)+&quot; … &quot;+EffectName[i]
+    If i=Effect Then
+        c=D3DCOLOR_XRGB(255,230,80)
+        s=s+&quot;  ←&quot;
+    Else
+        c=D3DCOLOR_XRGB(170,170,170)
+    End If
+    dx_DrawText(60,80+i*34,StrPtr(s),c)
+Next</pre>
+<p class="dl">サンプル プロジェクト: <a href="step12_effects.zip">step12_effects.zip</a>（effects プロジェクトと phrase.wav）</p>
+
+<div class="nav"><span><a href="../step11/">&lt;&lt; Vol11. CAudio で WAVE と MIDI を鳴らす</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">Vol13. 3D サウンド ― まわりを飛ぶドローン &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

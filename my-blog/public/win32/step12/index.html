@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol12. テキスト エディターを作る - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol12</p>
+<h1>テキスト エディターを作る</h1>
+
+<p>ファイルを開いて、書いて、保存できる、小さなテキスト エディター「Memo」を作ります。文字を打つところは、Windows のエディット コントロールにまかせます。</p>
+<p class="shot"><img src="scr.png" alt="Memo のウィンドウ"></p>
+<h2>エディット コントロールを置く</h2>
+<p>ウィンドウにエディットを 1 つ置き、スタイルで「複数行」「改行を許可」「水平・垂直スクロールバー」「水平・垂直の自動スクロール」を入れます。大きさは適当でかまいません。ウィンドウの大きさが変わるたびに <code>MainWnd_Resize</code> でぴったりに合わせるからです。</p>
+<div class="cap">MainWnd.sbp（Resize）</div><pre class="code">Sub MainWnd_Resize(SizeType As Long, cx As Integer, cy As Integer)
+    MoveWindow(EditHandle(), 0, 0, cx, cy, TRUE)
+End Sub</pre>
+<p>ウィンドウのフォントを「ＭＳ ゴシック」にしておくと、文字の幅がそろって読みやすくなります（AB4デザイナーのウィンドウ プロパティの「フォント」）。</p>
+<h2>開く・保存</h2>
+<p>ファイルの読み書きには <code>CreateFile</code>・<code>ReadFile</code>・<code>WriteFile</code> を使います。中身はそのまま読み込んで、<code>SetWindowText</code> でエディットに入れます。</p>
+<div class="cap">MainWnd.sbp（LoadText と SaveText）</div><pre class="code">Function LoadText(path As String) As Long
+    Dim hFile As HANDLE
+    Dim size As DWord, done As DWord
+    Dim buf As String
+    LoadText = 0
+    hFile = CreateFile(path, GENERIC_READ, FILE_SHARE_READ, ByVal 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0)
+    If hFile = INVALID_HANDLE_VALUE Then Exit Function
+    size = GetFileSize(hFile, 0)
+    buf = ZeroString(size)
+    ReadFile(hFile, StrPtr(buf), size, done, ByVal 0)
+    CloseHandle(hFile)
+    SetWindowText(EditHandle(), buf)
+    LoadText = 1
+End Function
+
+Function SaveText(path As String) As Long
+    Dim hFile As HANDLE
+    Dim n As Long, done As DWord
+    Dim buf As String
+    SaveText = 0
+    n = GetWindowTextLength(EditHandle())
+    buf = ZeroString(n * 3 + 1)
+    GetWindowText(EditHandle(), buf, n * 3 + 1)
+    buf = MakeStr(StrPtr(buf))
+    hFile = CreateFile(path, GENERIC_WRITE, 0, ByVal 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0)
+    If hFile = INVALID_HANDLE_VALUE Then Exit Function
+    WriteFile(hFile, StrPtr(buf), Len(buf), done, ByVal 0)
+    CloseHandle(hFile)
+    SaveText = 1
+End Function</pre>
+<p class="note">ActBa64 は文字列を UTF-8 で持っています。<code>SetWindowText</code> は UTF-8 でも Shift_JIS でも正しく表示するので、どちらのファイルも開けます。保存すると UTF-8 になります。</p>
+<h2>変更を捨てる前に尋ねる</h2>
+<p>エディットは、文字が変わったかどうかを覚えています（<code>EM_GETMODIFY</code> で分かり、<code>EM_SETMODIFY</code> で消せる）。新規・開く・閉じるの前に、変更があれば保存するか尋ねます。</p>
+<div class="cap">MainWnd.sbp</div><pre class="code">Function ConfirmDiscard() As Long
+    Dim ret As Long, path As String
+    ConfirmDiscard = 1
+    If SendMessage(EditHandle(), EM_GETMODIFY, 0, 0) = 0 Then Exit Function
+    ret = MessageBox(hMainWnd, "変更を保存しますか？", "Memo", MB_YESNOCANCEL Or MB_ICONQUESTION)
+    If ret = IDCANCEL Then ConfirmDiscard = 0 : Exit Function
+    If ret = IDNO Then Exit Function
+    path = filePath
+    If path = "" Then path = AskPath(1)
+    If path = "" Then ConfirmDiscard = 0 : Exit Function
+    If SaveText(path) = 0 Then ConfirmDiscard = 0
+End Function
+
+Sub MainWnd_QueryClose(ByRef cancel As Integer)
+    If ConfirmDiscard() = 0 Then cancel = 1
+End Sub</pre>
+<p><code>MainWnd_QueryClose</code> は × で閉じようとしたときに呼ばれます。<code>cancel</code> に 1 を入れると閉じるのをやめます。</p>
+<h2>編集のメニュー</h2>
+<p>元に戻す・切り取り・コピー・貼り付けは、エディットにメッセージを送るだけです。</p>
+<div class="cap">MainWnd.sbp（一部）</div><pre class="code">Sub MainWnd_IDM_UNDO_MenuClick()
+    SendMessage(EditHandle(), WM_UNDO, 0, 0)
+End Sub
+
+Sub MainWnd_IDM_COPY_MenuClick()
+    SendMessage(EditHandle(), WM_COPY, 0, 0)
+End Sub
+
+Sub MainWnd_IDM_SELALL_MenuClick()
+    SendMessage(EditHandle(), EM_SETSEL, 0, -1)
+End Sub</pre>
+<p class="dl">サンプル プロジェクト: <a href="step12_memo.zip">step12_memo.zip</a>（Memo プロジェクト）</p>
+
+<div class="nav"><span><a href="../step11/">&lt;&lt; Vol11. タイマーとプログレスバー</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">Vol13. アプリのアイコンを付ける &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

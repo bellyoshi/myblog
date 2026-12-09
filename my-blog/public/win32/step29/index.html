@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol29. DLL を作る - ActBa64 Win32プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Win32プログラミング講座</a></div>
+<p class="vol">Vol29</p>
+<h1>DLL を作る</h1>
+
+<p>DLL は、ほかのプログラムから呼び出せる関数を入れたファイルです。よく使う関数を DLL にしておくと、いくつものプログラムで共有できます。うるう年や月の日数を求める関数と、語の数を数える関数を DLL にして、別のプログラムから呼んでみます。</p>
+<h2>DLL のプロジェクトを作る</h2>
+<p>「ファイル」→「AB4プロジェクト作成」で、アプリケーション タイプに「DLL - プロシージャ ライブラリ」を選び、名前を <code>TextTool</code> にします。</p>
+<pre class="cmd">ProjectCmd -createPj TextTool -dll -dir C:\work</pre>
+<p><code>TextTool.pj</code> には <code>#MODULETYPE=1</code>（DLL を作る印）が入り、<code>TextTool.abp</code> には DLL が読み込まれたときに呼ばれる <code>DllMain</code> ができています。その下に関数を書きます。</p>
+<div class="cap">TextTool.abp（DllMain の下に足す）</div><pre class="code">'-------------------------------------------------------------------
+' ここから、ほかのプログラムから呼べる関数（Export を付ける）
+'-------------------------------------------------------------------
+
+' 西暦 year が、うるう年なら 1、そうでなければ 0
+Function Export IsLeapYear(year As Long) As Long
+    IsLeapYear = 0
+    If year Mod 4 = 0 Then IsLeapYear = 1
+    If year Mod 100 = 0 Then IsLeapYear = 0
+    If year Mod 400 = 0 Then IsLeapYear = 1
+End Function
+
+' year 年 month 月の日数
+Function Export DaysInMonth(year As Long, month As Long) As Long
+    Select Case month
+        Case 2
+            DaysInMonth = 28 + IsLeapYear(year)
+        Case 4, 6, 9, 11
+            DaysInMonth = 30
+        Case Else
+            DaysInMonth = 31
+    End Select
+End Function
+
+' 文字列 s の中の、空白で区切られた語の数（半角の空白とタブで区切る）
+Function Export CountWords(s As BytePtr) As Long
+    Dim i As Long, inWord As Long
+    CountWords = 0
+    inWord = 0
+    i = 0
+    While s[i] &lt;&gt; 0
+        If s[i] = &amp;H20 Or s[i] = &amp;H09 Then
+            inWord = 0
+        ElseIf inWord = 0 Then
+            inWord = 1
+            CountWords = CountWords + 1
+        End If
+        i = i + 1
+    Wend
+End Function</pre>
+<p>ほかのプログラムから呼べるようにする関数には <code>Export</code> を付けます。ビルドすると <code>TextTool.dll</code> ができます。</p>
+<h2>DLL を呼ぶ</h2>
+<p>呼ぶ側は、Win32 API と同じように <code>Declare</code> で宣言します。<code>Lib</code> の後ろが DLL の名前です。</p>
+<div class="cap">usedll.abp</div><pre class="code">#console
+' TextTool.dll の関数を呼ぶ。TextTool.dll をこの exe と同じフォルダに置く
+Declare Function IsLeapYear Lib "TextTool" (year As Long) As Long
+Declare Function DaysInMonth Lib "TextTool" (year As Long, month As Long) As Long
+Declare Function CountWords Lib "TextTool" (s As BytePtr) As Long
+
+Dim y As Long
+Dim s As String
+
+For y = 2023 To 2026
+    If IsLeapYear(y) Then
+        Print Str$(y) + " 年はうるう年です（2 月は " + Str$(DaysInMonth(y, 2)) + " 日）"
+    Else
+        Print Str$(y) + " 年はうるう年ではありません（2 月は " + Str$(DaysInMonth(y, 2)) + " 日）"
+    End If
+Next
+
+s = "ActBa64 makes Windows programs"
+Print Chr$(34) + s + Chr$(34) + " は " + Str$(CountWords(StrPtr(s))) + " 語です"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">2023 年はうるう年ではありません（2 月は 28 日）
+2024 年はうるう年です（2 月は 29 日）
+2025 年はうるう年ではありません（2 月は 28 日）
+2026 年はうるう年ではありません（2 月は 28 日）
+"ActBa64 makes Windows programs" は 4 語です</pre>
+<p class="note"><code>TextTool.dll</code> を、<code>usedll.exe</code> と同じフォルダーに置いてから動かします。見つからないと、起動したところで止まります。ActBa64 が作る DLL は 64 ビットなので、呼ぶ側も 64 ビット（Basic メニューの「64bit」）で作ります。</p>
+<p>文字列は <code>StrPtr(s)</code> で、文字列の先頭のポインタとして渡しています。DLL の側は <code>BytePtr</code> で受け取り、Vol28 と同じように 1 バイトずつ見ます。</p>
+<p class="dl">サンプル プロジェクト: <a href="step29_dll.zip">step29_dll.zip</a>（TextTool（DLL）と usedll.abp）</p>
+
+<div class="nav"><span><a href="../step28/">&lt;&lt; Vol28. Byte の配列とポインタで文字列を扱う</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step30/">Vol30. デバッガーを使う &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>
