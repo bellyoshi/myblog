@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>発表 4. 文字は UTF-8 - ActBa64 は ここを改善したよ発表会</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
+<p class="vol">発表 4</p>
+<h1>文字は UTF-8</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 4。文字のしくみの話。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">文字にしくみがあるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">コンピューターの中では、文字は番号で持ってるんだ。その番号の付け方が、ActiveBasic は <b>Shift_JIS</b>、ActBa64 は <b>UTF-8</b>。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">何がちがうの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">Shift_JIS は日本語のための付け方。UTF-8 は世界中の文字を入れられる付け方。今のインターネットのページは、ほとんど UTF-8 なんだ。</div></div>
+<div class="cap">utf8.abp</div><pre class="code">Print "こんにちは、世界"
+Print "ActBa64 の文字は UTF-8 です"</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">こんにちは、世界
+ActBa64 の文字は UTF-8 です</pre>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ワタシガ バケズニ ダセマス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">昔の Shift_JIS で書いたソースは？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActBa64 は、ソースが UTF-8 じゃなかったら Shift_JIS だと思って読む。だから昔のソースもそのまま開ける。中の文字は UTF-8 に直してからコンパイルするよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">コンソールが Shift_JIS だったら？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">日本語の Windows のコンソールは、たいてい Shift_JIS だね。<code>Print</code> は、コンソールに出すときだけ Shift_JIS に直してくれる。ファイルやパイプ（<code>&gt;</code> で出した先）には UTF-8 のまま書く。</div></div>
+<h2>窓の文字</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">窓に出す文字は？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">こっちが見せ場。ActBa64 は、<code>MessageBox</code> や <code>SetWindowText</code> みたいな API を、中で UTF-16 の「W 版」に取り替えて呼んでるんだ。だから、日本語じゃない文字も出せる。</div></div>
+<div class="cap">hello_world.abp</div><pre class="code">MessageBox(0, "こんにちは / 안녕하세요 / Привет / Γειά σου / 你好", "UTF-8", MB_OK)</pre>
+<p class="shot"><img src="s04_uni.png" alt="日本語、韓国語、ロシア語、ギリシャ語、中国語の「こんにちは」が並んだメッセージボックス"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">韓国語もロシア語も、ちゃんと出てる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">Shift_JIS には、ハングルやギリシャ文字の一部が入っていない。ActiveBasic だと、ソースに書くことさえできなかったんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">「取り替えて」って？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">Windows の API には、名前の最後が A のもの（Shift_JIS などで渡す）と W のもの（UTF-16 で渡す）がある。ActiveBasic の <code>SetWindowText</code> は A 版。ActBa64 の <code>SetWindowText</code> は、UTF-8 を UTF-16 に直してから W 版を呼ぶ関数なんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">だから気をつけることが 1 つ。昔のソースで、自分で <code>Declare Function SetWindowTextA ...</code> のように A 版を宣言していると、UTF-8 の文字を Shift_JIS だと思って出すから、文字化けする。そういう <code>Declare</code> は消して、ActBa64 が用意しているものを使ってね。</div></div>
+<h2>まとめ</h2>
+<table class="t"><tr><th></th><th>ActiveBasic</th><th>ActBa64</th></tr>
+<tr><td>文字列の中身</td><td>Shift_JIS</td><td>UTF-8</td></tr>
+<tr><td>読めるソース</td><td>Shift_JIS</td><td>UTF-8 と Shift_JIS</td></tr>
+<tr><td>窓の文字（API）</td><td>A 版</td><td>W 版に取り替えて呼ぶ</td></tr></table>
+<p class="dl">サンプル: <a href="step04_utf8.zip">step04_utf8.zip</a>（hello_world.abp、utf8.abp）</p>
+
+<div class="nav"><span><a href="../step03/">&lt;&lt; 発表 3. 64 ビットの exe</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step05/">発表 5. 大きな数が、ちゃんと出る &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol15 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

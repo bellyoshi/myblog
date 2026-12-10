@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>発表 6. Virtual と Override - ActBa64 は ここを改善したよ発表会</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
+<p class="vol">発表 6</p>
+<h1>Virtual と Override</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 6。クラスの話。<code>Animal</code>（動物）に <code>Speak</code>（鳴く）があって、<code>Cat</code>（ねこ）がそれを受け継いでる。</div></div>
+<div class="cap">animal.abp</div><pre class="code">#console
+Class Animal
+Public
+    Virtual Sub Speak()
+        Print "..."
+    End Sub
+End Class
+Class Cat
+    Inherits Animal
+Public
+    Override Sub Speak()
+        Print "Nya"
+    End Sub
+End Class
+Dim p As *Animal
+p = New Cat
+p-&gt;Speak()</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>p</code> は <code>Animal</code> のポインタだけど、<code>New</code> で作った中身はねこ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そう。このとき <code>p-&gt;Speak()</code> で、何て鳴いてほしい？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ねこなんだから「Nya」。</div></div>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">Nya</pre>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">Nya。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>Virtual</code> は「子どもが書きかえてもいいよ」、<code>Override</code> は「親のを書きかえます」っていう印。印があると、親のポインタから呼んでも、中身の子どものほうが動くんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、<code>Dog</code> を作って <code>Wan</code> にすれば、同じ <code>Animal</code> のポインタで、いろんな動物を鳴かせられる？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">そのとおり。動物の配列を作って、順番に <code>Speak</code> を呼ぶだけで、ねこはねこの、犬は犬の鳴き方をする。ゲームの敵キャラクターを、種類ごとに動かすときなんかに便利だよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActiveBasic は？</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_troubled.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic 4.24 ノ ケッカ。</div></div>
+<div class="cap ab4c">ActiveBasic 4.24 でビルドしたところ</div><pre class="ab4">animal.abp(5) - 文法が間違っています
+animal.abp(5) - "" 無効な識別子です
+animal.abp(12) - 文法が間違っています</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">エラーだらけ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic 4.24 には、中身のある <code>Virtual</code> も <code>Override</code> も無いんだ。中身の無い <code>Virtual</code>（宣言だけ）は書けるけど、それは DirectX のような COM の部品を呼ぶためのものだった。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、昔の人はどうしてたの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">クラスの先頭にある「呼び先の表」（vtable）を、自分で <code>SetDWord</code> で書きかえる、むずかしい書き方をしてた。番地を <code>DWord</code> で持つから、64 ビットにすると壊れる書き方でもある。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">そんなことしてたの……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActBa64 は、その昔の書き方も <code>-actba32</code>（32 ビット）ならそのまま動くようにしてある。でも、新しく書くなら <code>Virtual</code> と <code>Override</code> だね。64 ビットでも 32 ビットでも動くよ。</div></div>
+<h2>まとめ</h2>
+<table class="t"><tr><th></th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
+<tr><td>中身のある <code>Virtual</code></td><td>「文法が間違っています」</td><td>書ける</td></tr>
+<tr><td><code>Override</code></td><td>「文法が間違っています」</td><td>書ける</td></tr>
+<tr><td>親のポインタから子のメソッドを呼ぶ</td><td>vtable を自分で書きかえる</td><td><code>Virtual</code> と <code>Override</code> だけでよい</td></tr></table>
+<p class="note">ActiveBasic で試したときのファイル名は <code>c09_virtual.abp</code> でした。中身はこのサンプルと同じです（1 行目の <code>#console</code> も含めて）。</p>
+<p class="dl">サンプル: <a href="step06_animal.zip">step06_animal.zip</a>（animal.abp）</p>
+
+<div class="nav"><span><a href="../step05/">&lt;&lt; 発表 5. 大きな数が、ちゃんと出る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">発表 7. cdecl の関数を自分で書ける &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol15 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

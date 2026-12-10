@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>発表 11. Linux でも動く - ActBa64 は ここを改善したよ発表会</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
+<p class="vol">発表 11</p>
+<h1>Linux でも動く</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">発表 11。ビット、どうぞ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smug.png" alt=""><span>ビット</span></div><div class="say"><code>actba64 hello.abp -linux -o hello</code>。ワタシガ リナックスヨウニモ デキマス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">えっ、Linux で動くの!?　ActiveBasic は Linux に対応してないのに？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_excited.png" alt=""><span>バク</span></div><div class="say">ふふん。WSL（Windows の中で動く Linux）で動かしてみると……。</div></div>
+<div class="cap">hello.abp</div><pre class="code">Print "Hello World"</pre>
+<div class="cap">ActBa64 でコンパイルして、Linux で動かしたところ</div><pre class="cmd">&gt; actba64 hello.abp -linux -o hello
+
+（ここから Linux（WSL）の中）
+$ ./hello
+Hello World</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ほんとに出た……。どうして？</div></div>
+<h2>どうして Linux で動くの？</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic のプログラムは、Windows に「文字を出して」「ファイルを開いて」ってお願いしながら動いてるよね。このお願いを API っていうんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Print</code> も、ほんとうは Windows に頼んでるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>Print</code> の中では <code>WriteFile</code> という API を呼んで、Windows に文字を書いてもらってる。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">でも Linux には、Windows の API なんて無いよね？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">だから、ActBa64 はお願いの宛先を差し替えるんだ。Linux 用の exe では、Windows の API の代わりに、同じ名前の「Linux 版のお手伝い関数」を呼ぶ。お手伝い関数が、Linux の言葉（システムコール）で頼み直すんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">通訳さんがいるんだ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そういうこと。しかもそのお手伝い関数は、ActBa64 の BASIC で書いてある。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">でも、プログラムの本体は？　Windows 用の機械語じゃないの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">CPU は、Windows のパソコンも Linux のパソコンも、同じ x86-64。だから本体の機械語は同じでいいんだ。ちがうのは 2 つだけ。</div></div>
+<table class="t"><tr><th></th><th>Windows</th><th>Linux</th></tr>
+<tr><td>CPU の機械語</td><td colspan="2">同じ（x86-64）</td></tr>
+<tr><td>実行ファイルの入れ物</td><td>PE（.exe）</td><td>ELF</td></tr>
+<tr><td>OS へのお願いの仕方</td><td>Win32 API（<code>WriteFile</code> など）</td><td>システムコール（<code>write</code> など）</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">入れ物を Linux の形（ELF）にして、API を通訳のお手伝い関数につなげば、同じプログラムが動く。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_wink.png" alt=""><span>ビット</span></div><div class="say">ワタシノ ナカミモ ホボ オナジ デス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、何でも動く？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">正直に言うと、全部じゃない。お手伝い関数がまだ無い API を呼ぶと、<code>unsupported API</code> と出て止まる。でも、コンソールのプログラムや、ファイルの読み書きは動くよ。窓も、Linux の X11 で出せるものがある。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_victory.png" alt=""><span>ビット</span></div><div class="say">ヒミツヲ ヒトツ。ActBa64 ノ コンパイラーモ、Linux デ ウゴキマス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">コンパイラーも!?</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">コンパイラーも ActBa64 で書いてあるからね。Linux の上で、ActBa64 が自分自身をコンパイルできるんだ。</div></div>
+<h2>まとめ</h2>
+<ul><li>ActiveBasic: Windows だけ。</li>
+<li>ActBa64: <code>-linux</code> を付けると、Linux で動く実行ファイル（ELF）を作る。Windows の API は、BASIC で書いた Linux 版のお手伝い関数が受け持つ。</li>
+<li>まだお手伝い関数が無い API を使うプログラムは動かない。</li></ul>
+<p class="dl">サンプル: <a href="step11_linux.zip">step11_linux.zip</a>（hello.abp）</p>
+
+<div class="nav"><span><a href="../step10/">&lt;&lt; 発表 10. DirectX 9 から DirectX 11 へ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step12/">発表 12. もっと昔のプログラムも &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol15 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

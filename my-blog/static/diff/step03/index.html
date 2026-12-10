@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>発表 3. 64 ビットの exe - ActBa64 は ここを改善したよ発表会</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
+<p class="vol">発表 3</p>
+<h1>64 ビットの exe</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_excited.png" alt=""><span>バク</span></div><div class="say">発表 3。ここはぼくの得意分野！　ぼくは 64 ビットの機械バチだからね！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">はいはい。64 ビットだと何がうれしいの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">今のパソコンの Windows は、ほとんどが 64 ビット。64 ビットのプログラムは、たくさんのメモリを使えるし、64 ビット用の部品（DLL）を呼べるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActiveBasic は？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_troubled.png" alt=""><span>バク</span></div><div class="say">ActiveBasic 4 にも 64 ビット用のコンパイラーは付いていたんだけど、バグがあって、実際にはほとんど使えなかった。その次の 5.0 は、完成しないまま止まっちゃったんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、ActiveBasic で作った exe は、ずっと 32 ビット？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そう。ActBa64 は、何も付けなければ 64 ビットの exe を作る。名前の「64」はそこから来てるんだ。32 ビットの exe がほしいときは <code>-actba32</code> を付ける。</div></div>
+<div class="cap">bits.abp</div><pre class="code">Print "ポインタ（VoidPtr）の大きさ:"; SizeOf(VoidPtr); " バイト"
+Print "Long の大きさ:"; SizeOf(Long); " バイト"</pre>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ドチラモ ツクッテ ミマス。</div></div>
+<div class="cap">64 ビットと 32 ビットで</div><pre class="cmd">&gt; actba64 bits.abp -o bits64.exe
+&gt; bits64.exe
+ポインタ（VoidPtr）の大きさ: 8  バイト
+Long の大きさ: 4  バイト
+&gt; actba64 bits.abp -actba32 -o bits32.exe
+&gt; bits32.exe
+ポインタ（VoidPtr）の大きさ: 4  バイト
+Long の大きさ: 4  バイト</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">8 と 4？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>VoidPtr</code> はポインタ、つまりメモリの番地を入れる型。64 ビットだと番地が 8 バイトになる。<code>Long</code> はどちらも 4 バイトのまま。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">番地が大きくなると、困ることはある？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">ある。昔のプログラムには、番地を <code>DWord</code>（4 バイト）に入れたり、<code>GetDWord</code> で読んだりしているものがある。32 ビットならそれで足りたけど、64 ビットだと番地の上半分が切れちゃう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">切れたらどうなるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_crying.png" alt=""><span>バク</span></div><div class="say">ちがう番地を読み書きして、たいていは落ちる。だから番地は <code>VoidPtr</code> か、<code>*Long</code> のようなポインタの型で持とう。そうすれば 64 ビットでも 32 ビットでも、ちょうどいい大きさになる。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ワタシモ 64 ビット デス。</div></div>
+<h2>まとめ</h2>
+<table class="t"><tr><th></th><th>64 ビット（何も付けない）</th><th>32 ビット（<code>-actba32</code>）</th></tr>
+<tr><td>ポインタ・<code>VoidPtr</code>・<code>HANDLE</code>・<code>String</code></td><td>8 バイト</td><td>4 バイト</td></tr>
+<tr><td><code>Long</code> / <code>DWord</code></td><td>4 バイト</td><td>4 バイト</td></tr>
+<tr><td><code>Int64</code> / <code>Double</code></td><td>8 バイト</td><td>8 バイト</td></tr></table>
+<p class="note">番地（アドレス）を <code>DWord</code> や <code>Long</code> に入れているところは、64 ビットでは <code>VoidPtr</code> にします。</p>
+<p class="dl">サンプル: <a href="step03_bits.zip">step03_bits.zip</a>（bits.abp）</p>
+
+<div class="nav"><span><a href="../step02/">&lt;&lt; 発表 2. コマンドラインでコンパイルできる</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step04/">発表 4. 文字は UTF-8 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol15 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

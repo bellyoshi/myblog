@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>発表 10. DirectX 9 から DirectX 11 へ - ActBa64 は ここを改善したよ発表会</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
+<p class="vol">発表 10</p>
+<h1>DirectX 9 から DirectX 11 へ</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 10。ゲームの話。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">DirectX 講座でやったやつだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic の DirectX は、バージョン 9。20 年以上前のもので、今の Windows では古い部品なんだ。ActBa64 は DirectX 11 を使う。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、ActiveBasic の DirectX のプログラムは、全部書き直し？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">そこが工夫したところ。<code>dx_Init</code>、<code>CImage2D</code>、<code>CMeshModel</code>、<code>CAudio</code>、<code>CInputKeyboard</code>……ActiveBasic と同じ名前・同じ書き方で使えるように、中身だけ DirectX 11 と XAudio2 で作り直したんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">外から見ると同じで、中身が新しい。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ワタシノ ガメンモ DirectX 11 デス。</div></div>
+<table class="t"><tr><th>ActiveBasic（DirectX 9）</th><th>ActBa64</th><th>中身</th></tr>
+<tr><td><code>dx_Init</code> / <code>dx_BeginScene</code> / <code>dx_Present</code></td><td>同じ書き方</td><td>Direct3D 11</td></tr>
+<tr><td><code>CImage2D</code>（2D の画像）</td><td>同じ書き方</td><td>Direct3D 11 のテクスチャ</td></tr>
+<tr><td><code>CMeshModel</code>（3D のモデル）</td><td>同じ書き方</td><td>Direct3D 11</td></tr>
+<tr><td><code>CAudio</code> / <code>CAudio3D</code>（音）</td><td>同じ書き方</td><td>XAudio2</td></tr>
+<tr><td><code>CInputKeyboard</code> / <code>CInputMouse</code></td><td>同じ書き方</td><td><code>GetAsyncKeyState</code></td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">DirectX 講座の絵を、いくつか見せるね。どれも ActBa64 で作って、DirectX 11 で動いているものだよ。</div></div>
+<div class="pair"><figure><img src="../../directx/step10/scr.png" alt="X ファイルのモデル（DirectX 講座 Vol10）"><figcaption>X ファイルのモデル（DirectX 講座 Vol10）</figcaption></figure><figure><img src="../../directx/step24/scr.png" alt="横スクロール シューティング（DirectX 講座 Vol24）"><figcaption>横スクロール シューティング（DirectX 講座 Vol24）</figcaption></figure></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">3D も、シューティングも！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">ただし、全部同じではないよ。正直に言うと、画像は BMP だけ、X ファイルはテキスト形式だけ、MIDI は鳴らす・止めるだけ。DirectX 9 の関数を直接呼んでいたところ（<code>IDirect3DDevice9</code> を自分で使うなど）は、そのままでは動かない。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">足りないところは、これから？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そう。よく使われていたものから順に足してる。</div></div>
+<h2>まとめ</h2>
+<ul><li>ActiveBasic: DirectX 9 と <code>dx_*.sbp</code>。</li>
+<li>ActBa64: DirectX 11。ActiveBasic と同じ名前のクラス・関数があるので、書き方はほぼそのまま。</li>
+<li>くわしくは <a href="../../directx/">DirectX プログラミング講座</a>へ。</li></ul>
+
+<div class="nav"><span><a href="../step09/">&lt;&lt; 発表 9. 小さなやさしさ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">発表 11. Linux でも動く &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol15 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>発表 5. 大きな数が、ちゃんと出る - ActBa64 は ここを改善したよ発表会</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
+<p class="vol">発表 5</p>
+<h1>大きな数が、ちゃんと出る</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 5。大きな数の話。<code>Int64</code> は 64 ビットの整数で、入るいちばん大きい数は 9223372036854775807。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">きゅうひゃく……もう読めない。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">922 京ちょっと。これと、マイナスの大きな数を、ActiveBasic と ActBa64 で出してみるよ。</div></div>
+<div class="cap">int64.abp</div><pre class="code">#console
+Dim big As Int64
+big = 9223372036854775807
+Print big
+Dim d As Double
+d = -3000000000
+Print d
+d = -2147483648
+Print d</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">まず ActiveBasic。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic 4.24 ノ ケッカ。</div></div>
+<div class="cap ab4c">ActiveBasic 4.24 でビルドしたところ</div><pre class="ab4">9.22337203685478e+018
+1294967296
+2147483648</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">え、なにこれ。<code>e+018</code>？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">「9.22337203685478 × 10 の 18 乗」という書き方。ActiveBasic は、<code>Int64</code> を <code>Print</code> するとき、いったん小数（<code>Double</code>）に直してから出すんだ。だから後ろの桁が消えて、丸められちゃう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_angry.png" alt=""><span>あくとば</span></div><div class="say">せっかく 64 ビットの整数なのに！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_surprised.png" alt=""><span>バク</span></div><div class="say">2 行目と 3 行目も見て。<code>-3000000000</code> を入れたのに <code>1294967296</code>、<code>-2147483648</code> を入れたのに <code>2147483648</code>。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">マイナスが消えて、ぜんぜんちがう数になってる……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic は、こういう数を 32 ビットの「符号なし」の数だと思って計算しちゃうんだ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smug.png" alt=""><span>ビット</span></div><div class="say">ActBa64 ノ ケッカ。</div></div>
+<div class="cap">実行したところ（ActBa64、64 ビット）</div><pre class="cmd">9223372036854775807
+-3000000000
+-2147483648</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">全部そのまま出た！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">32 ビットの exe（<code>-actba32</code>）でも同じだよ。32 ビットの CPU のレジスタは 4 バイトだから、64 ビットの整数は 2 つに分けて計算してる。</div></div>
+<div class="cap">実行したところ（ActBa64、-actba32）</div><pre class="cmd">9223372036854775807
+-3000000000
+-2147483648</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">大きな数って、どんなときに使うの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ファイルの大きさ（4 GB を超えると 32 ビットに入らない）、時刻（1 秒の 1000 万分の 1 を数える API がある）、それに <a href="../../question/">究極の疑問講座</a>みたいな数の計算。</div></div>
+<h2>まとめ</h2>
+<table class="t"><tr><th></th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
+<tr><td><code>Int64</code> の最大値を <code>Print</code></td><td><code>9.22337203685478e+018</code></td><td><code>9223372036854775807</code></td></tr>
+<tr><td><code>Double</code> に <code>-3000000000</code></td><td><code>1294967296</code></td><td><code>-3000000000</code></td></tr>
+<tr><td><code>Double</code> に <code>-2147483648</code></td><td><code>2147483648</code></td><td><code>-2147483648</code></td></tr></table>
+<p class="dl">サンプル: <a href="step05_int64.zip">step05_int64.zip</a>（int64.abp）</p>
+
+<div class="nav"><span><a href="../step04/">&lt;&lt; 発表 4. 文字は UTF-8</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">発表 6. Virtual と Override &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol15 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>
