@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol2. 16 進数とバイト - ActBa64 機械語講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 機械語講座</a></div>
+<p class="vol">Vol2</p>
+<h1>16 進数とバイト</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol1 で、42 が <code>2A 00 00 00</code> だったでしょ。どうして <code>2A</code> で、どうして後ろに <code>00</code> が 3 つなの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">2 つの話があるんだ。16 進数の話と、並べる順番の話。</div></div>
+<h2>1 バイトは 2 けたの 16 進数</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">コンピューターの中は、0 と 1 だけ。0 か 1 の 1 けたを<b>ビット</b>、8 けたまとめたものを<b>バイト</b>っていう。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_wink.png" alt=""><span>ビット</span></div><div class="say">ビット。ワタシノ ナマエデス。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">8 けたの 2 進数は長いから、4 けたずつに分けて、0〜9 と A〜F の 16 文字で書く。それが 16 進数。1 バイトは、ちょうど 2 けたになる。</div></div>
+<div class="cap">hex.abp</div><pre class="code">' 16 進数と、メモリーの中の数の並び
+#include "kikai.sbp"
+
+' 1 バイトを 8 けたの 2 進数に
+Function Bin8(b As Long) As String
+	Dim i As Long
+	For i = 7 To 0 Step -1
+		Bin8 = Bin8 + Chr$(&amp;H30 + ((b &gt;&gt; i) And 1))
+	Next
+End Function
+
+Dim n As Long, i As Long
+Print "42 → &amp;H" + Hex$(42)
+Print "1000 → &amp;H" + Hex$(1000)
+Print "&amp;HC8 → 2 進数で " + Bin8(&amp;HC8)
+
+' 1000 は、メモリーの中でどう並んでいる？
+n = 1000
+Dim t As String
+For i = 0 To 3
+	t = t + " " + Hex2(GetByte(VarPtr(n) + i))
+Next
+Print "変数 n（1000）のメモリー:" + t
+
+' 機械語の中の数も、同じ並び
+Print "機械語:"
+Emit1(&amp;HB8) : Emit4(1000) : Mei("mov eax, 1000")
+Emit1(&amp;HC3) : Mei("ret")
+Dim f As *Function() As Long
+f = code As VoidPtr
+Print "答え:"; f()</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">42 → &amp;H2A
+1000 → &amp;H3E8
+&amp;HC8 → 2 進数で 11001000
+変数 n（1000）のメモリー: E8 03 00 00
+機械語:
+  B8 E8 03 00 00                   mov eax, 1000
+  C3                               ret
+答え: 1000</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>&HC8</code> は <code>11001000</code>。前の 4 けた <code>1100</code> が C で、後ろの <code>1000</code> が 8？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そのとおり。<code>1100</code> は 12、16 進数で C。<code>1000</code> は 8。この <code>C8</code> の 8 けたには、Vol5 でちゃんと意味があることが分かるよ。</div></div>
+<table class="t"><tr><th>2 進数</th><th>16 進数</th><th>10 進数</th></tr>
+<tr><td>0000</td><td>0</td><td>0</td></tr><tr><td>1000</td><td>8</td><td>8</td></tr><tr><td>1001</td><td>9</td><td>9</td></tr>
+<tr><td>1010</td><td>A</td><td>10</td></tr><tr><td>1100</td><td>C</td><td>12</td></tr><tr><td>1111</td><td>F</td><td>15</td></tr></table>
+<h2>下の桁のバイトから並べる</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">1000 は <code>&H3E8</code> なのに、メモリーの中では <code>E8 03 00 00</code>。逆になってる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">x64 の CPU は、数を<b>下の桁のバイトから</b>メモリーに並べるんだ。<code>3E8</code> を 4 バイトにすると <code>00 00 03 E8</code>。これを下の桁から並べると <code>E8 03 00 00</code>。これを<b>リトル エンディアン</b>っていう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">だから機械語の <code>mov eax, 1000</code> も <code>B8 E8 03 00 00</code> なんだ。<code>kikai.sbp</code> の <code>Emit4</code> が、下の桁から 1 バイトずつ書いてたのは、このためだったんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>v >> 8</code> で 8 ビット右にずらすと、次のバイトが下に来る。</div></div>
+<p class="note"><code>GetByte(VarPtr(n) + i)</code> は、変数 <code>n</code> の場所から i バイト先の 1 バイトを読みます。Long の変数は 4 バイトです。</p>
+<h2>やってみよう</h2>
+<ul><li><code>n</code> を -1 にして、メモリーの 4 バイトを見てみましょう（<code>FF FF FF FF</code>）。</li>
+<li>16 進数の <code>&H12345678</code> を入れたら、メモリーではどう並ぶか、先に予想してから確かめましょう。</li></ul>
+<p class="dl">サンプル: <a href="step02_hex.zip">step02_hex.zip</a>（hex.abp、kikai.sbp）</p>
+
+<div class="nav"><span><a href="../step01/">&lt;&lt; Vol1. 機械語ってなに？</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step03/">Vol3. レジスター &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol5. なんで C8？（ModR/M） - ActBa64 機械語講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 機械語講座</a></div>
+<p class="vol">Vol5</p>
+<h1>なんで C8？（ModR/M）</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">いよいよ「なんで <code>C8</code>？」だね！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">うん。<code>01 C8</code> の <code>01</code> は「足す」。<code>C8</code> は、<b>どこと どこを</b>足すかを表すバイトで、<b>ModR/M</b>（モッド アール エム）っていうんだ。2 進数にすると……</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>C8</code> ハ <code>11 001 000</code> デス。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">2 ビット・3 ビット・3 ビットに分けて読むんだ。</div></div>
+<table class="t"><tr><th>部分</th><th>ビット</th><th>C8 では</th><th>意味</th></tr>
+<tr><td>mode</td><td>2 ビット</td><td><code>11</code></td><td>レジスターどうし（ほかの値はメモリー。Vol9）</td></tr>
+<tr><td>reg</td><td>3 ビット</td><td><code>001</code></td><td>レジスター 1 番 = ecx</td></tr>
+<tr><td>rm</td><td>3 ビット</td><td><code>000</code></td><td>レジスター 0 番 = eax</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ecx と eax！　<code>add eax, ecx</code> の 2 つが、ちゃんと入ってる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>01</code> は「rm に reg を足す」っていう命令。だから <code>01 C8</code> は、eax に ecx を足す。<code>48</code> を付けると rax と rcx。</div></div>
+<h2>ModR/M を組み立てる</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">分かったら、自分で組み立てられる。<code>ModRM(mode, reg, rm)</code> を作って、いろいろな命令を作ってみよう。</div></div>
+<div class="cap">modrm.abp</div><pre class="code">' ModR/M のバイトを組み立てて、レジスターどうしの命令を作る
+#include "kikai.sbp"
+
+Const REG_AX = 0
+Const REG_CX = 1
+Const REG_DX = 2
+Const REG_BX = 3
+
+' mode（2 ビット）・reg（3 ビット）・rm（3 ビット）を 1 バイトにまとめる
+Function ModRM(md As Long, reg As Long, rm As Long) As Long
+	ModRM = (md &lt;&lt; 6) Or (reg &lt;&lt; 3) Or rm
+End Function
+
+' 64 ビットのレジスターどうしの命令: 48, 命令の番号, ModR/M（mode は 3 = レジスターどうし）
+Sub RegReg(op As Long, reg As Long, rm As Long, s As String)
+	Emit1(&amp;H48) : Emit1(op) : Emit1(ModRM(3, reg, rm)) : Mei(s)
+End Sub
+
+Print "ModRM(3, ecx, eax) = &amp;H" + Hex$(ModRM(3, REG_CX, REG_AX))
+
+' f(a, b) の a は rcx、b は rdx に入ってくる
+Dim f As *Function(a As Int64, b As Int64) As Int64
+f = code As VoidPtr
+
+KakiNaoshi()
+Print "足し算:"
+RegReg(&amp;H89, REG_CX, REG_AX, "mov rax, rcx")
+RegReg(&amp;H01, REG_DX, REG_AX, "add rax, rdx")
+Emit1(&amp;HC3) : Mei("ret")
+Hozon("tasu.bin")
+Print "f(30, 12) ="; f(30, 12)
+
+KakiNaoshi()
+Print "引き算:"
+RegReg(&amp;H89, REG_CX, REG_AX, "mov rax, rcx")
+RegReg(&amp;H29, REG_DX, REG_AX, "sub rax, rdx")
+Emit1(&amp;HC3) : Mei("ret")
+Print "f(30, 12) ="; f(30, 12)
+
+KakiNaoshi()
+Print "自分どうしの xor:"
+RegReg(&amp;H31, REG_AX, REG_AX, "xor rax, rax")
+Emit1(&amp;HC3) : Mei("ret")
+Print "f(30, 12) ="; f(30, 12)</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">ModRM(3, ecx, eax) = &amp;HC8
+足し算:
+  48 89 C8                         mov rax, rcx
+  48 01 D0                         add rax, rdx
+  C3                               ret
+f(30, 12) = 42
+引き算:
+  48 89 C8                         mov rax, rcx
+  48 29 D0                         sub rax, rdx
+  C3                               ret
+f(30, 12) = 18
+自分どうしの xor:
+  48 31 C0                         xor rax, rax
+  C3                               ret
+f(30, 12) = 0</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>f(30, 12)</code> の 30 と 12 は、どこから来たの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Windows の 64 ビットの約束で、関数の 1 つ目の引数は rcx、2 つ目は rdx に入って呼ばれるんだ（くわしくは Vol10）。だから <code>mov rax, rcx</code> で 30 を rax に写して、<code>add rax, rdx</code> で 12 を足す。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>48 89 C8</code>。<code>C8</code> ハ <code>11 001 000</code>。reg ガ rcx、rm ガ rax。mov rax, rcx デス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>89</code> は「rm に reg を写す」なんだね。<code>D0</code> は <code>11 010 000</code>、reg が 2 番の rdx！</div></div>
+<table class="t"><tr><th>命令の番号</th><th>すること</th><th>名前</th></tr>
+<tr><td><code>01</code></td><td>rm = rm + reg</td><td>add</td></tr>
+<tr><td><code>29</code></td><td>rm = rm − reg</td><td>sub</td></tr>
+<tr><td><code>31</code></td><td>rm = rm Xor reg</td><td>xor</td></tr>
+<tr><td><code>89</code></td><td>rm = reg</td><td>mov</td></tr>
+<tr><td><code>39</code></td><td>rm と reg を比べる（Vol8）</td><td>cmp</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>xor rax, rax</code> は、自分と自分の Xor だから必ず 0。<code>mov rax, 0</code>（10 バイト）より短いから、0 にするときによく使われるんだ。</div></div>
+<div class="cap">objdump で答え合わせ（WSL）</div><pre class="cmd obj">&gt; wsl objdump -D -b binary -m i386:x86-64 -M intel tasu.bin
+
+tasu.bin:     file format binary
+
+
+Disassembly of section .data:
+
+0000000000000000 &lt;.data&gt;:
+   0:   48 89 c8                mov    rax,rcx
+   3:   48 01 d0                add    rax,rdx
+   6:   c3                      ret</pre>
+<h2>コンパイラ講座の答え合わせ</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ねえ、コンパイラ講座 Vol8 の「やってみよう」に、<code>sub rax, rcx</code>（<code>48 29 C8</code>）ってあった！　今なら読める。<code>29</code> は sub、<code>C8</code> は reg が rcx で rm が rax。rax から rcx を引く！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">正解！　これで、コンパイラ講座の <code>48 01 C8</code> も <code>48 29 C8</code> も、読めるようになったね。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>RegReg(&H89, REG_DX, REG_AX, …)</code> にすると、f の答えは b になります。<code>mov rax, rdx</code> のバイトを予想してから確かめましょう（<code>48 89 D0</code>）。</li>
+<li>番号 <code>21</code> は and、<code>09</code> は or です。<code>f(12, 10)</code> を and と or で計算してみましょう。</li></ul>
+<p class="dl">サンプル: <a href="step05_modrm.zip">step05_modrm.zip</a>（kikai.sbp、modrm.abp）</p>
+
+<div class="nav"><span><a href="../step04/">&lt;&lt; Vol4. 48 の印</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">Vol6. かけ算とわり算 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

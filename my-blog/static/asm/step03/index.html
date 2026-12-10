@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol3. レジスター - ActBa64 機械語講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 機械語講座</a></div>
+<p class="vol">Vol3</p>
+<h1>レジスター</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol1 の「eax に 42 を入れる」の eax って、変数みたいなもの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">CPU の中にある、とても速い小さな変数。<b>レジスター</b>っていうんだ。x64 には、64 ビット（8 バイト）のレジスターが 16 個ある。</div></div>
+<table class="t"><tr><th>番号</th><th>64 ビット</th><th>下の 32 ビット</th><th>この講座での使いみち</th></tr>
+<tr><td>0</td><td>rax</td><td>eax</td><td>計算・関数の答え</td></tr>
+<tr><td>1</td><td>rcx</td><td>ecx</td><td>1 つ目の引数（Vol5・10）</td></tr>
+<tr><td>2</td><td>rdx</td><td>edx</td><td>2 つ目の引数・わり算のあまり（Vol6）</td></tr>
+<tr><td>3</td><td>rbx</td><td>ebx</td><td></td></tr>
+<tr><td>4</td><td>rsp</td><td>esp</td><td>スタックのいちばん上（Vol7）</td></tr>
+<tr><td>5</td><td>rbp</td><td>ebp</td><td>関数の変数の場所の目印（Vol11）</td></tr>
+<tr><td>6・7</td><td>rsi・rdi</td><td>esi・edi</td><td></td></tr>
+<tr><td>8〜15</td><td>r8〜r15</td><td>r8d〜r15d</td><td>3 つ目・4 つ目の引数は r8・r9（Vol4・10）</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">番号があるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。機械語の中では、レジスターは名前じゃなくて番号で書く。たとえば「数を入れる」命令は、<code>B8</code> にレジスターの番号を足したバイトなんだ。</div></div>
+<div class="cap">register.abp</div><pre class="code">' レジスターの番号と、eax と rax
+#include "kikai.sbp"
+
+' B8 + レジスターの番号 = 「そのレジスターに数を入れる」（ここでは書くだけで、動かさない）
+Print "B8 + 番号:"
+Emit1(&amp;HB8) : Emit4(1) : Mei("mov eax, 1")
+Emit1(&amp;HB9) : Emit4(1) : Mei("mov ecx, 1")
+Emit1(&amp;HBA) : Emit4(1) : Mei("mov edx, 1")
+Emit1(&amp;HBB) : Emit4(1) : Mei("mov ebx, 1")
+
+Dim f As *Function() As Int64
+f = code As VoidPtr
+
+' 64 ビットの rax に大きな数を入れる
+KakiNaoshi()
+Print "rax に 100 億:"
+Emit1(&amp;H48) : Emit1(&amp;HB8) : Emit8(10000000000) : Mei("mov rax, 10000000000")
+Emit1(&amp;HC3) : Mei("ret")
+Print "答え:"; f()
+
+' rax を全部 1 にしてから、下半分の eax に 1 を入れる
+KakiNaoshi()
+Print "rax を全部 1 にしてから eax に 1:"
+Emit1(&amp;H48) : Emit1(&amp;HB8) : Emit8(-1) : Mei("mov rax, -1")
+Emit1(&amp;HB8) : Emit4(1) : Mei("mov eax, 1")
+Emit1(&amp;HC3) : Mei("ret")
+Print "答え:"; f()</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">B8 + 番号:
+  B8 01 00 00 00                   mov eax, 1
+  B9 01 00 00 00                   mov ecx, 1
+  BA 01 00 00 00                   mov edx, 1
+  BB 01 00 00 00                   mov ebx, 1
+rax に 100 億:
+  48 B8 00 E4 0B 54 02 00 00 00    mov rax, 10000000000
+  C3                               ret
+答え: 10000000000
+rax を全部 1 にしてから eax に 1:
+  48 B8 FF FF FF FF FF FF FF FF    mov rax, -1
+  B8 01 00 00 00                   mov eax, 1
+  C3                               ret
+答え: 1</pre>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>B8</code> ハ eax、<code>B9</code> ハ ecx、<code>BA</code> ハ edx、<code>BB</code> ハ ebx。バンゴウガ 1 ヅツ フエマス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ほんとだ！　<code>B8</code> + 0、<code>B8</code> + 1、<code>B8</code> + 2……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">最初の 4 つは、書くだけで動かしていないよ。ebx は Windows との約束で、勝手に変えて戻ると困るレジスターだから。</div></div>
+<h2>eax は rax の下半分</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">64 ビットの rax に 100 億（4 バイトに入らない数）を入れるときは、<code>48 B8</code> のあとに 8 バイト書く。<code>48</code> の意味は次の Vol4 で。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">2 つ目の答えが 1？　rax を全部 1（<code>FF</code> が 8 個）にしてから、eax に 1 を入れたのに。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">eax は rax の下の 32 ビットのこと。x64 では、eax に書くと、上の 32 ビットは 0 になるんだ。だから rax は、ちょうど 1。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_troubled.png" alt=""><span>ビット</span></div><div class="say">ウエハンブン、ケサレマシタ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">下半分に書いたのに、上も変わるんだ……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">これは x64 の決まり。だから小さな数なら、<code>48 B8</code> + 8 バイト（10 バイト）より、<code>B8</code> + 4 バイト（5 バイト）で rax に入れられる。コンパイラはよくこの手を使うよ。Vol11 で、ActBa64 も使っているのが見られる。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>mov rax, 10000000000</code> の 8 バイト <code>00 E4 0B 54 02 00 00 00</code> が 100 億になることを、16 進数の <code>&H2540BE400</code> と見比べて確かめましょう。</li></ul>
+<p class="dl">サンプル: <a href="step03_register.zip">step03_register.zip</a>（kikai.sbp、register.abp）</p>
+
+<div class="nav"><span><a href="../step02/">&lt;&lt; Vol2. 16 進数とバイト</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step04/">Vol4. 48 の印 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

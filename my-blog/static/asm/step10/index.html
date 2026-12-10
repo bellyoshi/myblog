@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol10. 関数を呼ぶ - ActBa64 機械語講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 機械語講座</a></div>
+<p class="vol">Vol10</p>
+<h1>関数を呼ぶ</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">機械語から、BASIC の関数を呼べる？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">呼べるよ。<code>call</code> っていう命令で。ただし、Windows との約束を守ればね。</div></div>
+<div class="cap">yobu.abp</div><pre class="code">' 機械語から、BASIC の関数を呼ぶ
+#include "kikai.sbp"
+
+Function Yobareta(n As Int64) As Int64
+	Print "  BASIC の関数が呼ばれた！ n ="; n
+	Yobareta = n * 2
+End Function
+
+Dim f As *Function() As Int64
+f = code As VoidPtr
+
+Emit1(&amp;H48) : Emit1(&amp;H83) : Emit1(&amp;HEC) : Emit1(40) : Mei("sub rsp, 40")
+Emit1(&amp;HB9) : Emit4(21) : Mei("mov ecx, 21")
+Emit1(&amp;H48) : Emit1(&amp;HB8) : Emit8(AddressOf(Yobareta) As Int64) : Mei("mov rax, Yobareta の番地")
+Emit1(&amp;HFF) : Emit1(&amp;HD0) : Mei("call rax")
+Emit1(&amp;H48) : Emit1(&amp;H83) : Emit1(&amp;HC4) : Emit1(40) : Mei("add rsp, 40")
+Emit1(&amp;HC3) : Mei("ret")
+Dim kotae As Int64
+Print "機械語を呼ぶ"
+kotae = f()
+Print "答え:"; kotae</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">  48 83 EC 28                      sub rsp, 40
+  B9 15 00 00 00                   mov ecx, 21
+  48 B8 ?? ?? ?? ?? ?? ?? ?? ??    mov rax, Yobareta の番地
+  FF D0                            call rax
+  48 83 C4 28                      add rsp, 40
+  C3                               ret
+機械語を呼ぶ
+  BASIC の関数が呼ばれた！ n = 21
+答え: 42</pre>
+<p class="note"><code>48 B8</code> のあとの 8 バイトは、<code>Yobareta</code> の番地です。動かすたびに変わるので、ここでは <code>??</code> にしています。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">機械語の中から、BASIC の関数が呼ばれた！　21 の 2 倍で 42。</div></div>
+<h2>call と ret</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>call rax</code> は「次の命令の番地をスタックに積んで（push）、rax の番地へ跳ぶ」。呼ばれた関数の最後の <code>ret</code> は「スタックから番地を下ろして（pop）、そこへ跳ぶ」。だから、呼んだところの次へ戻ってこられるんだ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>FF D0</code>。<code>D0</code> ハ <code>11 010 000</code>。FF /2、rm ハ rax。call rax デス。</div></div>
+<h2>Windows の 64 ビットの約束</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">BASIC の関数も API も、この約束で呼ばれることを前提に作られてる。</div></div>
+<table class="t"><tr><th>約束</th><th>中身</th></tr>
+<tr><td>引数</td><td>1 つ目から rcx・rdx・r8・r9。5 つ目からはスタック</td></tr>
+<tr><td>答え</td><td>rax</td></tr>
+<tr><td>シャドウ スペース</td><td>呼ぶ側が、スタックに 32 バイトの空き地を用意しておく（呼ばれた関数が引数をしまうのに使う）</td></tr>
+<tr><td>16 の倍数</td><td>call する瞬間、rsp は 16 の倍数</td></tr>
+<tr><td>こわしてよい</td><td>rax・rcx・rdx・r8〜r11。rbx・rbp・rsi・rdi・r12〜r15 は元に戻して返す</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>sub rsp, 40</code> の 40 は？　32 じゃないの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">いい所に気がついた。この機械語は BASIC から <code>f()</code> で call されてる。call が戻る番地（8 バイト）を積んだから、機械語の最初では rsp は「16 の倍数 − 8」。そこから 40（= 32 + 8）減らすと、ちょうど 16 の倍数になって、しかも 32 バイトの空き地もできる。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">32 だけ減らしたら？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">16 の倍数からずれたまま呼ぶことになる。それでも動くことは多いけど、Windows の API の中には、ずれていると落ちるものがあるんだ。約束は守ろう。最後の <code>add rsp, 40</code> で元に戻してから <code>ret</code>。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">発表会の発表 8（cdecl）や、コンパイラ講座の Vol10 の <code>Print</code> の呼び出しも、この約束の上にできているよ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>引数を 2 つ取る BASIC の関数を作って、rcx と rdx（<code>BA</code> + 4 バイト）に入れてから呼んでみましょう。</li></ul>
+<p class="dl">サンプル: <a href="step10_yobu.zip">step10_yobu.zip</a>（kikai.sbp、yobu.abp）</p>
+
+<div class="nav"><span><a href="../step09/">&lt;&lt; Vol9. メモリーを読み書きする</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">Vol11. ActBa64 が作った機械語をのぞく &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol6. かけ算とわり算 - ActBa64 機械語講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 機械語講座</a></div>
+<p class="vol">Vol6</p>
+<h1>かけ算とわり算</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">足し算と引き算ができたから、次はかけ算とわり算。</div></div>
+<div class="cap">kakewaru.abp</div><pre class="code">' かけ算と、わり算（商とあまり）
+#include "kikai.sbp"
+
+Dim f As *Function(a As Int64, b As Int64) As Int64
+f = code As VoidPtr
+
+Print "かけ算:"
+Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;HC8) : Mei("mov rax, rcx")
+Emit1(&amp;H48) : Emit1(&amp;H0F) : Emit1(&amp;HAF) : Emit1(&amp;HC2) : Mei("imul rax, rdx")
+Emit1(&amp;HC3) : Mei("ret")
+Print "f(6, 7) ="; f(6, 7)
+
+' わり算の前半（商が rax、あまりが rdx に入る）
+Sub WaruMae()
+	Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;HC8) : Mei("mov rax, rcx")
+	Emit1(&amp;H49) : Emit1(&amp;H89) : Emit1(&amp;HD0) : Mei("mov r8, rdx")
+	Emit1(&amp;H48) : Emit1(&amp;H99) : Mei("cqo")
+	Emit1(&amp;H49) : Emit1(&amp;HF7) : Emit1(&amp;HF8) : Mei("idiv r8")
+End Sub
+
+KakiNaoshi()
+Print "商:"
+WaruMae()
+Emit1(&amp;HC3) : Mei("ret")
+Print "f(47, 5) ="; f(47, 5); "　 f(-47, 5) ="; f(-47, 5)
+Print "BASIC: 47 \ 5 ="; 47 \ 5; "　 -47 \ 5 ="; -47 \ 5
+
+KakiNaoshi()
+Print "あまり:"
+WaruMae()
+Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;HD0) : Mei("mov rax, rdx")
+Emit1(&amp;HC3) : Mei("ret")
+Print "f(47, 5) ="; f(47, 5); "　 f(-47, 5) ="; f(-47, 5)
+Print "BASIC: 47 Mod 5 ="; 47 Mod 5; "　 -47 Mod 5 ="; -47 Mod 5</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">かけ算:
+  48 89 C8                         mov rax, rcx
+  48 0F AF C2                      imul rax, rdx
+  C3                               ret
+f(6, 7) = 42
+商:
+  48 89 C8                         mov rax, rcx
+  49 89 D0                         mov r8, rdx
+  48 99                            cqo
+  49 F7 F8                         idiv r8
+  C3                               ret
+f(47, 5) = 9 　 f(-47, 5) = -9
+BASIC: 47 \ 5 = 9 　 -47 \ 5 = -9
+あまり:
+  48 89 C8                         mov rax, rcx
+  49 89 D0                         mov r8, rdx
+  48 99                            cqo
+  49 F7 F8                         idiv r8
+  48 89 D0                         mov rax, rdx
+  C3                               ret
+f(47, 5) = 2 　 f(-47, 5) = -2
+BASIC: 47 Mod 5 = 2 　 -47 Mod 5 = -2</pre>
+<h2>かけ算は 0F AF</h2>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>48 0F AF C2</code>。imul rax, rdx デス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">命令の番号が 2 バイト？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 バイトの番号（256 通り）は、もう足りなくなったんだ。だから <code>0F</code> のあとにもう 1 バイト続く命令がある。<code>0F AF</code> は「reg = reg × rm」。<code>C2</code> は <code>11 000 010</code>、reg が rax（0）、rm が rdx（2）。</div></div>
+<h2>わり算は rdx も使う</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">わり算は 4 行もある……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>idiv</code> は、ちょっと変わってるんだ。割られる数は rdx と rax をつなげた 128 ビットの数で、答えは<b>商が rax、あまりが rdx</b> に入る。</div></div>
+<ol><li><code>mov rax, rcx</code> … 割られる数 a を rax へ。</li>
+<li><code>mov r8, rdx</code> … 割る数 b を r8 へ逃がす（rdx はこれから使うので）。</li>
+<li><code>cqo</code> … rax の符号を rdx に広げる。rax が正なら rdx は 0、負なら全部 1。これで rdx:rax が a と同じ数になる。</li>
+<li><code>idiv r8</code> … rdx:rax を r8 で割る。</li></ol>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>49 F7 F8</code>。<code>F8</code> ハ <code>11 111 000</code>。reg ガ 7。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">reg が 7 番は rdi じゃないの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>F7</code> の命令では、reg の 3 ビットはレジスターじゃなくて「F7 のうちの何番目の仕事か」を表すんだ。7 番目が idiv。こういうのを <code>F7 /7</code> って書く。rm の 000 に、REX の B（<code>49</code>）が付いて r8。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">同じ 3 ビットなのに、命令によって意味が変わるんだ。</div></div>
+<h2>BASIC の \ と Mod</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">-47 \ 5 は -9、-47 Mod 5 は -2。BASIC と機械語、同じ答えだ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">ActBa64 の <code>\</code> と <code>Mod</code> も、中ではこの <code>idiv</code> を使ってるからね（Long どうしなら、32 ビットの <code>cdq</code> と <code>idiv ecx</code>。<code>48</code> の無い形）。商は 0 に近いほうへ切り捨て、あまりは割られる数と同じ符号になる。1 つの命令から、<code>\</code> と <code>Mod</code> の両方が出てくるんだ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>0 で割るとどうなるでしょう？　<code>f(1, 0)</code> を呼ぶと、CPU が「0 で割った」と知らせて、プログラムが止まります（終了コード C0000094）。</li></ul>
+<p class="dl">サンプル: <a href="step06_kakewaru.zip">step06_kakewaru.zip</a>（kakewaru.abp、kikai.sbp）</p>
+
+<div class="nav"><span><a href="../step05/">&lt;&lt; Vol5. なんで C8？（ModR/M）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">Vol7. スタック &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

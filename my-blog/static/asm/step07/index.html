@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol7. スタック - ActBa64 機械語講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 機械語講座</a></div>
+<p class="vol">Vol7</p>
+<h1>スタック</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">コンパイラ講座で、<code>push</code> と <code>pop</code> でお皿を積むみたいに計算してたよね。あのお皿は、どこにあるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">メモリーの中だよ。<b>スタック</b>っていう場所があって、<b>rsp</b> が「いちばん上のお皿」の場所を指しているんだ。</div></div>
+<div class="cap">stack.abp</div><pre class="code">' スタックと rsp
+#include "kikai.sbp"
+
+Dim f As *Function() As Int64
+f = code As VoidPtr
+
+' push 1 回で、rsp はいくつ動く？
+Print "push の前と後の rsp の差:"
+Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;HE1) : Mei("mov rcx, rsp")
+Emit1(&amp;H50) : Mei("push rax")
+Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;HC8) : Mei("mov rax, rcx")
+Emit1(&amp;H48) : Emit1(&amp;H29) : Emit1(&amp;HE0) : Mei("sub rax, rsp")
+Emit1(&amp;H59) : Mei("pop rcx")
+Emit1(&amp;HC3) : Mei("ret")
+Print "答え:"; f()
+
+' コンパイラ講座 Vol8 の (7 + 5) * 3
+KakiNaoshi()
+Print "(7 + 5) * 3:"
+Emit1(&amp;H48) : Emit1(&amp;HB8) : Emit8(7) : Mei("mov rax, 7")
+Emit1(&amp;H50) : Mei("push rax")
+Emit1(&amp;H48) : Emit1(&amp;HB8) : Emit8(5) : Mei("mov rax, 5")
+Emit1(&amp;H50) : Mei("push rax")
+Emit1(&amp;H59) : Mei("pop rcx")
+Emit1(&amp;H58) : Mei("pop rax")
+Emit1(&amp;H48) : Emit1(&amp;H01) : Emit1(&amp;HC8) : Mei("add rax, rcx")
+Emit1(&amp;H50) : Mei("push rax")
+Emit1(&amp;H48) : Emit1(&amp;HB8) : Emit8(3) : Mei("mov rax, 3")
+Emit1(&amp;H50) : Mei("push rax")
+Emit1(&amp;H59) : Mei("pop rcx")
+Emit1(&amp;H58) : Mei("pop rax")
+Emit1(&amp;H48) : Emit1(&amp;H0F) : Emit1(&amp;HAF) : Emit1(&amp;HC1) : Mei("imul rax, rcx")
+Emit1(&amp;H50) : Mei("push rax")
+Emit1(&amp;H58) : Mei("pop rax")
+Emit1(&amp;HC3) : Mei("ret")
+Print "答え:"; f()</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">push の前と後の rsp の差:
+  48 89 E1                         mov rcx, rsp
+  50                               push rax
+  48 89 C8                         mov rax, rcx
+  48 29 E0                         sub rax, rsp
+  59                               pop rcx
+  C3                               ret
+答え: 8
+(7 + 5) * 3:
+  48 B8 07 00 00 00 00 00 00 00    mov rax, 7
+  50                               push rax
+  48 B8 05 00 00 00 00 00 00 00    mov rax, 5
+  50                               push rax
+  59                               pop rcx
+  58                               pop rax
+  48 01 C8                         add rax, rcx
+  50                               push rax
+  48 B8 03 00 00 00 00 00 00 00    mov rax, 3
+  50                               push rax
+  59                               pop rcx
+  58                               pop rax
+  48 0F AF C1                      imul rax, rcx
+  50                               push rax
+  58                               pop rax
+  C3                               ret
+答え: 36</pre>
+<h2>push で rsp は 8 減る</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">答えが 8。push したら、rsp が 8 動いたってこと？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>push rax</code> は「rsp を 8 減らして、そこに rax の 8 バイトを書く」。<code>pop rcx</code> は「rsp の場所から 8 バイト読んで rcx に入れ、rsp を 8 増やす」。スタックは、<b>番地の小さいほうへ</b>積み上がっていくんだ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>48 29 E0</code>。<code>E0</code> ハ <code>11 100 000</code>。reg ガ 4 バン、rsp デス。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">push と pop は、1 バイトの命令。<code>50</code>+番号が push、<code>58</code>+番号が pop。</div></div>
+<table class="t"><tr><th></th><th>rax (0)</th><th>rcx (1)</th><th>rdx (2)</th><th>rbx (3)</th><th>rbp (5)</th></tr>
+<tr><th>push</th><td>50</td><td>51</td><td>52</td><td>53</td><td>55</td></tr>
+<tr><th>pop</th><td>58</td><td>59</td><td>5A</td><td>5B</td><td>5D</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">最後に <code>pop rcx</code> をしたのは？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">積んだまま <code>ret</code> すると大変なんだ。<code>ret</code> は「スタックのいちばん上に書いてある番地へ戻る」命令だから（Vol10）。お皿を残したままだと、お皿の値を番地だと思って跳んで、落ちる。だから、積んだ数だけ必ず下ろす。</div></div>
+<h2>(7 + 5) * 3 をもう一度</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">コンパイラ講座 Vol8 の 48 バイトだ！　……今なら、全部読める。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ヨミアゲマス。7 ヲ ツム。5 ヲ ツム。2 ツ オロシテ タス。12 ヲ ツム。3 ヲ ツム。2 ツ オロシテ カケル。36 ヲ ツム。オロシテ コタエ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>48 B8</code> は 64 ビットの数を rax へ（Vol3）、<code>50</code> は push rax、<code>59</code> と <code>58</code> は pop rcx と pop rax、<code>48 01 C8</code> は add rax, rcx（Vol5）、<code>48 0F AF C1</code> は imul rax, rcx（Vol6。<code>C1</code> は reg が rax、rm が rcx）。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_crying.png" alt=""><span>あくとば</span></div><div class="say">……ほんとに、全部分かる。写しただけだったのに。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">最後の <code>push rax</code> と <code>pop rax</code> は、なくても同じ答えになるよね。コンパイラ講座のコンパイラは、式を同じ形でしか作れないから、こういうむだが出る。Vol11 では、ActBa64 の機械語にも似たところを見つけるよ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>(7 + 5) * 3 から、むだな <code>push rax</code> / <code>pop rax</code> を消しても 36 になることを確かめましょう。</li>
+<li>2 + 3 + 4 を、push と pop で計算する機械語を書いてみましょう。</li></ul>
+<p class="dl">サンプル: <a href="step07_stack.zip">step07_stack.zip</a>（kikai.sbp、stack.abp）</p>
+
+<div class="nav"><span><a href="../step06/">&lt;&lt; Vol6. かけ算とわり算</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">Vol8. 比べて跳ぶ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

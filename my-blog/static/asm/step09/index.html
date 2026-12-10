@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol9. メモリーを読み書きする - ActBa64 機械語講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 機械語講座</a></div>
+<p class="vol">Vol9</p>
+<h1>メモリーを読み書きする</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">今までの機械語は、レジスターだけで計算してた。配列とか変数とか、メモリーのものは？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ModR/M の <b>mode</b> を変えると、rm が「レジスターの値」じゃなくて「レジスターが指すメモリー」になるんだ。</div></div>
+<table class="t"><tr><th>mode</th><th>rm の意味</th><th>書き方</th></tr>
+<tr><td>00</td><td>rm のレジスターが指すメモリー</td><td><code>[rcx]</code></td></tr>
+<tr><td>01</td><td>そこから 1 バイトの数だけずらした所</td><td><code>[rcx + 8]</code></td></tr>
+<tr><td>10</td><td>そこから 4 バイトの数だけずらした所</td><td><code>[rcx + 200]</code></td></tr>
+<tr><td>11</td><td>レジスターそのもの（Vol5）</td><td><code>rcx</code></td></tr></table>
+<div class="cap">memory.abp</div><pre class="code">' メモリーを読む・書く
+#include "kikai.sbp"
+
+Dim f As *Function(p As VoidPtr, n As Int64) As Int64
+f = code As VoidPtr
+Dim a[4] As Int64, b[40] As Int64, top As Long, kyori As Long
+a[0] = 3 : a[1] = 1 : a[2] = 4 : a[3] = 1 : a[4] = 5
+
+' 配列の合計（p は rcx、個数は rdx）
+Print "配列の合計:"
+Emit1(&amp;H31) : Emit1(&amp;HC0) : Mei("xor eax, eax")
+top = cp
+Emit1(&amp;H48) : Emit1(&amp;H03) : Emit1(&amp;H01) : Mei("add rax, [rcx]")
+Emit1(&amp;H48) : Emit1(&amp;H83) : Emit1(&amp;HC1) : Emit1(8) : Mei("add rcx, 8")
+Emit1(&amp;H48) : Emit1(&amp;HFF) : Emit1(&amp;HCA) : Mei("dec rdx")
+kyori = top - (cp + 2)
+Emit1(&amp;H75) : Emit1(kyori) : Mei("jnz（" + Str$(kyori) + " バイト）")
+Emit1(&amp;HC3) : Mei("ret")
+Print "3 + 1 + 4 + 1 + 5 ="; f(VarPtr(a[0]), 5)
+
+' 先頭から 8 バイト先（a[1]）を読む
+KakiNaoshi()
+Print "[rcx + 8] を読む:"
+Emit1(&amp;H48) : Emit1(&amp;H8B) : Emit1(&amp;H41) : Emit1(8) : Mei("mov rax, [rcx + 8]")
+Emit1(&amp;HC3) : Mei("ret")
+Print "答え:"; f(VarPtr(a[0]), 0)
+
+' 先頭から 200 バイト先（b[25]）を読む。1 バイトに入らないので 4 バイトで書く
+KakiNaoshi()
+b[25] = 2525
+Print "[rcx + 200] を読む:"
+Emit1(&amp;H48) : Emit1(&amp;H8B) : Emit1(&amp;H81) : Emit4(200) : Mei("mov rax, [rcx + 200]")
+Emit1(&amp;HC3) : Mei("ret")
+Print "答え:"; f(VarPtr(b[0]), 0)
+
+' a[2] に書く
+KakiNaoshi()
+Print "[rcx + 16] に書く:"
+Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;H51) : Emit1(16) : Mei("mov [rcx + 16], rdx")
+Emit1(&amp;HC3) : Mei("ret")
+f(VarPtr(a[0]), 99)
+Print "a[2] ="; a[2]</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">配列の合計:
+  31 C0                            xor eax, eax
+  48 03 01                         add rax, [rcx]
+  48 83 C1 08                      add rcx, 8
+  48 FF CA                         dec rdx
+  75 F4                            jnz（-12 バイト）
+  C3                               ret
+3 + 1 + 4 + 1 + 5 = 14
+[rcx + 8] を読む:
+  48 8B 41 08                      mov rax, [rcx + 8]
+  C3                               ret
+答え: 1
+[rcx + 200] を読む:
+  48 8B 81 C8 00 00 00             mov rax, [rcx + 200]
+  C3                               ret
+答え: 2525
+[rcx + 16] に書く:
+  48 89 51 10                      mov [rcx + 16], rdx
+  C3                               ret
+a[2] = 99</pre>
+<h2>配列の合計</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">BASIC の配列は、メモリーにすき間なく並んでる。Int64 は 8 バイトだから、<code>a[0]</code> の 8 バイト先が <code>a[1]</code>。<code>VarPtr(a[0])</code> で先頭の番地を渡せば、rcx がそこを指す。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>48 03 01</code>。<code>01</code> ハ <code>00 000 001</code>。mode 00、reg ハ rax、rm ハ rcx。add rax, [rcx] デス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>03</code> は <code>01</code> と逆で「reg = reg + rm」なんだね。メモリーの数を、rax に足していく。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そのあと <code>add rcx, 8</code> で次の要素へ、<code>dec rdx</code> で残りの数を 1 減らして、0 でなければ（<code>jnz</code>）戻る。</div></div>
+<p class="note"><code>jnz</code>（0 でなければ）は <code>jne</code> の別の名前で、同じ <code>75</code> です。objdump は <code>jne</code> と書きます。<code>48 83 C1 08</code> の <code>83</code> は「rm と 1 バイトの数で計算する」命令で、reg の 3 ビット（<code>C1</code> = <code>11 000 001</code> の 000）が add を表します（Vol6 の <code>F7 /7</code> と同じしくみ。<code>/5</code> なら sub）。</p>
+<h2>ずらして読む・書く</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>48 8B 41 08</code> の <code>41</code> は <code>01 000 001</code>。mode 01 で、あとの 1 バイト <code>08</code> だけずらす。だから rcx + 8、<code>a[1]</code> の 1！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">200 は 1 バイトでは表せない（-128〜127）から、mode 10 にして 4 バイトで <code>C8 00 00 00</code>。<code>b[25]</code> は先頭から 25 × 8 = 200 バイト先だね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">最後のは、<code>89</code> だから「rm = reg」で、メモリーに書く。BASIC から見て <code>a[2]</code> が 99 に変わった！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">機械語から書いたメモリーを、BASIC が読んだんだ。BASIC の配列も、機械語から見ればただのバイトの並びなんだよ。</div></div>
+<p class="note">rm が 100（rsp）のときと、mode 00 で rm が 101（rbp）のときは、特別な意味になります（100 は次にもう 1 バイト「SIB」が続く、00 と 101 は「この命令の場所から何バイト先」）。Vol11 の <code>85 04 24</code> に SIB が出てきます。</p>
+<h2>やってみよう</h2>
+<ul><li>配列の「いちばん大きい数」を返す機械語を書いてみましょう。<code>cmp rax, [rcx]</code>（<code>48 3B 01</code>）と <code>jge</code> を使います。</li></ul>
+<p class="dl">サンプル: <a href="step09_memory.zip">step09_memory.zip</a>（kikai.sbp、memory.abp）</p>
+
+<div class="nav"><span><a href="../step08/">&lt;&lt; Vol8. 比べて跳ぶ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step10/">Vol10. 関数を呼ぶ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

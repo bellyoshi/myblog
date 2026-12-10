@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol8. 比べて跳ぶ - ActBa64 機械語講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 機械語講座</a></div>
+<p class="vol">Vol8</p>
+<h1>比べて跳ぶ</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">計算はできるようになった。でも <code>If</code> や <code>For</code> は？　機械語は上から順にしか動かないんじゃないの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そこで「跳ぶ」命令の出番。CPU には、比べた結果で、次に動かす場所を変える命令があるんだ。</div></div>
+<div class="cap">tobu.abp</div><pre class="code">' 比べて跳ぶ: 1 から n まで足す、大きいほうを返す
+#include "kikai.sbp"
+
+Dim f As *Function(a As Int64, b As Int64) As Int64
+f = code As VoidPtr
+Dim top As Long, ato As Long, kyori As Long
+
+' 1 から n まで足す（n は rcx に入ってくる）
+Print "1 から n まで足す:"
+Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;HCA) : Mei("mov rdx, rcx")
+Emit1(&amp;H31) : Emit1(&amp;HC0) : Mei("xor eax, eax")
+Emit1(&amp;HB9) : Emit4(1) : Mei("mov ecx, 1")
+top = cp    ' ここへ戻ってくる
+Emit1(&amp;H48) : Emit1(&amp;H01) : Emit1(&amp;HC8) : Mei("add rax, rcx")
+Emit1(&amp;H48) : Emit1(&amp;HFF) : Emit1(&amp;HC1) : Mei("inc rcx")
+Emit1(&amp;H48) : Emit1(&amp;H39) : Emit1(&amp;HD1) : Mei("cmp rcx, rdx")
+kyori = top - (cp + 2)   ' jle の次の命令から top までの距離（2 は jle の大きさ）
+Emit1(&amp;H7E) : Emit1(kyori) : Mei("jle（" + Str$(kyori) + " バイト）")
+Emit1(&amp;HC3) : Mei("ret")
+Hozon("goukei.bin")
+Print "f(100) ="; f(100, 0); "　 f(10) ="; f(10, 0)
+
+' 大きいほうを返す（跳ぶ先は、あとから書き直す）
+KakiNaoshi()
+Print "大きいほう:"
+Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;HC8) : Mei("mov rax, rcx")
+Emit1(&amp;H48) : Emit1(&amp;H39) : Emit1(&amp;HD0) : Mei("cmp rax, rdx")
+Emit1(&amp;H7D) : Emit1(0) : ato = cp - 1 : Mei("jge（跳ぶ先はまだ 0）")
+Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;HD0) : Mei("mov rax, rdx")
+code[ato] = cp - (ato + 1)   ' ここへ跳ぶように書き直す
+Emit1(&amp;HC3) : Mei("ret")
+Print "jge の跳ぶ先を書き直した: " + Hex2(code[ato - 1]) + " " + Hex2(code[ato])
+Print "f(3, 8) ="; f(3, 8); "　 f(9, 2) ="; f(9, 2)</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">1 から n まで足す:
+  48 89 CA                         mov rdx, rcx
+  31 C0                            xor eax, eax
+  B9 01 00 00 00                   mov ecx, 1
+  48 01 C8                         add rax, rcx
+  48 FF C1                         inc rcx
+  48 39 D1                         cmp rcx, rdx
+  7E F5                            jle（-11 バイト）
+  C3                               ret
+f(100) = 5050 　 f(10) = 55
+大きいほう:
+  48 89 C8                         mov rax, rcx
+  48 39 D0                         cmp rax, rdx
+  7D 00                            jge（跳ぶ先はまだ 0）
+  48 89 D0                         mov rax, rdx
+  C3                               ret
+jge の跳ぶ先を書き直した: 7D 03
+f(3, 8) = 8 　 f(9, 2) = 9</pre>
+<h2>cmp で比べて、jle で跳ぶ</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 つ目は、1 から n まで足す機械語。BASIC で書くと、こう。</div></div>
+<pre class="code">rdx = n
+rax = 0
+rcx = 1
+Do
+	rax = rax + rcx
+	rcx = rcx + 1
+Loop While rcx <= rdx</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>cmp rcx, rdx</code> は、rcx から rdx を引いてみて、答えは捨てて「0 だった」「マイナスだった」といった<b>フラグ</b>だけを残す命令。次の <code>jle</code>（jump if less or equal）が、そのフラグを見て「rcx ≦ rdx なら跳ぶ」。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>7E F5</code>。jle デス。<code>F5</code> ハ -11。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>F5</code> が -11？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 バイトで負の数を表すときは、256 から引くんだ。256 − 11 = 245 = <code>&HF5</code>。そして跳ぶ先は「<b>次の命令から</b>何バイト先か」で書く。<code>jle</code> の次（<code>ret</code>）から 11 バイト戻ると、ちょうど <code>add rax, rcx</code>。</div></div>
+<table class="t"><tr><th>位置</th><th>命令</th><th>バイト数</th></tr>
+<tr><td>10 (&HA)</td><td>add rax, rcx ← ここへ戻る</td><td>3</td></tr>
+<tr><td>13 (&HD)</td><td>inc rcx</td><td>3</td></tr>
+<tr><td>16 (&H10)</td><td>cmp rcx, rdx</td><td>3</td></tr>
+<tr><td>19 (&H13)</td><td>jle</td><td>2</td></tr>
+<tr><td>21 (&H15)</td><td>ret ← 次の命令。21 − 11 = 10</td><td>1</td></tr></table>
+<div class="cap">objdump で答え合わせ（WSL）</div><pre class="cmd obj">&gt; wsl objdump -D -b binary -m i386:x86-64 -M intel goukei.bin
+
+goukei.bin:     file format binary
+
+
+Disassembly of section .data:
+
+0000000000000000 &lt;.data&gt;:
+   0:   48 89 ca                mov    rdx,rcx
+   3:   31 c0                   xor    eax,eax
+   5:   b9 01 00 00 00          mov    ecx,0x1
+   a:   48 01 c8                add    rax,rcx
+   d:   48 ff c1                inc    rcx
+  10:   48 39 d1                cmp    rcx,rdx
+  13:   7e f5                   jle    0xa
+  15:   c3                      ret</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">objdump は <code>jle 0xa</code> って、跳ぶ先の場所を出してくれるんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。バイトの中は「-11」、objdump は計算して「位置 &HA」で見せてくれる。どっちも同じ場所。</div></div>
+<h2>前へ跳ぶときは、あとから書き直す</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">2 つ目の「大きいほう」は、<code>7D 00</code> で書いてから <code>7D 03</code> に直してる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">前へ跳ぶときは、跳ぶ先がまだ書かれていないから、何バイト先か分からない。だから、とりあえず 0 を書いて、跳ぶ先を書いたあとで戻って直すんだ。コンパイラ講座の Vol11 で <code>Patch4</code> を使ったのは、このためだよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>If</code> の <code>Then</code> の中身の長さが、書いてみるまで分からないからだね！</div></div>
+<table class="t"><tr><th>バイト（rel8）</th><th>名前</th><th>跳ぶとき（cmp a, b のあと）</th></tr>
+<tr><td>74</td><td>je</td><td>a = b</td></tr>
+<tr><td>75</td><td>jne</td><td>a ≠ b</td></tr>
+<tr><td>7C</td><td>jl</td><td>a &lt; b</td></tr>
+<tr><td>7D</td><td>jge</td><td>a ≧ b</td></tr>
+<tr><td>7E</td><td>jle</td><td>a ≦ b</td></tr>
+<tr><td>7F</td><td>jg</td><td>a &gt; b</td></tr>
+<tr><td>EB</td><td>jmp</td><td>いつも</td></tr></table>
+<p class="note">ここの跳ぶ命令は、距離が 1 バイト（-128〜127）です。もっと遠くへ跳ぶときは、<code>0F 8E</code>（jle）のような 2 バイトの番号に 4 バイトの距離を付けた形を使います（<code>jmp</code> は <code>E9</code>）。Vol12 の ActBa64 の機械語は、こちらを使っています。</p>
+<h2>やってみよう</h2>
+<ul><li>1 から n までの「かけ算」（n の階乗）にしてみましょう。rax を 1 から始めて、<code>add</code> を <code>imul rax, rcx</code>（<code>48 0F AF C1</code>）に。跳ぶ距離が 1 バイト変わるので、計算し直しは <code>kyori</code> に任せましょう。f(10) は 3628800。</li></ul>
+<p class="dl">サンプル: <a href="step08_tobu.zip">step08_tobu.zip</a>（kikai.sbp、tobu.abp）</p>
+
+<div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. スタック</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. メモリーを読み書きする &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>
