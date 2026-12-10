@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol1. 答えは 42 - ActBa64 究極の疑問講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 究極の疑問講座</a></div>
+<p class="vol">Vol1</p>
+<h1>答えは 42</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">答えが 42 になる質問って、たとえば「6 × 7 は？」だよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そうだね。でも、かけ算でほかにもあるかもしれない。思いつくのを待つより、コンピューターにぜんぶ試してもらおう。</div></div>
+<div class="cap">kotae.abp</div><pre class="code">#console
+' 答えが 42 になる「かけ算の質問」を、ぜんぶ探す
+
+Dim a As Long, b As Long, n As Long
+For a = 1 To 42
+	For b = a To 42
+		If a * b = 42 Then
+			n = n + 1
+			Print "質問" + Str$(n) + ": " + Str$(a) + " × " + Str$(b) + " は？"
+		End If
+	Next
+Next
+Print "答えが 42 になる質問が " + Str$(n) + " 個見つかりました。"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">質問1: 1 × 42 は？
+質問2: 2 × 21 は？
+質問3: 3 × 14 は？
+質問4: 6 × 7 は？
+答えが 42 になる質問が 4 個見つかりました。</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">4 つも見つかった！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">1〜42 の数を 2 つ選ぶ組み合わせを、2 重の <code>For</code> でぜんぶ調べたんだ。<code>b</code> を <code>a</code> から始めているから、「6 × 7」と「7 × 6」を 2 回数えないよ。</div></div>
+<h2>ぜんぶ試す</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">このように、考えられる場合をかたっぱしから試す探し方を「総当たり」っていうんだ。いちばん素直で、まちがいの無いやり方だよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">でも、数が大きくなったら時間がかかりそう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">そこがこの講座のテーマだよ。ぜんぶ試せるうちは総当たりで、試しきれなくなったら工夫する。最後の方では、世界中のコンピューターでも何十年も見つからなかった質問が出てくるんだ。</div></div>
+<h2>この講座の流れ</h2>
+<table class="t"><tr><th>回</th><th>探すもの</th><th>覚えること</th></tr>
+<tr><td>2〜4</td><td>計算の式</td><td>総当たり、並べかえ、分数、再帰</td></tr>
+<tr><td>5・6</td><td>数の書き方と性質</td><td>進数、約数、素因数分解、文字コード</td></tr>
+<tr><td>7・8</td><td>3 つの立方数の和</td><td>探す範囲のしぼり方、多倍長整数</td></tr>
+<tr><td>9</td><td>どんな答えでも</td><td>ここまでを 1 つにまとめる、終了コード</td></tr></table>
+<h2>やってみよう</h2>
+<ul><li><code>a * b = 42</code> を <code>a + b = 42</code> に変えると、いくつ見つかるでしょう。</li>
+<li>42 を、自分の好きな数に変えてみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step01_kotae.zip">step01_kotae.zip</a>（kotae.abp）</p>
+
+<div class="nav"><span></span><span><a href="../">目次へ戻る</a></span><span><a href="../step02/">Vol2. ぜんぶ試して数える &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

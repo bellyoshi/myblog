@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol8. 多倍長整数で確かめる - ActBa64 究極の疑問講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 究極の疑問講座</a></div>
+<p class="vol">Vol8</p>
+<h1>多倍長整数で確かめる</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">2019 年に見つかった、42 の答えはこれだよ。</div></div>
+<pre class="api">42 = (-80538738812075974)³ + 80435758145817515³ + 12602123297335631³</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">17 けたの数の 3 乗……。Int64 は 19 けたまでしか入らないよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">だから、大きな数を小さな箱に分けて持つんだ。これを「多倍長整数」っていうよ。筆算と同じやり方で、箱ごとに計算して、くり上がりを次の箱に渡すんだ。</div></div>
+<div class="cap">実行したところ</div><pre class="cmd">x^3 = -522413599036979150280966144853653247149764362110424
+y^3 =  520412211582497361738652718463552780369306583065875
+z^3 =  2001387454481788542313426390100466780457779044591
+y^3 + z^3 = 522413599036979150280966144853653247149764362110466
+x^3 + y^3 + z^3 = 42</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">51 けたの数どうしを足したり引いたりして、本当に 42 になった！</div></div>
+<h2>4 けたずつ箱に入れる</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 つの箱（Long）に 4 けたずつ、下の桁から入れるよ。<code>12602123297335631</code> なら、<code>5631</code>、<code>2973</code>、<code>2123</code>、<code>2602</code>、<code>1</code> の 5 つの箱だね。</div></div>
+<div class="cap">tabaichou.abp より</div><pre class="code">' 10 進の文字列から、大きな数を作る
+Sub SetBig(r As Long, s As String)
+	Dim p As Long, i As Long, v As Long, st As Long
+	blen[r] = 0
+	p = Len(s)
+	While p &gt; 0
+		st = p - 3
+		If st &lt; 1 Then st = 1
+		v = 0
+		For i = st To p
+			v = v * 10 + (Asc(Mid$(s, i, 1)) - Asc("0"))
+		Next
+		big[r, blen[r]] = v
+		blen[r] = blen[r] + 1
+		p = st - 1
+	Wend
+End Sub</pre>
+<h2>筆算のかけ算</h2>
+<div class="cap">tabaichou.abp より</div><pre class="code">' r = a × b（筆算と同じ。箱どうしをかけて、くり上がりを次の箱へ）
+Sub BigMul(r As Long, a As Long, b As Long)
+	Dim i As Long, j As Long, carry As Long, t As Long
+	For i = 0 To blen[a] + blen[b]
+		tmp[i] = 0
+	Next
+	For i = 0 To blen[a] - 1
+		carry = 0
+		For j = 0 To blen[b] - 1
+			t = tmp[i + j] + big[a, i] * big[b, j] + carry
+			tmp[i + j] = t Mod BASE
+			carry = t \ BASE
+		Next
+		tmp[i + blen[b]] = tmp[i + blen[b]] + carry
+	Next
+	FromTmp(r, blen[a] + blen[b])
+End Sub</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">箱どうしをかけたら、4 けたをこえちゃうよね？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">9999 × 9999 でも 1 億くらいだから、Long に入るんだ。<code>Mod BASE</code> がその箱に残る 4 けた、<code>\ BASE</code> が次の箱へのくり上がりだよ。4 けたずつにしたのは、かけ算しても Long からあふれないようにするためなんだ。</div></div>
+<h2>足し算と引き算</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">足し算はくり上がり、引き算は上の箱から 1 を借りる「くり下がり」だね。マイナスの数は持てないから、x³ はマイナスを付けずに計算して、最後に <code>y³ + z³ − |x|³</code> を引き算しているよ。大きい方から小さい方を引くように、<code>BigCmp</code> で先にくらべているんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">小学校で習った筆算が、そのままプログラムになるんだね！</div></div>
+<h2>やってみよう</h2>
+<ul><li>2 の 100 乗を計算してみましょう（2 を 100 回かける）。</li>
+<li>2019 年には、33 の答えも見つかりました。<code>33 = 8866128975287528³ + (-8778405442862239)³ + (-2736111468807040)³</code> を確かめてみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step08_tabaichou.zip">step08_tabaichou.zip</a>（tabaichou.abp）</p>
+
+<div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. 3 つの立方数の和</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. 究極の疑問マシン &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>
