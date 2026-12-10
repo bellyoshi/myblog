@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol1. コンパイラって何？ - ActBa64 コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座</a></div>
+<p class="vol">Vol1</p>
+<h1>コンパイラって何？</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">コンパイラーって、何をしているの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">人が書いたプログラム（ソース）を読んで、CPU がそのまま実行できる「機械語」に直すんだ。機械語は、ただの数の並びだよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">数の並び？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">見せてあげよう。次のプログラムは、機械語を 6 バイト、自分でメモリに書いて、それを関数として呼んでいるんだ。</div></div>
+<div class="cap">hajime.abp</div><pre class="code">#console
+' 機械語を自分で書いて、動かしてみる
+
+Dim code As *Byte, f As *Function() As Long, i As Long
+
+' 機械語を置くメモリを借りる（書けて、実行もできるメモリ）
+code = VirtualAlloc(0, 4096, MEM_COMMIT Or MEM_RESERVE, PAGE_EXECUTE_READWRITE)
+
+' mov eax, 42
+code[0] = &amp;HB8
+code[1] = 42
+code[2] = 0
+code[3] = 0
+code[4] = 0
+' ret
+code[5] = &amp;HC3
+
+Print "書いた機械語:";
+For i = 0 To 5
+	Print " " + Right$("0" + Hex$(code[i]), 2);
+Next
+Print
+
+' メモリの場所を関数として呼ぶ
+f = code As VoidPtr
+Print "呼んだ答え:"; f()
+
+VirtualFree(code, 0, MEM_RELEASE)</pre>
+<div class="cap">実行したところ</div><pre class="cmd">書いた機械語: B8 2A 00 00 00 C3
+呼んだ答え: 42</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">42 が返ってきた！　どこにも 42 を返す関数なんて書いてないのに。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>B8 2A 00 00 00</code> が「eax に 42 を入れる」（<code>mov eax, 42</code>）、<code>C3</code> が「呼んだ所へ戻る」（<code>ret</code>）という機械語なんだ。2A は 16 進で 42 だね。関数の答えは eax（64 ビットでは rax）に入れて返す決まりだから、42 が返ってきたんだよ。</div></div>
+<h2>このプログラムでしていること</h2>
+<table class="t"><tr><th>書いたもの</th><th>意味</th></tr>
+<tr><td><code>VirtualAlloc(…, PAGE_EXECUTE_READWRITE)</code></td><td>書きこめて、実行もできるメモリを借りる。ふつうの変数のメモリは、実行できないようになっている</td></tr>
+<tr><td><code>code[0] = &amp;HB8</code> …</td><td>機械語を 1 バイトずつ書く</td></tr>
+<tr><td><code>Dim f As *Function() As Long</code></td><td>関数ポインタ。関数の場所を入れておく変数</td></tr>
+<tr><td><code>f = code As VoidPtr</code> → <code>f()</code></td><td>機械語を書いた場所を関数として呼ぶ</td></tr>
+<tr><td><code>VirtualFree</code></td><td>借りたメモリを返す</td></tr></table>
+<h2>コンパイラーの流れ</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">コンパイラーは、ソースを何段階かに分けて機械語にするよ。この講座でも、この順に作っていくんだ。</div></div>
+<div class="flow">
+<div>ソース　<code>x = 2 + 3 * 4</code></div>
+<div>↓ 字句解析（Vol3）　<code>[x] [=] [2] [+] [3] [*] [4]</code> というトークンの並びにする</div>
+<div>↓ 構文解析（Vol4・5）　かけ算が先、という決まりに従って「構文木」を作る</div>
+<div>↓ コード生成（Vol8〜11）　木をたどって機械語を書く</div>
+<div>↓ exe にする（Vol12・13）　Windows が読める PE ファイルの形で書き出す</div>
+</div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">コンパイルしないで、読みながらそのまま実行するのもあるよね？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">それは「インタープリター」だね。Vol6・7 で作るよ。同じプログラムを、インタープリターと機械語で動かして、速さもくらべてみよう。</div></div>
+<h2>ミニBASIC</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">作る言語はこれだけの小さなものだよ。</div></div>
+<table class="t"><tr><th>もの</th><th>書き方</th></tr>
+<tr><td>数</td><td>整数だけ（64 ビット）。<code>123</code></td></tr>
+<tr><td>変数</td><td><code>a</code>〜<code>z</code> の 1 文字。<code>Dim</code> はいらない。はじめは 0</td></tr>
+<tr><td>計算</td><td><code>+ - * /</code>（<code>/</code> は整数の割り算）<code>Mod</code>、かっこ、前に付ける <code>-</code></td></tr>
+<tr><td>比べる</td><td><code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code>。正しいとき -1、ちがうとき 0</td></tr>
+<tr><td>文</td><td><code>変数 = 式</code>、<code>Print 式</code>、<code>If 式 Then … Else … End If</code>、<code>While 式 … Wend</code></td></tr>
+<tr><td>コメント</td><td><code>'</code> から行の終わりまで</td></tr></table>
+<p class="note">この講座の機械語は、x64（64 ビット）の Windows 用です。ARM の Windows では動きません。</p>
+<h2>やってみよう</h2>
+<ul><li><code>code[1]</code> を変えて、ほかの数を返させてみましょう。</li>
+<li><code>B8</code> を <code>&amp;HB9</code>（<code>mov ecx, …</code>）に変えると、答えはどうなるでしょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step01_hajime.zip">step01_hajime.zip</a>（hajime.abp）</p>
+
+<div class="nav"><span></span><span><a href="../">目次へ戻る</a></span><span><a href="../step02/">Vol2. 1 文字ずつ読む電卓 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>

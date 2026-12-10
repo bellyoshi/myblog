@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol12. PE ファイルを作る - ActBa64 コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座</a></div>
+<p class="vol">Vol12</p>
+<h1>PE ファイルを作る</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">JIT はできたけど、これってコンパイラーの exe が無いと動かないよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。ActBa64 みたいに、どこでも動く exe ファイルを作るには、Windows が読める形でファイルに書き出さないといけないんだ。その形を「PE（Portable Executable）」っていうよ。まずは、42 を返すだけの exe を作ってみよう。</div></div>
+<div class="cap">実行したところ</div><pre class="cmd">answer.exe を作りました。最初の 64 バイト:
+4D 5A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+00 00 00 00 00 00 00 00 00 00 00 00 40 00 00 00 </pre>
+<p>できた <code>answer.exe</code> をコマンド プロンプトで動かすと、何も表示されずに終わります。exe が返した数（終了コード）は <code>%ERRORLEVEL%</code> で見られます。</p>
+<div class="cap">実行したところ</div><pre class="cmd">&gt; answer.exe
+&gt; echo %ERRORLEVEL%
+42</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">1024 バイトの exe が、ちゃんと 42 を返した！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">実行を始める場所の関数から <code>ret</code> で戻ると、rax の値がそのまま終了コードになるんだ。Vol1 と同じ <code>mov eax, 42</code> / <code>ret</code> だよ。</div></div>
+<h2>PE ファイルの中身</h2>
+<table class="t"><tr><th>場所</th><th>中身</th></tr>
+<tr><td>0</td><td>DOS ヘッダー。<code>MZ</code> で始まる。<code>&amp;H3C</code> に PE ヘッダーの場所（<code>&amp;H40</code>）</td></tr>
+<tr><td>&amp;H40</td><td><code>PE</code> の印と、CPU の種類（<code>&amp;H8664</code> は x64）、セクションの数</td></tr>
+<tr><td>&amp;H58</td><td>オプション ヘッダー。実行を始める場所、メモリに置く場所、コンソールかウィンドウか、など</td></tr>
+<tr><td>&amp;H148</td><td>セクション ヘッダー。<code>.text</code> がファイルのどこから何バイトで、メモリのどこに置くか</td></tr>
+<tr><td>&amp;H200</td><td>セクションの中身。ここに機械語を置く</td></tr></table>
+<div class="cap">pe42.abp より</div><pre class="code">Sub WriteExe(fname As String)
+	Dim fileSize As Long, rawSize As Long, i As Long, pe As Long, opt As Long, sec As Long
+	Dim h As HANDLE, written As DWord
+	rawSize = RoundUp(cp, &amp;H200)
+	fileSize = &amp;H200 + rawSize
+	img = calloc(fileSize)
+	' DOS ヘッダー
+	img[0] = Asc("M") : img[1] = Asc("Z")
+	W4(&amp;H3C, &amp;H40)
+	' PE ヘッダー
+	pe = &amp;H40
+	img[pe] = Asc("P") : img[pe + 1] = Asc("E")
+	W2(pe + 4, &amp;H8664)          ' x64
+	W2(pe + 6, 1)               ' セクションの数
+	W2(pe + 20, 240)            ' オプション ヘッダーの大きさ
+	W2(pe + 22, &amp;H22)           ' 実行できるファイル
+	opt = pe + 24
+	W2(opt, &amp;H20B)              ' PE32+（64 ビット）
+	W4(opt + 4, rawSize)        ' コードの大きさ
+	W4(opt + 16, SECT_RVA)      ' 実行を始める場所
+	W4(opt + 20, SECT_RVA)
+	W4(opt + 24, 0) : W4(opt + 28, &amp;H1)   ' ImageBase = &amp;H140000000
+	W4(opt + 32, &amp;H1000)        ' メモリでの区切り
+	W4(opt + 36, &amp;H200)         ' ファイルでの区切り
+	W2(opt + 40, 6)             ' OS のバージョン
+	W2(opt + 48, 6)             ' サブシステムのバージョン
+	W4(opt + 56, SECT_RVA + RoundUp(cp, &amp;H1000))  ' メモリでの大きさ
+	W4(opt + 60, &amp;H200)         ' ヘッダーの大きさ
+	W2(opt + 68, 3)             ' コンソール
+	W2(opt + 70, &amp;H8100)
+	W4(opt + 72, &amp;H100000) : W4(opt + 80, &amp;H1000)  ' スタック
+	W4(opt + 88, &amp;H100000) : W4(opt + 96, &amp;H1000)  ' ヒープ
+	W4(opt + 108, 16)           ' データ ディレクトリの数
+	' セクション ヘッダー
+	sec = opt + 240
+	img[sec] = Asc(".") : img[sec + 1] = Asc("t") : img[sec + 2] = Asc("e")
+	img[sec + 3] = Asc("x") : img[sec + 4] = Asc("t")
+	W4(sec + 8, cp)             ' メモリでの大きさ
+	W4(sec + 12, SECT_RVA)      ' メモリでの場所
+	W4(sec + 16, rawSize)       ' ファイルでの大きさ
+	W4(sec + 20, &amp;H200)         ' ファイルでの場所
+	W4(sec + 36, &amp;HE0000060)    ' コード・データ、読み書き実行
+	' 中身
+	For i = 0 To cp - 1
+		img[&amp;H200 + i] = code[i]
+	Next
+	h = CreateFile(fname, GENERIC_WRITE, 0, ByVal 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0)
+	WriteFile(h, img, fileSize, written, ByVal 0)
+	CloseHandle(h)
+	free(img)
+End Sub</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">場所が 2 種類あるのはどうして？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ファイルの中では 512 バイト（<code>&amp;H200</code>）ごと、メモリに読み込んだあとは 4096 バイト（<code>&amp;H1000</code>）ごとに区切って置く決まりなんだ。だからセクションには「ファイルでの場所」と「メモリでの場所（RVA）」の両方を書くよ。このコードは、メモリの <code>&amp;H140001000</code> に置かれて、そこから実行が始まるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">最初に <code>calloc</code> で 0 にしたメモリを用意して、必要な所だけ書いているよ。決まりどおりに書けていないと、Windows は「有効なアプリケーションではありません」と言って動かしてくれないんだ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>42 を 7 に変えて exe を作り直し、終了コードが変わることを確かめましょう。</li>
+<li>できた <code>answer.exe</code> を、メモ帳ではなくバイナリ エディターで開いて、<code>MZ</code> と <code>PE</code> を探してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step12_pe42.zip">step12_pe42.zip</a>（pe42.abp）</p>
+
+<div class="nav"><span><a href="../step11/">&lt;&lt; Vol11. If と While を機械語にする</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">Vol13. ミニBASIC を exe にする &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>

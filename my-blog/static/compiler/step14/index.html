@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol14. まとめ - ActBa64 コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座</a></div>
+<p class="vol">Vol14</p>
+<h1>まとめ</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">ミニBASIC で、もっといろいろ書いてみたい！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">いいね。Vol13 のコンパイラーで、いくつか動かしてみよう。</div></div>
+<h3>コラッツの問題</h3>
+<div class="cap">collatz.mb</div><pre class="code">' コラッツの問題: 偶数なら 2 で割り、奇数なら 3 倍して 1 足す。
+' 27 から始めて、1 になるまで何回かかるか
+n = 27
+c = 0
+m = n
+While n &lt;&gt; 1
+  If n Mod 2 = 0 Then
+    n = n / 2
+  Else
+    n = n * 3 + 1
+  End If
+  If n &gt; m Then
+    m = n
+  End If
+  c = c + 1
+Wend
+Print c
+Print m</pre>
+<div class="cap">実行したところ</div><pre class="cmd">ミニBASIC のファイル名? collatz.mb
+collatz.exe を作りました（コードとデータ 850 バイト）
+&gt; collatz.exe
+111
+9232</pre>
+<h3>フィボナッチ数</h3>
+<div class="cap">実行したところ</div><pre class="cmd">ミニBASIC のファイル名? fib.mb
+fib.exe を作りました（コードとデータ 682 バイト）
+&gt; fib.exe
+0
+1
+1
+2
+3
+5
+8
+13
+21
+34
+55
+89
+144
+233
+377</pre>
+<h3>完全数</h3>
+<div class="cap">実行したところ</div><pre class="cmd">ミニBASIC のファイル名? perfect.mb
+perfect.exe を作りました（コードとデータ 954 バイト）
+&gt; perfect.exe
+6
+28
+496
+8128</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">完全数を 1 万まで探すのも、一瞬で終わった！</div></div>
+<h2>本物のコンパイラーとのちがい</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ミニBASIC のコンパイラーは 650 行くらいだけど、コンパイラーのしくみは、ぜんぶ入っているんだ。ActBa64 みたいな本物のコンパイラーは、ここにもっといろいろ足しているよ。</div></div>
+<table class="t"><tr><th>ミニBASIC</th><th>本物のコンパイラー（ActBa64 など）</th></tr>
+<tr><td>整数だけ</td><td>Long・Double・String・構造体など、型ごとに機械語を変える</td></tr>
+<tr><td>変数は a〜z</td><td>名前の表（シンボル テーブル）で、どの名前がどこにあるかを覚える</td></tr>
+<tr><td>Sub・Function が無い</td><td>引数を渡し、ローカル変数を持ち、呼び出し規約に従う</td></tr>
+<tr><td>いつも push と pop</td><td>レジスターをうまく使って、むだな命令を減らす（最適化）</td></tr>
+<tr><td>使う DLL の関数は 2 つ</td><td>Declare した API を、ぜんぶインポート表に並べる</td></tr></table>
+<h2>セルフホスティング</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ところで、ActBa64 は何の言語で書いてあるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">ActBa64 は、ActBa64 自身で書いてあるんだ。ActiveBasic の言語で書いたコンパイラーを、自分でコンパイルしているよ。これを「セルフホスティング」っていうんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">自分で自分を作ってるの！？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">ミニBASIC も、関数と文字列とファイルの読み書きを足していけば、いつかミニBASIC で書いたミニBASIC コンパイラーを動かせるようになるよ。</div></div>
+<h2>ここから先へ</h2>
+<ul><li>変数名を 2 文字以上にする（名前と場所の表を作る）。</li>
+<li><code>For</code> ～ <code>Next</code> を足す（<code>While</code> と同じ機械語にできる）。</li>
+<li><code>Print</code> で文字列も出せるようにする（文字列をデータとして exe に入れる）。</li>
+<li><code>Input</code> を足す（<code>ReadFile</code> をインポートする）。</li>
+<li><code>And</code> と <code>Or</code> を足す（<code>and rax, rcx</code> は <code>48 21 C8</code>、<code>or rax, rcx</code> は <code>48 09 C8</code>）。</li></ul>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">今度は、わたしだけの言語を作ってみる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">おつかれさま！　コンパイラーのしくみが分かると、ActBa64 で書くプログラムが、CPU の上でどう動いているかも見えてくるよ。</div></div>
+<p class="dl">サンプル プロジェクト: <a href="step14_mbc.zip">step14_mbc.zip</a>（mbc.abp、collatz.mb、fib.mb、perfect.mb）</p>
+
+<div class="nav"><span><a href="../step13/">&lt;&lt; Vol13. ミニBASIC を exe にする</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>

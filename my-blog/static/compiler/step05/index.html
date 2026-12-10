@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol5. 構文木を作る - ActBa64 コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座</a></div>
+<p class="vol">Vol5</p>
+<h1>構文木を作る</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">前の回で計算できたけど、コンパイラーって計算しないで機械語にするんだよね？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そのとおり。だから読みながら計算するのではなく、読んだ結果を「構文木」という形で残しておくんだ。あとでこの木をたどれば、計算することも、機械語にすることもできるよ。</div></div>
+<div class="cap">実行したところ</div><pre class="cmd">式（空で終わり）? 2 + 3 * 4
+  計算 +
+    数 2
+    計算 *
+      数 3
+      数 4
+  答え: 14
+式（空で終わり）? (2 + 3) * -4
+  計算 *
+    計算 +
+      数 2
+      数 3
+    マイナス
+      数 4
+  答え: -20
+式（空で終わり）? </pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">木が横に倒れてる！　いちばん上が最後にする計算なんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>2 + 3 * 4</code> は「+ の左が 2、右が 3 * 4」という木になるんだ。かっこはもう木の形に入っているから、木には残らないよ。</div></div>
+<h2>木を配列で持つ</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">木の 1 つ 1 つの点（ノード）に番号を付けて、配列に入れるよ。子どもは番号でつなぐんだ。</div></div>
+<table class="t"><tr><th>配列</th><th>入れるもの</th></tr>
+<tr><td><code>ndKind</code></td><td>種類（数・計算・マイナス）</td></tr>
+<tr><td><code>ndOp</code></td><td>計算の記号（<code>+</code> や <code>mod</code>）</td></tr>
+<tr><td><code>ndVal</code></td><td>数の値</td></tr>
+<tr><td><code>ndA</code>・<code>ndB</code></td><td>左の子・右の子の番号</td></tr></table>
+<div class="cap">ki.abp より</div><pre class="code">' ===== 構文解析 =====
+Function NewNode(kind As Long) As Long
+	ndCount = ndCount + 1
+	ndKind[ndCount] = kind
+	ndA[ndCount] = 0 : ndB[ndCount] = 0 : ndC[ndCount] = 0 : ndNext[ndCount] = 0
+	NewNode = ndCount
+End Function
+
+Function ParseAdd() As Long
+	Dim left As Long, nd As Long
+	left = ParseMul()
+	While Peek("+") Or Peek("-")
+		nd = NewNode(N_BIN)
+		ndOp[nd] = tkText[pos]
+		pos = pos + 1
+		ndA[nd] = left
+		ndB[nd] = ParseMul()
+		left = nd
+	Wend
+	ParseAdd = left
+End Function
+
+Function ParsePrimary() As Long
+	Dim nd As Long
+	If tkKind[pos] = TK_NUM Then
+		nd = NewNode(N_NUM)
+		ndVal[nd] = tkNum[pos]
+		pos = pos + 1
+	ElseIf Peek("(") Then
+		pos = pos + 1
+		nd = ParseExpr()
+		Expect(")")
+	Else
+		Fail("式がありません")
+	End If
+	ParsePrimary = nd
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol4 の関数とほとんど同じ形だね。ちがうのは、計算する代わりに <code>NewNode</code> でノードを作って、左右の子をつないで返すところだよ。</div></div>
+<h2>木をたどって計算する</h2>
+<div class="cap">ki.abp より</div><pre class="code">' ===== 実行 =====
+Function Eval(nd As Long) As Int64
+	Dim a As Int64, b As Int64
+	Select Case ndKind[nd]
+		Case N_NUM
+			Eval = ndVal[nd]
+		Case N_NEG
+			Eval = -Eval(ndA[nd])
+		Case N_BIN
+			a = Eval(ndA[nd])
+			b = Eval(ndB[nd])
+			Select Case ndOp[nd]
+				Case "+" : Eval = a + b
+				Case "-" : Eval = a - b
+				Case "*" : Eval = a * b
+				Case "/" : Eval = a \ b
+				Case "mod" : Eval = a Mod b
+				Case "=" : Eval = (a = b)
+				Case "&lt;&gt;" : Eval = (a &lt;&gt; b)
+				Case "&lt;" : Eval = (a &lt; b)
+				Case "&gt;" : Eval = (a &gt; b)
+				Case "&lt;=" : Eval = (a &lt;= b)
+				Case "&gt;=" : Eval = (a &gt;= b)
+			End Select
+	End Select
+End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">左を計算して、右を計算して、最後に記号で合わせる。<code>Eval</code> も自分を呼んでるね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">こっちは引数があるから、自分を呼んでも大丈夫なんだ。木を見せる <code>ShowTree</code> も、同じように自分を呼びながら、深さに合わせて字下げしているよ。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>1 - 2 - 3</code> の木を見て、どちらの - が先に計算されるか確かめましょう。</li>
+<li><code>-(-5)</code> はどんな木になるでしょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step05_ki.zip">step05_ki.zip</a>（ki.abp）</p>
+
+<div class="nav"><span><a href="../step04/">&lt;&lt; Vol4. 式を読みながら計算する</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">Vol6. 変数と Print のインタープリター &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>

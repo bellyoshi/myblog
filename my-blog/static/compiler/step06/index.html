@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol6. 変数と Print のインタープリター - ActBa64 コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座</a></div>
+<p class="vol">Vol6</p>
+<h1>変数と Print のインタープリター</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">式が読めるようになったから、次はプログラムだね！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">変数と、<code>変数 = 式</code>（代入）と <code>Print 式</code> の 2 つの文を足そう。プログラムはファイルに書いておいて、それを読んで実行する「インタープリター」を作るよ。</div></div>
+<div class="cap">circle.mb</div><pre class="code">' 半径 r の円の、面積と周りの長さ（π を 314/100 とする）
+r = 10
+Print r * r * 314 / 100
+Print 2 * r * 314 / 100
+
+' 1 日は何秒？
+h = 24
+m = h * 60
+Print m * 60</pre>
+<div class="cap">実行したところ</div><pre class="cmd">ミニBASIC のファイル名? circle.mb
+314
+62
+86400</pre>
+<h2>文も木にする</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">文も、ノードにするよ。<code>Print</code> の文は「表示する式」を子に持つノード、代入の文は「どの変数か」と「式」を持つノードだね。文が何行も続くときは、<code>ndNext</code> で次の文につなぐんだ。</div></div>
+<div class="cap">bun.abp より</div><pre class="code">' 文をいくつも読んで、つないだ先頭を返す。stop1 か stop2 のキーワードで止まる
+Function ParseBlock(stop1 As String, stop2 As String) As Long
+	Dim first As Long, last As Long, nd As Long
+	SkipNewLines()
+	While tkKind[pos] &lt;&gt; TK_EOF And Peek(stop1) = 0 And Peek(stop2) = 0
+		nd = ParseStatement()
+		If first = 0 Then first = nd Else ndNext[last] = nd
+		last = nd
+		If tkKind[pos] &lt;&gt; TK_NL Then Fail("文のあとに余計なものがあります")
+		SkipNewLines()
+	Wend
+	ParseBlock = first
+End Function
+
+Function ParseStatement() As Long
+	Dim nd As Long
+	If Peek("print") Then
+		pos = pos + 1
+		nd = NewNode(N_PRINT)
+		ndA[nd] = ParseExpr()
+	ElseIf tkKind[pos] = TK_VAR Then
+		nd = NewNode(N_LET)
+		ndVal[nd] = Asc(tkText[pos]) - Asc("a")
+		pos = pos + 1
+		Expect("=")
+		ndA[nd] = ParseExpr()
+	Else
+		Fail("分からない文です: " + tkText[pos])
+	End If
+	ParseStatement = nd
+End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>ParseBlock</code> の引数の <code>stop1</code> と <code>stop2</code> は何？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">次の回で <code>If</code> と <code>While</code> の中身を読むときに、「<code>End</code> が来たら止まる」のように使うんだ。今回はどちらも空だから、ファイルの最後まで読むよ。</div></div>
+<h2>実行する</h2>
+<div class="cap">bun.abp より</div><pre class="code">Sub Run(nd As Long)
+	While nd &lt;&gt; 0
+		Select Case ndKind[nd]
+			Case N_PRINT
+				Print Eval(ndA[nd])
+			Case N_LET
+				vars[ndVal[nd]] = Eval(ndA[nd])
+		End Select
+		nd = ndNext[nd]
+	Wend
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">変数の値は <code>vars[0]</code>〜<code>vars[25]</code> に入れておくよ。a が 0 番、z が 25 番だね。<code>Eval</code> は、変数のノードなら <code>vars</code> から値を取ってくるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">木をたどって、その場で動かす。これがインタープリターなんだね！</div></div>
+<h2>ファイルを読む</h2>
+<div class="cap">bun.abp より</div><pre class="code">' ===== 本体 =====
+' ファイルの中身を、まるごと 1 つの文字列にする
+Function LoadText(fname As String) As String
+	Dim h As HANDLE, size As DWord, got As DWord, buf As *Byte
+	h = CreateFile(fname, GENERIC_READ, FILE_SHARE_READ, ByVal 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0)
+	If h = INVALID_HANDLE_VALUE Then Exit Function
+	size = GetFileSize(h, 0)
+	buf = calloc(size + 1)
+	ReadFile(h, buf, size, got, ByVal 0)
+	CloseHandle(h)
+	LoadText = MakeStr(buf)
+	free(buf)
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">ActBa64 には 1 行まるごと読む <code>Line Input #</code> が無くて、<code>Input #</code> はカンマで区切ってしまうから、<code>CreateFile</code> と <code>ReadFile</code> でファイルをまるごと読んでいるよ。<code>MakeStr</code> は、0 で終わるバイトの並びを String にする関数だよ。</div></div>
+<h2>エラーを知らせる</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">書きまちがいがあったら、<code>Fail</code> で何行目かを出して止めるよ。トークンに行番号を覚えておいたのは、このためなんだ。</div></div>
+<pre class="cmd">ミニBASIC のファイル名? bad.mb
+エラー（3 行目）: 式がありません</pre>
+<h2>やってみよう</h2>
+<ul><li>時速 4 km で 3 時間 20 分歩くと何 m 進むかを、ミニBASIC で書いてみましょう。</li>
+<li><code>Print 1 +</code> のように、わざとまちがえてエラーを見てみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step06_bun.zip">step06_bun.zip</a>（bun.abp、circle.mb）</p>
+
+<div class="nav"><span><a href="../step05/">&lt;&lt; Vol5. 構文木を作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">Vol7. If と While &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol7. If と While - ActBa64 コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座</a></div>
+<p class="vol">Vol7</p>
+<h1>If と While</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">くり返しと条件分けがないと、何もできないよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>If</code> と <code>While</code> を足そう。これでミニBASIC のインタープリターは完成だよ。</div></div>
+<div class="cap">prime.mb</div><pre class="code">' 50 までの素数
+n = 2
+While n &lt;= 50
+  p = 1
+  d = 2
+  While d * d &lt;= n
+    If n Mod d = 0 Then
+      p = 0
+    End If
+    d = d + 1
+  Wend
+  If p Then
+    Print n
+  End If
+  n = n + 1
+Wend</pre>
+<div class="cap">実行したところ</div><pre class="cmd">ミニBASIC のファイル名? prime.mb
+2
+3
+5
+7
+11
+13
+17
+19
+23
+29
+31
+37
+41
+43
+47</pre>
+<h2>If と While の木</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>If</code> のノードは、条件の式、<code>Then</code> の中の文、<code>Else</code> の中の文の 3 つを子に持つよ。<code>While</code> は、条件の式と中の文の 2 つだね。</div></div>
+<div class="cap">interp.abp より</div><pre class="code">Function ParseStatement() As Long
+	Dim nd As Long
+	If Peek("print") Then
+		pos = pos + 1
+		nd = NewNode(N_PRINT)
+		ndA[nd] = ParseExpr()
+	ElseIf Peek("if") Then
+		pos = pos + 1
+		nd = NewNode(N_IF)
+		ndA[nd] = ParseExpr()
+		Expect("then")
+		ndB[nd] = ParseBlock("else", "end")
+		If Peek("else") Then
+			pos = pos + 1
+			ndC[nd] = ParseBlock("end", "end")
+		End If
+		Expect("end")
+		Expect("if")
+	ElseIf Peek("while") Then
+		pos = pos + 1
+		nd = NewNode(N_WHILE)
+		ndA[nd] = ParseExpr()
+		ndB[nd] = ParseBlock("wend", "wend")
+		Expect("wend")
+	ElseIf tkKind[pos] = TK_VAR Then
+		nd = NewNode(N_LET)
+		ndVal[nd] = Asc(tkText[pos]) - Asc("a")
+		pos = pos + 1
+		Expect("=")
+		ndA[nd] = ParseExpr()
+	Else
+		Fail("分からない文です: " + tkText[pos])
+	End If
+	ParseStatement = nd
+End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>If</code> の中を読むのに、<code>ParseBlock</code> をまた呼んでる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう、<code>ParseBlock</code> → <code>ParseStatement</code> → <code>ParseBlock</code> と呼び合うから、<code>If</code> の中に <code>While</code>、その中にまた <code>If</code>、と何重にでも入れられるんだ。<code>Else</code> か <code>End</code> が来たら止まるように、<code>stop1</code> と <code>stop2</code> を渡しているよ。</div></div>
+<h2>実行する</h2>
+<div class="cap">interp.abp より</div><pre class="code">Sub Run(nd As Long)
+	While nd &lt;&gt; 0
+		Select Case ndKind[nd]
+			Case N_PRINT
+				Print Eval(ndA[nd])
+			Case N_LET
+				vars[ndVal[nd]] = Eval(ndA[nd])
+			Case N_IF
+				If Eval(ndA[nd]) &lt;&gt; 0 Then
+					Run(ndB[nd])
+				Else
+					Run(ndC[nd])
+				End If
+			Case N_WHILE
+				While Eval(ndA[nd]) &lt;&gt; 0
+					Run(ndB[nd])
+				Wend
+		End Select
+		nd = ndNext[nd]
+	Wend
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>If</code> は、条件が 0 でなければ <code>Then</code> の中を、0 なら <code>Else</code> の中を <code>Run</code> するよ。<code>While</code> は、条件が 0 でない間、中を <code>Run</code> し続けるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">比べた結果が -1 か 0 だから、<code>If p Then</code> みたいに変数をそのまま書いてもいいんだね。</div></div>
+<h2>インタープリターの速さ</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">動くようになったけど、インタープリターは同じ <code>While</code> を何万回まわしても、そのたびに木をたどり直すんだ。1 から 3000 万まで足すと……。</div></div>
+<pre class="cmd">-- インタープリター --
+450000015000000
+  3078 ミリ秒</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_sleepy.png" alt=""><span>あくとば</span></div><div class="say">3 秒もかかった……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">次の回から、木を機械語にして、CPU に直接動かしてもらおう。Vol11 で同じ計算をくらべるよ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>1〜100 の中で、3 でも 5 でも割り切れる数を出すプログラムを書いてみましょう。</li>
+<li><code>Print 7 * 6</code> だけのファイルを動かして、答えを確かめましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step07_interp.zip">step07_interp.zip</a>（interp.abp、sum.mb、prime.mb）</p>
+
+<div class="nav"><span><a href="../step06/">&lt;&lt; Vol6. 変数と Print のインタープリター</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">Vol8. 機械語を書いて動かす &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>

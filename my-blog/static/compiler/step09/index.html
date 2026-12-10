@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol9. 式を機械語にする - ActBa64 コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座</a></div>
+<p class="vol">Vol9</p>
+<h1>式を機械語にする</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">構文木と、スタックで計算する機械語がそろったね。いよいよ、木から機械語を作るよ。これが「コード生成」だよ。</div></div>
+<div class="cap">実行したところ</div><pre class="cmd">式（空で終わり）? 2 + 3 * 4
+  機械語 48 バイト
+  48 B8 02 00 00 00 00 00 00 00 50 48 B8 03 00 00 
+  00 00 00 00 00 50 48 B8 04 00 00 00 00 00 00 00 
+  50 59 58 48 0F AF C1 50 59 58 48 01 C8 50 58 C3 
+  答え: 14
+式（空で終わり）? -(10 - 3) / 2
+  機械語 54 バイト
+  48 B8 0A 00 00 00 00 00 00 00 50 48 B8 03 00 00 
+  00 00 00 00 00 50 59 58 48 29 C8 50 58 48 F7 D8 
+  50 48 B8 02 00 00 00 00 00 00 00 50 59 58 48 99 
+  48 F7 F9 50 58 C3 
+  答え: -3
+式（空で終わり）? </pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">打った式から、機械語ができて、その場で動いてる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">実行する直前に機械語を作るから、「JIT（ジャスト イン タイム）コンパイラー」っていうんだ。</div></div>
+<h2>木から機械語を作る</h2>
+<div class="cap">jitshiki.abp より</div><pre class="code">Sub GenExpr(nd As Long)
+	Select Case ndKind[nd]
+		Case N_NUM
+			Emit1(&amp;H48) : Emit1(&amp;HB8) : Emit8(ndVal[nd])            ' mov rax, 数
+			Emit1(&amp;H50)                                             ' push rax
+		Case N_NEG
+			GenExpr(ndA[nd])
+			Emit1(&amp;H58)                                             ' pop rax
+			Emit1(&amp;H48) : Emit1(&amp;HF7) : Emit1(&amp;HD8)                 ' neg rax
+			Emit1(&amp;H50)                                             ' push rax
+		Case N_BIN
+			GenExpr(ndA[nd])
+			GenExpr(ndB[nd])
+			Emit1(&amp;H59)                                             ' pop rcx（右）
+			Emit1(&amp;H58)                                             ' pop rax（左）
+			Select Case ndOp[nd]
+				Case "+"
+					Emit1(&amp;H48) : Emit1(&amp;H01) : Emit1(&amp;HC8)         ' add rax, rcx
+				Case "-"
+					Emit1(&amp;H48) : Emit1(&amp;H29) : Emit1(&amp;HC8)         ' sub rax, rcx
+				Case "*"
+					Emit1(&amp;H48) : Emit1(&amp;H0F) : Emit1(&amp;HAF) : Emit1(&amp;HC1)  ' imul rax, rcx
+				Case "/"
+					Emit1(&amp;H48) : Emit1(&amp;H99)                       ' cqo
+					Emit1(&amp;H48) : Emit1(&amp;HF7) : Emit1(&amp;HF9)         ' idiv rcx
+				Case "mod"
+					Emit1(&amp;H48) : Emit1(&amp;H99)                       ' cqo
+					Emit1(&amp;H48) : Emit1(&amp;HF7) : Emit1(&amp;HF9)         ' idiv rcx
+					Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;HD0)         ' mov rax, rdx
+				Case Else
+					Emit1(&amp;H48) : Emit1(&amp;H39) : Emit1(&amp;HC8)         ' cmp rax, rcx
+					Emit1(&amp;H0F) : Emit1(SetCode(ndOp[nd])) : Emit1(&amp;HC0)  ' setcc al
+					Emit1(&amp;H0F) : Emit1(&amp;HB6) : Emit1(&amp;HC0)         ' movzx eax, al
+					Emit1(&amp;H48) : Emit1(&amp;HF7) : Emit1(&amp;HD8)         ' neg rax（正しいとき -1）
+			End Select
+			Emit1(&amp;H50)                                             ' push rax
+	End Select
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">数のノードなら「数を rax に入れて積む」。計算のノードなら「左の機械語、右の機械語を作ってから、2 つ取り出して計算して積む」。Vol8 で手で書いたのと同じ形だね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say"><code>Eval</code> とそっくり！　計算する代わりに、計算する機械語を書いてるんだ。</div></div>
+<h2>割り算とマイナス</h2>
+<table class="t"><tr><th>機械語</th><th>命令</th><th>すること</th></tr>
+<tr><td><code>48 29 C8</code></td><td><code>sub rax, rcx</code></td><td>rax = rax − rcx</td></tr>
+<tr><td><code>48 99</code></td><td><code>cqo</code></td><td>rax の符号を rdx に広げる（割り算の準備）</td></tr>
+<tr><td><code>48 F7 F9</code></td><td><code>idiv rcx</code></td><td>rdx:rax を rcx で割る。商が rax、余りが rdx</td></tr>
+<tr><td><code>48 89 D0</code></td><td><code>mov rax, rdx</code></td><td>余りを rax に移す（Mod のとき）</td></tr>
+<tr><td><code>48 F7 D8</code></td><td><code>neg rax</code></td><td>rax の符号を反対にする</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">割り算の命令は、128 ビットの rdx:rax を割るんだ。だから先に <code>cqo</code> で、rax がマイナスなら rdx を全部 1、プラスなら全部 0 にしておくよ。</div></div>
+<h2>比べる</h2>
+<table class="t"><tr><th>機械語</th><th>命令</th><th>すること</th></tr>
+<tr><td><code>48 39 C8</code></td><td><code>cmp rax, rcx</code></td><td>rax と rcx をくらべる</td></tr>
+<tr><td><code>0F 9C C0</code> など</td><td><code>setl al</code> など</td><td>くらべた結果が正しければ al を 1、ちがえば 0</td></tr>
+<tr><td><code>0F B6 C0</code></td><td><code>movzx eax, al</code></td><td>al を rax 全体に広げる</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そのあと <code>neg rax</code> で 1 を -1 にして、BASIC と同じく「正しいとき -1」にしているよ。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>1 + 2 + 3 + 4</code> の機械語を見て、push と pop がいくつあるか数えましょう。</li>
+<li><code>7 / 0</code> を動かすと、どうなるでしょう。CPU の割り算は 0 で割れません。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step09_jitshiki.zip">step09_jitshiki.zip</a>（jitshiki.abp）</p>
+
+<div class="nav"><span><a href="../step08/">&lt;&lt; Vol8. 機械語を書いて動かす</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step10/">Vol10. 変数と Print を機械語にする &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>

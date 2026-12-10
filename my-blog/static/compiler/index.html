@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ActBa64 コンパイラ講座</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a></div>
+<h1>ActBa64 コンパイラ講座</h1>
+<p>ActBa64 で、小さなプログラミング言語「ミニBASIC」のコンパイラーを作る講座です。<a href="../basic/">基本講座</a>・<a href="../directx/">DirectX 講座</a>・<a href="../win32/">Win32 講座</a>を終えた<b>あくとばちゃん</b>が、BASIC を exe にするのが仕事の<b>バク</b>に、そのしくみを教わります。</p>
+<div class="cast">
+<figure><img src="../basic/img/akutoba_one.jpg" alt="あくとばちゃん"><figcaption><b>あくとばちゃん</b>　ゲームもアプリも作れるようになった。次に気になるのは、書いたプログラムがどうやって exe になるのか。</figcaption></figure>
+<figure><img src="../basic/img/baku_one.jpg" alt="バクとビット"><figcaption><b>バク</b>　BASIC を一瞬で機械語にする、機械仕掛けのハチ。今回は自分の仕事のしくみを話す。そばに浮かぶモニターは相棒の<b>ビット</b>。</figcaption></figure>
+</div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ねえバク、ActBa64 って、わたしの書いた BASIC をどうやって exe にしてるの？</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">いい質問だね。それがぼくの仕事、コンパイラーだよ。今回は小さな言語「ミニBASIC」を決めて、そのコンパイラーを ActBa64 で作ってみよう。</div></div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">コンパイラーを、自分で作れるの！？</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 文字ずつ読む電卓から始めて、トークンと構文木、インタープリター、機械語をその場で動かす JIT と進んで、最後は exe ファイルを自分で書き出すよ。</div></div>
+<div class="toc">
+<div><h2>はじめに</h2><ol class="menu" start="1">
+<li><a href="step01/">コンパイラって何？</a></li>
+</ol></div>
+<div><h2>読む編</h2><ol class="menu" start="2">
+<li><a href="step02/">1 文字ずつ読む電卓</a></li>
+<li><a href="step03/">トークンに分ける</a></li>
+<li><a href="step04/">式を読みながら計算する</a></li>
+<li><a href="step05/">構文木を作る</a></li>
+</ol></div>
+<div><h2>動かす編</h2><ol class="menu" start="6">
+<li><a href="step06/">変数と Print のインタープリター</a></li>
+<li><a href="step07/">If と While</a></li>
+</ol></div>
+<div><h2>機械語編</h2><ol class="menu" start="8">
+<li><a href="step08/">機械語を書いて動かす</a></li>
+<li><a href="step09/">式を機械語にする</a></li>
+<li><a href="step10/">変数と Print を機械語にする</a></li>
+<li><a href="step11/">If と While を機械語にする</a></li>
+</ol></div>
+<div><h2>exe 編</h2><ol class="menu" start="12">
+<li><a href="step12/">PE ファイルを作る</a></li>
+<li><a href="step13/">ミニBASIC を exe にする</a></li>
+<li><a href="step14/">まとめ</a></li>
+</ol></div>
+</div>
+<h2>作るもの</h2>
+<p>この講座で作るミニBASIC は、整数（64 ビット）と、a〜z の 26 個の変数だけを持つ小さな言語です。</p>
+<pre class="api">' 50 までの素数
+n = 2
+While n &lt;= 50
+  p = 1
+  d = 2
+  While d * d &lt;= n
+    If n Mod d = 0 Then
+      p = 0
+    End If
+    d = d + 1
+  Wend
+  If p Then
+    Print n
+  End If
+  n = n + 1
+Wend</pre>
+<p>最後の回では、このプログラムを 1.5 KB ほどの exe にして、ActBa64 も何も無いパソコンで動かします。</p>
+<p>各回のサンプルは ActBa64 Ver0.2.9 でコンパイルして動かし、「実行したところ」はその出力をそのまま載せています。x64（64 ビット）の Windows で動きます。</p>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>
