@@ -12,9 +12,10 @@
 <p class="vol">Vol8</p>
 <h1>ポップアップ メニュー（おみくじ）</h1>
 
-<p>ふつうのアプリのように、「ファイル」を押すと下に項目が並ぶメニュー（ポップアップ）を作ります。題材は、引くたびに運勢が変わるおみくじです。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">「ファイル」を押すと下に項目が並ぶメニュー、ふつうのアプリにあるやつ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">それがポップアップだよ。引くたびに運勢が変わるおみくじで作ってみよう。</div></div>
 <h2>ポップアップのあるメニュー</h2>
-<p><code>POPUP = "見出し",0</code> から <code>END</code> までが、1 つの見出しの下に並ぶ項目です。<code>SEPARATOR</code> は区切りの線です。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>POPUP = "見出し",0</code> から <code>END</code> までが、1 つの見出しの下に並ぶ項目だよ。<code>SEPARATOR</code> は区切りの線だね。</div></div>
 <div class="cap">Omikuji.wnd（メニュー）</div><pre class="code">MENU:MainMenu
     POPUP     = "おみくじ(&amp;O)",0
         ITEM      = IDM_DRAW,"引く(&amp;D)",0
@@ -26,7 +27,7 @@
         ITEM      = IDM_ABOUT,"バージョン情報(&amp;A)",0
     END
 END</pre>
-<p>ウィンドウには、結果を出す <code>Static_Result</code> と、引いた回数を出す <code>Static_Count</code> を置いておきます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ウィンドウには、結果を出す <code>Static_Result</code> と、引いた回数を出す <code>Static_Count</code> を置いておこう。</div></div>
 <h2>コード</h2>
 <div class="cap">MainWnd.sbp（上のほう）</div><pre class="code">Dim drawCount As Long   '引いた回数
 
@@ -78,7 +79,7 @@ End Sub</pre>
 
 <div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. メニューを付ける</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. 構造体と「ファイルを開く」ダイアログ &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

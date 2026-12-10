@@ -12,16 +12,18 @@
 <p class="vol">Vol12</p>
 <h1>テキスト エディターを作る</h1>
 
-<p>ファイルを開いて、書いて、保存できる、小さなテキスト エディター「Memo」を作ります。文字を打つところは、Windows のエディット コントロールにまかせます。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">メモ帳みたいなのを作りたい！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ファイルを開いて、書いて、保存できる、小さなテキスト エディター「Memo」を作ろう。文字を打つところは、Windows のエディット コントロールにまかせるよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">文字を打つところは自分で作らなくていいんだ！</div></div>
 <p class="shot"><img src="scr.png" alt="Memo のウィンドウ"></p>
 <h2>エディット コントロールを置く</h2>
-<p>ウィンドウにエディットを 1 つ置き、スタイルで「複数行」「改行を許可」「水平・垂直スクロールバー」「水平・垂直の自動スクロール」を入れます。大きさは適当でかまいません。ウィンドウの大きさが変わるたびに <code>MainWnd_Resize</code> でぴったりに合わせるからです。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ウィンドウにエディットを 1 つ置いて、スタイルで「複数行」「改行を許可」「水平・垂直スクロールバー」「水平・垂直の自動スクロール」を入れるよ。大きさは適当でいいんだ。ウィンドウの大きさが変わるたびに <code>MainWnd_Resize</code> でぴったりに合わせるからね。</div></div>
 <div class="cap">MainWnd.sbp（Resize）</div><pre class="code">Sub MainWnd_Resize(SizeType As Long, cx As Integer, cy As Integer)
     MoveWindow(EditHandle(), 0, 0, cx, cy, TRUE)
 End Sub</pre>
-<p>ウィンドウのフォントを「ＭＳ ゴシック」にしておくと、文字の幅がそろって読みやすくなります（AB4デザイナーのウィンドウ プロパティの「フォント」）。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">ウィンドウのフォントを「ＭＳ ゴシック」にしておくと、文字の幅がそろって読みやすくなるよ（AB4デザイナーのウィンドウ プロパティの「フォント」）。</div></div>
 <h2>開く・保存</h2>
-<p>ファイルの読み書きには <code>CreateFile</code>・<code>ReadFile</code>・<code>WriteFile</code> を使います。中身はそのまま読み込んで、<code>SetWindowText</code> でエディットに入れます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ファイルの読み書きには <code>CreateFile</code>・<code>ReadFile</code>・<code>WriteFile</code> を使うよ。中身はそのまま読み込んで、<code>SetWindowText</code> でエディットに入れるんだ。</div></div>
 <div class="cap">MainWnd.sbp（LoadText と SaveText）</div><pre class="code">Function LoadText(path As String) As Long
     Dim hFile As HANDLE
     Dim size As DWord, done As DWord
@@ -52,9 +54,11 @@ Function SaveText(path As String) As Long
     CloseHandle(hFile)
     SaveText = 1
 End Function</pre>
-<p class="note">ActBa64 は文字列を UTF-8 で持っています。<code>SetWindowText</code> は UTF-8 でも Shift_JIS でも正しく表示するので、どちらのファイルも開けます。保存すると UTF-8 になります。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">昔の Shift_JIS のファイルも開ける？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ActBa64 は文字列を UTF-8 で持っているけど、<code>SetWindowText</code> は UTF-8 でも Shift_JIS でも正しく表示するから、どちらのファイルも開けるよ。保存すると UTF-8 になるんだ。</div></div>
 <h2>変更を捨てる前に尋ねる</h2>
-<p>エディットは、文字が変わったかどうかを覚えています（<code>EM_GETMODIFY</code> で分かり、<code>EM_SETMODIFY</code> で消せる）。新規・開く・閉じるの前に、変更があれば保存するか尋ねます。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">保存しないで閉じちゃった！　書いたのが消えた……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">エディットは、文字が変わったかどうかを覚えているんだ（<code>EM_GETMODIFY</code> で分かって、<code>EM_SETMODIFY</code> で消せる）。新規・開く・閉じるの前に、変更があれば保存するか尋ねるようにしよう。</div></div>
 <div class="cap">MainWnd.sbp</div><pre class="code">Function ConfirmDiscard() As Long
     Dim ret As Long, path As String
     ConfirmDiscard = 1
@@ -71,9 +75,9 @@ End Function
 Sub MainWnd_QueryClose(ByRef cancel As Integer)
     If ConfirmDiscard() = 0 Then cancel = 1
 End Sub</pre>
-<p><code>MainWnd_QueryClose</code> は × で閉じようとしたときに呼ばれます。<code>cancel</code> に 1 を入れると閉じるのをやめます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>MainWnd_QueryClose</code> は × で閉じようとしたときに呼ばれるよ。<code>cancel</code> に 1 を入れると閉じるのをやめるんだ。</div></div>
 <h2>編集のメニュー</h2>
-<p>元に戻す・切り取り・コピー・貼り付けは、エディットにメッセージを送るだけです。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">元に戻す・切り取り・コピー・貼り付けは、エディットにメッセージを送るだけだよ。</div></div>
 <div class="cap">MainWnd.sbp（一部）</div><pre class="code">Sub MainWnd_IDM_UNDO_MenuClick()
     SendMessage(EditHandle(), WM_UNDO, 0, 0)
 End Sub
@@ -89,7 +93,7 @@ End Sub</pre>
 
 <div class="nav"><span><a href="../step11/">&lt;&lt; Vol11. タイマーとプログレスバー</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">Vol13. アプリのアイコンを付ける &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

@@ -12,16 +12,18 @@
 <p class="vol">Vol9</p>
 <h1>構造体と「ファイルを開く」ダイアログ</h1>
 
-<p>いくつかの値をひとまとめにした型を「構造体」といい、<code>Type</code> で作ります。Win32 API の多くは、構造体に値を入れて渡したり、構造体に答えを入れてもらったりします。ここでは「ファイルを開く」ダイアログでファイルを選び、その大きさと更新日時を構造体にまとめて表示します。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">いくつかの値をひとまとめにした型が「構造体」で、<code>Type</code> で作るんだったね。Win32 API の多くは、構造体に値を入れて渡したり、構造体に答えを入れてもらったりするんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">今回は「ファイルを開く」ダイアログでファイルを選んで、その大きさと更新日時を構造体にまとめて表示するよ。</div></div>
 <h2>構造体を作る</h2>
 <pre class="code">Type FILEINFO
     path As String          'ファイルのパス
     sizeBytes As DWord      '大きさ（バイト）
     updated As SYSTEMTIME   '最後に書き換えた日時
 End Type</pre>
-<p><code>Dim info As FILEINFO</code> とすれば、<code>info.path</code>、<code>info.sizeBytes</code> のように中身を使えます。<code>SYSTEMTIME</code> のように Windows が決めている構造体は、最初から宣言されています。構造体の中に構造体を入れることもできます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Dim info As FILEINFO</code> とすれば、<code>info.path</code>、<code>info.sizeBytes</code> のように中身を使えるよ。<code>SYSTEMTIME</code> のように Windows が決めている構造体は、最初から宣言されているんだ。構造体の中に構造体を入れることもできるよ。</div></div>
 <h2>「ファイルを開く」ダイアログ</h2>
-<p><code>GetOpenFileName</code> に <code>OPENFILENAME</code> 構造体を渡すと、おなじみのダイアログが出ます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>GetOpenFileName</code> に <code>OPENFILENAME</code> 構造体を渡すと、おなじみのダイアログが出るよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">いつも見てるやつだ！</div></div>
 <div class="cap">fileinfo.abp（ChooseFile）</div><pre class="code">Function ChooseFile() As String
     Dim ofn As OPENFILENAME
     Dim filter As String
@@ -45,9 +47,11 @@ End Type</pre>
     End If
 End Function</pre>
 <table class="t"><tr><th>メンバー</th><th>入れるもの</th></tr><tr><td><code>lStructSize</code></td><td>構造体の大きさ（<code>Len(ofn)</code>）</td></tr><tr><td><code>lpstrFilter</code></td><td>「表示名」と「*.txt などの形」を <code>Chr$(0)</code> で区切って並べた文字列</td></tr><tr><td><code>lpstrFile</code></td><td>選んだパスを受け取る場所。<code>ZeroString(MAX_PATH)</code> で広さを取っておく</td></tr><tr><td><code>Flags</code></td><td><code>OFN_FILEMUSTEXIST</code>（あるファイルだけ選べる）など</td></tr></table>
-<p>使わないメンバーは 0 にしておく決まりなので、最初に <code>FillMemory</code> で全部 0 にしています。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">使わないメンバーは 0 にしておく決まりだから、最初に <code>FillMemory</code> で全部 0 にしているよ。</div></div>
 <h2>ファイルの情報を読む</h2>
-<p><code>FindFirstFile</code> は、ファイルの大きさや日時を <code>WIN32_FIND_DATA</code> 構造体に入れてくれます。日時は世界標準時の <code>FILETIME</code> なので、日本の時刻に直してから <code>SYSTEMTIME</code>（年・月・日…に分かれた形）にします。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>FindFirstFile</code> は、ファイルの大きさや日時を <code>WIN32_FIND_DATA</code> 構造体に入れてくれるよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">時刻が 9 時間ずれてる気がする……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">日時は世界標準時の <code>FILETIME</code> なんだ。だから日本の時刻に直してから <code>SYSTEMTIME</code>（年・月・日…に分かれた形）にするよ。</div></div>
 <div class="cap">fileinfo.abp（ReadInfo）</div><pre class="code">Function ReadInfo(path As String, ByRef fi As FILEINFO) As Long
     Dim fd As WIN32_FIND_DATA
     Dim hFind As HANDLE
@@ -64,13 +68,13 @@ End Function</pre>
     FileTimeToSystemTime(local, fi.updated)
     ReadInfo = 1
 End Function</pre>
-<p><code>ByRef fi As FILEINFO</code> で受け取っているので、<code>fi</code> に入れた値は呼んだ側の <code>info</code> に入ります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>ByRef fi As FILEINFO</code> で受け取っているから、<code>fi</code> に入れた値は呼んだ側の <code>info</code> に入るよ。</div></div>
 <p class="shot"><img src="scr.png" alt="ファイルの情報のメッセージ ボックス"></p>
 <p class="dl">サンプル プロジェクト: <a href="step09_fileinfo.zip">step09_fileinfo.zip</a>（fileinfo.abp）</p>
 
 <div class="nav"><span><a href="../step08/">&lt;&lt; Vol8. ポップアップ メニュー（おみくじ）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step10/">Vol10. ビットマップ ビューアを作る &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

@@ -12,9 +12,10 @@
 <p class="vol">Vol30</p>
 <h1>デバッガーを使う</h1>
 
-<p>思ったとおりに動かないとき、プログラムを途中で止めて、変数の値を見ながら 1 行ずつ進められると、原因が見つけやすくなります。ProjectEditor にはデバッガーが付いています。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_crying.png" alt=""><span>あくとば</span></div><div class="say">バク、答えが合わないの……。どこがまちがってるのか分からない。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そんなときはデバッガーを使おう。プログラムを途中で止めて、変数の値を見ながら 1 行ずつ進められると、原因が見つけやすくなるよ。ProjectEditor にはデバッガーが付いているんだ。</div></div>
 <h2>答えがおかしいプログラム</h2>
-<p>5 人の点数の合計と平均を出すプログラムです。合計は 390 のはずなのに、318 と出ます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">5 人の点数の合計と平均を出すプログラムだよ。合計は 390 のはずなのに、318 と出るね。</div></div>
 <div class="cap">average.abp</div><pre class="code">#console
 ' 5 人の点数の平均を出す……はずが、答えがおかしい。デバッガーで調べる
 Dim score[4] As Long
@@ -33,9 +34,11 @@ Next
 Print "合計: " + Str$(sum)
 Print "平均: " + Str$(sum / 5)</pre>
 <h2>止めて調べる</h2>
-<p><code>sum = sum + score[i]</code> の行にカーソルを置いて F9 を押します（行番号の所をクリックしても同じ）。左に赤い四角が付きます。これが「ブレークポイント」です。そして F5（「デバッグ」→「デバッグ実行」）を押すと、その行に来た所でプログラムが止まり、行が黄色になります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>sum = sum + score[i]</code> の行にカーソルを置いて F9 を押してね（行番号の所をクリックしても同じ）。左に赤い四角が付くよ。これが「ブレークポイント」。そして F5（「デバッグ」→「デバッグ実行」）を押すと、その行に来た所でプログラムが止まって、行が黄色になるんだ。</div></div>
 <p class="shot"><img src="scr.png" alt="ブレークポイントで止まったところ"></p>
-<p>デバッグの窓の「グローバル」のタブに、変数の値が出ています。最初に止まったとき、<code>i</code> は <code>1</code> です。配列は 0 番から始まるのに、1 番から足し始めているのが分かります。<code>For i = 1 To 4</code> を <code>For i = 0 To 4</code> に直せば、合計は 390、平均は 78 になります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">デバッグの窓の「グローバル」のタブに、変数の値が出ているよ。最初に止まったとき、<code>i</code> はいくつかな？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>1</code> だ！　配列は 0 番からなのに、1 番から足してる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">よく見つけたね。<code>For i = 1 To 4</code> を <code>For i = 0 To 4</code> に直せば、合計は 390、平均は 78 になるよ。</div></div>
 <h2>デバッガーのキー</h2>
 <table class="t"><tr><th>キー</th><th>すること</th></tr><tr><td>F9</td><td>カーソルの行のブレークポイントを付ける・外す</td></tr><tr><td>F5</td><td>デバッグ実行を始める。止まっているときは続ける</td></tr><tr><td>F10</td><td>1 行進む（呼んだ Sub や Function の中には入らない）</td></tr><tr><td>F11</td><td>1 行進む（呼んだ Sub や Function の中に入る）</td></tr><tr><td>Shift+F11</td><td>今の Sub や Function を最後まで進めて、呼んだ所に戻る</td></tr><tr><td>Shift+F5</td><td>デバッグをやめる</td></tr></table>
 <ul><li>デバッグの窓の右の表（ウォッチ式）の <code>...</code> をクリックして <code>sum / 5</code> のような式を打つと、止まるたびにその値が出ます。</li><li>「デバッグ」→「条件付きブレークポイント」で <code>i = 3</code> のように条件を付けると、その条件のときだけ止まります。</li><li>プログラムの中に <code>Debug</code> と書いた行でも止まります。</li></ul>
@@ -43,7 +46,7 @@ Print "平均: " + Str$(sum / 5)</pre>
 
 <div class="nav"><span><a href="../step29/">&lt;&lt; Vol29. DLL を作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step31/">Vol31. マップを描く &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

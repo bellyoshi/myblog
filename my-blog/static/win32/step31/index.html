@@ -12,18 +12,20 @@
 <p class="vol">Vol31</p>
 <h1>マップを描く</h1>
 
-<p>ここから 3 回で、RPG のフィールドのように、タイルを並べたマップの上をキャラクターが歩くところまで作ります。まずはマップを描いて、矢印キーで見る所を動かせるようにします。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">RPG みたいに、マップの上をキャラクターが歩くのを作りたい！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ここから 3 回で、そこまで作ろう。まずはマップを描いて、矢印キーで見る所を動かせるようにするよ。</div></div>
 <p class="shot"><img src="scr.png" alt="タイルを並べたマップ"></p>
 <h2>タイルとマップのデータ</h2>
-<p>32×32 の絵（タイル）を横に並べた <code>tiles.bmp</code> を用意します。左から 0 番、1 番……と番号で呼びます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">32×32 の絵（タイル）を横に並べた <code>tiles.bmp</code> を用意するよ。左から 0 番、1 番……と番号で呼ぶんだ。</div></div>
 <p><img src="tiles.png" alt="タイル: 0 草 1 花 2 道 3 水 4 木 5 岩 6 橋 7 看板" width="512" height="64" style="image-rendering:pixelated"></p>
 <table class="t"><tr><th>番号</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr><tr><td>タイル</td><td>草</td><td>花</td><td>道</td><td>水</td><td>木</td><td>岩</td><td>橋</td><td>看板</td></tr></table>
-<p>マップは、どのマスにどのタイルを置くかを、番号で並べた <code>map.csv</code> です。40 マス × 30 マスあります。メモ帳でも書き換えられます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">マップは、どのマスにどのタイルを置くかを、番号で並べた <code>map.csv</code> だよ。40 マス × 30 マスあるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">メモ帳でも書き換えられるね！</div></div>
 <div class="cap">map.csv（初めの 2 行）</div><pre class="api">4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
 4,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,1,0,3,3,3,1,0,0,0,0,0,0,0,0,0,0,4
 ...</pre>
 <h2>読み込む</h2>
-<p><code>Open</code> で開いて <code>Input #1, v</code> とすると、カンマや改行で区切られた数を 1 つずつ読めます。2 次元の配列 <code>mapData[y, x]</code> に入れます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Open</code> で開いて <code>Input #1, v</code> とすると、カンマや改行で区切られた数を 1 つずつ読めるよ。2 次元の配列 <code>mapData[y, x]</code> に入れるんだ。</div></div>
 <div class="cap">MainWnd.sbp（上のほう）</div><pre class="code">Const TILE = 32        '1 マスの大きさ（ピクセル）
 Const MAP_W = 40       'マップの幅（マス）
 Const MAP_H = 30
@@ -51,7 +53,7 @@ Function LoadMap(path As String) As Long
     LoadMap = 1
 End Function</pre>
 <h2>描く</h2>
-<p>画面に見えるのは 15 × 11 マスです。左上に見えるマス（<code>camX</code>, <code>camY</code>）から順に、タイルの絵の該当する所を <code>BitBlt</code> で写します。タイルの絵の何番目かは、横の位置 <code>t * TILE</code> で選べます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">画面に見えるのは 15 × 11 マスだよ。左上に見えるマス（<code>camX</code>, <code>camY</code>）から順に、タイルの絵の該当する所を <code>BitBlt</code> で写すんだ。タイルの絵の何番目かは、横の位置 <code>t * TILE</code> で選べるよ。</div></div>
 <div class="cap">MainWnd.sbp（DrawMap）</div><pre class="code">Sub DrawMap()
     Dim x As Long, y As Long, t As Long
     For y = 0 To VIEW_H - 1
@@ -104,12 +106,12 @@ Sub MainWnd_KeyDown(key As Long, lParam As Long)
     DrawMap()
 End Sub</pre>
 <ul><li>裏の画面（<code>hBackDC</code>）に描いておき、<code>Paint</code> ではそれを写すだけにしています（Vol25 のダブル バッファと同じ）。</li><li><code>MainWnd_KeyDown</code> はキーが押されたときに呼ばれます。<code>VK_LEFT</code> などが矢印キーです。</li><li><code>FitClient</code> は、クライアント領域がちょうど 480×352（15×11 マス）になるように、<code>AdjustWindowRect</code> で枠の分を足して窓の大きさを決めています。</li></ul>
-<p class="note"><code>tiles.bmp</code> と <code>map.csv</code> は、exe と同じフォルダーに置きます（ProjectEditor の「実行」では、exe のフォルダーから動きます）。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say"><code>tiles.bmp</code> と <code>map.csv</code> は、exe と同じフォルダーに置いてね（ProjectEditor の「実行」では、exe のフォルダーから動くよ）。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step31_map.zip">step31_map.zip</a>（Field プロジェクト）</p>
 
 <div class="nav"><span><a href="../step30/">&lt;&lt; Vol30. デバッガーを使う</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step32/">Vol32. キャラクターを歩かせる &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

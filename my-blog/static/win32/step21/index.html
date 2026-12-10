@@ -12,10 +12,13 @@
 <p class="vol">Vol21</p>
 <h1>システム モニター①</h1>
 
-<p>メモリと C: ドライブの使用量、パソコンを起動してからの時間を、1 秒ごとに更新して見せる「SysMonitor」を作ります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">メモリと C: ドライブの使用量、パソコンを起動してからの時間を、1 秒ごとに更新して見せる「SysMonitor」を作ろう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">タスク マネージャーみたい！</div></div>
 <p class="shot"><img src="scr.png" alt="SysMonitor"></p>
 <h2>Include に無い API を使う</h2>
-<p>メモリの情報は <code>GlobalMemoryStatusEx</code> で取ります。この関数と構造体は ActBa64 の Include に入っていないので、自分で宣言します。Microsoft のドキュメントにある C の宣言を、ActiveBasic の書き方に直せばよいのです。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">メモリの情報は <code>GlobalMemoryStatusEx</code> で取るよ。この関数と構造体は ActBa64 の Include に入っていないから、自分で宣言するんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">宣言って、どう書けばいいの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">Microsoft のドキュメントにある C の宣言を、ActiveBasic の書き方に直せばいいんだよ。</div></div>
 <div class="cap">MainWnd.sbp（宣言）</div><pre class="code">' Include に無い API は、自分で Type と Declare を書けば使える
 Type MEMORYSTATUSEX
     dwLength As DWord
@@ -85,12 +88,12 @@ Sub MainWnd_Timer(TimerID As Long)
     UpdateInfo()
 End Sub</pre>
 <ul><li><code>GetDiskFreeSpaceEx</code> は、ディスクの大きさを 64 ビットの数（<code>ULARGE_INTEGER</code>。上と下の 32 ビットに分かれている）で返します。<code>QW</code> で 1 つの Double にしています。</li><li><code>QWord</code> の値は <code>\</code> や <code>Mod</code> でそのまま計算できます。</li><li>プログレスバーの範囲は初め 0〜100 なので、% をそのまま <code>PBM_SETPOS</code> で渡せます。</li></ul>
-<p class="note">ステータスバーやツールバーはコモン コントロールの部品です。Vol11 と同じく、<code>.idx</code> に <code>#include &lt;api_commctrl.sbp&gt;</code> を足し、<code>.pj</code> の <code>#OPTION</code> を <code>&amp;H00010002</code> にしておきます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">ステータスバーやツールバーはコモン コントロールの部品だよ。Vol11 と同じく、<code>.idx</code> に <code>#include &lt;api_commctrl.sbp&gt;</code> を足して、<code>.pj</code> の <code>#OPTION</code> を <code>&amp;H00010002</code> にしておいてね。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step21_monitor1.zip">step21_monitor1.zip</a>（SysMonitor プロジェクト）</p>
 
 <div class="nav"><span><a href="../step20/">&lt;&lt; Vol20. ツールバー④　ツールチップ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step22/">Vol22. システム モニター②　設定とレジストリ &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

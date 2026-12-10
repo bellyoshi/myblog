@@ -12,10 +12,10 @@
 <p class="vol">Vol15</p>
 <h1>ステータスバー②　欄を分ける</h1>
 
-<p>ステータスバーを 3 つの欄に分けて、「マウスの位置」「押しているボタン」「ウィンドウの大きさ」を出します。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ステータスバーを 3 つの欄に分けて、「マウスの位置」「押しているボタン」「ウィンドウの大きさ」を出そう。</div></div>
 <p class="shot"><img src="scr.png" alt="3 つの欄に分けたステータスバー"></p>
 <h2>欄を分ける</h2>
-<p><code>SB_SETPARTS</code> を送ると欄が分かれます。<code>wParam</code> が欄の数、<code>lParam</code> が「それぞれの欄の右端の位置」を並べた Long の配列です。最後の欄を <code>-1</code> にすると右の端までになります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>SB_SETPARTS</code> を送ると欄が分かれるよ。<code>wParam</code> が欄の数、<code>lParam</code> が「それぞれの欄の右端の位置」を並べた Long の配列だよ。最後の欄を <code>-1</code> にすると右の端までになるんだ。</div></div>
 <div class="cap">MainWnd.sbp（欄を分ける・文を入れる）</div><pre class="code">Sub SetParts(width As Long)
     Dim right[2] As Long
     right[0] = width * 35 \ 100
@@ -27,9 +27,9 @@ End Sub
 Sub SetPart(n As Long, s As String)
     SendMessage(hStatus, SB_SETTEXT, n, StrPtr(s) As LPARAM)
 End Sub</pre>
-<p>ウィンドウの幅に合わせて、35%・70% の所で分けています。幅が変わるたびに <code>MainWnd_Resize</code> から呼び直します。<code>SB_SETTEXT</code> の <code>wParam</code> に欄の番号（0 から）を入れると、その欄の文が変わります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ウィンドウの幅に合わせて、35%・70% の所で分けているよ。幅が変わるたびに <code>MainWnd_Resize</code> から呼び直すんだ。<code>SB_SETTEXT</code> の <code>wParam</code> に欄の番号（0 から）を入れると、その欄の文が変わるよ。</div></div>
 <h2>押しているボタン</h2>
-<p>マウスのイベントの <code>flags</code> には、そのとき押しているボタンが <code>MK_LBUTTON</code>（左）・<code>MK_MBUTTON</code>（中）・<code>MK_RBUTTON</code>（右）のビットで入っています。<code>And</code> で調べます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">マウスのイベントの <code>flags</code> には、そのとき押しているボタンが <code>MK_LBUTTON</code>（左）・<code>MK_MBUTTON</code>（中）・<code>MK_RBUTTON</code>（右）のビットで入っているよ。<code>And</code> で調べるんだ。</div></div>
 <div class="cap">MainWnd.sbp（ButtonText）</div><pre class="code">Function ButtonText(flags As Long) As String
     Dim s As String
     s = ""
@@ -58,12 +58,13 @@ End Sub
 Sub MainWnd_LButtonDown(flags As Long, x As Integer, y As Integer)
     SetPart(1, ButtonText(flags))
 End Sub</pre>
-<p><code>SBARS_SIZEGRIP</code> を付けると、右下に、引っぱって大きさを変えるための印（サイズ グリップ）が付きます。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">右下のギザギザは何？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>SBARS_SIZEGRIP</code> を付けると出る、引っぱって大きさを変えるための印（サイズ グリップ）だよ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step15_status2.zip">step15_status2.zip</a>（MouseStatus プロジェクト）</p>
 
 <div class="nav"><span><a href="../step14/">&lt;&lt; Vol14. ステータスバー①　1 つの欄</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step16/">Vol16. ステータスバー③　アイコンを付ける &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

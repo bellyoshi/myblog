@@ -12,10 +12,10 @@
 <p class="vol">Vol22</p>
 <h1>システム モニター②　設定とレジストリ</h1>
 
-<p>SysMonitor に、更新の間隔を選ぶダイアログを付けます。選んだ間隔はレジストリに保存して、次に起動したときも使います。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">SysMonitor に、更新の間隔を選ぶダイアログを付けよう。選んだ間隔はレジストリに保存して、次に起動したときも使うよ。</div></div>
 <p class="shot"><img src="scr.png" alt="更新の間隔を選ぶダイアログ"></p>
 <h2>2 つ目のウィンドウ（ダイアログ）</h2>
-<p><code>.wnd</code> には、ウィンドウをいくつでも書けます。<code>OptionDlg</code> を足し、<code>TYPE = 1</code>（モーダル ダイアログ）にします。イベントは <code>FILEPATH</code> に書いた <code>OptionDlg.sbp</code> に書きます。このファイルを <code>.pj</code> の <code>#SOURCE</code> と <code>.idx</code> にも足しておきます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>.wnd</code> には、ウィンドウをいくつでも書けるんだ。<code>OptionDlg</code> を足して、<code>TYPE = 1</code>（モーダル ダイアログ）にするよ。イベントは <code>FILEPATH</code> に書いた <code>OptionDlg.sbp</code> に書くんだ。このファイルを <code>.pj</code> の <code>#SOURCE</code> と <code>.idx</code> にも足しておいてね。</div></div>
 <div class="cap">SysMonitor.wnd（OptionDlg）</div><pre class="code">WINDOW:OptionDlg
     HANDLE    = hOptionDlg
     POINT     = -2147483648,-2147483648
@@ -36,7 +36,7 @@
     ITEM      = OkButton,150,16,80,24,"OK",&amp;H50000001,&amp;H00000000,1
     ITEM      = CancelButton,150,46,80,24,"キャンセル",&amp;H50000000,&amp;H00000000,1
 END</pre>
-<p>同じグループのラジオ ボタンは、1 つを選ぶとほかの印が外れます。グループの最初の部品にだけ「グループ」のスタイル（<code>&amp;H00020000</code>）を付けます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">同じグループのラジオ ボタンは、1 つを選ぶとほかの印が外れるよ。グループの最初の部品にだけ「グループ」のスタイル（<code>&amp;H00020000</code>）を付けるんだ。</div></div>
 <h2>ダイアログを出す・閉じる</h2>
 <div class="cap">MainWnd.sbp</div><pre class="code">Sub MainWnd_OptionButton_Click()
     Dim ret As Long
@@ -80,7 +80,8 @@ Sub OptionDlg_CancelButton_Click()
 End Sub</pre>
 <ul><li><code>DialogBox(親, "OptionDlg")</code> でダイアログが出て、閉じるまで戻ってきません。</li><li>ダイアログの中で <code>EndDialog(hOptionDlg, 値)</code> を呼ぶと閉じ、その値が <code>DialogBox</code> の戻り値になります。ここでは選んだミリ秒を返し、キャンセルなら 0 を返しています。</li><li>ラジオ ボタンの印は <code>BM_SETCHECK</code> で付け、<code>BM_GETCHECK</code> で調べます。</li></ul>
 <h2>レジストリに保存する</h2>
-<p>レジストリは、Windows が設定をしまっておく場所です。<code>HKEY_CURRENT_USER\Software\...</code> の下に、自分のアプリのキーを作って使います。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">レジストリって？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Windows が設定をしまっておく場所だよ。<code>HKEY_CURRENT_USER\Software\...</code> の下に、自分のアプリのキーを作って使うんだ。</div></div>
 <div class="cap">MainWnd.sbp</div><pre class="code">Sub LoadSetting()
     Dim hKey As HKEY
     Dim v As DWord, size As DWord
@@ -100,12 +101,12 @@ Sub SaveSetting()
     RegCloseKey(hKey)
 End Sub</pre>
 <table class="t"><tr><th>関数</th><th>すること</th></tr><tr><td><code>RegOpenKeyEx</code></td><td>キーを開く（無ければ失敗する）</td></tr><tr><td><code>RegCreateKeyEx</code></td><td>キーを開く。無ければ作る</td></tr><tr><td><code>RegQueryValueEx</code></td><td>値を読む。最後の引数に受け取る場所の大きさを入れて渡す</td></tr><tr><td><code>RegSetValueEx</code></td><td>値を書く。<code>REG_DWORD</code> は 32 ビットの数</td></tr><tr><td><code>RegCloseKey</code></td><td>キーを閉じる</td></tr></table>
-<p class="note">サンプルは <code>HKEY_CURRENT_USER\Software\ActBa64Samples\SysMonitor</code> に書きます。要らなくなったら、レジストリ エディターでこのキーを消してください。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">サンプルは <code>HKEY_CURRENT_USER\Software\ActBa64Samples\SysMonitor</code> に書くよ。要らなくなったら、レジストリ エディターでこのキーを消してね。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step22_monitor2.zip">step22_monitor2.zip</a>（SysMonitor プロジェクト）</p>
 
 <div class="nav"><span><a href="../step21/">&lt;&lt; Vol21. システム モニター①</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step23/">Vol23. WAVE を鳴らす（PlaySound） &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

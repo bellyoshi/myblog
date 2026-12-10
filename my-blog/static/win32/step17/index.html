@@ -12,15 +12,16 @@
 <p class="vol">Vol17</p>
 <h1>ツールバー①　ボタンを並べる</h1>
 
-<p>メニューの下に、絵のボタンが並ぶ「ツールバー」を付けます。ボタンを押すと、ウィンドウの色が変わる「ColorPad」を作ります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">メニューの下に、絵のボタンが並ぶ「ツールバー」を付けよう。ボタンを押すと、ウィンドウの色が変わる「ColorPad」を作るよ。</div></div>
 <p class="shot"><img src="scr.png" alt="ツールバーの付いた ColorPad"></p>
 <h2>ボタンの絵</h2>
-<p>ボタンの絵は、16×16 の絵を横に並べた 1 枚のビットマップにします。5 つ並べるので 80×16 です。背景は灰色 RGB(192,192,192) にしておくと、ボタンの色に置き換わります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ボタンの絵は、16×16 の絵を横に並べた 1 枚のビットマップにするよ。5 つ並べるから 80×16 だね。背景は灰色 RGB(192,192,192) にしておくと、ボタンの色に置き換わるんだ。</div></div>
 <p><img src="tools.png" alt="ボタンの絵（赤・緑・青・白・情報）" width="240" height="48" style="image-rendering:pixelated"></p>
-<p class="note">このビットマップは 256 色（8 ビット）で、パレットを 256 色ぶん全部入れて保存します。<code>CreateToolbarEx</code> はパレットで色を置き換えるので、フルカラーのビットマップや、パレットを詰めて保存したビットマップでは、絵がずれたり落ちたりします。</p>
-<p>ビットマップもリソースにします（<code>IDB_TOOLS BITMAP "tools.bmp"</code>、<code>Const IDB_TOOLS=101</code>）。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_crying.png" alt=""><span>あくとば</span></div><div class="say">自分で描いた絵にしたら、ボタンの絵がずれちゃった……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">このビットマップは 256 色（8 ビット）で、パレットを 256 色ぶん全部入れて保存してね。<code>CreateToolbarEx</code> はパレットで色を置き換えるから、フルカラーのビットマップや、パレットを詰めて保存したビットマップでは、絵がずれたり落ちたりするんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ビットマップもリソースにするよ（<code>IDB_TOOLS BITMAP "tools.bmp"</code>、<code>Const IDB_TOOLS=101</code>）。</div></div>
 <h2>作る</h2>
-<p>ボタン 1 つの情報は <code>TBBUTTON</code> 構造体です。絵の番号、押したときのコマンド、状態、種類を入れます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ボタン 1 つの情報は <code>TBBUTTON</code> 構造体だよ。絵の番号、押したときのコマンド、状態、種類を入れるんだ。</div></div>
 <div class="cap">MainWnd.sbp（上のほう）</div><pre class="code">Const ID_TOOLBAR = 100
 Dim hToolbar As HWND
 Dim padColor As DWord     'ぬる色（RGB）
@@ -75,12 +76,12 @@ End Sub</pre>
 <div class="cap">MainWnd.sbp（色を変える。緑・青・白も同じ）</div><pre class="code">Sub MainWnd_IDM_RED_MenuClick()
     ChangeColor(RGB(230, 60, 60))
 End Sub</pre>
-<p class="note">ステータスバーやツールバーはコモン コントロールの部品です。Vol11 と同じく、<code>.idx</code> に <code>#include &lt;api_commctrl.sbp&gt;</code> を足し、<code>.pj</code> の <code>#OPTION</code> を <code>&amp;H00010002</code> にしておきます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">ステータスバーやツールバーはコモン コントロールの部品だよ。Vol11 と同じく、<code>.idx</code> に <code>#include &lt;api_commctrl.sbp&gt;</code> を足して、<code>.pj</code> の <code>#OPTION</code> を <code>&amp;H00010002</code> にしておいてね。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step17_toolbar1.zip">step17_toolbar1.zip</a>（ColorPad プロジェクト）</p>
 
 <div class="nav"><span><a href="../step16/">&lt;&lt; Vol16. ステータスバー③　アイコンを付ける</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step18/">Vol18. ツールバー②　平らなボタン &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

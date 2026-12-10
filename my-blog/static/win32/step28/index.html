@@ -12,9 +12,10 @@
 <p class="vol">Vol28</p>
 <h1>Byte の配列とポインタで文字列を扱う</h1>
 
-<p>ふだんは String を使えば十分ですが、Win32 API は文字列を「文字が並んだメモリの先頭の場所（ポインタ）」で受け渡しします。Byte の配列とポインタで文字列を扱えるようになると、API の説明が読みやすくなり、1 文字ずつの処理も書けます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ふだんは String を使えば十分だけど、Win32 API は文字列を「文字が並んだメモリの先頭の場所（ポインタ）」で受け渡しするんだ。Byte の配列とポインタで文字列を扱えるようになると、API の説明が読みやすくなって、1 文字ずつの処理も書けるよ。</div></div>
 <h2>文字列はバイトの並び</h2>
-<p><code>Dim path[255] As Byte</code> は 256 バイトの入れ物です。<code>lstrcpy(path, "...")</code> で文字列を写すと、1 文字目が <code>path[0]</code>、2 文字目が <code>path[1]</code>……と入り、最後に 0 が置かれます。この 0 が「ここで終わり」の印です。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Dim path[255] As Byte</code> は 256 バイトの入れ物だよ。<code>lstrcpy(path, "...")</code> で文字列を写すと、1 文字目が <code>path[0]</code>、2 文字目が <code>path[1]</code>……と入って、最後に 0 が置かれるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">この 0 が「ここで終わり」の印だよ。</div></div>
 <p><img src="bytes.png" alt="バイトの並び" width="540" height="92"></p>
 <h2>パスを分ける</h2>
 <div class="cap">pathparts.abp</div><pre class="code">#console
@@ -69,12 +70,13 @@ Print "大文字に  : " + MakeStr(path)</pre>
 拡張子    : txt
 大文字に  : C:\work\samples\README.TXT</pre>
 <ul><li><code>folder[sep] = 0</code> で、最後の <code>\</code> の所に 0 を書いています。そこで文字列が終わるので、フォルダの部分だけになります。</li><li><code>VarPtr(path[sep + 1])</code> は、その要素の場所（ポインタ）です。<code>BytePtr</code> の変数に入れると、<code>p[0]</code> がファイル名の 1 文字目になります。配列の途中から始まる文字列として使えます。</li><li><code>MakeStr(ポインタ)</code> で、0 までのバイトを String にします。</li><li>小文字の a〜z は &amp;H61〜&amp;H7A で、大文字とちょうど &amp;H20 違います。</li></ul>
-<p class="note">日本語は 1 文字が何バイトにもなるので、ここの <code>ToUpper</code> のような 1 バイトずつの処理は英数字の所だけに当たるように書きます（日本語のバイトは &amp;H80 以上なので、a〜z の範囲には入りません）。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">日本語のファイル名だと、おかしくならない？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">日本語は 1 文字が何バイトにもなるから、<code>ToUpper</code> のような 1 バイトずつの処理は英数字の所だけに当たるように書くんだ。日本語のバイトは &amp;H80 以上だから、a〜z の範囲には入らないよ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step28_bytes.zip">step28_bytes.zip</a>（pathparts.abp）</p>
 
 <div class="nav"><span><a href="../step27/">&lt;&lt; Vol27. コンソール アプリケーション</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step29/">Vol29. DLL を作る &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

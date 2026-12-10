@@ -12,9 +12,9 @@
 <p class="vol">Vol4</p>
 <h1>Sub と Function を作る</h1>
 
-<p>まとまった処理に名前を付けておくと、何度でも呼び出せて、プログラムが読みやすくなります。値を返さないものを <code>Sub</code>、値を返すものを <code>Function</code> といいます（まとめて「プロシージャ」）。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">まとまった処理に名前を付けておくと、何度でも呼び出せて、プログラムが読みやすくなるよ。値を返さないものが <code>Sub</code>、値を返すものが <code>Function</code>（まとめて「プロシージャ」）だったね。</div></div>
 <h2>BMI を求める</h2>
-<p>身長と体重から体格指数（BMI）を求め、ことばにして表示するプログラムです。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">身長と体重から体格指数（BMI）を求めて、ことばにして表示するプログラムだよ。</div></div>
 <div class="cap">bmi.abp</div><pre class="code">' 体格指数（BMI）を求める Function と、結果を出す Sub
 
 ' 身長（cm）と体重（kg）から BMI を返す
@@ -48,7 +48,8 @@ ShowResult("じろう", 180, 90)</pre>
 <p class="shot"><img src="scr.png" alt="BMI のメッセージ ボックス"></p>
 <ul><li><code>Function 名前(引数 As 型, ...) As 戻り値の型</code> で作ります。関数の名前に値を入れると、それが戻り値になります（<code>Bmi = ...</code>）。</li><li><code>Sub</code> は戻り値がありません。<code>ShowResult(...)</code> のように呼び出すだけです。</li><li>プロシージャの中で <code>Dim</code> した変数（<code>m</code> や <code>b</code>）は、その中だけで使えます（ローカル変数）。</li></ul>
 <h2>引数の渡し方</h2>
-<p>引数は、ふつうは値の写しが渡ります（<code>ByVal</code>）。<code>ByRef</code> を付けると変数そのものが渡り、プロシージャの中で書き換えると呼んだ側の変数も変わります。Vol9 では、<code>ByRef</code> で構造体に値を入れてもらう使い方をします。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">引数は、ふつうは値の写しが渡るよ（<code>ByVal</code>）。<code>ByRef</code> を付けると変数そのものが渡って、プロシージャの中で書き換えると呼んだ側の変数も変わるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">Vol9 では、<code>ByRef</code> で構造体に値を入れてもらう使い方をするよ。</div></div>
 <pre class="code">Sub AddTax(ByRef price As Long)
     price = price * 110 \ 100
 End Sub
@@ -60,7 +61,7 @@ AddTax(p)       'p は 1100 になる</pre>
 
 <div class="nav"><span><a href="../step03/">&lt;&lt; Vol3. If・Select Case・くり返し</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step05/">Vol5. RAD でウィンドウを作る &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

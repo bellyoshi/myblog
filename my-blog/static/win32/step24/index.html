@@ -12,10 +12,11 @@
 <p class="vol">Vol24</p>
 <h1>MCI で音楽を再生する</h1>
 
-<p>MCI（Media Control Interface）を使うと、WAVE だけでなく MIDI や MP3 も、開く・再生・停止・位置を調べる、といった操作ができます。再生の位置が進んでいく「MusicPlayer」を作ります。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">MP3 も鳴らせる？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">MCI（Media Control Interface）を使うと、WAVE だけでなく MIDI や MP3 も、開く・再生・停止・位置を調べる、といった操作ができるよ。再生の位置が進んでいく「MusicPlayer」を作ろう。</div></div>
 <p class="shot"><img src="scr.png" alt="MusicPlayer"></p>
 <h2>mciSendCommand</h2>
-<p>MCI への命令は <code>mciSendCommand(デバイス, 命令, フラグ, 構造体)</code> で送ります。命令ごとに使う構造体が決まっています。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">MCI への命令は <code>mciSendCommand(デバイス, 命令, フラグ, 構造体)</code> で送るよ。命令ごとに使う構造体が決まっているんだ。</div></div>
 <table class="t"><tr><th>命令</th><th>構造体</th><th>すること</th></tr><tr><td><code>MCI_OPEN</code></td><td><code>MCI_OPEN_PARMS</code></td><td>ファイルを開く。<code>wDeviceID</code> にデバイスの番号が入る</td></tr><tr><td><code>MCI_SET</code></td><td><code>MCI_SET_PARMS</code></td><td>時間の単位などを決める</td></tr><tr><td><code>MCI_STATUS</code></td><td><code>MCI_STATUS_PARMS</code></td><td>長さ・今の位置などを尋ねる。答えは <code>dwReturn</code></td></tr><tr><td><code>MCI_PLAY</code></td><td><code>MCI_PLAY_PARMS</code></td><td>再生する</td></tr><tr><td><code>MCI_SEEK</code>・<code>MCI_STOP</code>・<code>MCI_CLOSE</code></td><td>（なし）</td><td>頭へ戻す・止める・閉じる</td></tr></table>
 <h2>開く</h2>
 <div class="cap">MainWnd.sbp</div><pre class="code">Function StatusOf(item As DWord) As DWord
@@ -46,7 +47,7 @@ Function OpenDevice(path As String) As Long
     SendMessage(GetDlgItem(hMainWnd, ProgressBar1), PBM_SETRANGE32, 0, lengthMs \ 100)
     OpenDevice = 1
 End Function</pre>
-<p>時間の単位をミリ秒にしてから <code>MCI_STATUS_LENGTH</code> を尋ねると、曲の長さがミリ秒で分かります。開けないときは <code>mciGetErrorString</code> でわけを文にして出しています。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">時間の単位をミリ秒にしてから <code>MCI_STATUS_LENGTH</code> を尋ねると、曲の長さがミリ秒で分かるよ。開けないときは <code>mciGetErrorString</code> でわけを文にして出しているんだ。</div></div>
 <h2>再生と、終わりの知らせ</h2>
 <div class="cap">MainWnd.sbp</div><pre class="code">Sub MainWnd_PlayButton_Click()
     Dim pp As MCI_PLAY_PARMS
@@ -69,12 +70,13 @@ Sub MainWnd_MciNotify(flags As Long, id As Long)
     End If
 End Sub</pre>
 <ul><li><code>MCI_NOTIFY</code> を付け、<code>dwCallback</code> にウィンドウのハンドルを入れて再生すると、終わったときに <code>MM_MCINOTIFY</code> が来ます。RAD では <code>MainWnd_MciNotify</code> が呼ばれます。</li><li>再生中は 0.2 秒ごとに <code>MCI_STATUS_POSITION</code> を尋ねて、プログレスバーと時間を進めます。</li><li>開いたデバイスは、終わるときに必ず <code>MCI_CLOSE</code> で閉じます（<code>MainWnd_Destroy</code> の中）。</li></ul>
-<p class="note">ActBa64 Ver0.2.9 より前の版では、Include の <code>MCI_STATUS_PARMS</code> が 64 ビットの形になっておらず、<code>MCI_STATUS</code> が答えを返しません（時間が 0:00 のまま）。Ver0.2.9 以降を使ってください。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">時間が 0:00 のまま動かないよ？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">ActBa64 Ver0.2.9 より前の版では、Include の <code>MCI_STATUS_PARMS</code> が 64 ビットの形になっていなくて、<code>MCI_STATUS</code> が答えを返さないんだ。Ver0.2.9 以降を使ってね。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step24_mci.zip">step24_mci.zip</a>（MusicPlayer プロジェクト）</p>
 
 <div class="nav"><span><a href="../step23/">&lt;&lt; Vol23. WAVE を鳴らす（PlaySound）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step25/">Vol25. アナログ時計を作る &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>
