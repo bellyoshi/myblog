@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol8. 呼び出し履歴と再帰 - ActBa64 デバッガー講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 デバッガー講座</a></div>
+<p class="vol">Vol8</p>
+<h1>呼び出し履歴と再帰</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol7 の画面の、デバッグの窓のいちばん上を見て。</div></div>
+<p class="shot"><img src="s07_stepin.jpg" alt="呼び出し履歴に Total avg.abp(7) と (module) avg.abp(13) の 2 行が出ている"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Total avg.abp(7)</code> と <code>(module) avg.abp(13)</code>。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">これが<b>呼び出し履歴</b>。「今は <code>Total</code> の 7 行目にいて、その <code>Total</code> は、プログラムの本体（module）の 13 行目から呼ばれた」という意味なんだ。上が今いるところ、下にいくほど呼んだ側。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">関数が関数を呼んでも、たどれるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">行をクリックすると、その行に移って、ローカルもその段の変数に変わるよ。</div></div>
+<h2>再帰のバグ</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">呼び出し履歴が本当に役に立つのは、関数が自分自身を呼ぶ「再帰」のとき。あくとばちゃん、この階乗のプログラムを見て。</div></div>
+<div class="cap">kaijo.abp</div><pre class="code">' n の階乗（n × (n-1) × … × 1）を、再帰で求める（まちがいがある）
+Function Kaijo(n As Long) As Long
+    If n = 1 Then
+        Kaijo = 1
+    Else
+        Kaijo = n * Kaijo(n - 1)
+    End If
+End Function
+
+Print "5 の階乗 ="; Kaijo(5)
+Print "0 の階乗 ="; Kaijo(0)</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">5 の階乗は 5 × 4 × 3 × 2 × 1 = 120。<code>Kaijo(5)</code> が <code>5 * Kaijo(4)</code> を呼んで、<code>Kaijo(4)</code> が <code>4 * Kaijo(3)</code> を呼んで……<code>Kaijo(1)</code> で 1 を返して終わり。</div></div>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">5 の階乗 = 120
+0 の階乗 = 
+（ここでプログラムが終わる。終了コード C00000FD）</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">5 の階乗は出たけど、0 の階乗で止まっちゃった！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ふつうに動かすと、こうやって何も言わずに終わる。デバッガーで動かしてみよう。</div></div>
+<p class="shot"><img src="s08_kaijo.jpg" alt="exception C00000FD で止まり、呼び出し履歴が Kaijo kaijo.abp(6) で埋まっている。2 段目を選ぶとローカルの n が -1005"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">呼び出し履歴が <code>Kaijo</code>、<code>Kaijo</code>、<code>Kaijo</code>……で埋まってる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">2 段目をクリックして、ローカルの <code>n</code> を見て。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">-1005!?</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say"><code>Kaijo(0)</code> は <code>n = 1</code> じゃないから、<code>0 * Kaijo(-1)</code> を呼ぶ。<code>Kaijo(-1)</code> も 1 じゃないから <code>Kaijo(-2)</code>……と、いつまでも 1 にならない。呼ぶたびに、メモリの「スタック」という場所を少しずつ使うから、とうとう使い切って止まったんだ。<code>C00000FD</code> は「スタックがあふれた」という意味の番号だよ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_panicked.png" alt=""><span>ビット</span></div><div class="say">スタックガ イッパイデス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、<code>n &lt;= 1</code> にすれば、0 でも止まる！</div></div>
+<div class="cap">kaijo_fixed.abp</div><pre class="code">' n の階乗（n × (n-1) × … × 1）を、再帰で求める（直した）
+Function Kaijo(n As Long) As Long
+    If n &lt;= 1 Then
+        Kaijo = 1
+    Else
+        Kaijo = n * Kaijo(n - 1)
+    End If
+End Function
+
+Print "5 の階乗 ="; Kaijo(5)
+Print "0 の階乗 ="; Kaijo(0)</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">5 の階乗 = 120
+0 の階乗 = 1</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">0 の階乗は 1 と決まっているから、これで正しいよ。</div></div>
+<h2>まとめ</h2>
+<ul><li><b>呼び出し履歴</b>は、今いる関数と、それを呼んだ関数の並び。上が今いるところ。</li>
+<li>行をクリックすると、その段のソースの行とローカル変数を見られる。</li>
+<li>同じ関数がずらりと並んでいたら、再帰が止まっていないかも。<code>C00000FD</code> はスタックがあふれたしるし。</li></ul>
+<p class="dl">サンプル: <a href="step08_kaijo.zip">step08_kaijo.zip</a>（kaijo.abp、kaijo_fixed.abp）</p>
+
+<div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. 関数の中へ（F11）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. 条件付きブレークポイント &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。画面は ActBa64 Ver0.2.9 の ProjectEditor です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

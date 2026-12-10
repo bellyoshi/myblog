@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol9. 条件付きブレークポイント - ActBa64 デバッガー講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 デバッガー講座</a></div>
+<p class="vol">Vol9</p>
+<h1>条件付きブレークポイント</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ねえ、このゲームのお金の計算、最後にマイナスになるの。どこからおかしくなるのか知りたい。</div></div>
+<div class="cap">joken.abp</div><pre class="code">' スライムを 1000 回たおすと、お金はいくら？（どこかでマイナスになる）
+Dim gold As Long
+Dim i As Long
+gold = 100
+For i = 1 To 1000
+    If i Mod 100 = 0 Then
+        gold = gold - 1500   ' 100 回ごとに宿屋に泊まる
+    Else
+        gold = gold + 10
+    End If
+Next
+Print "お金:"; gold</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">お金: -5000</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ループが 1000 回あるね。ふつうのブレークポイントだと？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">F5 を 1000 回押す……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">そこで<b>条件付きブレークポイント</b>。「この条件のときだけ止まって」と決められるんだ。</div></div>
+<h2>条件を書く</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">止めたい行にカーソルを置いて、デバッグのメニューの「条件付きブレークポイント」を選ぶ。</div></div>
+<p class="shot"><img src="s09_dialog.jpg" alt="止まる条件を入れる窓。例として i = 5、n &gt;= 10 と書いてある"></p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">条件には、ウォッチ式と同じように変数と計算が書ける。比べ方は <code>=</code> <code>&lt;&gt;</code> <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code>。今回は「お金がマイナスになったら」だから……。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say"><code>gold &lt; 0</code>！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">それを 6 行目に付けて、F5。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ジョウケンガ ホントウニ ナルマデ、ワタシハ マチマス。</div></div>
+<div class="cap">止まったところ（ウォッチ式 i と gold の値）</div><pre class="cmd">ready
+bp 1 6 joken.abp
+running
+stop bp 1 6 (module) joken.abp
+wv 101 (&amp;H00000065)
+wv -410 (&amp;HFFFFFE66)</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>i</code> が 101 のときに止まった。<code>gold</code> は -410。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">100 回目に宿屋に泊まって、お金が 1500 減ったところだね。100 回で増えるのは 99 × 10 = 990 円だけ。宿代 1500 円のほうが高いから、マイナスになるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">バグというより、ゲームのバランスがおかしかったんだ。宿代を下げよう。</div></div>
+<h2>ProjectEditor の画面で</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">条件付きブレークポイントは、赤じゃなくて<b>橙色</b>の四角になる。Vol3 の平均のプログラムで、<code>i = 4</code> の条件を付けたところだよ。</div></div>
+<p class="shot"><img src="s09_stop.jpg" alt="8 行目に橙の四角。i が 4、Total が 227 のところで止まっている"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">1 回目から 3 回目はとばして、<code>i</code> が 4 のときだけ止まってる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">条件を空にすると、ふつうのブレークポイントに戻るよ。</div></div>
+<h2>まとめ</h2>
+<ul><li>デバッグのメニューの「条件付きブレークポイント」で、止まる条件を書ける（橙の四角）。</li>
+<li>条件には変数・計算・比べ方が書ける。<code>i = 777</code>、<code>gold &lt; 0</code>、<code>name = "スライム"</code> など。</li>
+<li>何千回も回るループの、知りたい 1 回だけで止められる。</li></ul>
+<p class="dl">サンプル: <a href="step09_joken.zip">step09_joken.zip</a>（joken.abp）</p>
+
+<div class="nav"><span><a href="../step08/">&lt;&lt; Vol8. 呼び出し履歴と再帰</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step10/">Vol10. 落ちたところで止まる &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。画面は ActBa64 Ver0.2.9 の ProjectEditor です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

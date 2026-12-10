@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol1. バグってなに？ - ActBa64 デバッガー講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 デバッガー講座</a></div>
+<p class="vol">Vol1</p>
+<h1>バグってなに？</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">これが、テストの平均を出すプログラム。5 人の点数を足して、5 で割ってるの。</div></div>
+<div class="cap">avg.abp</div><pre class="code">' テストの点数の平均を出す（まちがいがある）
+Dim score[4] As Long
+score[0] = 80 : score[1] = 65 : score[2] = 90 : score[3] = 72 : score[4] = 58
+
+Function Total(n As Long) As Long
+    Dim i As Long
+    For i = 1 To n
+        Total = Total + score[i]
+    Next
+End Function
+
+Dim sum As Long
+sum = Total(4)
+Print "合計:"; sum
+Print "平均:"; sum / 5</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">合計: 285
+平均: 57</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">80、65、90、72、58 の平均は？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">えっと……足すと 365 で、5 で割ると 73。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">あれ？　合計が 285、平均が 57 って出てる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">それがバグ。どこかがまちがってるんだ。</div></div>
+<h2>Print で調べる</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">まずは昔ながらのやり方。あやしいところに <code>Print</code> を足して、途中の値を出してみよう。</div></div>
+<div class="cap">avg_print.abp</div><pre class="code">' テストの点数の平均を出す（Print で調べる）
+Dim score[4] As Long
+score[0] = 80 : score[1] = 65 : score[2] = 90 : score[3] = 72 : score[4] = 58
+
+Function Total(n As Long) As Long
+    Dim i As Long
+    For i = 1 To n
+        Print "i ="; i; "  score[i] ="; score[i]
+        Total = Total + score[i]
+    Next
+End Function
+
+Dim sum As Long
+sum = Total(4)
+Print "合計:"; sum
+Print "平均:"; sum / 5</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">i = 1   score[i] = 65
+i = 2   score[i] = 90
+i = 3   score[i] = 72
+i = 4   score[i] = 58
+合計: 285
+平均: 57</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>i</code> が 1 から始まってる！　だから <code>score[0]</code> の 80 点が足されてないんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">見つかったね。<code>Print</code> で調べるのも、立派なバグ探しだよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">でも、<code>Print</code> を足して、動かして、見つかったらまた消して……って、けっこうめんどう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。それに、どこに <code>Print</code> を入れればいいか分からないときもある。変数が 10 個あったら、10 個ぜんぶ <code>Print</code> する？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">むりむり。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">そこで<b>デバッガー</b>の出番。プログラムを好きなところで止めて、そのときの変数をぜんぶ見られる道具なんだ。<code>Print</code> を足さなくても、ソースはそのままでいい。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ワタシガ トマッタトキノ ヘンスウヲ ウツシマス。</div></div>
+<h2>まとめ</h2>
+<ul><li>プログラムのまちがいを<b>バグ</b>、バグを探して直すことを<b>デバッグ</b>という。</li>
+<li><code>Print</code> で途中の値を出すのも、デバッグのやり方の 1 つ。</li>
+<li><b>デバッガー</b>を使うと、ソースを書きかえずに、止めて中をのぞける。</li></ul>
+<p class="note">このプログラムのバグは、次の Vol2・Vol3 で、デバッガーを使ってもう一度見つけます。</p>
+<p class="dl">サンプル: <a href="step01_heikin.zip">step01_heikin.zip</a>（avg.abp、avg_print.abp）</p>
+
+<div class="nav"><span><a href="../">&lt;&lt; 目次</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step02/">Vol2. デバッガーで動かす &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。画面は ActBa64 Ver0.2.9 の ProjectEditor です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

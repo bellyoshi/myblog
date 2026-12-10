@@ -3,55 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>発表 14. まだ同じところ・まだ足りないところ - ActBa64 は ここを改善したよ発表会</title>
+<title>発表 14. デバッガー - ActBa64 は ここを改善したよ発表会</title>
 <link rel="stylesheet" href="../style.css?v=1">
 </head>
 <body>
 <div class="page">
 <div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
 <p class="vol">発表 14</p>
-<h1>まだ同じところ・まだ足りないところ</h1>
+<h1>デバッガー</h1>
 
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">発表 14 は、正直に。まだ直していないところ、ActiveBasic と同じで「できない」ところの話。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">発表会なのに？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_wink.png" alt=""><span>バク</span></div><div class="say">いいところだけ言うのは、ずるいからね。</div></div>
-<h2>ActiveBasic と同じで、できないこと</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">まず <code>On Error</code>。「エラーが起きたら、ここへ飛んで」という命令。昔の BASIC にはあったけど、ActiveBasic 4.24 にも ActBa64 にも無い。</div></div>
-<div class="cap">onerror.abp</div><pre class="code">On Error GoTo Oops
-Print "ok"</pre>
-<div class="cap">ActBa64 でコンパイルしたところ</div><pre class="cmd">&gt; actba64 onerror.abp -o onerror.exe
-error: onerror.abp(1): 文の終わりが必要です（同じ行に文を続けるときは : で区切ります）
-error: エラー 1 件</pre>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">「文の終わりが必要です」って、ちょっと分かりにくいね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>On</code> という命令が無いから、その先を読めないんだ。メッセージは、これから分かりやすくしたいところ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">次は <code>Color</code>。<code>#prompt</code> の画面では文字の色を変えられるけど、コンソールでは使えない。これも ActiveBasic と同じ。</div></div>
-<div class="cap">color.abp</div><pre class="code">Color 2
-Print "green"</pre>
-<div class="cap">ActBa64 でコンパイルしたところ</div><pre class="cmd">&gt; actba64 color.abp -o color.exe
-error: color.abp(1): API / 関数 'Color' が見つかりません
-error: コード生成に失敗しました (AstToIr)</pre>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">キーを 1 つ読む <code>Inkey$</code> は？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">それも <code>#prompt</code> の画面だけ。コンソールでは使えない。これも ActiveBasic と同じだよ。</div></div>
-<h2>まだ足りないこと</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_troubled.png" alt=""><span>バク</span></div><div class="say">ActBa64 にまだ無いものもある。</div></div>
-<ul><li>リソースのメニュー（MENU）とダイアログ（DIALOG）。アイコンと画像は入れられる。</li>
-<li>フォームを絵で作る RAD。今、作っているところ。</li>
-<li>DirectX 9 の部品を直接使うプログラム（発表 10）。</li>
-<li>ActiveBasic 5.0 で入る予定だった機能。少しずつ足していく。</li></ul>
-<h2>昔のソースを持ってくるときに</h2>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">昔の ActiveBasic のソースを ActBa64 に持ってくるとき、気をつけることは？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">3 つ覚えておけば、だいたい大丈夫。</div></div>
-<table class="t"><tr><th>昔のソースにあったら</th><th>起きること</th><th>直し方</th></tr>
-<tr><td>A 版の API を自分で <code>Declare</code>（<code>SetWindowTextA</code> など）</td><td>文字化けする（発表 4）</td><td>その <code>Declare</code> を消す</td></tr>
-<tr><td>番地を <code>DWord</code> で持つ、<code>GetDWord</code> で読む</td><td>64 ビットで番地が切れる（発表 3）</td><td><code>VoidPtr</code> にする</td></tr>
-<tr><td>vtable を自分で書きかえる</td><td>64 ビットで落ちる（発表 6）</td><td><code>Virtual</code> と <code>Override</code> にする</td></tr></table>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">32 ビットのままでいいなら？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>-actba32</code> を付ければ、2 つ目と 3 つ目は昔のまま動くことが多いよ。</div></div>
-<p class="dl">サンプル: <a href="step14_mada.zip">step14_mada.zip</a>（color.abp、onerror.abp）</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 14。プログラムを途中で止めて、中をのぞく道具の話。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActiveBasic の「デバッグ実行」？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そう。ActiveBasic は、エディターの中にデバッガーがあった。ActBa64 のデバッガーは <code>abdbg.exe</code> という、別のプログラムなんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">別のプログラムだと、何がいいの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">デバッグしているプログラムが落ちても、エディターはいっしょに落ちない。それに、コマンドで動かせるから、発表 3 みたいに、スクリプトから使うこともできる。もちろん ProjectEditor からも使えるよ。ブレークポイントを置いて、F5 で動かして、変数を見られる。</div></div>
+<h2>Debug の行で止める</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">今日は、いちばん簡単な止め方を見せるね。<code>Debug</code> と書いた行で止まるんだ。</div></div>
+<div class="cap">debug.abp</div><pre class="code">Dim i As Long
+Dim total As Long
+For i = 1 To 5
+    total = total + i
+    If i = 3 Then Debug
+Next
+Print "total ="; total</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>-debug</code> を付けてコンパイルすると、exe のほかに「どの機械語がどの行か」を書いたファイル（<code>debug.abdbg</code>）ができる。それを <code>abdbg</code> が読む。</div></div>
+<div class="cap">コンパイルして、デバッガーで動かす</div><pre class="cmd">&gt; actba64 debug.abp -debug -o debug.exe
+&gt; abdbg debug.exe</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>abdbg</code> には、1 行に 1 つ、コマンドを送る。今回送ったのはこの 4 つ。</div></div>
+<table class="t"><tr><th>コマンド</th><th>意味</th></tr>
+<tr><td><code>r</code></td><td>動かし始める</td></tr>
+<tr><td><code>p i</code></td><td>変数 <code>i</code> の値を見る</td></tr>
+<tr><td><code>p total</code></td><td>変数 <code>total</code> の値を見る</td></tr>
+<tr><td><code>c</code></td><td>続きを動かす</td></tr></table>
+<div class="cap">abdbg が答えたこと（パスは短くしてあります）</div><pre class="cmd">ready
+running
+stop debug 5 (module) C:\work\debug.abp
+value 3
+value 6
+running
+total = 15
+exit 0</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">5 行目で止まって、<code>i</code> が 3、<code>total</code> が 6！</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ソノ トキノ アタイデス。1 + 2 + 3 = 6。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">止まったところで値を見て、<code>c</code> で続けたら、最後まで動いて <code>total = 15</code>。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Debug</code> を消し忘れたら、ふつうに動かしたときも止まっちゃう？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">大丈夫。デバッガー無しで動かしたときは、<code>Debug</code> の行は何もしない。だから消し忘れても困らないんだ。</div></div>
+<h2>まとめ</h2>
+<ul><li>ActiveBasic: エディターの中のデバッガー。</li>
+<li>ActBa64: <code>-debug</code> でコンパイルして、別のプログラム <code>abdbg.exe</code> で動かす。ProjectEditor からも使える（ブレークポイント、ステップ実行、変数の表示）。</li>
+<li><code>Debug</code> の行は、デバッガーの下でだけ止まる。</li></ul>
+<p class="dl">サンプル: <a href="step14_debug.zip">step14_debug.zip</a>（debug.abp）</p>
 
-<div class="nav"><span><a href="../step13/">&lt;&lt; 発表 13. デバッガー</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step15/">発表 15. 20 年前の入門講座を動かす &gt;&gt;</a></span></div>
+<div class="nav"><span><a href="../step13/">&lt;&lt; 発表 13. もっと昔のプログラムも</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step15/">発表 15. まだ同じところ・まだ足りないところ &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol15 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol16 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

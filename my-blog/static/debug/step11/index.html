@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol11. 配列のはみ出し - ActBa64 デバッガー講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 デバッガー講座</a></div>
+<p class="vol">Vol11</p>
+<h1>配列のはみ出し</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">今度は、落ちないのに、こっそりまちがっているバグの話。</div></div>
+<div class="cap">hamidashi.abp</div><pre class="code">' 3 人分の点数の配列に、4 人分書いてしまう
+Dim a[2] As Long
+Dim life As Long
+life = 3
+Dim i As Long
+For i = 0 To 3
+    a[i] = 100
+Next
+Print "life ="; life</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Dim a[2]</code> は <code>a[0]</code>、<code>a[1]</code>、<code>a[2]</code> の 3 個。でも <code>For i = 0 To 3</code> で 4 個書いてる。</div></div>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">life = 3</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">でも、ふつうに動いた。<code>life</code> も 3 のまま。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">それがこわいところ。<code>a[3]</code> は配列の外、つまり「だれのものでもない場所」か「ほかの変数の場所」なんだ。ActBa64 は、配列の外に書いても止めずに書いてしまう。今回はたまたま何もこわさなかったけど、書いた先にほかの大事なデータがあれば、それを 100 で上書きしてしまう。何がこわれるかは、変数の並び方しだいなんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">たまたま動いてるだけなの!?</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。だからこういうバグは、動かしても見つからない。デバッガーで見てみよう。7 行目に条件 <code>i = 3</code> を付けて、ウォッチ式に <code>a[i]</code> を足す。</div></div>
+<p class="shot"><img src="s11_watch.jpg" alt="7 行目の橙の四角で i が 3 のとき止まり、ウォッチ式の a[i] が error: index out of range (0 to 2)"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">「error: index out of range (0 to 2)」！</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ハンイハ 0 カラ 2 マデ デス。3 ハ ソトデス。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">デバッガーは、配列の大きさを知っているから、範囲の外を見ようとすると教えてくれるんだ。プログラムは黙って書いてしまうけど、デバッガーは見のがさない。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say"><code>For i = 0 To 2</code> に直せばいいんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">いちばん大事なのは、「配列の最後の番号は、<code>Dim</code> に書いた数」だと覚えておくこと。<code>Dim a[2]</code> なら 0、1、2 の 3 個だよ。</div></div>
+<h2>まとめ</h2>
+<ul><li>配列の外に書くバグは、落ちないことがある。たまたま動いているだけかもしれない。</li>
+<li>ウォッチ式で配列を見ると、範囲の外なら <code>index out of range</code> と出る。</li>
+<li>ループの最後の番号と、<code>Dim</code> の数がそろっているか確かめる。</li></ul>
+<p class="dl">サンプル: <a href="step11_hamidashi.zip">step11_hamidashi.zip</a>（hamidashi.abp）</p>
+
+<div class="nav"><span><a href="../step10/">&lt;&lt; Vol10. 落ちたところで止まる</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step12/">Vol12. デバッグのときだけ動くコード &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。画面は ActBa64 Ver0.2.9 の ProjectEditor です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

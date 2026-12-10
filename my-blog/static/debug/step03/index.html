@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol3. ブレークポイントで止める - ActBa64 デバッガー講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 デバッガー講座</a></div>
+<p class="vol">Vol3</p>
+<h1>ブレークポイントで止める</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol1 の平均のプログラムを、今度はデバッガーで調べよう。ソースはまちがったままだよ。</div></div>
+<div class="cap">avg.abp</div><pre class="code">' テストの点数の平均を出す（まちがいがある）
+Dim score[4] As Long
+score[0] = 80 : score[1] = 65 : score[2] = 90 : score[3] = 72 : score[4] = 58
+
+Function Total(n As Long) As Long
+    Dim i As Long
+    For i = 1 To n
+        Total = Total + score[i]
+    Next
+End Function
+
+Dim sum As Long
+sum = Total(4)
+Print "合計:"; sum
+Print "平均:"; sum / 5</pre>
+<h2>ブレークポイントを付ける</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">あやしいのは、足し算をしている 8 行目。8 行目にカーソルを置いて <b>F9</b> を押すか、行番号の左の余白をクリックして。</div></div>
+<p class="shot"><img src="s03_breakpoint.jpg" alt="8 行目の左に赤い四角が付いている"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">赤い四角が付いた。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">それが<b>ブレークポイント</b>。「ここに来たら止まって」という印だよ。<code>Debug</code> とちがって、ソースは書きかえていない。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smug.png" alt=""><span>ビット</span></div><div class="say">ワタシガ ミハッテイマス。</div></div>
+<h2>F5 で止める</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">F5 で動かしてみて。</div></div>
+<p class="shot"><img src="s03_stop.jpg" alt="8 行目が黄色になって止まり、デバッグの窓の呼び出し履歴に Total と (module)、ローカルに n 4・Total 0・i 1、ウォッチ式に score(i) 65 が出ている"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">8 行目で止まった！　右の下に <code>n</code> 4、<code>Total</code> 0、<code>i</code> 1。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">1 回目なのに、<code>i</code> はいくつ？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">1！　0 じゃない！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>For i = 1 To n</code> だから、<code>score[0]</code> がとばされてるんだ。右はしの「ウォッチ式」には <code>score(i)</code> を入れてある。今足そうとしている点数が 65、つまり 2 人目の点数だね（ウォッチ式は Vol5 でくわしく）。</div></div>
+<h2>F5 で続ける</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">F5 を押すと続きが動いて、次にまた 8 行目に来たら止まる。</div></div>
+<p class="shot"><img src="s03_second.jpg" alt="2 回目に止まったところ。Total 65、i 2、score(i) 90"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">今度は <code>i</code> が 2、<code>Total</code> が 65。さっきの 65 が足されてる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">こうやって F5 を押すたびに 1 周ずつ止まるから、ループの中で値がどう変わるかが見えるんだ。</div></div>
+<h2>直す</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">じゃあ <code>For i = 0 To n</code> にすればいいんだ！</div></div>
+<div class="cap">avg_fixed.abp</div><pre class="code">' テストの点数の平均を出す（直した）
+Dim score[4] As Long
+score[0] = 80 : score[1] = 65 : score[2] = 90 : score[3] = 72 : score[4] = 58
+
+Function Total(n As Long) As Long
+    Dim i As Long
+    For i = 0 To n
+        Total = Total + score[i]
+    Next
+End Function
+
+Dim sum As Long
+sum = Total(4)
+Print "合計:"; sum
+Print "平均:"; sum / 5</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">合計: 365
+平均: 73</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">73 点！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">正解。ブレークポイントで止めて、変数を見て、おかしいところを見つけて、直して、もう一度動かす。これがデバッグの基本の流れだよ。</div></div>
+<h2>まとめ</h2>
+<ul><li>F9 か余白のクリックで<b>ブレークポイント</b>（赤い四角）を付ける。もう一度押すと外れる。</li>
+<li>F5 で動かすと、ブレークポイントの行で止まる（その行はまだ実行していない）。</li>
+<li>止まったら F5 で続ける。ループの中なら、1 周ごとに止まる。</li></ul>
+<p class="dl">サンプル: <a href="step03_heikin.zip">step03_heikin.zip</a>（avg.abp、avg_fixed.abp）</p>
+
+<div class="nav"><span><a href="../step02/">&lt;&lt; Vol2. デバッガーで動かす</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step04/">Vol4. 変数を見る &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。画面は ActBa64 Ver0.2.9 の ProjectEditor です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

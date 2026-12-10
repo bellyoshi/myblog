@@ -3,42 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>発表 10. DirectX 9 から DirectX 11 へ - ActBa64 は ここを改善したよ発表会</title>
+<title>発表 10. 小さなやさしさ - ActBa64 は ここを改善したよ発表会</title>
 <link rel="stylesheet" href="../style.css?v=1">
 </head>
 <body>
 <div class="page">
 <div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
 <p class="vol">発表 10</p>
-<h1>DirectX 9 から DirectX 11 へ</h1>
+<h1>小さなやさしさ</h1>
 
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 10。ゲームの話。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">DirectX 講座でやったやつだ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic の DirectX は、バージョン 9。20 年以上前のもので、今の Windows では古い部品なんだ。ActBa64 は DirectX 11 を使う。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、ActiveBasic の DirectX のプログラムは、全部書き直し？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">そこが工夫したところ。<code>dx_Init</code>、<code>CImage2D</code>、<code>CMeshModel</code>、<code>CAudio</code>、<code>CInputKeyboard</code>……ActiveBasic と同じ名前・同じ書き方で使えるように、中身だけ DirectX 11 と XAudio2 で作り直したんだ。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">外から見ると同じで、中身が新しい。</div></div>
-<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ワタシノ ガメンモ DirectX 11 デス。</div></div>
-<table class="t"><tr><th>ActiveBasic（DirectX 9）</th><th>ActBa64</th><th>中身</th></tr>
-<tr><td><code>dx_Init</code> / <code>dx_BeginScene</code> / <code>dx_Present</code></td><td>同じ書き方</td><td>Direct3D 11</td></tr>
-<tr><td><code>CImage2D</code>（2D の画像）</td><td>同じ書き方</td><td>Direct3D 11 のテクスチャ</td></tr>
-<tr><td><code>CMeshModel</code>（3D のモデル）</td><td>同じ書き方</td><td>Direct3D 11</td></tr>
-<tr><td><code>CAudio</code> / <code>CAudio3D</code>（音）</td><td>同じ書き方</td><td>XAudio2</td></tr>
-<tr><td><code>CInputKeyboard</code> / <code>CInputMouse</code></td><td>同じ書き方</td><td><code>GetAsyncKeyState</code></td></tr></table>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">DirectX 講座の絵を、いくつか見せるね。どれも ActBa64 で作って、DirectX 11 で動いているものだよ。</div></div>
-<div class="pair"><figure><img src="../../directx/step10/scr.png" alt="X ファイルのモデル（DirectX 講座 Vol10）"><figcaption>X ファイルのモデル（DirectX 講座 Vol10）</figcaption></figure><figure><img src="../../directx/step24/scr.png" alt="横スクロール シューティング（DirectX 講座 Vol24）"><figcaption>横スクロール シューティング（DirectX 講座 Vol24）</figcaption></figure></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">3D も、シューティングも！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">ただし、全部同じではないよ。正直に言うと、画像は BMP だけ、X ファイルはテキスト形式だけ、MIDI は鳴らす・止めるだけ。DirectX 9 の関数を直接呼んでいたところ（<code>IDirect3DDevice9</code> を自分で使うなど）は、そのままでは動かない。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">足りないところは、これから？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そう。よく使われていたものから順に足してる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 10 は、小さいけれどうれしい改善を 3 つ。</div></div>
+<h2>同じ値の Const を 2 回書いたら</h2>
+<div class="cap">const.abp</div><pre class="code">#console
+Const N = 5
+Const N = 5
+Print N</pre>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_troubled.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic 4.24 ノ ケッカ。</div></div>
+<div class="cap ab4c">ActiveBasic 4.24 でビルドしたところ</div><pre class="ab4">const.abp(3) - "N" はすでに定義されています</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">同じ 5 なんだから、いいじゃない。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActBa64 もそう考えた。同じ値なら、何も言わない。</div></div>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">5</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">6 にしたら？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">ちがう値なら、ちゃんとエラーにするよ。どっちの値を使えばいいか分からないからね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">そもそも、なんで同じのを 2 回書くことがあるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>MB_OK</code> みたいな Windows の定数は、ActBa64 が最初から用意してる。昔のソースが、自分でも同じ値で書いていることがあるんだ。それでエラーになったら、昔のソースが動かないでしょ。</div></div>
+<h2>Function の As を忘れたら</h2>
+<div class="cap">half.abp</div><pre class="code">#console
+Function Half(x As Long)
+    Half = x / 2
+End Function
+Print Half(3)</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>Function Half(x As Long)</code> のうしろに、戻り値の型（<code>As Double</code> など）を書き忘れたら？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">エラー？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic も ActBa64 も、<code>Double</code> だと思って動く。<code>Half(3)</code> は <code>1.5</code>。ActiveBasic は何も言わないけれど、ActBa64 は一言いってくれる。</div></div>
+<div class="cap">ActBa64 でコンパイルして動かしたところ</div><pre class="cmd">&gt; actba64 half.abp -o half.exe
+warning: half.abp(2): Function 'Half' の型を推定できません。Double として扱います
+warning: 警告 1 件
+&gt; half.exe
+1.5</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">「忘れてるよ」って教えてくれるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">警告だから、exe はちゃんとできる。<code>Long</code> のつもりだったなら、ここで気づけるね。</div></div>
+<h2>exe を小さくする -X</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">最後。<code>Hello World</code> だけの exe、大きさはどれくらいだと思う？</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ActBa64 ノ ケッカ。288 KB。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">1 行なのに？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">文字列やファイルや数学の関数を、使っていなくても全部入れてるからなんだ。<code>-X</code> を付けると、どこからも呼ばれていない関数を外す。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_victory.png" alt=""><span>ビット</span></div><div class="say">-X ツキ。13 KB。</div></div>
+<table class="t"><tr><th>コマンド</th><th>exe の大きさ</th></tr>
+<tr><td><code>actba64 hello.abp -o hello.exe</code></td><td>294,912 バイト（288 KB）</td></tr>
+<tr><td><code>actba64 hello.abp -X -o hello_x.exe</code></td><td>13,312 バイト（13 KB）</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">20 分の 1 より小さい！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">どっちも同じように <code>Hello World</code> と出るよ。ふだんは付けなくても困らないけど、小さな道具を配るときにはうれしいね。</div></div>
 <h2>まとめ</h2>
-<ul><li>ActiveBasic: DirectX 9 と <code>dx_*.sbp</code>。</li>
-<li>ActBa64: DirectX 11。ActiveBasic と同じ名前のクラス・関数があるので、書き方はほぼそのまま。</li>
-<li>くわしくは <a href="../../directx/">DirectX プログラミング講座</a>へ。</li></ul>
+<table class="t"><tr><th></th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
+<tr><td>同じ値の <code>Const</code> を 2 回</td><td>「すでに定義されています」</td><td>そのまま通る（ちがう値ならエラー）</td></tr>
+<tr><td><code>As</code> の無い <code>Function</code></td><td>黙って <code>Double</code></td><td>警告して <code>Double</code></td></tr>
+<tr><td>使っていない関数</td><td>―</td><td><code>-X</code> で外せる</td></tr></table>
+<p class="dl">サンプル: <a href="step10_yasashii.zip">step10_yasashii.zip</a>（const.abp、half.abp、hello.abp）</p>
 
-<div class="nav"><span><a href="../step09/">&lt;&lt; 発表 9. 小さなやさしさ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">発表 11. Linux でも動く &gt;&gt;</a></span></div>
+<div class="nav"><span><a href="../step09/">&lt;&lt; 発表 9. #include で固まらない</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">発表 11. DirectX 9 から DirectX 11 へ &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol15 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol16 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

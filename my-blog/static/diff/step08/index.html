@@ -3,68 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>発表 8. #include で固まらない - ActBa64 は ここを改善したよ発表会</title>
+<title>発表 8. cdecl の関数を自分で書ける - ActBa64 は ここを改善したよ発表会</title>
 <link rel="stylesheet" href="../style.css?v=1">
 </head>
 <body>
 <div class="page">
 <div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
 <p class="vol">発表 8</p>
-<h1>#include で固まらない</h1>
+<h1>cdecl の関数を自分で書ける</h1>
 
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 8。開会のときに言った「固まる」の話。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">待ってました。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>a.sbp</code> が <code>b.sbp</code> を <code>#include</code> して、<code>b.sbp</code> が <code>a.sbp</code> を <code>#include</code> してる。お互いに相手を読んでるんだ。</div></div>
-<div class="cap">a.sbp</div><pre class="code">#include "b.sbp"
-Sub FromA()
-    Print "a.sbp"
-End Sub</pre>
-<div class="cap">b.sbp</div><pre class="code">#include "a.sbp"
-Sub FromB()
-    Print "b.sbp"
-End Sub</pre>
-<div class="cap">main.abp</div><pre class="code">#console
-#include "a.sbp"
-FromA()
-FromB()</pre>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">a を読むと b を読んで、b を読むと a を読んで、a を読むと b を読んで……。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">ActiveBasic のコンパイラーも、まさにそうなる。</div></div>
-<div class="talk t"><div class="who"><img src="../../basic/img/t_panicked.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic 4.24 ノ ケッカ。「準備中」ノママ、ウゴキマセン。</div></div>
-<div class="cap ab4c">ActiveBasic 4.24 の ProjectEditor でビルドしたところ</div><pre class="ab4">（「準備中」と出たまま、いつまでも終わらない）</pre>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ほんとに固まった！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_tired.png" alt=""><span>バク</span></div><div class="say">エラーも出ないから、何が悪いのか分からない。タスクマネージャーで止めるしかないんだ。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">こわい……。でも、そんな書き方をしなければいいんじゃない？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ファイルが 2 つなら気づく。でも、ファイルが 20 個あって、a が c を読んで、c が f を読んで、f が a を読んで……だと、気づけないよ。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">たしかに……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 8。ちょっと上級。関数の「呼び方の約束」の話。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">約束？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">関数を呼ぶとき、引数をどこに置いて、終わったらだれが片付けるか。その決まりのことを「呼び出し規約」っていうんだ。Windows の API はたいてい <b>stdcall</b>（呼ばれた関数が片付ける）、C 言語のライブラリはたいてい <b>cdecl</b>（呼んだほうが片付ける）。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">片付ける人がちがうんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そう。約束がずれると、2 人とも片付けたり、だれも片付けなかったりして、プログラムが落ちる。</div></div>
+<div class="cap">cdecl.abp</div><pre class="code">#console
+Function Twice cdecl(x As Long) As Long
+    Twice = x * 2
+End Function
+Print Twice(21)</pre>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_troubled.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic 4.24 ノ ケッカ。</div></div>
+<div class="cap ab4c">ActiveBasic 4.24 でビルドしたところ</div><pre class="ab4">cdecl.abp(2) - 文法が間違っています
+cdecl.abp(5) - "Twice(21)" 無効な識別子です</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic は、<code>cdecl</code> を <code>Declare</code>（DLL の関数を呼ぶ宣言）にしか書けなかった。自分で書く関数には付けられないんだ。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smug.png" alt=""><span>ビット</span></div><div class="say">ActBa64 ノ ケッカ。</div></div>
-<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">a.sbp
-b.sbp</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">ActBa64 は、一度読んだファイルを覚えておいて、2 回目は読まない。だから、お互いに読んでいても止まらないんだ。</div></div>
-<h2>同じファイルを 2 回読むと</h2>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">同じファイルを 2 回 <code>#include</code> したら？</div></div>
-<div class="cap">c03_once.sbp</div><pre class="code">Print "included"</pre>
-<div class="cap">twice.abp</div><pre class="code">#console
-#include "c03_once.sbp"
-#include "c03_once.sbp"
-Print "end"</pre>
-<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic 4.24 ノ ケッカ。</div></div>
-<div class="cap ab4c">ActiveBasic 4.24 でビルドしたところ</div><pre class="ab4">included
-included
-end</pre>
-<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">included
-end</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic は、書いた回数だけ中身を入れる。ActBa64 は 1 回だけ。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">じゃあ ActBa64 なら、ファイルを作るたびに、先頭に「自分が使うファイル」を <code>#include</code> しておけばいいんだ。だれかが先に読んでいても気にしなくていい。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そういうこと。</div></div>
-<h2>まとめ</h2>
-<table class="t"><tr><th></th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
-<tr><td>お互いに <code>#include</code></td><td>「準備中」のまま固まる</td><td>止まらない</td></tr>
-<tr><td>同じファイルを 2 回 <code>#include</code></td><td>2 回入る</td><td>1 回だけ</td></tr></table>
-<p class="dl">サンプル: <a href="step08_include.zip">step08_include.zip</a>（a.sbp、b.sbp、c03_once.sbp、main.abp、twice.abp）</p>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">42</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">21 の 2 倍で 42。……究極の答えだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_blushing.png" alt=""><span>バク</span></div><div class="say">たまたまだよ。</div></div>
+<h2>どんなときに使うの？</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">でも、自分の関数を cdecl にして、何がうれしいの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">C のライブラリに「この関数を呼んでね」って、自分の関数を渡すとき。たとえば、C の <code>qsort</code> は、配列を並べかえる関数。どっちが大きいかを比べる関数を、こっちから渡すんだ。</div></div>
+<div class="cap">qsort.abp</div><pre class="code">' C のライブラリ（msvcrt.dll）の qsort で、配列を小さい順に並べる
+Declare Sub qsort cdecl Lib "msvcrt" (base As VoidPtr, num As VoidPtr, width As VoidPtr, compare As VoidPtr)
 
-<div class="nav"><span><a href="../step07/">&lt;&lt; 発表 7. cdecl の関数を自分で書ける</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">発表 9. 小さなやさしさ &gt;&gt;</a></span></div>
+' 2 つの数を比べる関数。qsort が何度も呼ぶ（コールバック）
+Function Compare cdecl(pa As *Long, pb As *Long) As Long
+    Compare = pa[0] - pb[0]
+End Function
+
+Dim a[4] As Long
+a[0] = 42 : a[1] = 7 : a[2] = 19 : a[3] = 3 : a[4] = 25
+qsort(VarPtr(a[0]), 5, SizeOf(Long), AddressOf(Compare))
+
+Dim i As Long
+For i = 0 To 4
+    Print a[i]; " ";
+Next
+Print</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">3  7  19  25  42  </pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ばらばらだった数が、小さい順に並んだ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>qsort</code> は、並べかえの途中で <code>Compare</code> を何度も呼ぶ。こういう、相手から呼んでもらう関数を「コールバック」っていうんだ。<code>qsort</code> は C のライブラリだから、<code>Compare</code> も cdecl でないといけない。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">64 ビットデモ 32 ビットデモ オナジ ケッカ デス。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">64 ビットの Windows では、呼び出し規約は 1 つにまとめられているから、実は cdecl も stdcall も同じになる。ちがいが出るのは 32 ビット（<code>-actba32</code>）のとき。ActBa64 は、どちらでも正しく動くように作ってあるよ。</div></div>
+<h2>まとめ</h2>
+<ul><li>ActiveBasic: <code>cdecl</code> は <code>Declare</code> だけ。自分の <code>Function</code> に書くと「文法が間違っています」。</li>
+<li>ActBa64: <code>Function 名前 cdecl(...)</code> / <code>Sub 名前 cdecl(...)</code> が書ける。C のライブラリにコールバックを渡せる。</li></ul>
+<p class="dl">サンプル: <a href="step08_cdecl.zip">step08_cdecl.zip</a>（cdecl.abp、qsort.abp）</p>
+
+<div class="nav"><span><a href="../step07/">&lt;&lt; 発表 7. Virtual と Override</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">発表 9. #include で固まらない &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol15 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol16 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

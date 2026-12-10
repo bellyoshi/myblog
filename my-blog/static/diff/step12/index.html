@@ -3,48 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>発表 12. もっと昔のプログラムも - ActBa64 は ここを改善したよ発表会</title>
+<title>発表 12. Linux でも動く - ActBa64 は ここを改善したよ発表会</title>
 <link rel="stylesheet" href="../style.css?v=1">
 </head>
 <body>
 <div class="page">
 <div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
 <p class="vol">発表 12</p>
-<h1>もっと昔のプログラムも</h1>
+<h1>Linux でも動く</h1>
 
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 12。ActiveBasic よりもっと昔のプログラムの話。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ActiveBasic より昔？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic には、今の書き方になる前の 2.62 っていう版があって、書き方がかなりちがってた。さらにその前の時代には、パソコンに入っていた <b>N88-BASIC</b> っていう BASIC があったんだ。行の頭に番号を付けて書く。</div></div>
-<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>10 PRINT "HELLO"</code>、<code>20 GOTO 10</code>。ワタシノ ゴセンゾサマ デス。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">行番号？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>GOTO 10</code> は「10 番の行へ飛べ」。変数も <code>Dim</code> しないで、いきなり使えた。ActBa64 は、<code>-pN88</code> を付けると、そういう N88-BASIC のプログラムを読める。</div></div>
-<div class="cap">n88.abp</div><pre class="code">10 REM まるをかさねる
-20 SCREEN 3:CLS 3
-30 FOR R=20 TO 180 STEP 20
-40 CIRCLE(320,200),R,R/20
-50 NEXT
-60 PRINT "N88-BASIC のプログラム"</pre>
-<div class="cap">ActBa64 でコンパイル</div><pre class="cmd">&gt; actba64 n88.abp -pN88 -o n88.exe</pre>
-<p class="shot"><img src="s12_n88.png" alt="黒い窓に、色のちがう円が 9 重に描かれている"></p>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">円がいっぱい！　<code>CIRCLE</code> で描くんだ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>CIRCLE(320,200),R,R/20</code> は「(320, 200) を中心に、半径 <code>R</code> の円を、色の番号 <code>R/20</code> で描く」。N88-BASIC の色の番号は 0 から 7 まで。<code>R</code> が 160 と 180 のときは 8 と 9 になるから、ActBa64 が広げた色で描いているよ。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>R</code> は <code>Dim</code> してないのに使えてる。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>-pN88</code> のときは、昔と同じで宣言しなくていいんだ。名前に <code>$</code> が付けば文字列、ほかは数。</div></div>
-<h2>ActiveBasic 2.62 のプログラム</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic 2.62 のプログラムは、<code>-pAB2</code> を付けると読める。窓を作る <code>Window</code> 文や、メッセージを受け取る <code>GetWndMsg</code> みたいな、2.62 にしか無い命令を受け付けるんだ。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">発表 1 の <code>#prompt</code> は？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>#prompt</code> と書いたプログラムは、ActBa64 では N88-BASIC と同じ画面を使う。だから <code>#prompt</code> のプログラムでも <code>LINE</code> や <code>CIRCLE</code> で絵が描ける。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">発表 12。ビット、どうぞ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smug.png" alt=""><span>ビット</span></div><div class="say"><code>actba64 hello.abp -linux -o hello</code>。ワタシガ リナックスヨウニモ デキマス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">えっ、Linux で動くの!?　ActiveBasic は Linux に対応してないのに？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_excited.png" alt=""><span>バク</span></div><div class="say">ふふん。WSL（Windows の中で動く Linux）で動かしてみると……。</div></div>
+<div class="cap">hello.abp</div><pre class="code">Print "Hello World"</pre>
+<div class="cap">ActBa64 でコンパイルして、Linux で動かしたところ</div><pre class="cmd">&gt; actba64 hello.abp -linux -o hello
+
+（ここから Linux（WSL）の中）
+$ ./hello
+Hello World</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ほんとに出た……。どうして？</div></div>
+<h2>どうして Linux で動くの？</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic のプログラムは、Windows に「文字を出して」「ファイルを開いて」ってお願いしながら動いてるよね。このお願いを API っていうんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Print</code> も、ほんとうは Windows に頼んでるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>Print</code> の中では <code>WriteFile</code> という API を呼んで、Windows に文字を書いてもらってる。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">でも Linux には、Windows の API なんて無いよね？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">だから、ActBa64 はお願いの宛先を差し替えるんだ。Linux 用の exe では、Windows の API の代わりに、同じ名前の「Linux 版のお手伝い関数」を呼ぶ。お手伝い関数が、Linux の言葉（システムコール）で頼み直すんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">通訳さんがいるんだ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そういうこと。しかもそのお手伝い関数は、ActBa64 の BASIC で書いてある。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">でも、プログラムの本体は？　Windows 用の機械語じゃないの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">CPU は、Windows のパソコンも Linux のパソコンも、同じ x86-64。だから本体の機械語は同じでいいんだ。ちがうのは 2 つだけ。</div></div>
+<table class="t"><tr><th></th><th>Windows</th><th>Linux</th></tr>
+<tr><td>CPU の機械語</td><td colspan="2">同じ（x86-64）</td></tr>
+<tr><td>実行ファイルの入れ物</td><td>PE（.exe）</td><td>ELF</td></tr>
+<tr><td>OS へのお願いの仕方</td><td>Win32 API（<code>WriteFile</code> など）</td><td>システムコール（<code>write</code> など）</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">入れ物を Linux の形（ELF）にして、API を通訳のお手伝い関数につなげば、同じプログラムが動く。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_wink.png" alt=""><span>ビット</span></div><div class="say">ワタシノ ナカミモ ホボ オナジ デス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、何でも動く？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">正直に言うと、全部じゃない。お手伝い関数がまだ無い API を呼ぶと、<code>unsupported API</code> と出て止まる。でも、コンソールのプログラムや、ファイルの読み書きは動くよ。窓も、Linux の X11 で出せるものがある。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_victory.png" alt=""><span>ビット</span></div><div class="say">ヒミツヲ ヒトツ。ActBa64 ノ コンパイラーモ、Linux デ ウゴキマス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">コンパイラーも!?</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">コンパイラーも ActBa64 で書いてあるからね。Linux の上で、ActBa64 が自分自身をコンパイルできるんだ。</div></div>
 <h2>まとめ</h2>
-<table class="t"><tr><th>付けるもの</th><th>読むプログラム</th></tr>
-<tr><td><code>-pN88</code></td><td>N88-BASIC（行番号つき、<code>Dim</code> なし）</td></tr>
-<tr><td><code>-pAB2</code></td><td>ActiveBasic 2.62（<code>Window</code> / <code>GetWndMsg</code> など）</td></tr>
-<tr><td><code>#prompt</code> / <code>#n88basic</code></td><td>今の書き方で、N88-BASIC の画面を使う</td></tr></table>
-<p class="note">ActBa64 の N88-BASIC の画面は、プログラムの最後の行まで来ると、窓を閉じるまで待ちます。<code>END</code> を書くと、待たずにすぐ終わります。</p>
-<p class="dl">サンプル: <a href="step12_n88.zip">step12_n88.zip</a>（n88.abp）</p>
+<ul><li>ActiveBasic: Windows だけ。</li>
+<li>ActBa64: <code>-linux</code> を付けると、Linux で動く実行ファイル（ELF）を作る。Windows の API は、BASIC で書いた Linux 版のお手伝い関数が受け持つ。</li>
+<li>まだお手伝い関数が無い API を使うプログラムは動かない。</li></ul>
+<p class="dl">サンプル: <a href="step12_linux.zip">step12_linux.zip</a>（hello.abp）</p>
 
-<div class="nav"><span><a href="../step11/">&lt;&lt; 発表 11. Linux でも動く</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">発表 13. デバッガー &gt;&gt;</a></span></div>
+<div class="nav"><span><a href="../step11/">&lt;&lt; 発表 11. DirectX 9 から DirectX 11 へ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">発表 13. もっと昔のプログラムも &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol15 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol16 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ActBa64 デバッガー講座</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a></div>
+<h1>ActBa64 デバッガー講座</h1>
+<p>プログラムが思ったとおりに動かないとき、どこがまちがっているのかを探す道具が<b>デバッガー</b>です。この講座では、あくとばちゃんが書いた「どこかがおかしいプログラム」を、ActBa64 の ProjectEditor のデバッガーで止めて、中をのぞいて、まちがい（バグ）を見つけて直します。</p>
+<div class="cast">
+<figure><img src="../basic/img/akutoba_one.jpg" alt="あくとばちゃん"><figcaption><b>あくとばちゃん</b>　プログラムはもう書ける。でも、動かないと「なんで！？」と固まってしまう。</figcaption></figure>
+<figure><img src="../basic/img/baku_one.jpg" alt="バクとビット"><figcaption><b>バク</b>　64 ビットの機械バチ。バグ（虫）探しは得意。そばに浮かぶモニターは相棒の<b>ビット</b>。この講座では、変数の値を画面に映す係。</figcaption></figure>
+</div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">バク、たすけて！　テストの平均を出すプログラムを書いたのに、点数がおかしいの。</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">どれどれ。それはバグだね。</div></div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">バグ？　虫？</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">プログラムのまちがいのことを、英語で虫を意味する「バグ」っていうんだ。ぼくはハチだけど、虫探しは得意だよ。</div></div>
+<div class="talk t"><div class="who"><img src="../basic/img/t_smug.png" alt=""><span>ビット</span></div><div class="say">ワタシガ ヘンスウヲ ウツシマス。</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">この講座では、デバッガーっていう道具で、プログラムを途中で止めて、中をのぞきながらバグを探すよ。</div></div>
+<div class="toc">
+<div><h2>はじめに</h2><ol class="menu" start="1">
+<li><a href="step01/">バグってなに？</a></li>
+<li><a href="step02/">デバッガーで動かす</a></li>
+</ol></div>
+<div><h2>ブレークポイント編</h2><ol class="menu" start="3">
+<li><a href="step03/">ブレークポイントで止める</a></li>
+<li><a href="step04/">変数を見る</a></li>
+<li><a href="step05/">ウォッチ式</a></li>
+</ol></div>
+<div><h2>ステップ編</h2><ol class="menu" start="6">
+<li><a href="step06/">1 行ずつ進める（F10）</a></li>
+<li><a href="step07/">関数の中へ（F11）</a></li>
+<li><a href="step08/">呼び出し履歴と再帰</a></li>
+</ol></div>
+<div><h2>条件編</h2><ol class="menu" start="9">
+<li><a href="step09/">条件付きブレークポイント</a></li>
+</ol></div>
+<div><h2>落ちる・こわれる編</h2><ol class="menu" start="10">
+<li><a href="step10/">落ちたところで止まる</a></li>
+<li><a href="step11/">配列のはみ出し</a></li>
+<li><a href="step12/">デバッグのときだけ動くコード</a></li>
+</ol></div>
+<div><h2>コマンド編</h2><ol class="menu" start="13">
+<li><a href="step13/">abdbg をコマンドで使う</a></li>
+</ol></div>
+<div><h2>まとめ</h2><ol class="menu" start="14">
+<li><a href="step14/">バグ探しの名探偵</a></li>
+</ol></div>
+</div>
+<h2>この講座で使うもの</h2>
+<ul>
+<li>ActBa64 Ver0.2.9 の <b>ProjectEditor</b>。ソースを開いて F5 を押すと、デバッガーで動き出します。</li>
+<li>画面の写真は、ProjectEditor で実際に止めたところです。サンプルの「実行したところ」は、ActBa64 で動かした出力をそのまま載せています。</li>
+<li>後半の Vol13 では、ProjectEditor を使わずにコマンドでデバッガー（<code>abdbg</code>）を動かします。</li>
+</ul>
+<table class="t"><tr><th>キー</th><th>すること</th></tr>
+<tr><td>F9</td><td>ブレークポイント（止まる印）を付ける・外す</td></tr>
+<tr><td>F5</td><td>デバッガーで動かす・止まったところから続ける</td></tr>
+<tr><td>F10</td><td>1 行進める（関数の中には入らない）</td></tr>
+<tr><td>F11</td><td>1 行進める（関数の中に入る）</td></tr>
+<tr><td>Shift+F11</td><td>今の関数から出るまで進める</td></tr>
+<tr><td>Shift+F5</td><td>デバッグをやめる</td></tr></table>
+<p><a href="../basic/">基本講座</a>を終えていれば読めます。Vol6 からは <code>Function</code>、Vol10 からはポインタが出てきます。</p>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。画面は ActBa64 Ver0.2.9 の ProjectEditor です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../js/copy.js"></script>
+</body>
+</html>

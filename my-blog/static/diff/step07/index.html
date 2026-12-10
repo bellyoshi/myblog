@@ -3,66 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>発表 7. cdecl の関数を自分で書ける - ActBa64 は ここを改善したよ発表会</title>
+<title>発表 7. Virtual と Override - ActBa64 は ここを改善したよ発表会</title>
 <link rel="stylesheet" href="../style.css?v=1">
 </head>
 <body>
 <div class="page">
 <div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
 <p class="vol">発表 7</p>
-<h1>cdecl の関数を自分で書ける</h1>
+<h1>Virtual と Override</h1>
 
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 7。ちょっと上級。関数の「呼び方の約束」の話。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">約束？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">関数を呼ぶとき、引数をどこに置いて、終わったらだれが片付けるか。その決まりのことを「呼び出し規約」っていうんだ。Windows の API はたいてい <b>stdcall</b>（呼ばれた関数が片付ける）、C 言語のライブラリはたいてい <b>cdecl</b>（呼んだほうが片付ける）。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">片付ける人がちがうんだ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そう。約束がずれると、2 人とも片付けたり、だれも片付けなかったりして、プログラムが落ちる。</div></div>
-<div class="cap">cdecl.abp</div><pre class="code">#console
-Function Twice cdecl(x As Long) As Long
-    Twice = x * 2
-End Function
-Print Twice(21)</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 7。クラスの話。<code>Animal</code>（動物）に <code>Speak</code>（鳴く）があって、<code>Cat</code>（ねこ）がそれを受け継いでる。</div></div>
+<div class="cap">animal.abp</div><pre class="code">#console
+Class Animal
+Public
+    Virtual Sub Speak()
+        Print "..."
+    End Sub
+End Class
+Class Cat
+    Inherits Animal
+Public
+    Override Sub Speak()
+        Print "Nya"
+    End Sub
+End Class
+Dim p As *Animal
+p = New Cat
+p-&gt;Speak()</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>p</code> は <code>Animal</code> のポインタだけど、<code>New</code> で作った中身はねこ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そう。このとき <code>p-&gt;Speak()</code> で、何て鳴いてほしい？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ねこなんだから「Nya」。</div></div>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">Nya</pre>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">Nya。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>Virtual</code> は「子どもが書きかえてもいいよ」、<code>Override</code> は「親のを書きかえます」っていう印。印があると、親のポインタから呼んでも、中身の子どものほうが動くんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、<code>Dog</code> を作って <code>Wan</code> にすれば、同じ <code>Animal</code> のポインタで、いろんな動物を鳴かせられる？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">そのとおり。動物の配列を作って、順番に <code>Speak</code> を呼ぶだけで、ねこはねこの、犬は犬の鳴き方をする。ゲームの敵キャラクターを、種類ごとに動かすときなんかに便利だよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActiveBasic は？</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_troubled.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic 4.24 ノ ケッカ。</div></div>
-<div class="cap ab4c">ActiveBasic 4.24 でビルドしたところ</div><pre class="ab4">cdecl.abp(2) - 文法が間違っています
-cdecl.abp(5) - "Twice(21)" 無効な識別子です</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic は、<code>cdecl</code> を <code>Declare</code>（DLL の関数を呼ぶ宣言）にしか書けなかった。自分で書く関数には付けられないんだ。</div></div>
-<div class="talk t"><div class="who"><img src="../../basic/img/t_smug.png" alt=""><span>ビット</span></div><div class="say">ActBa64 ノ ケッカ。</div></div>
-<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">42</pre>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">21 の 2 倍で 42。……究極の答えだ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_blushing.png" alt=""><span>バク</span></div><div class="say">たまたまだよ。</div></div>
-<h2>どんなときに使うの？</h2>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">でも、自分の関数を cdecl にして、何がうれしいの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">C のライブラリに「この関数を呼んでね」って、自分の関数を渡すとき。たとえば、C の <code>qsort</code> は、配列を並べかえる関数。どっちが大きいかを比べる関数を、こっちから渡すんだ。</div></div>
-<div class="cap">qsort.abp</div><pre class="code">' C のライブラリ（msvcrt.dll）の qsort で、配列を小さい順に並べる
-Declare Sub qsort cdecl Lib "msvcrt" (base As VoidPtr, num As VoidPtr, width As VoidPtr, compare As VoidPtr)
-
-' 2 つの数を比べる関数。qsort が何度も呼ぶ（コールバック）
-Function Compare cdecl(pa As *Long, pb As *Long) As Long
-    Compare = pa[0] - pb[0]
-End Function
-
-Dim a[4] As Long
-a[0] = 42 : a[1] = 7 : a[2] = 19 : a[3] = 3 : a[4] = 25
-qsort(VarPtr(a[0]), 5, SizeOf(Long), AddressOf(Compare))
-
-Dim i As Long
-For i = 0 To 4
-    Print a[i]; " ";
-Next
-Print</pre>
-<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">3  7  19  25  42  </pre>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ばらばらだった数が、小さい順に並んだ！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>qsort</code> は、並べかえの途中で <code>Compare</code> を何度も呼ぶ。こういう、相手から呼んでもらう関数を「コールバック」っていうんだ。<code>qsort</code> は C のライブラリだから、<code>Compare</code> も cdecl でないといけない。</div></div>
-<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">64 ビットデモ 32 ビットデモ オナジ ケッカ デス。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">64 ビットの Windows では、呼び出し規約は 1 つにまとめられているから、実は cdecl も stdcall も同じになる。ちがいが出るのは 32 ビット（<code>-actba32</code>）のとき。ActBa64 は、どちらでも正しく動くように作ってあるよ。</div></div>
+<div class="cap ab4c">ActiveBasic 4.24 でビルドしたところ</div><pre class="ab4">animal.abp(5) - 文法が間違っています
+animal.abp(5) - "" 無効な識別子です
+animal.abp(12) - 文法が間違っています</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">エラーだらけ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic 4.24 には、中身のある <code>Virtual</code> も <code>Override</code> も無いんだ。中身の無い <code>Virtual</code>（宣言だけ）は書けるけど、それは DirectX のような COM の部品を呼ぶためのものだった。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、昔の人はどうしてたの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">クラスの先頭にある「呼び先の表」（vtable）を、自分で <code>SetDWord</code> で書きかえる、むずかしい書き方をしてた。番地を <code>DWord</code> で持つから、64 ビットにすると壊れる書き方でもある。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">そんなことしてたの……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActBa64 は、その昔の書き方も <code>-actba32</code>（32 ビット）ならそのまま動くようにしてある。でも、新しく書くなら <code>Virtual</code> と <code>Override</code> だね。64 ビットでも 32 ビットでも動くよ。</div></div>
 <h2>まとめ</h2>
-<ul><li>ActiveBasic: <code>cdecl</code> は <code>Declare</code> だけ。自分の <code>Function</code> に書くと「文法が間違っています」。</li>
-<li>ActBa64: <code>Function 名前 cdecl(...)</code> / <code>Sub 名前 cdecl(...)</code> が書ける。C のライブラリにコールバックを渡せる。</li></ul>
-<p class="dl">サンプル: <a href="step07_cdecl.zip">step07_cdecl.zip</a>（cdecl.abp、qsort.abp）</p>
+<table class="t"><tr><th></th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
+<tr><td>中身のある <code>Virtual</code></td><td>「文法が間違っています」</td><td>書ける</td></tr>
+<tr><td><code>Override</code></td><td>「文法が間違っています」</td><td>書ける</td></tr>
+<tr><td>親のポインタから子のメソッドを呼ぶ</td><td>vtable を自分で書きかえる</td><td><code>Virtual</code> と <code>Override</code> だけでよい</td></tr></table>
+<p class="note">ActiveBasic で試したときのファイル名は <code>c09_virtual.abp</code> でした。中身はこのサンプルと同じです（1 行目の <code>#console</code> も含めて）。</p>
+<p class="dl">サンプル: <a href="step07_animal.zip">step07_animal.zip</a>（animal.abp）</p>
 
-<div class="nav"><span><a href="../step06/">&lt;&lt; 発表 6. Virtual と Override</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">発表 8. #include で固まらない &gt;&gt;</a></span></div>
+<div class="nav"><span><a href="../step06/">&lt;&lt; 発表 6. 大きな数が、ちゃんと出る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">発表 8. cdecl の関数を自分で書ける &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol15 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol16 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

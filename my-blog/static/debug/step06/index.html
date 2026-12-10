@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol6. 1 行ずつ進める（F10） - ActBa64 デバッガー講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 デバッガー講座</a></div>
+<p class="vol">Vol6</p>
+<h1>1 行ずつ進める（F10）</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ブレークポイントで止めたら、そこから 1 行ずつ進めることもできる。<b>F10</b>（ステップ オーバー）だよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">1 行ずつ？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。1 行進めるたびに止まるから、どの行で値が変わるのか、どの順番で行が動くのかが、目で追えるんだ。</div></div>
+<h2>最初の行から始める</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">プログラムが動いていないときに F10 を押すと、コンパイルして、プログラムの最初の文で止まる。ブレークポイントがなくてもいいよ。</div></div>
+<div class="cap">avg.abp</div><pre class="code">' テストの点数の平均を出す（まちがいがある）
+Dim score[4] As Long
+score[0] = 80 : score[1] = 65 : score[2] = 90 : score[3] = 72 : score[4] = 58
+
+Function Total(n As Long) As Long
+    Dim i As Long
+    For i = 1 To n
+        Total = Total + score[i]
+    Next
+End Function
+
+Dim sum As Long
+sum = Total(4)
+Print "合計:"; sum
+Print "平均:"; sum / 5</pre>
+<p class="shot"><img src="s06_first.jpg" alt="3 行目の score[0] = 80 ... の行が黄色になって止まっている。呼び出し履歴は (module) avg.abp(3)"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">3 行目で止まった。1 行目と 2 行目は？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 行目はコメント、2 行目は <code>Dim</code> だけだから、動かす中身が無いんだ。止まるのは、何かをする文の行だけ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">5 行目から 10 行目の <code>Function</code> は？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Function</code> は「こういう関数がありますよ」という書き置きだから、上から順に動くときは飛ばされる。呼ばれたときに中が動くんだ。</div></div>
+<h2>F10 で進める</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">F10 をもう一度押すと、次の文の 13 行目 <code>sum = Total(4)</code> へ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ツギハ 13 ギョウメ デス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">12 行目の <code>Dim sum As Long</code> も飛ばした。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。さらに F10 を押すと……。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">14 行目に進んだ。<code>Total</code> の中には入らないの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">F10 は「ステップ <b>オーバー</b>」。関数の呼び出しは、中を 1 行ずつ見ないで、まるごと 1 行として進める（またいで越える）んだ。<code>Total</code> の中にブレークポイントがあれば、そこでは止まるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">さらに F10 で 14 行目の <code>Print</code> を越えると、コンソールに「合計: 285」が出る。1 行ずつ、画面に出るのを見ながら進められるんだ。</div></div>
+<h2>まとめ</h2>
+<table class="t"><tr><th>キー</th><th>動き</th></tr>
+<tr><td>F10（止まっているとき）</td><td>次の文まで進める。関数の呼び出しは中に入らずに越える</td></tr>
+<tr><td>F10（動いていないとき）</td><td>コンパイルして、最初の文で止まる</td></tr></table>
+<p class="note"><code>Dim</code> だけの行、<code>Else</code>、<code>End If</code> などは止まりません。そこにブレークポイントを置くと、コードのある次の行にずれます。</p>
+<p class="dl">サンプル: <a href="step06_heikin.zip">step06_heikin.zip</a>（avg.abp）</p>
+
+<div class="nav"><span><a href="../step05/">&lt;&lt; Vol5. ウォッチ式</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">Vol7. 関数の中へ（F11） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。画面は ActBa64 Ver0.2.9 の ProjectEditor です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

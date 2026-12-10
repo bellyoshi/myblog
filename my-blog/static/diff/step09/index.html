@@ -3,67 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>発表 9. 小さなやさしさ - ActBa64 は ここを改善したよ発表会</title>
+<title>発表 9. #include で固まらない - ActBa64 は ここを改善したよ発表会</title>
 <link rel="stylesheet" href="../style.css?v=1">
 </head>
 <body>
 <div class="page">
 <div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
 <p class="vol">発表 9</p>
-<h1>小さなやさしさ</h1>
+<h1>#include で固まらない</h1>
 
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 9 は、小さいけれどうれしい改善を 3 つ。</div></div>
-<h2>同じ値の Const を 2 回書いたら</h2>
-<div class="cap">const.abp</div><pre class="code">#console
-Const N = 5
-Const N = 5
-Print N</pre>
-<div class="talk t"><div class="who"><img src="../../basic/img/t_troubled.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic 4.24 ノ ケッカ。</div></div>
-<div class="cap ab4c">ActiveBasic 4.24 でビルドしたところ</div><pre class="ab4">const.abp(3) - "N" はすでに定義されています</pre>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">同じ 5 なんだから、いいじゃない。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActBa64 もそう考えた。同じ値なら、何も言わない。</div></div>
-<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">5</pre>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">6 にしたら？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">ちがう値なら、ちゃんとエラーにするよ。どっちの値を使えばいいか分からないからね。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">そもそも、なんで同じのを 2 回書くことがあるの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>MB_OK</code> みたいな Windows の定数は、ActBa64 が最初から用意してる。昔のソースが、自分でも同じ値で書いていることがあるんだ。それでエラーになったら、昔のソースが動かないでしょ。</div></div>
-<h2>Function の As を忘れたら</h2>
-<div class="cap">half.abp</div><pre class="code">#console
-Function Half(x As Long)
-    Half = x / 2
-End Function
-Print Half(3)</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>Function Half(x As Long)</code> のうしろに、戻り値の型（<code>As Double</code> など）を書き忘れたら？</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">エラー？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic も ActBa64 も、<code>Double</code> だと思って動く。<code>Half(3)</code> は <code>1.5</code>。ActiveBasic は何も言わないけれど、ActBa64 は一言いってくれる。</div></div>
-<div class="cap">ActBa64 でコンパイルして動かしたところ</div><pre class="cmd">&gt; actba64 half.abp -o half.exe
-warning: half.abp(2): Function 'Half' の型を推定できません。Double として扱います
-warning: 警告 1 件
-&gt; half.exe
-1.5</pre>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">「忘れてるよ」って教えてくれるんだ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">警告だから、exe はちゃんとできる。<code>Long</code> のつもりだったなら、ここで気づけるね。</div></div>
-<h2>exe を小さくする -X</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">最後。<code>Hello World</code> だけの exe、大きさはどれくらいだと思う？</div></div>
-<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ActBa64 ノ ケッカ。288 KB。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">1 行なのに？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">文字列やファイルや数学の関数を、使っていなくても全部入れてるからなんだ。<code>-X</code> を付けると、どこからも呼ばれていない関数を外す。</div></div>
-<div class="talk t"><div class="who"><img src="../../basic/img/t_victory.png" alt=""><span>ビット</span></div><div class="say">-X ツキ。13 KB。</div></div>
-<table class="t"><tr><th>コマンド</th><th>exe の大きさ</th></tr>
-<tr><td><code>actba64 hello.abp -o hello.exe</code></td><td>294,912 バイト（288 KB）</td></tr>
-<tr><td><code>actba64 hello.abp -X -o hello_x.exe</code></td><td>13,312 バイト（13 KB）</td></tr></table>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">20 分の 1 より小さい！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">どっちも同じように <code>Hello World</code> と出るよ。ふだんは付けなくても困らないけど、小さな道具を配るときにはうれしいね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 9。開会のときに言った「固まる」の話。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">待ってました。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>a.sbp</code> が <code>b.sbp</code> を <code>#include</code> して、<code>b.sbp</code> が <code>a.sbp</code> を <code>#include</code> してる。お互いに相手を読んでるんだ。</div></div>
+<div class="cap">a.sbp</div><pre class="code">#include "b.sbp"
+Sub FromA()
+    Print "a.sbp"
+End Sub</pre>
+<div class="cap">b.sbp</div><pre class="code">#include "a.sbp"
+Sub FromB()
+    Print "b.sbp"
+End Sub</pre>
+<div class="cap">main.abp</div><pre class="code">#console
+#include "a.sbp"
+FromA()
+FromB()</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">a を読むと b を読んで、b を読むと a を読んで、a を読むと b を読んで……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">ActiveBasic のコンパイラーも、まさにそうなる。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_panicked.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic 4.24 ノ ケッカ。「準備中」ノママ、ウゴキマセン。</div></div>
+<div class="cap ab4c">ActiveBasic 4.24 の ProjectEditor でビルドしたところ</div><pre class="ab4">（「準備中」と出たまま、いつまでも終わらない）</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ほんとに固まった！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_tired.png" alt=""><span>バク</span></div><div class="say">エラーも出ないから、何が悪いのか分からない。タスクマネージャーで止めるしかないんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">こわい……。でも、そんな書き方をしなければいいんじゃない？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ファイルが 2 つなら気づく。でも、ファイルが 20 個あって、a が c を読んで、c が f を読んで、f が a を読んで……だと、気づけないよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">たしかに……。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smug.png" alt=""><span>ビット</span></div><div class="say">ActBa64 ノ ケッカ。</div></div>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">a.sbp
+b.sbp</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">ActBa64 は、一度読んだファイルを覚えておいて、2 回目は読まない。だから、お互いに読んでいても止まらないんだ。</div></div>
+<h2>同じファイルを 2 回読むと</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">同じファイルを 2 回 <code>#include</code> したら？</div></div>
+<div class="cap">c03_once.sbp</div><pre class="code">Print "included"</pre>
+<div class="cap">twice.abp</div><pre class="code">#console
+#include "c03_once.sbp"
+#include "c03_once.sbp"
+Print "end"</pre>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic 4.24 ノ ケッカ。</div></div>
+<div class="cap ab4c">ActiveBasic 4.24 でビルドしたところ</div><pre class="ab4">included
+included
+end</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">included
+end</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic は、書いた回数だけ中身を入れる。ActBa64 は 1 回だけ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">じゃあ ActBa64 なら、ファイルを作るたびに、先頭に「自分が使うファイル」を <code>#include</code> しておけばいいんだ。だれかが先に読んでいても気にしなくていい。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そういうこと。</div></div>
 <h2>まとめ</h2>
 <table class="t"><tr><th></th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
-<tr><td>同じ値の <code>Const</code> を 2 回</td><td>「すでに定義されています」</td><td>そのまま通る（ちがう値ならエラー）</td></tr>
-<tr><td><code>As</code> の無い <code>Function</code></td><td>黙って <code>Double</code></td><td>警告して <code>Double</code></td></tr>
-<tr><td>使っていない関数</td><td>―</td><td><code>-X</code> で外せる</td></tr></table>
-<p class="dl">サンプル: <a href="step09_yasashii.zip">step09_yasashii.zip</a>（const.abp、half.abp、hello.abp）</p>
+<tr><td>お互いに <code>#include</code></td><td>「準備中」のまま固まる</td><td>止まらない</td></tr>
+<tr><td>同じファイルを 2 回 <code>#include</code></td><td>2 回入る</td><td>1 回だけ</td></tr></table>
+<p class="dl">サンプル: <a href="step09_include.zip">step09_include.zip</a>（a.sbp、b.sbp、c03_once.sbp、main.abp、twice.abp）</p>
 
-<div class="nav"><span><a href="../step08/">&lt;&lt; 発表 8. #include で固まらない</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step10/">発表 10. DirectX 9 から DirectX 11 へ &gt;&gt;</a></span></div>
+<div class="nav"><span><a href="../step08/">&lt;&lt; 発表 8. cdecl の関数を自分で書ける</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step10/">発表 10. 小さなやさしさ &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol15 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol16 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

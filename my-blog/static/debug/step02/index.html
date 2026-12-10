@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol2. デバッガーで動かす - ActBa64 デバッガー講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 デバッガー講座</a></div>
+<p class="vol">Vol2</p>
+<h1>デバッガーで動かす</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">デバッガーは、ProjectEditor の「デバッグ」のメニューから使う。</div></div>
+<p class="shot"><img src="s02_menu.jpg" alt="ProjectEditor のデバッグのメニュー。デバッグ実行・停止・ステップ オーバー・ステップ イン・ステップ アウト・ブレークポイント・条件付きブレークポイント"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">いろいろある……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ぜんぶショートカットキーが付いてる。いちばん大事なのは <b>F5</b>。デバッガーでプログラムを動かすキーだよ。</div></div>
+<h2>いちばん簡単な止め方: Debug</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">まずはいちばん簡単な止め方。止めたいところに <code>Debug</code> と書くんだ。</div></div>
+<div class="cap">kazoeru.abp</div><pre class="code">' 1 から 5 までを足す。3 のところで止めて中を見る
+Dim i As Long
+Dim total As Long
+For i = 1 To 5
+    total = total + i
+    If i = 3 Then Debug
+Next
+Print "total ="; total</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>i</code> が 3 のときに <code>Debug</code> が動く。F5 を押してみて。</div></div>
+<p class="shot"><img src="s02_debug.jpg" alt="6 行目の If i = 3 Then Debug が黄色になって止まり、右のデバッグの窓に i 3 と total 6 が出ている"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">6 行目が黄色になって止まった！　右に <code>i</code> 3、<code>total</code> 6 って出てる。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ワタシガ ウツシテイマス。1 + 2 + 3 = 6 デス。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">黄色の行が「今ここで止まっている」という印。右の<b>デバッグの窓</b>には、止まったときの変数の値が出る。<code>i</code> も <code>total</code> もプログラムの外側（関数の外）で <code>Dim</code> したから、<b>グローバル</b>のタブに出ているよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">続きは？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">もう一度 F5 を押せば続きが動く。最後まで行ったら、コンソールに答えが出るよ。</div></div>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">total = 15</pre>
+<h2>F5 で何が起きているの？</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">F5 を押すと、ProjectEditor は <code>-debug</code> を付けてコンパイルする。そうすると、exe のほかに「どの機械語がソースのどの行か」「変数はどこにあるか」を書いたファイル（<code>.abdbg</code>）ができるんだ。デバッガーはそれを読んで、行の番号や変数の名前を出している。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say"><code>Debug</code> は、消し忘れたら困らない？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">大丈夫。デバッガー無しで動かしたときは、<code>Debug</code> の行は何もしない。でも、毎回ソースに書くのはめんどうだよね。次の回では、ソースを書きかえずに止める方法を覚えよう。</div></div>
+<h2>まとめ</h2>
+<ul><li>F5 でデバッガーで動かす。もう一度 F5 で続ける。Shift+F5 でやめる。</li>
+<li><code>Debug</code> と書いた行で止まる。デバッガー無しのときは何もしない。</li>
+<li>止まると、黄色の行と、デバッグの窓（呼び出し履歴・変数・ウォッチ式）が出る。</li></ul>
+<p class="dl">サンプル: <a href="step02_debug.zip">step02_debug.zip</a>（kazoeru.abp）</p>
+
+<div class="nav"><span><a href="../step01/">&lt;&lt; Vol1. バグってなに？</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step03/">Vol3. ブレークポイントで止める &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。画面は ActBa64 Ver0.2.9 の ProjectEditor です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

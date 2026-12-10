@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol4. 変数を見る - ActBa64 デバッガー講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 デバッガー講座</a></div>
+<p class="vol">Vol4</p>
+<h1>変数を見る</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">デバッグの窓の、変数のところをくわしく見よう。タブが 2 つある。</div></div>
+<table class="t"><tr><th>タブ</th><th>出るもの</th></tr>
+<tr><td>グローバル</td><td>関数の外で <code>Dim</code> した変数（プログラム全体で使える変数）</td></tr>
+<tr><td>ローカル</td><td>止まっている関数の中で <code>Dim</code> した変数と、引数・戻り値</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol3 で <code>Total</code> の中で止まったときは、ローカルに <code>n</code> と <code>Total</code> と <code>i</code> が出てた。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>n</code> は引数、<code>Total</code> は戻り値、<code>i</code> は関数の中の <code>Dim</code>。関数の中で止まると、その関数の変数がローカルに出るんだ。</div></div>
+<h2>配列と Type を開く</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">配列や <code>Type</code> の変数は、中身がたくさんあるよね。そういうものは <b>+</b> を押すと開ける。</div></div>
+<div class="cap">hensu.abp</div><pre class="code">' 変数の窓で、配列と Type を開いてみる
+Type Player
+    name As String
+    hp As Long
+    level As Long
+End Type
+
+Dim score[4] As Long
+score[0] = 80 : score[1] = 65 : score[2] = 90 : score[3] = 72 : score[4] = 58
+Dim hero As Player
+hero.name = "あくとば"
+hero.hp = 30
+hero.level = 2
+Debug
+Print hero.name; " HP"; hero.hp</pre>
+<p class="shot"><img src="s04_tree.jpg" alt="グローバルのタブで score を開くと (0) 80 から (4) 58 まで、hero を開くと name あくとば・hp 30・level 2 が出ている"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>score</code> を開いたら、<code>(0)</code> から <code>(4)</code> まで 5 個ぜんぶ見える！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>hero</code> は <code>Type Player</code> の変数だから、開くと <code>name</code>、<code>hp</code>、<code>level</code> が出る。閉じているときも、横に <code>{name="あくとば", hp=30, level=2}</code> と 1 行で出ているね。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ワタシガ ゼンブ ウツシマス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>80(&amp;H50)</code> の <code>&amp;H50</code> って何？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">同じ数の 16 進数での書き方。80 は 16 進数で 50 なんだ。ふだんは左の数だけ見ればいいよ。ビットの計算やメモリを調べるときに、16 進数のほうが分かりやすいことがあるんだ。</div></div>
+<h2>止まっていないと見えない</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">動いている途中の値も見られる？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">デバッガーが変数を読めるのは、止まっているときだけ。だからブレークポイントや <code>Debug</code> で止めるんだ。止まるたびに、デバッグの窓は新しい値に変わるよ。</div></div>
+<h2>まとめ</h2>
+<ul><li>デバッグの窓の<b>グローバル</b>は関数の外の変数、<b>ローカル</b>は止まっている関数の変数。</li>
+<li>配列・<code>Type</code>・<code>Type</code> へのポインタは <b>+</b> で開ける（配列は 200 個まで）。</li>
+<li>整数は <code>80(&amp;H50)</code> のように 16 進数も出る。</li></ul>
+<p class="dl">サンプル: <a href="step04_hensu.zip">step04_hensu.zip</a>（hensu.abp）</p>
+
+<div class="nav"><span><a href="../step03/">&lt;&lt; Vol3. ブレークポイントで止める</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step05/">Vol5. ウォッチ式 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。画面は ActBa64 Ver0.2.9 の ProjectEditor です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

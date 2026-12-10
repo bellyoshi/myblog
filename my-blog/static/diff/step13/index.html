@@ -3,60 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>発表 13. デバッガー - ActBa64 は ここを改善したよ発表会</title>
+<title>発表 13. もっと昔のプログラムも - ActBa64 は ここを改善したよ発表会</title>
 <link rel="stylesheet" href="../style.css?v=1">
 </head>
 <body>
 <div class="page">
 <div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
 <p class="vol">発表 13</p>
-<h1>デバッガー</h1>
+<h1>もっと昔のプログラムも</h1>
 
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 13。プログラムを途中で止めて、中をのぞく道具の話。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActiveBasic の「デバッグ実行」？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そう。ActiveBasic は、エディターの中にデバッガーがあった。ActBa64 のデバッガーは <code>abdbg.exe</code> という、別のプログラムなんだ。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">別のプログラムだと、何がいいの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">デバッグしているプログラムが落ちても、エディターはいっしょに落ちない。それに、コマンドで動かせるから、発表 2 みたいに、スクリプトから使うこともできる。もちろん ProjectEditor からも使えるよ。ブレークポイントを置いて、F5 で動かして、変数を見られる。</div></div>
-<h2>Debug の行で止める</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">今日は、いちばん簡単な止め方を見せるね。<code>Debug</code> と書いた行で止まるんだ。</div></div>
-<div class="cap">debug.abp</div><pre class="code">Dim i As Long
-Dim total As Long
-For i = 1 To 5
-    total = total + i
-    If i = 3 Then Debug
-Next
-Print "total ="; total</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>-debug</code> を付けてコンパイルすると、exe のほかに「どの機械語がどの行か」を書いたファイル（<code>debug.abdbg</code>）ができる。それを <code>abdbg</code> が読む。</div></div>
-<div class="cap">コンパイルして、デバッガーで動かす</div><pre class="cmd">&gt; actba64 debug.abp -debug -o debug.exe
-&gt; abdbg debug.exe</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>abdbg</code> には、1 行に 1 つ、コマンドを送る。今回送ったのはこの 4 つ。</div></div>
-<table class="t"><tr><th>コマンド</th><th>意味</th></tr>
-<tr><td><code>r</code></td><td>動かし始める</td></tr>
-<tr><td><code>p i</code></td><td>変数 <code>i</code> の値を見る</td></tr>
-<tr><td><code>p total</code></td><td>変数 <code>total</code> の値を見る</td></tr>
-<tr><td><code>c</code></td><td>続きを動かす</td></tr></table>
-<div class="cap">abdbg が答えたこと（パスは短くしてあります）</div><pre class="cmd">ready
-running
-stop debug 5 (module) C:\work\debug.abp
-value 3
-value 6
-running
-total = 15
-exit 0</pre>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">5 行目で止まって、<code>i</code> が 3、<code>total</code> が 6！</div></div>
-<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ソノ トキノ アタイデス。1 + 2 + 3 = 6。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">止まったところで値を見て、<code>c</code> で続けたら、最後まで動いて <code>total = 15</code>。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Debug</code> を消し忘れたら、ふつうに動かしたときも止まっちゃう？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">大丈夫。デバッガー無しで動かしたときは、<code>Debug</code> の行は何もしない。だから消し忘れても困らないんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 13。ActiveBasic よりもっと昔のプログラムの話。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ActiveBasic より昔？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic には、今の書き方になる前の 2.62 っていう版があって、書き方がかなりちがってた。さらにその前の時代には、パソコンに入っていた <b>N88-BASIC</b> っていう BASIC があったんだ。行の頭に番号を付けて書く。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>10 PRINT "HELLO"</code>、<code>20 GOTO 10</code>。ワタシノ ゴセンゾサマ デス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">行番号？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>GOTO 10</code> は「10 番の行へ飛べ」。変数も <code>Dim</code> しないで、いきなり使えた。ActBa64 は、<code>-pN88</code> を付けると、そういう N88-BASIC のプログラムを読める。</div></div>
+<div class="cap">n88.abp</div><pre class="code">10 REM まるをかさねる
+20 SCREEN 3:CLS 3
+30 FOR R=20 TO 180 STEP 20
+40 CIRCLE(320,200),R,R/20
+50 NEXT
+60 PRINT "N88-BASIC のプログラム"</pre>
+<div class="cap">ActBa64 でコンパイル</div><pre class="cmd">&gt; actba64 n88.abp -pN88 -o n88.exe</pre>
+<p class="shot"><img src="s12_n88.png" alt="黒い窓に、色のちがう円が 9 重に描かれている"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">円がいっぱい！　<code>CIRCLE</code> で描くんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>CIRCLE(320,200),R,R/20</code> は「(320, 200) を中心に、半径 <code>R</code> の円を、色の番号 <code>R/20</code> で描く」。N88-BASIC の色の番号は 0 から 7 まで。<code>R</code> が 160 と 180 のときは 8 と 9 になるから、ActBa64 が広げた色で描いているよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>R</code> は <code>Dim</code> してないのに使えてる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>-pN88</code> のときは、昔と同じで宣言しなくていいんだ。名前に <code>$</code> が付けば文字列、ほかは数。</div></div>
+<h2>ActiveBasic 2.62 のプログラム</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic 2.62 のプログラムは、<code>-pAB2</code> を付けると読める。窓を作る <code>Window</code> 文や、メッセージを受け取る <code>GetWndMsg</code> みたいな、2.62 にしか無い命令を受け付けるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">発表 1 の <code>#prompt</code> は？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>#prompt</code> と書いたプログラムは、ActBa64 では N88-BASIC と同じ画面を使う。だから <code>#prompt</code> のプログラムでも <code>LINE</code> や <code>CIRCLE</code> で絵が描ける。</div></div>
 <h2>まとめ</h2>
-<ul><li>ActiveBasic: エディターの中のデバッガー。</li>
-<li>ActBa64: <code>-debug</code> でコンパイルして、別のプログラム <code>abdbg.exe</code> で動かす。ProjectEditor からも使える（ブレークポイント、ステップ実行、変数の表示）。</li>
-<li><code>Debug</code> の行は、デバッガーの下でだけ止まる。</li></ul>
-<p class="dl">サンプル: <a href="step13_debug.zip">step13_debug.zip</a>（debug.abp）</p>
+<table class="t"><tr><th>付けるもの</th><th>読むプログラム</th></tr>
+<tr><td><code>-pN88</code></td><td>N88-BASIC（行番号つき、<code>Dim</code> なし）</td></tr>
+<tr><td><code>-pAB2</code></td><td>ActiveBasic 2.62（<code>Window</code> / <code>GetWndMsg</code> など）</td></tr>
+<tr><td><code>#prompt</code> / <code>#n88basic</code></td><td>今の書き方で、N88-BASIC の画面を使う</td></tr></table>
+<p class="note">ActBa64 の N88-BASIC の画面は、プログラムの最後の行まで来ると、窓を閉じるまで待ちます。<code>END</code> を書くと、待たずにすぐ終わります。</p>
+<p class="dl">サンプル: <a href="step13_n88.zip">step13_n88.zip</a>（n88.abp）</p>
 
-<div class="nav"><span><a href="../step12/">&lt;&lt; 発表 12. もっと昔のプログラムも</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step14/">発表 14. まだ同じところ・まだ足りないところ &gt;&gt;</a></span></div>
+<div class="nav"><span><a href="../step12/">&lt;&lt; 発表 12. Linux でも動く</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step14/">発表 14. デバッガー &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol15 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol16 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>
