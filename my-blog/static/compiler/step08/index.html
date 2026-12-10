@@ -18,6 +18,13 @@
 <div class="cap">kikaigo.abp</div><pre class="code">#console
 ' 機械語を 1 バイトずつ書いて、(7 + 5) * 3 を計算させる
 
+' この機械語は x64（64 ビット）用。32 ビットの exe では動かないので、ここで止める
+Dim ptrSize[1] As VoidPtr
+If VarPtr(ptrSize[1]) - VarPtr(ptrSize[0]) &lt;&gt; 8 Then
+	Print "この講座の機械語は 64 ビット用です。ActBa64 でコンパイルしてください。"
+	End
+End If
+
 ' ===== 機械語を書く =====
 Dim code As *Byte, cp As Long
 
@@ -119,6 +126,7 @@ Sub Emit8(v As Int64)
 		Emit1((v &gt;&gt; (i * 8)) And &amp;HFF)
 	Next
 End Sub</pre>
+<p class="note">サンプルの最初の数行は、64 ビットの exe かどうかを調べています。ポインタ 2 つの配列で、隣どうしの場所の差が 8 バイトなら 64 ビットです。ActiveBasic 4（32 ビット）でコンパイルしたときは、x64 の機械語を動かさずに止めます。</p>
 <h2>やってみよう</h2>
 <ul><li><code>add</code> を <code>sub rax, rcx</code>（<code>48 29 C8</code>）に変えて、<code>(7 - 5) * 3</code> にしてみましょう。</li>
 <li>7 を大きな数（<code>10000000000</code>）にして、64 ビットで計算できることを確かめましょう。</li></ul>

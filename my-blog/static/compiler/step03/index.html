@@ -91,7 +91,7 @@ End Function</pre>
 				w = w + Mid$(src, i, 1)
 				i = i + 1
 			Wend
-			w = Lower$(w)
+			w = LowerCase(w)
 			If Len(w) = 1 Then
 				AddToken(TK_VAR, w, lno)
 			Else
@@ -116,6 +116,18 @@ End Function</pre>
 End Sub</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">「<code>&lt;=</code>」と「<code>&lt;</code>」は、どうやって見分けてるの？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Mid$(src, i, 2)</code> で 2 文字取って、2 文字の記号に当てはまるか先に調べているんだ。当てはまらなければ 1 文字の記号だよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">キーワードを小文字にしている <code>LowerCase</code> は？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ActBa64 には <code>Lower$</code> があるけど、ActiveBasic 4 には無いんだ。どちらでも動くように、自分で書いたよ。A〜Z の文字コードに 32 を足すと a〜z になるんだ。</div></div>
+<div class="cap">token.abp より</div><pre class="code">' 英字を小文字にする（A〜Z の文字コードに 32 を足す）
+Function LowerCase(s As String) As String
+	Dim i As Long, c As Long, r As String
+	For i = 1 To Len(s)
+		c = Asc(Mid$(s, i, 1))
+		If c &gt;= Asc("A") And c &lt;= Asc("Z") Then c = c + 32
+		r = r + Chr$(c)
+	Next
+	LowerCase = r
+End Function</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">コメントの <code>'</code> を見つけたら、行の終わりまで読み飛ばすよ。行番号は、あとでエラーを出すときのために、トークンごとに覚えておくんだ。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>Print (a+b)*2</code> をトークンに分けて、空白が無くても正しく分かれることを確かめましょう。</li>
