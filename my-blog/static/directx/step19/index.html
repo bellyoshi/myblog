@@ -12,7 +12,7 @@
 <p class="vol">Vol19</p>
 <h1>【横スクロール シューティング】自機を動かす</h1>
 
-<p>矢印キーで自機を動かします。上下に動くときは、機体を傾けた絵に切り替えます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">矢印キーで自機を動かそう。上下に動くときは、機体を傾けた絵に切り替えるよ。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="自機を動かしたところ"></p>
 <h2>コード</h2>
 <pre class="code">Sub MoveShip()
@@ -26,9 +26,10 @@
     If ShipY&lt;0 Then ShipY=0
     If ShipY&gt;440-SHIP_H Then ShipY=440-SHIP_H
 End Sub</pre>
-<p>毎フレーム、まず <code>ShipTilt</code> を 0（水平）にしておき、↑ が押されていれば -1、↓ なら 1 にします。<code>Then</code> の後ろに <code>:</code> で 2 つの文を書くと、両方とも条件が成り立つときだけ実行されます。</p>
-<p>右へは少し遅く、左へは少し速く動くようにしました。画面は右へ進んでいるので、こうすると前へ出るのに少し力がいる感じになります。
-自機が右に行きすぎると敵をよけられなくなるので、x は 400 までにしています。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">毎フレーム、まず <code>ShipTilt</code> を 0（水平）にしておいて、↑ が押されていれば -1、↓ なら 1 にするよ。<code>Then</code> の後ろに <code>:</code> で 2 つの文を書くと、両方とも条件が成り立つときだけ実行されるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">右と左で、動く速さがちがう？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">画面は右へ進んでいるから、右へは少し遅く、左へは少し速くして、前へ出るのに少し力がいる感じにしたんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">それと、右に行きすぎると敵をよけられなくなるから、x は 400 までにしているよ。</div></div>
 <div class="cap">InputActionProc</div><pre class="code">ScrollBack()
 MoveShip()
 
@@ -38,7 +39,7 @@ If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
 
 <div class="nav"><span><a href="../step18/">&lt;&lt; Vol18. 【横スクロール シューティング】背景を流して自機を出す</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step20/">Vol20. 【横スクロール シューティング】弾を撃つ &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

@@ -12,7 +12,7 @@
 <p class="vol">Vol24</p>
 <h1>【横スクロール シューティング】効果音とハイスコア</h1>
 
-<p>最後に、撃つ音と爆発の音を付け、ハイスコアを表示して完成です。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">いよいよ最後だよ。撃つ音と爆発の音を付けて、ハイスコアを表示したら完成だ。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="完成したシューティングゲーム"></p>
 <h2>効果音</h2>
 <div class="cap">グローバル変数に足す行</div><pre class="code">Dim pShotSe As *CAudio
@@ -29,8 +29,8 @@ pShotSe=LoadSe(&quot;shot.wav&quot;)
 For i=0 To BOOM_SE-1
     pBoomSe[i]=LoadSe(&quot;boom.wav&quot;)
 Next</pre>
-<p>CAudio は、鳴っている途中で Play を呼ぶとはじめから鳴らし直します。爆発がいくつも続けて起きたとき、1 つの CAudio だと前の音が途中で切れてしまいます。
-そこで同じ boom.wav を 3 つ読み込んでおき、順番に使います。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">爆発が続くと、前の音が途中で切れちゃう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">CAudio は、鳴っている途中で Play を呼ぶとはじめから鳴らし直すからね。同じ boom.wav を 3 つ読み込んでおいて、順番に使えばいいんだ。</div></div>
 <pre class="code">Sub Explode(x As Single, y As Single)
     Dim i As Long
     pBoomSe[BoomSeNo]-&gt;Play()
@@ -45,9 +45,9 @@ Next</pre>
         End If
     Next
 End Sub</pre>
-<p>撃つ音は <code>Fire</code> の中で、弾を出したときに鳴らします。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">撃つ音は <code>Fire</code> の中で、弾を出したときに鳴らすよ。</div></div>
 <h2>ハイスコア</h2>
-<p>点数がハイスコアを超えたら、ハイスコアを書き換えます。やり直しても HiScore は 0 に戻さないので、プログラムを終わるまで最高点が残ります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">点数がハイスコアを超えたら、ハイスコアを書き換えるよ。やり直しても HiScore は 0 に戻さないから、プログラムを終わるまで最高点が残るんだ。</div></div>
 <div class="cap">InputActionProc</div><pre class="code">ScrollBack()
 
 If GameOver Then
@@ -64,7 +64,8 @@ If Score&gt;HiScore Then HiScore=Score
 &#x27;Esc キーで終わる
 If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
 <h2>完成</h2>
-<p>これで横スクロール シューティングの完成です。ここから先は自由に作り変えてみてください。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">できたー！　わたしのシューティングゲーム！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">完成おめでとう！　ここから先は自由に作り変えてみてね。たとえばこんなのはどうかな。</div></div>
 <ul>
 <li>敵が弾を撃ってくるようにする（弾の入れ物をもう 1 組作る）</li>
 <li>自機に残り機数を持たせる</li>
@@ -75,7 +76,7 @@ If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
 
 <div class="nav"><span><a href="../step23/">&lt;&lt; Vol23. 【横スクロール シューティング】爆発のアニメーション</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

@@ -12,10 +12,11 @@
 <p class="vol">Vol7</p>
 <h1>FPS を測る</h1>
 
-<p>1 秒間に何回画面を描き直しているかを「FPS（Frames Per Second）」と言います。FPS を画面に出して、プログラムの重さを確かめられるようにします。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">わたしのゲーム、重くないかな？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 秒間に何回画面を描き直しているかを「FPS（Frames Per Second）」というんだ。FPS を画面に出して、プログラムの重さを確かめられるようにしよう。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="FPS と、1 フレームの時間"></p>
 <h2>数え方</h2>
-<p>フレームを描くたびに 1 を足し、1 秒たったら「数えた回数 ÷ かかった秒数」を FPS とします。そして数え直します。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">フレームを描くたびに 1 を足して、1 秒たったら「数えた回数 ÷ かかった秒数」を FPS にするよ。そして数え直すんだ。</div></div>
 <div class="cap">グローバル変数</div><pre class="code">Dim pBox As *CImage2D
 Dim FrameCount As Long      &#x27;数えているフレームの数
 Dim CountStart As DWord     &#x27;数えはじめた時刻
@@ -41,10 +42,10 @@ dx_DrawText(20,50,StrPtr(s),D3DCOLOR_XRGB(200,200,200))
 
 pBox-&gt;SetColor(D3DCOLOR_XRGB(80,200,255))
 pBox-&gt;Draw(BallX,220,40,40)</pre>
-<p>ふつうの画面は 1 秒に 60 回書き換わるので、FPS はおよそ 60 になります。描く物が多すぎると、これより下がります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ふつうの画面は 1 秒に 60 回書き換わるから、FPS はおよそ 60 になるよ。描く物が多すぎると、これより下がるんだ。</div></div>
 <h2>パソコンの速さに左右されない動き</h2>
-<p>「1 フレームに 3 ピクセル動かす」と書くと、FPS が変わったときに動きの速さも変わってしまいます。
-そこで、前のフレームからの時間を測り、「1 秒に 200 ピクセル × 経った秒数」だけ動かします。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">速いパソコンだと、動きも速くなっちゃう？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">「1 フレームに 3 ピクセル動かす」と書くと、FPS が変わったときに動きの速さも変わってしまうね。だから前のフレームからの時間を測って、「1 秒に 200 ピクセル × 経った秒数」だけ動かすんだ。</div></div>
 <div class="cap">InputActionProc</div><pre class="code">Dim now As DWord
 now=GetTickCount()
 FrameMs=now-LastTick
@@ -56,12 +57,12 @@ If BallX&gt;640 Then BallX=-40
 
 &#x27;Esc キーで終わる
 If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
-<p>この講座のシューティングでは分かりやすさを優先して 1 フレームごとに動かしていますが、3D のカート（Vol14）ではこの書き方を使います。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">この講座のシューティングでは分かりやすさを優先して 1 フレームごとに動かしているけど、3D のカート（Vol14）ではこの書き方を使うよ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step07_fps.zip">step07_fps.zip</a>（fps プロジェクト）</p>
 
 <div class="nav"><span><a href="../step06/">&lt;&lt; Vol6. 半透明にする（アルファブレンド）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">Vol8. キーで動かす &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

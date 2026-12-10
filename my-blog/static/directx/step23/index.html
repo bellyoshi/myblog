@@ -12,7 +12,8 @@
 <p class="vol">Vol23</p>
 <h1>【横スクロール シューティング】爆発のアニメーション</h1>
 
-<p>敵が消えるだけでは物足りないので、爆発のアニメーションを出します。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">敵がふっと消えるだけじゃ、ちょっと物足りないな。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">爆発のアニメーションを出そう。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="爆発のアニメーション"></p>
 <h2>爆発も入れ物で持つ</h2>
 <div class="cap">グローバル変数に足す行</div><pre class="code">&#x27;爆発
@@ -46,19 +47,19 @@ Sub MoveBooms()
         End If
     Next
 End Sub</pre>
-<p>当たった所に爆発を 1 つ置き、毎フレーム <code>frame</code> を進めます。絵は 8 コマですが、1 コマを 2 フレーム見せたいので、frame は 0～15 まで数えて、描くときに 2 で割ります。最後まで進んだら入れ物を空けます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">当たった所に爆発を 1 つ置いて、毎フレーム <code>frame</code> を進めるよ。絵は 8 コマだけど、1 コマを 2 フレーム見せたいから、frame は 0～15 まで数えて、描くときに 2 で割るんだ。最後まで進んだら入れ物を空けるよ。</div></div>
 <div class="cap">RenderProc に足す行</div><pre class="code">&#x27;爆発（64×64 のコマが 8 つ）
 For i=0 To BOOM_MAX-1
     If Booms[i].used Then
         pSprites-&gt;DrawStretch(Booms[i].x,Booms[i].y,64,64,(Booms[i].frame\2)*64,96,64,64)
     End If
 Next</pre>
-<p>CheckHits の中で、敵を消すときと自機がやられたときに <code>Explode</code> を呼びます。爆発の絵は 64×64 で敵より大きいので、敵の左上から少しずらした所に置いています。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">CheckHits の中で、敵を消すときと自機がやられたときに <code>Explode</code> を呼ぶよ。爆発の絵は 64×64 で敵より大きいから、敵の左上から少しずらした所に置いているんだ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step23_shooter.zip">step23_shooter.zip</a>（shooter プロジェクト）</p>
 
 <div class="nav"><span><a href="../step22/">&lt;&lt; Vol22. 【横スクロール シューティング】当たり判定とゲームオーバー</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step24/">Vol24. 【横スクロール シューティング】効果音とハイスコア &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

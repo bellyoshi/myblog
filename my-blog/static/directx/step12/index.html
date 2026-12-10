@@ -12,7 +12,8 @@
 <p class="vol">Vol12</p>
 <h1>音にエフェクトをかける</h1>
 
-<p>CAudio には、音に響きやゆがみを加える「エフェクト」があります。同じフレーズに 9 種類のエフェクトをかけて聞きくらべます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">CAudio には、音に響きやゆがみを加える「エフェクト」があるよ。同じフレーズに 9 種類のエフェクトをかけて聞きくらべてみよう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">エコーとか、ギターのひずみみたいなの？</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="エフェクトの一覧"></p>
 <h2>SetEffect</h2>
 <pre class="api">p-&gt;SetEffect(エフェクト)</pre>
@@ -29,7 +30,7 @@
 <tr><td>EFFECT_STANDARD_PARAMEQ (8)</td><td>パラメトリック イコライザー</td><td>一部の高さの音を強める</td></tr>
 <tr><td>EFFECT_WAVES_REVERB (9)</td><td>Waves リバーブ</td><td>音楽向けのなめらかな残響</td></tr>
 </table>
-<p>ActBa64 では、読み込んだ音にエフェクトを計算してから鳴らします。そのため SetEffect を呼ぶと、その音ははじめから鳴らし直されます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ActBa64 では、読み込んだ音にエフェクトを計算してから鳴らすんだ。だから SetEffect を呼ぶと、その音ははじめから鳴らし直されるよ。</div></div>
 <h2>コード</h2>
 <div class="cap">InputActionProc</div><pre class="code">Dim i As Long
 &#x27;0～9 のキーでエフェクトを選ぶ
@@ -42,8 +43,7 @@ Next
 
 &#x27;Esc キーで終わる
 If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
-<p>0～9 のキーは <code>&amp;H30</code>～<code>&amp;H39</code> なので、For で <code>&amp;H30+i</code> を調べると 10 個のキーをまとめて扱えます。
-エフェクトの値は 0～9 の数なので、押したキーの数字をそのまま SetEffect に渡しています。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">0～9 のキーは <code>&amp;H30</code>～<code>&amp;H39</code> だから、For で <code>&amp;H30+i</code> を調べると 10 個のキーをまとめて扱えるよ。エフェクトの値も 0～9 の数だから、押したキーの数字をそのまま SetEffect に渡しているんだ。</div></div>
 <div class="cap">RenderProc</div><pre class="code">Dim i As Long, s As String, c As DWord
 dx_DrawText(40,30,&quot;0～9 のキーでエフェクトを選ぶ&quot;,D3DCOLOR_XRGB(255,255,255))
 For i=0 To 9
@@ -60,7 +60,7 @@ Next</pre>
 
 <div class="nav"><span><a href="../step11/">&lt;&lt; Vol11. CAudio で WAVE と MIDI を鳴らす</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">Vol13. 3D サウンド ― まわりを飛ぶドローン &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

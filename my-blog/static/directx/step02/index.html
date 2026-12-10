@@ -12,18 +12,19 @@
 <p class="vol">Vol2</p>
 <h1>DirectX のプロジェクトを作る</h1>
 
-<p>まずは何も描かないプログラムを作って、DirectX のウィンドウが出ることを確かめます。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">さっそく何か描きたい！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">まずは何も描かないプログラムを作って、DirectX のウィンドウが出ることを確かめよう。</div></div>
 <h2>プロジェクトを作る</h2>
-<p>ProjectEditor の「ファイル」→「新しいプロジェクト」で、種類に「EXE - DirectX11対応アプリケーション（actba64独自）」を選び、名前を <code>first</code> にして作ります。
-コマンドで作るなら次のとおりです。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ProjectEditor の「ファイル」→「新しいプロジェクト」で、種類に「EXE - DirectX11対応アプリケーション（actba64独自）」を選んで、名前を <code>first</code> にして作ってね。コマンドで作るなら次のとおりだよ。</div></div>
 <pre class="cmd">ProjectCmd -createPj first -directX -dir C:\work</pre>
-<p>できたフォルダーには、メインの <code>first.abp</code> と、ライブラリを読み込む <code>dx_graphics.sbp</code>・<code>dx_input.sbp</code>・<code>dx_music.sbp</code> などが入っています。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">できたフォルダーには、メインの <code>first.abp</code> と、ライブラリを読み込む <code>dx_graphics.sbp</code>・<code>dx_input.sbp</code>・<code>dx_music.sbp</code> などが入っているよ。</div></div>
 <h2>何もしないで実行する</h2>
-<p>そのままビルドして実行すると、640×480 の紺色のウィンドウが出ます。Alt+F4 か、ウィンドウの × で閉じます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そのままビルドして実行すると、640×480 の紺色のウィンドウが出るよ。Alt+F4 か、ウィンドウの × で閉じてね。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="紺色のウィンドウ"></p>
-<p>中身は何も書いていませんが、裏では毎フレーム「画面を消す → RenderProc で描く → 画面に出す」がくり返されています。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">何も書いてないのに、何か動いてるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">裏では毎フレーム「画面を消す → RenderProc で描く → 画面に出す」がくり返されているんだ。</div></div>
 <h2>自分で書く場所</h2>
-<p><code>first.abp</code> の上のほうに、自分で書く 4 つの手続きが並んでいます。下のほうのメインループはふつう触りません。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>first.abp</code> の上のほうに、自分で書く 4 つの手続きが並んでいるよ。下のほうのメインループはふつう触らないんだ。</div></div>
 <div class="cap">InitProc（作られたまま）</div><pre class="code">Function InitProc() As Long
     &#x27;ウィンドウを表示（D3D11 は DirectX 9 と違い、自分では表示しない）
     ShowWindow(hMainWnd,SW_SHOW)
@@ -41,15 +42,14 @@
 
     InitProc=1
 End Function</pre>
-<p><code>dx_Init</code> の引数は、ウィンドウ、画面の幅、高さ、ウィンドウで動かすか（TRUE）全画面か（FALSE）です。
-初期化に失敗したときは 0 を返して、プログラムを終わらせます。
-<code>' TODO</code> と書かれた行が、自分のコードを書く場所です。</p>
-<p class="note">画面の大きさは、ファイルの最初の <code>ScreenX</code> と <code>ScreenY</code> で決まります。ウィンドウの枠を除いた中身がこの大きさになります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>dx_Init</code> の引数は、ウィンドウ、画面の幅、高さ、ウィンドウで動かすか（TRUE）全画面か（FALSE）だよ。初期化に失敗したときは 0 を返して、プログラムを終わらせるんだ。<code>' TODO</code> と書かれた行が、自分のコードを書く場所だよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">画面の大きさを変えたいときは？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">ファイルの最初の <code>ScreenX</code> と <code>ScreenY</code> で決まるよ。ウィンドウの枠を除いた中身がこの大きさになるんだ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step02_first.zip">step02_first.zip</a>（作られたままの first プロジェクト）</p>
 
 <div class="nav"><span><a href="../step01/">&lt;&lt; Vol1. はじめに</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step03/">Vol3. 画面に文字を出す &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

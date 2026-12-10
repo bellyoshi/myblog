@@ -12,12 +12,12 @@
 <p class="vol">Vol8</p>
 <h1>キーで動かす</h1>
 
-<p>矢印キーで四角形を動かします。ゲームの操作の基本です。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">やっと動かせる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">矢印キーで四角形を動かそう。ゲームの操作の基本だよ。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="矢印キーで四角形を動かす"></p>
 <h2>dx_KeyDown</h2>
 <pre class="api">dx_KeyDown(仮想キーコード)   '押されていれば 1、離していれば 0</pre>
-<p>キーは Windows の仮想キーコードで指定します。よく使うのは <code>VK_LEFT</code>・<code>VK_RIGHT</code>・<code>VK_UP</code>・<code>VK_DOWN</code>・<code>VK_SPACE</code>・<code>VK_RETURN</code>・<code>VK_SHIFT</code>・<code>VK_ESCAPE</code> です。
-文字や数字のキーは、その文字のコード（A なら <code>&amp;H41</code>、1 なら <code>&amp;H31</code>）です。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">キーは Windows の仮想キーコードで指定するよ。よく使うのは <code>VK_LEFT</code>・<code>VK_RIGHT</code>・<code>VK_UP</code>・<code>VK_DOWN</code>・<code>VK_SPACE</code>・<code>VK_RETURN</code>・<code>VK_SHIFT</code>・<code>VK_ESCAPE</code> だよ。文字や数字のキーは、その文字のコード（A なら <code>&amp;H41</code>、1 なら <code>&amp;H31</code>）だよ。</div></div>
 <h2>コード</h2>
 <div class="cap">グローバル変数</div><pre class="code">Dim pBox As *CImage2D
 Dim PlayerX=300 As Single
@@ -49,9 +49,9 @@ End If
 
 &#x27;Esc キーで終わる
 If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
-<p>押している間ずっと動かしたいときは、そのまま <code>If dx_KeyDown(...) Then</code> と書きます。</p>
-<p>一方、スペースで色を 1 つ進める、のような「押した瞬間に 1 回だけ」したいことは、そのまま書くと押している間に何十回も進んでしまいます。
-前のフレームで押されていたかを <code>SpaceWas</code> に覚えておき、「今は押されていて、前は押されていなかった」ときだけ処理します。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">押している間ずっと動かしたいときは、そのまま <code>If dx_KeyDown(...) Then</code> と書くよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">スペースで色を 1 つ進めたいのに、いっきに何色も進んじゃう！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">押している間、毎フレーム進んでしまうんだね。前のフレームで押されていたかを <code>SpaceWas</code> に覚えておいて、「今は押されていて、前は押されていなかった」ときだけ処理すれば、押した瞬間に 1 回だけになるよ。</div></div>
 <div class="cap">RenderProc</div><pre class="code">Dim s As String
 Select Case ColorNo
     Case 0
@@ -70,7 +70,7 @@ dx_DrawText(20,440,&quot;矢印キーで移動、Shift で速く、スペース�
 
 <div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. FPS を測る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. 3D の板でサイコロを作る &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

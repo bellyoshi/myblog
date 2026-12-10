@@ -12,12 +12,13 @@
 <p class="vol">Vol15</p>
 <h1>速さに合わせてエンジン音を変える</h1>
 
-<p>前の章のカートにエンジン音を付けます。速く走るほど高い音になるようにすると、ぐっとそれらしくなります。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">カートが静かすぎて、さみしいな。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">前の章のカートにエンジン音を付けよう。速く走るほど高い音になるようにすると、ぐっとそれらしくなるよ。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="エンジン音の高さを表示"></p>
 <h2>音の高さを変える</h2>
 <pre class="api">p-&gt;GetFrequency(VarPtr(周波数))   'いまの再生の周波数（Hz）
 p-&gt;SetFrequency(周波数)            '周波数を変える</pre>
-<p>WAVE の再生の周波数を上げると、音は速く、高くなります。もとの周波数（engine.wav は 22050Hz）を覚えておき、それに倍率を掛けて設定します。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">WAVE の再生の周波数を上げると、音は速く、高くなるんだ。もとの周波数（engine.wav は 22050Hz）を覚えておいて、それに倍率を掛けて設定するよ。</div></div>
 <h2>コード</h2>
 <div class="cap">グローバル変数に足す行</div><pre class="code">Dim pEngine As *CAudio
 Dim EngineBase As DWord       &#x27;engine.wav のもとの周波数</pre>
@@ -37,13 +38,14 @@ pEngine-&gt;SetFrequency(EngineBase*(1+1.5*KartSpeed/MAX_SPEED))
 
 &#x27;Esc キーで終わる
 If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
-<p>止まっているときは 1 倍、最高速で 2.5 倍の高さにしています。engine.wav は 0.5 秒の短い音で、くり返し鳴らしてもつなぎ目が目立たないように作ってあります。</p>
-<p class="note">ループさせる効果音は、最後と最初の波がつながるように作るのがこつです。途中で切れると「ぷつぷつ」という音が混ざります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">止まっているときは 1 倍、最高速で 2.5 倍の高さにしているよ。engine.wav は 0.5 秒の短い音で、くり返し鳴らしてもつなぎ目が目立たないように作ってあるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">自分で作った音をくり返したら、ぷつぷつ鳴っちゃった。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">ループさせる効果音は、最後と最初の波がつながるように作るのがこつだよ。途中で切れると「ぷつぷつ」という音が混ざるんだ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step15_kart_sound.zip">step15_kart_sound.zip</a>（kart_sound プロジェクト）</p>
 
 <div class="nav"><span><a href="../step14/">&lt;&lt; Vol14. 3D の中でカートを走らせる</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step16/">Vol16. CInputKeyboard でキーを読む &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

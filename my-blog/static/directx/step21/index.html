@@ -12,7 +12,7 @@
 <p class="vol">Vol21</p>
 <h1>【横スクロール シューティング】敵を出す</h1>
 
-<p>敵を出します。種類によって飛び方を変えると、ゲームらしくなります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">次は敵を出そう。種類によって飛び方を変えると、ゲームらしくなるよ。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="円盤とダートが飛んでくる"></p>
 <h2>敵の入れ物</h2>
 <div class="cap">グローバル変数に足す行</div><pre class="code">&#x27;敵
@@ -28,7 +28,7 @@ Const ENEMY_MAX=12
 Dim Enemies[ENEMY_MAX-1] As ENEMY
 Dim SpawnWait As Long
 Dim FrameNo As Long</pre>
-<p>弾の入れ物に、種類 <code>kind</code>、波打つ中心の高さ <code>baseY</code>、出てからのフレーム数 <code>t</code> を足しました。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">弾の入れ物に、種類 <code>kind</code>、波打つ中心の高さ <code>baseY</code>、出てからのフレーム数 <code>t</code> を足したよ。</div></div>
 <h2>出す</h2>
 <pre class="code">Sub Spawn()
     Dim i As Long
@@ -44,7 +44,7 @@ Dim FrameNo As Long</pre>
         End If
     Next
 End Sub</pre>
-<p>35 フレームごとに 1 機、画面の右端に出します。種類は 90 フレームごとに入れ替え、高さはフレーム番号から計算してばらつかせています。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">35 フレームごとに 1 機、画面の右端に出すよ。種類は 90 フレームごとに入れ替えて、高さはフレーム番号から計算してばらつかせているんだ。</div></div>
 <h2>動かす</h2>
 <pre class="code">Sub MoveEnemies()
     Dim i As Long
@@ -67,12 +67,13 @@ End Sub</pre>
         End If
     Next
 End Sub</pre>
-<p>円盤はゆっくり左へ進みながら、<code>Sin</code> で上下に波打ちます。ダートはまっすぐ速く飛んできます。画面の左へ出たら入れ物を空けます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">円盤はゆっくり左へ進みながら、<code>Sin</code> で上下に波打つよ。ダートはまっすぐ速く飛んでくるんだ。画面の左へ出たら入れ物を空けるよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">わっ、ダート速い！</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step21_shooter.zip">step21_shooter.zip</a>（shooter プロジェクト）</p>
 
 <div class="nav"><span><a href="../step20/">&lt;&lt; Vol20. 【横スクロール シューティング】弾を撃つ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step22/">Vol22. 【横スクロール シューティング】当たり判定とゲームオーバー &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

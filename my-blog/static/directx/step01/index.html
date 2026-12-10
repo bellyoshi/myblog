@@ -12,15 +12,14 @@
 <p class="vol">Vol1</p>
 <h1>はじめに</h1>
 
-<p>ActBa64 には、DirectX 11 でゲームを作るためのライブラリが付いています。
-この講座では、そのライブラリを使って、文字と図形の表示から始め、3D のモデルと 3D サウンドを経て、最後に横スクロールのシューティングゲームを 1 本作ります。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">ゲームを作るって、何から始めればいいの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ActBa64 には、DirectX 11 でゲームを作るためのライブラリが付いているんだ。それを使って、文字と図形の表示から始めて、3D のモデルと 3D サウンドを経て、最後に横スクロールのシューティングゲームを 1 本作るよ。</div></div>
 
 <h2>ActiveBasic 4 の ABDX と同じ書き方</h2>
-<p>ActiveBasic 4 には ABDX という DirectX 9 用のライブラリがありました。ActBa64 のライブラリ（<code>Include\d3d11\</code>）は、この ABDX と同じ名前・同じ引数の関数とクラスを DirectX 11 で作り直したものです。
-<code>dx_Init</code>、<code>CImage2D</code>、<code>CMeshModel</code>、<code>CAudio</code>、<code>CInputKeyboard</code> などがそのまま使えます。</p>
-<p>構造体の初期値（<code>Dim v=[0,2,-4] As D3DVECTOR</code>）のような AB4 の書き方も、そのまま使えます。</p>
-<p>そのため、<b>AB4 の ABDX で書いたプログラムは、ほとんど書き直さずに ActBa64 でビルドして動かせます</b>。手元に昔のソースがある人は、ActBa64 で開いてみてください。
-直す必要があるのは、次の表の「違い」に当たる所だけです。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic 4 には ABDX という DirectX 9 用のライブラリがあったんだ。ActBa64 のライブラリ（<code>Include\d3d11\</code>）は、この ABDX と同じ名前・同じ引数の関数とクラスを DirectX 11 で作り直したものだよ。<code>dx_Init</code>、<code>CImage2D</code>、<code>CMeshModel</code>、<code>CAudio</code>、<code>CInputKeyboard</code> などがそのまま使えるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">構造体の初期値（<code>Dim v=[0,2,-4] As D3DVECTOR</code>）のような AB4 の書き方も、そのまま使えるよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、昔の雑誌に載ってた ABDX のゲームも動くの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say"><b>AB4 の ABDX で書いたプログラムは、ほとんど書き直さずに ActBa64 でビルドして動かせる</b>よ。手元に昔のソースがあったら、ActBa64 で開いてみて。直す必要があるのは、次の表の「違い」に当たる所だけだよ。</div></div>
 <table class="t">
 <tr><th>ABDX（AB4）</th><th>ActBa64</th></tr>
 <tr><td>全画面で起動するのが普通（<code>dx_Init</code> の最後の引数が FALSE）</td><td>ウィンドウで起動する（TRUE）。<code>InitProc</code> の最初で <code>ShowWindow</code> を呼んでウィンドウを出す</td></tr>
@@ -31,7 +30,8 @@
 </table>
 
 <h2>なぜ DirectX 12 ではなく DirectX 11 なのか</h2>
-<p>新しい DirectX 12 もありますが、ActBa64 のライブラリは DirectX 11 を使っています。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">DirectX って 12 もあるよね。新しいほうを使わないの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">あえて 11 を使っているんだ。理由はこうだよ。</div></div>
 <ul>
 <li><b>DirectX 12 は「低レベル」</b>。DirectX 11 ではドライバーがしていた仕事、たとえば GPU との同期（フェンス）、コマンドリストの作成と実行、リソースの状態の切り替え（バリア）、メモリの管理を、すべてプログラムが書きます。三角形 1 つを出すだけでもずっと長いコードになります。</li>
 <li><b>「呼ぶだけ」の作りに合う</b>。<code>dx_Init</code> を呼んで <code>CImage2D</code> で描く、という ABDX の手軽さは、命令を出せばすぐ描かれる DirectX 11 の作り（イミディエイト コンテキスト）とよく合います。</li>
@@ -39,10 +39,10 @@
 <li><b>動くパソコンが多い</b>。DirectX 11 は古いグラフィックボードや、グラフィックボードの無い環境（WARP というソフトウェア描画）でも動きます。</li>
 <li><b>今も現役</b>。DirectX 11 は Windows 10 / 11 に入っていて、今も多くのゲームやツールが使っています。</li>
 </ul>
-<p>頂点バッファ、シェーダー、テクスチャといった考え方は DirectX 12 でも同じなので、ここで慣れておけば先へ進むときにも役に立ちます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">頂点バッファ、シェーダー、テクスチャといった考え方は DirectX 12 でも同じだから、ここで慣れておけば先へ進むときにも役に立つよ。</div></div>
 
 <h2>プログラムの形</h2>
-<p>ProjectEditor で DirectX のプロジェクトを作ると、ウィンドウの作成、DirectX の初期化、メインループが入ったコードができます。自分で書くのは次の 4 つの手続きの中身です。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ProjectEditor で DirectX のプロジェクトを作ると、ウィンドウの作成、DirectX の初期化、メインループが入ったコードができるんだ。自分で書くのは次の 4 つの手続きの中身だけだよ。</div></div>
 <table class="t">
 <tr><th>手続き</th><th>呼ばれるとき</th><th>書くこと</th></tr>
 <tr><td>InitProc</td><td>起動したとき 1 回</td><td>画像や音を読み込む、オブジェクトを作る</td></tr>
@@ -50,14 +50,15 @@
 <tr><td>InputActionProc</td><td>毎フレーム、描く前</td><td>キーを読む、キャラクターを動かす、当たりを調べる</td></tr>
 <tr><td>RenderProc</td><td>毎フレーム</td><td>画面に描く</td></tr>
 </table>
-<p>「動かす」と「描く」を分けておくと、ゲームが大きくなっても見通しよく書けます。この講座のサンプルもすべてこの形です。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">「動かす」と「描く」が分かれてるんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。分けておくと、ゲームが大きくなっても見通しよく書けるんだ。この講座のサンプルもすべてこの形だよ。</div></div>
 
 <h2>準備</h2>
 <ul>
 <li>ActBa64 Ver0.2.9 以降</li>
 <li>Windows 10 / 11</li>
 </ul>
-<p>各章のサンプル プロジェクト（zip）は、展開して .pj を ProjectEditor で開けば、そのままビルドして実行できます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">各章のサンプル プロジェクト（zip）は、展開して .pj を ProjectEditor で開けば、そのままビルドして実行できるよ。</div></div>
 
 <div class="nav"><span></span><span><a href="../">目次へ戻る</a></span><span><a href="../step02/">Vol2. DirectX のプロジェクトを作る &gt;&gt;</a></span></div>
 <div class="foot">

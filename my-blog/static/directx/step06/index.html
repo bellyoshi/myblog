@@ -12,11 +12,12 @@
 <p class="vol">Vol6</p>
 <h1>半透明にする（アルファブレンド）</h1>
 
-<p>色には赤・緑・青のほかに、不透明さを表す「アルファ値」があります。0 が透明、255 が不透明です。アルファ値で絵を重ねることを「アルファブレンド」と呼びます。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">絵を半分すけさせたいな。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">色には赤・緑・青のほかに、不透明さを表す「アルファ値」があるんだ。0 が透明、255 が不透明。アルファ値で絵を重ねることを「アルファブレンド」と呼ぶよ。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="半透明の板と、浮かび上がる太陽"></p>
 <h2>アルファ値つきの色</h2>
 <pre class="api">D3DCOLOR_ARGB(アルファ, 赤, 緑, 青)</pre>
-<p>CImage2D の <code>SetColor</code> にこの色を渡すと、その不透明さで描かれます。画像を貼っているときは、画像の色に SetColor の色が掛け合わされるので、白 <code>(255,255,255)</code> にしておけば画像の色のまま、アルファ値だけが効きます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">CImage2D の <code>SetColor</code> にこの色を渡すと、その不透明さで描かれるよ。画像を貼っているときは、画像の色に SetColor の色が掛け合わされるから、白 <code>(255,255,255)</code> にしておけば画像の色のまま、アルファ値だけが効くんだ。</div></div>
 <h2>コード</h2>
 <div class="cap">RenderProc</div><pre class="code">Dim alpha As Long, s As String
 
@@ -34,14 +35,16 @@ pBox-&gt;SetColor(D3DCOLOR_ARGB(150,60,255,60))
 pBox-&gt;Draw(270,260,200,160)
 pBox-&gt;SetColor(D3DCOLOR_ARGB(150,60,60,255))
 pBox-&gt;Draw(220,300,200,160)</pre>
-<p>太陽の画像は、<code>Sin</code> でアルファ値を 0 と 255 の間で行き来させています。消えたり現れたりする演出（フェードイン・フェードアウト）はこれで作れます。</p>
-<p>下の 3 枚の板は、アルファ値 150 の赤・緑・青です。重なった所では後ろの色が透けて、色がまざって見えます。</p>
-<p class="note">半透明の絵は、後ろにある物から先に描きます。順番が逆だと、後から描いた物が透けて見えません。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">太陽の画像は、<code>Sin</code> でアルファ値を 0 と 255 の間で行き来させているよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">消えたり現れたりしてる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">フェードイン・フェードアウトはこれで作れるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">下の 3 枚の板は、アルファ値 150 の赤・緑・青だよ。重なった所では後ろの色が透けて、色がまざって見えるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">半透明の絵は、後ろにある物から先に描いてね。順番が逆だと、後から描いた物が透けて見えないよ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step06_fade.zip">step06_fade.zip</a>（fade プロジェクトと画像）</p>
 
 <div class="nav"><span><a href="../step05/">&lt;&lt; Vol5. 画像を貼る（テクスチャ）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">Vol7. FPS を測る &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>

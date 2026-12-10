@@ -12,14 +12,14 @@
 <p class="vol">Vol16</p>
 <h1>CInputKeyboard でキーを読む</h1>
 
-<p>キー入力には、<code>dx_KeyDown</code> のほかに <code>CInputKeyboard</code> もあります。全部のキーの状態を一度に配列に読み込むクラスで、ABDX と同じ使い方です。前の章のカートを、これで操作するように書き換えます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">キー入力には、<code>dx_KeyDown</code> のほかに <code>CInputKeyboard</code> もあるよ。全部のキーの状態を一度に配列に読み込むクラスで、ABDX と同じ使い方なんだ。前の章のカートを、これで操作するように書き換えよう。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="CInputKeyboard で操作するカート"></p>
 <h2>CInputKeyboard</h2>
 <pre class="api">p = New CInputKeyboard
 p-&gt;GetState(256 バイトの配列)   'キーごとの状態を読む
 If 配列[DIK_UP] And &amp;H80 Then …  '押されていれば &amp;H80 が立つ</pre>
-<p>配列の番号は <code>DIK_</code> で始まるキーの番号（スキャンコード）で、仮想キーコードとは違う値です。
-<code>DIK_UP</code>・<code>DIK_SPACE</code>・<code>DIK_A</code>・<code>DIK_ESCAPE</code> のように、キーごとに名前が決まっています。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>VK_UP</code> じゃないの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">配列の番号は <code>DIK_</code> で始まるキーの番号（スキャンコード）で、仮想キーコードとは違う値なんだ。<code>DIK_UP</code>・<code>DIK_SPACE</code>・<code>DIK_A</code>・<code>DIK_ESCAPE</code> のように、キーごとに名前が決まっているよ。</div></div>
 <h2>コード</h2>
 <pre class="code">&#x27;KeyState の中で、キーが押されているか
 Function Pressed(dik As Long) As Long
@@ -38,8 +38,7 @@ Drive(Pressed(DIK_UP),Pressed(DIK_DOWN),steer,FrameSeconds())
 pEngine-&gt;SetFrequency(EngineBase*(1+1.5*KartSpeed/MAX_SPEED))
 
 If Pressed(DIK_ESCAPE) Then PostQuitMessage(0)</pre>
-<p>フレームの最初に 1 回 <code>GetState</code> を呼び、あとは配列を見るだけです。たくさんのキーを調べるときは、こちらのほうが整理しやすくなります。
-ゲームのウィンドウが手前にないときは、キーは押されていないものとして読まれます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">フレームの最初に 1 回 <code>GetState</code> を呼んで、あとは配列を見るだけだよ。たくさんのキーを調べるときは、こちらのほうが整理しやすいんだ。ゲームのウィンドウが手前にないときは、キーは押されていないものとして読まれるよ。</div></div>
 <table class="t">
 <tr><th></th><th>dx_KeyDown</th><th>CInputKeyboard</th></tr>
 <tr><td>キーの指定</td><td>仮想キーコード（VK_UP など）</td><td>DIK_UP などの番号</td></tr>
@@ -50,7 +49,7 @@ If Pressed(DIK_ESCAPE) Then PostQuitMessage(0)</pre>
 
 <div class="nav"><span><a href="../step15/">&lt;&lt; Vol15. 速さに合わせてエンジン音を変える</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step17/">Vol17. 【横スクロール シューティング】ゲームの作りを考える &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
 </body>
