@@ -7,7 +7,7 @@ disableKinds = ["taxonomy", "term"]
 enableRobotsTXT = true
 
 [params]
-  description = 'Hugoで作成した技術ブログです。プログラミング、開発、学習記録などを共有します。'
+  description = 'ActiveBasic で作ったソフトを公開していた「Active Basic By Yoshi」の2代目です。64bit版 ActiveBasic 互換コンパイラ Actba64 の開発記、基本・DirectX・Win32・コンパイラなどのプログラミング講座、Lazarusチャレンジの記録を載せています。'
   author = 'ブログ管理者'
   github = 'your-github-username'
   twitter = 'your-twitter-username'

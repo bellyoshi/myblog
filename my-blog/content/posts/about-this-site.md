@@ -2,7 +2,7 @@
 title: "このサイトは何？"
 date: 2026-12-10T08:00:00+09:00
 draft: false
-description: "「Active Basic By Yoshi 2nd」の案内。2000年代の個人サイト「Active Basic By Yoshi」の2代目として、64bit版ActiveBasic互換コンパイラ Actba64 の開発記、Win32・DirectXプログラミング講座、Lazarusチャレンジの記録を載せています。"
+description: "「Active Basic By Yoshi 2nd」の案内。2000年代の個人サイト「Active Basic By Yoshi」の2代目として、64bit版ActiveBasic互換コンパイラ Actba64 の開発記、基本・DirectX・Win32・コンパイラなどのプログラミング講座、Lazarusチャレンジの記録を載せています。"
 tags: ["ブログ", "Actba64", "ActiveBasic", "Lazarus"]
 categories: ["技術"]
 author: "ブログ管理者"
@@ -31,10 +31,13 @@ ActiveBasic の公式サイトが閉鎖してしまったのをきっかけに�
 
 ### プログラミング講座
 
-Actba64 で動くサンプルつきの講座です。
+Actba64 で動くサンプルつきの講座です。プログラムがはじめてのあくとばちゃんに、64ビットの機械バチ・バクが教える会話の形で書いています。
 
-- [Win32プログラミング講座](/win32/)（全33回）：ウィンドウの作成から、コントロール、メニュー、ツールバーまで
-- [DirectXプログラミング講座](/directx/)（全24回）：2D の描画から、3D、サウンドまで
+- [ActBa64 基本講座](/basic/)（全21回）：コンソールで、計算・条件分け・くり返しから、配列、ファイル、宝探しゲームまで
+- [DirectXプログラミング講座](/directx/)（全24回）：2D の描画から、3D、サウンド、横スクロールのシューティングまで
+- [Win32プログラミング講座](/win32/)（全33回）：ウィンドウの作成から、コントロール、メニュー、ツールバー、RPG のマップまで
+- [ActBa64 コンパイラ講座](/compiler/)（全14回）：小さな言語「ミニBASIC」のコンパイラーを作り、機械語を動かして exe を書き出すまで
+- [ActBa64 究極の疑問講座](/question/)（全9回）：答えが 42 になる質問を、総当たり・再帰・進数・多倍長整数で探す
 
 ### Lazarusチャレンジ
 
