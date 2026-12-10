@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol14. 配列 - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol14</p>
+<h1>配列</h1>
+
+<div class="talk a"><div class="who"><img src="../img/a_sleepy.png" alt=""><span>あくとば</span></div><div class="say">1 週間の気温を入れたいから、<code>temp1</code>、<code>temp2</code>…って 7 個 Dim して……。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_angry.png" alt=""><span>バク</span></div><div class="say">ちょっと待って。同じ種類の値がたくさんあるときは、配列を使おう。1 つの名前と番号で、まとめて扱えるんだ。</div></div>
+<div class="cap">kion.abp</div><pre class="code">#console
+' 配列: 1 週間の最高気温をまとめて扱う
+Const DAYS = 7
+Dim names[DAYS - 1] As String      ' [6] は 0〜6 の 7 個
+Dim temp[DAYS - 1] As Double
+Dim i As Long, j As Long
+Dim sum As Double, hi As Long, lo As Long
+Dim t As Double, s As String
+
+names[0] = "月" : names[1] = "火" : names[2] = "水" : names[3] = "木"
+names[4] = "金" : names[5] = "土" : names[6] = "日"
+
+For i = 0 To DAYS - 1
+    Print names[i] + "曜の最高気温? ";
+    Input t                         ' 配列の要素へは直接 Input できないので、変数に受けてから入れる
+    temp[i] = t
+Next
+
+' 合計・一番高い日・一番低い日
+sum = 0
+hi = 0
+lo = 0
+For i = 0 To DAYS - 1
+    sum = sum + temp[i]
+    If temp[i] &gt; temp[hi] Then hi = i
+    If temp[i] &lt; temp[lo] Then lo = i
+Next
+Print
+Print "平均:"; Int(sum / DAYS * 10 + 0.5) / 10; "度"
+Print "一番暑い日: " + names[hi] + "曜（" + StrD$(temp[hi]) + " 度）"
+Print "一番涼しい日: " + names[lo] + "曜（" + StrD$(temp[lo]) + " 度）"
+
+' 高い順に並べかえる（選択ソート）
+For i = 0 To DAYS - 2
+    For j = i + 1 To DAYS - 1
+        If temp[j] &gt; temp[i] Then
+            t = temp[i] : temp[i] = temp[j] : temp[j] = t
+            s = names[i] : names[i] = names[j] : names[j] = s
+        End If
+    Next
+Next
+Print "高い順:";
+For i = 0 To DAYS - 1
+    Print " " + names[i] + "(" + StrD$(temp[i]) + ")";
+Next
+Print
+Print
+
+' 2 次元の配列: 3 組 × 4 教科の平均点の表
+Dim score[2, 3] As Long
+Dim cls As Long, subj As Long, total As Long
+Dim subjName[3] As String
+subjName[0] = "国語" : subjName[1] = "算数" : subjName[2] = "理科" : subjName[3] = "社会"
+For cls = 0 To 2
+    For subj = 0 To 3
+        score[cls, subj] = 60 + (cls * 7 + subj * 11) Mod 30   ' 例のための点数
+    Next
+Next
+Print "      国語 算数 理科 社会  合計"
+For cls = 0 To 2
+    total = 0
+    Print Str$(cls + 1) + " 組 ";
+    For subj = 0 To 3
+        Print "   " + Str$(score[cls, subj]);
+        total = total + score[cls, subj]
+    Next
+    Print "   " + Str$(total)
+Next</pre>
+<div class="cap">実行したところ</div><pre class="cmd">月曜の最高気温? 18.5
+火曜の最高気温? 21
+水曜の最高気温? 19.2
+木曜の最高気温? 23.8
+金曜の最高気温? 22
+土曜の最高気温? 16.4
+日曜の最高気温? 20.1
+
+平均: 20.1 度
+一番暑い日: 木曜（23.8 度）
+一番涼しい日: 土曜（16.4 度）
+高い順: 木(23.8) 金(22) 火(21) 日(20.1) 水(19.2) 月(18.5) 土(16.4)
+
+      国語 算数 理科 社会  合計
+1 組    60   71   82   63   276
+2 組    67   78   89   70   304
+3 組    74   85   66   77   302</pre>
+<h2>配列を作る</h2>
+<pre class="api">Dim 名前[最後の番号] As 型</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">番号（添え字）は 0 から始まるよ。<code>Dim temp[6] As Double</code> は <code>temp[0]</code> 〜 <code>temp[6]</code> の 7 個。サンプルでは、個数を <code>Const DAYS = 7</code> にして、<code>[DAYS - 1]</code> と書いているんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_blushing.png" alt=""><span>あくとば</span></div><div class="say">6 って書いて 7 個なんだね。まちがえそう！</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">添え字には変数や式も書けるよ。<code>For i = 0 To DAYS - 1</code> の中で <code>temp[i]</code> と書けば、7 個を順に扱える。これが配列のいちばんの強みだね。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_crying.png" alt=""><span>あくとば</span></div><div class="say"><code>Input temp[i]</code> って書いたら、エラーになっちゃった。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_troubled.png" alt=""><span>バク</span></div><div class="say"><code>Input</code> で配列の要素へ直接入れることはできないんだ。サンプルのように、ふつうの変数 <code>t</code> で受け取ってから <code>temp[i] = t</code> と入れてね。それと、作った数より大きい番号を使うと、ほかの変数をこわしたり、プログラムが止まったりするから、番号の範囲に気をつけて。</div></div>
+<h2>一番大きい値を探す</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">「いままででいちばん大きい値の番号」を <code>hi</code> に覚えておいて、それより大きい値が出てきたら <code>hi</code> を入れかえるよ。最後まで調べ終わると、<code>hi</code> がいちばん大きい値の番号になっているんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">値じゃなくて番号を覚えておくから、曜日の名前（<code>names[hi]</code>）も一緒に出せるんだね。</div></div>
+<h2>並べかえ</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">選択ソートは、「i 番目より後ろに、i 番目より大きい値があれば入れかえる」を、i = 0 から順にくり返す方法だよ。1 回目でいちばん大きい値が 0 番目に、2 回目で 2 番目に大きい値が 1 番目に入るんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">曜日の名前も一緒に入れかえてるのは？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">気温と曜日の組がばらばらにならないようにだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 行に 2 つ以上の文を書きたいときは、<code>:</code> で区切るよ。</div></div>
+<h2>2 次元の配列</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Dim score[2, 3] As Long</code> は、<code>score[組, 教科]</code> の 3 × 4 の表だよ。2 つの <code>For</code> を入れ子にして、行と列を順に扱うんだ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>10 人ぶんの点数を受け取り、平均点より上の人が何人いるかを出してみましょう（平均を出してから、もう 1 回配列を調べます）。</li>
+<li>サンプルの並べかえを、低い順に変えてみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step14_kion.zip">step14_kion.zip</a>（kion.abp）</p>
+
+<div class="nav"><span><a href="../step13/">&lt;&lt; Vol13. 文字列の関数</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step15/">Vol15. 構造体（Type） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>

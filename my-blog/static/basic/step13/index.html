@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol13. 文字列の関数 - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol13</p>
+<h1>文字列の関数</h1>
+
+<div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say">メールアドレスの、@ の前と後ろを分けたいな。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">文字列を切り出したり、探したり、数に直したりする関数を使おう。入力されたデータを分けたり、そろえたりするときに欠かせないよ。</div></div>
+<div class="cap">mojiretsu.abp</div><pre class="code">#console
+' 文字列の関数
+Dim mail As String, user As String, domain As String
+Dim at As Long
+Dim tel As String, digits As String
+Dim i As Long, c As String
+
+Input "メール アドレス"; mail
+at = InStr(1, mail, "@")                ' 1 文字目から "@" を探す。無ければ 0
+If at = 0 Then
+    Print "@ がありません。"
+Else
+    user = Left$(mail, at - 1)          ' 左から at - 1 文字
+    domain = Mid$(mail, at + 1)         ' at + 1 文字目から最後まで
+    Print "ユーザー名: " + user + "（" + Str$(Len(user)) + " 文字）"
+    Print "ドメイン  : " + Lower$(domain)
+    Print "最後の 3 文字: " + Right$(domain, 3)
+End If
+Print
+
+Input "電話番号（- を入れてよい）"; tel
+digits = ""
+For i = 1 To Len(tel)
+    c = Mid$(tel, i, 1)
+    If c &gt;= "0" And c &lt;= "9" Then digits = digits + c     ' 数字だけを残す
+Next
+Print "数字だけ: " + digits
+Print "けた数: " + Str$(Len(digits)) + "、先頭 3 けたを Val で数にすると " + Str$(Val(Left$(digits, 3)))
+Print
+
+Print "Chr$(65) = " + Chr$(65) + "、Asc(""a"") = " + Str$(Asc("a")) + "、Hex$(255) = " + Hex$(255)
+Print "今日は " + Date$() + "、いまは " + Time$() + " です。"
+Print "Len(""abc"") = " + Str$(Len("abc")) + "、Len(""あいう"") = " + Str$(Len("あいう"))</pre>
+<div class="cap">実行したところ</div><pre class="cmd">メール アドレス? Hanako.Yamada@Example.JP
+ユーザー名: Hanako.Yamada（13 文字）
+ドメイン  : example.jp
+最後の 3 文字: .JP
+
+電話番号（- を入れてよい）? 090-1234-5678
+数字だけ: 09012345678
+けた数: 11、先頭 3 けたを Val で数にすると 90
+
+Chr$(65) = A、Asc("a") = 97、Hex$(255) = FF
+今日は 2026/12/10、いまは 11:26:29 です。
+Len("abc") = 3、Len("あいう") = 9</pre>
+<h2>文字列の関数</h2>
+<table class="t"><tr><th>関数</th><th>返す値</th><th>例</th></tr>
+<tr><td><code>Len(s)</code></td><td>長さ（バイト数）</td><td><code>Len("abc")</code> = 3</td></tr>
+<tr><td><code>Left$(s, n)</code></td><td>左から n 文字</td><td><code>Left$("abcde", 2)</code> = <code>"ab"</code></td></tr>
+<tr><td><code>Right$(s, n)</code></td><td>右から n 文字</td><td><code>Right$("abcde", 2)</code> = <code>"de"</code></td></tr>
+<tr><td><code>Mid$(s, i, n)</code></td><td>i 文字目から n 文字（n を省くと最後まで）</td><td><code>Mid$("abcde", 2, 3)</code> = <code>"bcd"</code></td></tr>
+<tr><td><code>InStr(i, s, t)</code></td><td>s の i 文字目から t を探した位置。無ければ 0</td><td><code>InStr(1, "a@b", "@")</code> = 2</td></tr>
+<tr><td><code>Lower$(s)</code></td><td>英字を小文字にした文字列</td><td><code>Lower$("AbC")</code> = <code>"abc"</code></td></tr>
+<tr><td><code>Val(s)</code></td><td>文字列を数に直す</td><td><code>Val("3.5")</code> = 3.5</td></tr>
+<tr><td><code>Str$(x)</code></td><td>数を文字列に直す</td><td><code>Str$(12)</code> = <code>"12"</code></td></tr>
+<tr><td><code>Hex$(x)</code></td><td>16 進数の文字列</td><td><code>Hex$(255)</code> = <code>"FF"</code></td></tr>
+<tr><td><code>Chr$(n)</code></td><td>文字コード n の文字</td><td><code>Chr$(65)</code> = <code>"A"</code></td></tr>
+<tr><td><code>Asc(s)</code></td><td>先頭の文字の文字コード</td><td><code>Asc("a")</code> = 97</td></tr>
+<tr><td><code>Space$(n)</code></td><td>空白 n 個</td><td></td></tr>
+<tr><td><code>String$(n, s)</code></td><td>s を n 回くり返した文字列</td><td><code>String$(3, "ab")</code> = <code>"ababab"</code></td></tr>
+<tr><td><code>Date$()</code> / <code>Time$()</code></td><td>今日の日付 / いまの時刻</td><td><code>"2026/12/10"</code> / <code>"09:05:00"</code></td></tr></table>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say"><code>InStr</code> は、探し始める位置を省かずに <code>InStr(1, s, t)</code> と 3 つ渡してね。</div></div>
+<h2>文字列は比べられる</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">電話番号から数字だけを取り出す所では、<code>Mid$(tel, i, 1)</code> で 1 文字ずつ取り出して、<code>c &gt;= "0" And c &lt;= "9"</code> で数字かどうか調べているよ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">文字にも大きい・小さいがあるの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">文字列も <code>=</code> や <code>&lt;</code> で比べられて、文字コードの順に大小が決まるんだ。</div></div>
+<h2>日本語は 1 文字 3 バイト</h2>
+<div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>Len("あいう")</code> が 9 になった！　3 文字なのに？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">ActBa64 の文字列は UTF-8 で、英数字は 1 文字 1 バイト、ひらがなや漢字は 1 文字 3 バイトなんだ。<code>Len</code>・<code>Left$</code>・<code>Mid$</code> などの「文字」はバイトのことだから、9 になるよ。日本語の 1 文字を取り出すときは <code>Mid$(s, 1, 3)</code> のように 3 バイトずつ扱ってね。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">昔のパソコンの雑誌に載ってたプログラムだと、日本語は 2 バイトだったよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_surprised.png" alt=""><span>バク</span></div><div class="say">よく知ってるね。昔の ActiveBasic（Shift_JIS）では 1 文字 2 バイトで、<code>Len("あいう")</code> は 6 だったんだ。古いプログラムで日本語を切り出している所は、ここがちがうから気をつけて。</div></div>
+<h2>やってみよう</h2>
+<ul><li>英単語を受け取り、逆から並べた文字列を作って出してみましょう（<code>Mid$</code> と <code>Step -1</code> の <code>For</code>）。</li>
+<li>文の中に「the」がいくつあるか、<code>InStr</code> の探し始める位置をずらしながら数えてみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step13_mojiretsu.zip">step13_mojiretsu.zip</a>（mojiretsu.abp）</p>
+
+<div class="nav"><span><a href="../step12/">&lt;&lt; Vol12. 数の関数と乱数</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step14/">Vol14. 配列 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>

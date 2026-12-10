@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol15. 構造体（Type） - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol15</p>
+<h1>構造体（Type）</h1>
+
+<div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say">お店の在庫表を作りたいの。名前と値段と在庫で、配列を 3 つ作ればいい？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smug.png" alt=""><span>バク</span></div><div class="say">それでもいいけど、<code>Type</code> で自分の型（構造体）を作ると、組になった値を 1 つの変数にまとめられるよ。</div></div>
+<div class="cap">zaiko.abp</div><pre class="code">#console
+' 構造体（Type）: 関係のある値を 1 つにまとめる
+Type Item
+    name As String
+    price As Long
+    stock As Long
+End Type
+
+Const ITEM_MAX = 4
+Dim shop[ITEM_MAX - 1] As Item
+Dim count As Long
+
+' 商品を 1 つ足す
+Sub AddItem(name As String, price As Long, stock As Long)
+    With shop[count]
+        .name = name
+        .price = price
+        .stock = stock
+    End With
+    count = count + 1
+End Sub
+
+' 1 つの商品を 1 行で出す。構造体は ByRef で渡す
+Sub ShowItem(no As Long, ByRef it As Item)
+    Print Str$(no) + ". " + it.name + "  " + Str$(it.price) + " 円（のこり " + Str$(it.stock) + " 個）"
+End Sub
+
+' 売る。在庫が足りなければ False
+Function Sell(ByRef it As Item, n As Long) As Long
+    If it.stock &lt; n Then
+        Sell = FALSE
+        Exit Function
+    End If
+    it.stock = it.stock - n
+    Sell = TRUE
+End Function
+
+Dim i As Long, no As Long, n As Long
+
+AddItem("えんぴつ", 80, 30)
+AddItem("けしゴム", 100, 12)
+AddItem("ノート", 150, 5)
+AddItem("じょうぎ", 220, 3)
+
+Do
+    Print
+    For i = 0 To count - 1
+        ShowItem(i + 1, shop[i])
+    Next
+    Input "何番を買いますか（0 で終わり）"; no
+    If no = 0 Then Exit Do
+    If no &lt; 1 Or no &gt; count Then Continue Do
+    Input "いくつ"; n
+    If Sell(shop[no - 1], n) Then
+        Print shop[no - 1].name + "を " + Str$(n) + " 個で " + Str$(shop[no - 1].price * n) + " 円です。"
+    Else
+        Print "ごめんなさい、" + shop[no - 1].name + "は " + Str$(shop[no - 1].stock) + " 個しかありません。"
+    End If
+Loop</pre>
+<div class="cap">実行したところ</div><pre class="cmd">
+1. えんぴつ  80 円（のこり 30 個）
+2. けしゴム  100 円（のこり 12 個）
+3. ノート  150 円（のこり 5 個）
+4. じょうぎ  220 円（のこり 3 個）
+何番を買いますか（0 で終わり）? 3
+いくつ? 4
+ノートを 4 個で 600 円です。
+
+1. えんぴつ  80 円（のこり 30 個）
+2. けしゴム  100 円（のこり 12 個）
+3. ノート  150 円（のこり 1 個）
+4. じょうぎ  220 円（のこり 3 個）
+何番を買いますか（0 で終わり）? 3
+いくつ? 2
+ごめんなさい、ノートは 1 個しかありません。
+
+1. えんぴつ  80 円（のこり 30 個）
+2. けしゴム  100 円（のこり 12 個）
+3. ノート  150 円（のこり 1 個）
+4. じょうぎ  220 円（のこり 3 個）
+何番を買いますか（0 で終わり）? 0</pre>
+<h2>Type で型を作る</h2>
+<pre class="api">Type 型の名前
+    メンバー1 As 型
+    メンバー2 As 型
+End Type</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">作った型は、<code>Long</code> などと同じように <code>Dim</code> で使えるよ。<code>Dim shop[3] As Item</code> は、<code>Item</code> 4 つの配列。中の値（メンバー）は、<code>shop[0].price</code> のように <code>.</code> でつないで読み書きするんだ。</div></div>
+<h2>With でまとめて書く</h2>
+<pre class="api">With shop[count]
+    .name = name
+    .price = price
+End With</pre>
+<div class="talk a"><div class="who"><img src="../img/a_sleepy.png" alt=""><span>あくとば</span></div><div class="say"><code>shop[count].</code> を何回も書くのは大変だなあ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>With</code> から <code>End With</code> の間は、<code>.</code> で始めるだけで <code>shop[count]</code> のメンバーになるよ。</div></div>
+<h2>構造体を Sub に渡す</h2>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">構造体は <code>ByRef</code> で渡すよ。コピーを作らないから速いし、<code>Sell</code> のように中で書きかえると、呼び出し元の <code>shop[no - 1]</code> の在庫がちゃんと減るんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Sell</code> は売れたら <code>TRUE</code>、売れなければ <code>FALSE</code> を返して、本体の <code>If Sell(...) Then</code> でそれを使っているよ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>= TRUE</code> って書かなくていいの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>If</code> は、値が 0 でなければ「正しい」として扱うんだ。だから関数の結果をそのまま書けるよ。</div></div>
+<h2>メンバーの名前に注意</h2>
+<div class="talk b"><div class="who"><img src="../img/b_troubled.png" alt=""><span>バク</span></div><div class="say">メンバーの名前は、大文字・小文字を区別しないよ。それと、同じ型の中で、メンバーと同じ名前を別のものに使わないようにしよう。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>Item</code> に「売れた数」のメンバーを足し、終わるときに商品ごとの売れた数を出してみましょう。</li>
+<li>名前・生まれた年を持つ <code>Type Person</code> を作り、3 人ぶん入れて、年上の順に並べて出してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step15_zaiko.zip">step15_zaiko.zip</a>（zaiko.abp）</p>
+
+<div class="nav"><span><a href="../step14/">&lt;&lt; Vol14. 配列</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step16/">Vol16. ポインタとメモリ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>

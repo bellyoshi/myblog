@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol7. For でくり返す - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol7</p>
+<h1>For でくり返す</h1>
+
+<div class="talk a"><div class="who"><img src="../img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">九九の表を出したいんだけど、<code>Print</code> を 81 回書くの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">そんなときは <code>For</code> でくり返そう。くり返すたびに 1 つずつ増える変数（カウンター）があるから、「1 から 9 まで」みたいな数の並びを順に扱えるんだ。</div></div>
+<div class="cap">kuku.abp</div><pre class="code">#console
+' For でくり返す
+Dim i As Long, j As Long
+Dim n As Long, k As Long
+
+' 九九の表。For の中に For を入れる
+Print "  |  1  2  3  4  5  6  7  8  9"
+Print "--+---------------------------"
+For i = 1 To 9
+    Print Str$(i) + " |";
+    For j = 1 To 9
+        If i * j &lt; 10 Then Print " ";
+        Print " " + Str$(i * j);
+    Next
+    Print
+Next
+Print
+
+' Step で 1 つ飛ばし・逆向き
+Print "奇数:";
+For i = 1 To 15 Step 2
+    Print " " + Str$(i);
+Next
+Print
+Print "カウントダウン:";
+For i = 5 To 1 Step -1
+    Print " " + Str$(i);
+Next
+Print " 発射！"
+Print
+
+' Continue For と Exit For。50 までの素数を探す
+Print "50 までの素数:";
+For n = 2 To 50
+    If n &gt; 2 And n Mod 2 = 0 Then Continue For     ' 2 より大きい偶数は飛ばす
+    For k = 3 To n - 1 Step 2
+        If n Mod k = 0 Then Exit For                ' 割り切れたら素数ではない
+    Next
+    If k &gt;= n Then Print " " + Str$(n);                       ' 最後まで割り切れなかった
+Next
+Print</pre>
+<div class="cap">実行したところ</div><pre class="cmd">  |  1  2  3  4  5  6  7  8  9
+--+---------------------------
+1 |  1  2  3  4  5  6  7  8  9
+2 |  2  4  6  8 10 12 14 16 18
+3 |  3  6  9 12 15 18 21 24 27
+4 |  4  8 12 16 20 24 28 32 36
+5 |  5 10 15 20 25 30 35 40 45
+6 |  6 12 18 24 30 36 42 48 54
+7 |  7 14 21 28 35 42 49 56 63
+8 |  8 16 24 32 40 48 56 64 72
+9 |  9 18 27 36 45 54 63 72 81
+
+奇数: 1 3 5 7 9 11 13 15
+カウントダウン: 5 4 3 2 1 発射！
+
+50 までの素数: 2 3 5 7 11 13 17 19 23 29 31 37 41 43 47</pre>
+<h2>For の形</h2>
+<pre class="api">For 変数 = はじめ To おわり [Step 増やす数]
+    くり返すこと
+Next</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">変数に「はじめ」を入れて、「おわり」をこえるまで、中を実行しては <code>Step</code> の数だけ変数を増やすよ。<code>Step</code> を省くと 1 ずつ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">カウントダウンもできる？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>Step -1</code> のようにマイナスにすれば、数を減らしながらくり返せるよ。</div></div>
+<h2>For の中に For</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">九九の表は、外の <code>For i</code>（行）の 1 回ごとに、中の <code>For j</code>（列）が 1〜9 をくり返すんだ。中の <code>For</code> が終わったところで <code>Print</code> して改行して、次の行へ移るよ。外と中では、別の変数を使うのがきまりだね。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">数がきれいにそろってるのは、どうやってるの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smug.png" alt=""><span>バク</span></div><div class="say">1 けたの数の前には、空白を 1 つ多く出しているんだ。<code>Print " " + Str$(i * j);</code> のように <code>Str$</code> で文字列にしてつなげると、<code>;</code> の空白が入らないから、幅を自分で決められるよ。</div></div>
+<h2>途中で飛ばす・やめる</h2>
+<table class="t"><tr><th>書き方</th><th>動き</th></tr>
+<tr><td><code>Continue For</code></td><td>今回の残りを飛ばして、次の回へ進む</td></tr>
+<tr><td><code>Exit For</code></td><td>くり返しをやめて、<code>Next</code> の後ろへ進む</td></tr></table>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">素数を探す所では、2 より大きい偶数は <code>Continue For</code> で調べずに飛ばして、割り切れる数が見つかったら <code>Exit For</code> で中の <code>For</code> をやめているよ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say">最後の <code>k &gt;= n</code> は何を調べてるの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">最後まで割り切れなかったときは、<code>k</code> が <code>n</code> 以上になって <code>For</code> を抜けるよね。だから <code>k &gt;= n</code> なら、途中で <code>Exit For</code> しなかった、つまり素数だと分かるんだ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>1 から 100 までの合計を出してみましょう（答えは 5050）。</li>
+<li><code>*</code> を 1 個、2 個、3 個…と増やしながら 5 行出して、三角形を作ってみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step07_kuku.zip">step07_kuku.zip</a>（kuku.abp）</p>
+
+<div class="nav"><span><a href="../step06/">&lt;&lt; Vol6. Select Case で分ける</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">Vol8. While と Do でくり返す &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol12. 数の関数と乱数 - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol12</p>
+<h1>数の関数と乱数</h1>
+
+<div class="talk a"><div class="who"><img src="../img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">すごろくを作りたいんだけど、サイコロってどうやるの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">乱数を使うよ。ActBa64 には、よく使う計算が関数として最初から用意されているんだ。今日は数の関数と、ゲームに欠かせない乱数を使ってみよう。</div></div>
+<div class="cap">saikoro.abp</div><pre class="code">#console
+' 数の関数と乱数
+Dim x As Double
+Dim i As Long, face As Long
+Dim count[6] As Long            ' 0〜6 の 7 個。1〜6 を使う
+
+' 小数の切り捨て方のちがい
+x = -2.7
+Print "x ="; x
+Print "Int(x) ="; Int(x); "  ← x をこえない一番大きい整数"
+Print "Fix(x) ="; Fix(x); "  ← 小数点より下を捨てる"
+Print "Abs(x) ="; Abs(x); "  Sgn(x) ="; Sgn(x)
+Print "四捨五入 Int(x + 0.5) ="; Int(x + 0.5)
+Print "Sqr(2) ="; Sqr(2)
+Print "直角をはさむ辺が 3 と 4 の三角形の斜辺:"; Sqr(3 ^ 2 + 4 ^ 2)
+Print
+
+' サイコロを 600 回ふる
+Randomize                        ' 乱数の種を時刻で決める（毎回ちがう結果になる）
+For i = 1 To 600
+    face = Int(Rnd() * 6) + 1    ' Rnd() は 0 以上 1 未満。6 倍して切り捨てると 0〜5
+    count[face] = count[face] + 1
+Next
+Print "サイコロを 600 回ふった結果（* 1 つで 5 回）"
+For face = 1 To 6
+    Print Str$(face) + ": " + String$(count[face] \ 5, "*") + " " + Str$(count[face])
+Next</pre>
+<div class="cap">実行したところ</div><pre class="cmd">x = -2.7
+Int(x) = -3   ← x をこえない一番大きい整数
+Fix(x) = -2   ← 小数点より下を捨てる
+Abs(x) = 2.7   Sgn(x) = -1
+四捨五入 Int(x + 0.5) = -3
+Sqr(2) = 1.4142135623731
+直角をはさむ辺が 3 と 4 の三角形の斜辺: 5
+
+サイコロを 600 回ふった結果（* 1 つで 5 回）
+1: ******************** 100
+2: ******************** 100
+3: ******************** 103
+4: ******************** 104
+5: ******************* 99
+6: ****************** 94</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">サイコロの結果は、乱数を使うから実行するたびに変わるよ。</div></div>
+<h2>数の関数</h2>
+<table class="t"><tr><th>関数</th><th>返す値</th><th>例</th></tr>
+<tr><td><code>Int(x)</code></td><td>x をこえない一番大きい整数</td><td><code>Int(2.7)</code> = 2、<code>Int(-2.7)</code> = -3</td></tr>
+<tr><td><code>Fix(x)</code></td><td>小数点より下を捨てた整数</td><td><code>Fix(2.7)</code> = 2、<code>Fix(-2.7)</code> = -2</td></tr>
+<tr><td><code>Abs(x)</code></td><td>絶対値（マイナスを取った値）</td><td><code>Abs(-3)</code> = 3</td></tr>
+<tr><td><code>Sgn(x)</code></td><td>正なら 1、0 なら 0、負なら -1</td><td><code>Sgn(-4)</code> = -1</td></tr>
+<tr><td><code>Sqr(x)</code></td><td>平方根</td><td><code>Sqr(9)</code> = 3</td></tr>
+<tr><td><code>Rnd()</code></td><td>0 以上 1 未満の乱数</td><td>0.53204 など</td></tr></table>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">ほかに <code>Sin</code> / <code>Cos</code> / <code>Tan</code> / <code>Atn</code>（角度はラジアン）、<code>Exp</code> / <code>Log</code>、円周率を返す <code>MathPi()</code> なんかもあるよ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">四捨五入の関数は無いの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_wink.png" alt=""><span>バク</span></div><div class="say">0.5 を足してから <code>Int</code> で切り捨てればいいんだ。小数第 1 位で四捨五入したいときは、<code>Int(x * 10 + 0.5) / 10</code> のように 10 倍してから戻すよ。</div></div>
+<h2>乱数</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Rnd()</code> は呼ぶたびにちがう数を返すよ。1 から 6 の整数がほしいときは、こう作るんだ。</div></div>
+<pre class="api">Int(Rnd() * 6) + 1     ' Rnd() * 6 は 0〜5.99…、切り捨てて 0〜5、1 を足して 1〜6</pre>
+<div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">あれ？　何回動かしても、最初の目がいつも同じだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smug.png" alt=""><span>バク</span></div><div class="say"><code>Rnd()</code> の並びは、実は毎回同じ順番で出てくるんだ。プログラムのはじめに <code>Randomize</code> を 1 回呼ぶと、時刻を元にスタート地点が変わって、実行するたびにちがう結果になるよ。</div></div>
+<h2>配列をちょっとだけ</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">サンプルでは、目の数ごとの回数を <code>Dim count[6] As Long</code> で数えているよ。<code>count[1]</code> 〜 <code>count[6]</code> がそれぞれの目の回数。こういう番号で区別できる変数の並びを「配列」っていうんだ。くわしくは Vol14 でね。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>String$(n, "*")</code> で、<code>*</code> の棒グラフになってる！</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>"*"</code> を n 個並べた文字列を返す関数なんだ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>1 から 100 の乱数を 1 つ決めて、打ち込んだ数より「大きい」「小さい」とヒントを出す数当てゲームを作ってみましょう（Vol8 の <code>Do</code> を使います）。</li>
+<li>サイコロを 2 つふって、合計が 2〜12 のそれぞれ何回出たかを数えてみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step12_saikoro.zip">step12_saikoro.zip</a>（saikoro.abp）</p>
+
+<div class="nav"><span><a href="../step11/">&lt;&lt; Vol11. 変数の見える範囲と Const</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">Vol13. 文字列の関数 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>

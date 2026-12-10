@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol2. 計算する - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol2</p>
+<h1>計算する</h1>
+
+<div class="talk a"><div class="who"><img src="../img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">文字が出せたから、次は何をするの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smug.png" alt=""><span>バク</span></div><div class="say">計算だよ。<code>Print</code> には、数だけでなく計算の式も書けるんだ。コンピューターが計算して、答えを出してくれるよ。</div></div>
+<div class="cap">kaimono.abp</div><pre class="code">#console
+' 買い物の計算
+Print "ノート 3 冊（1 冊 150 円）:"; 150 * 3; "円"
+Print "ペン 4 本（1 本 90 円）:"; 90 * 4; "円"
+Print "合計:"; 150 * 3 + 90 * 4; "円"
+Print "3 人で割ると 1 人:"; (150 * 3 + 90 * 4) / 3; "円"
+Print
+
+Print "810 円を 100 円玉で払うと？"
+Print "  810 \ 100 ="; 810 \ 100; "枚、810 Mod 100 ="; 810 Mod 100; "円"
+Print
+
+Print "計算の順番"
+Print "  2 + 3 * 4 ="; 2 + 3 * 4
+Print "  (2 + 3) * 4 ="; (2 + 3) * 4
+Print "  2 ^ 3 * 2 ="; 2 ^ 3 * 2
+Print "  7 / 2 ="; 7 / 2, "7 \ 2 ="; 7 \ 2</pre>
+<div class="cap">実行したところ</div><pre class="cmd">ノート 3 冊（1 冊 150 円）: 450 円
+ペン 4 本（1 本 90 円）: 360 円
+合計: 810 円
+3 人で割ると 1 人: 270 円
+
+810 円を 100 円玉で払うと？
+  810 \ 100 = 8 枚、810 Mod 100 = 10 円
+
+計算の順番
+  2 + 3 * 4 = 14
+  (2 + 3) * 4 = 20
+  2 ^ 3 * 2 = 16
+  7 / 2 = 3.5	7 \ 2 = 3</pre>
+<h2>計算の記号</h2>
+<table class="t"><tr><th>記号</th><th>意味</th><th>例</th><th>答え</th></tr>
+<tr><td><code>+</code></td><td>足し算</td><td><code>7 + 2</code></td><td>9</td></tr>
+<tr><td><code>-</code></td><td>引き算</td><td><code>7 - 2</code></td><td>5</td></tr>
+<tr><td><code>*</code></td><td>かけ算</td><td><code>7 * 2</code></td><td>14</td></tr>
+<tr><td><code>/</code></td><td>割り算（小数まで出す）</td><td><code>7 / 2</code></td><td>3.5</td></tr>
+<tr><td><code>\</code></td><td>割り算の商（整数）</td><td><code>7 \ 2</code></td><td>3</td></tr>
+<tr><td><code>Mod</code></td><td>割り算の余り</td><td><code>7 Mod 2</code></td><td>1</td></tr>
+<tr><td><code>^</code></td><td>べき乗（何回かけるか）</td><td><code>7 ^ 2</code></td><td>49</td></tr></table>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>\</code> ってどこにあるの？　キーボードを探しても無いよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_wink.png" alt=""><span>バク</span></div><div class="say">日本語のキーボードでは、<code>¥</code> のキーで打つんだ。フォントによっては <code>¥</code> に見えるけど、同じ文字だよ。</div></div>
+<h2>計算の順番</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">算数と同じで、かけ算・割り算は足し算・引き算より先に計算するよ。<code>^</code> はそれよりも先。先に計算させたい所は <code>( )</code> で囲もう。</div></div>
+<p>強さの順: <code>^</code> → <code>* / \</code> → <code>Mod</code> → <code>+ -</code></p>
+<h2>Print の区切り</h2>
+<ul><li><code>;</code> で区切ると、項目の間に空白を 1 つ入れて、同じ行に並べます。</li>
+<li><code>,</code> で区切ると、タブで次の欄へ進めて並べます（表をそろえたいとき）。</li>
+<li>最後に <code>;</code> を付けると、改行しないで終わります。次の <code>Print</code> は同じ行の続きに出ます。</li></ul>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">あれ、<code>"2 + 3 * 4 ="</code> のところは計算されてないよ？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say"><code>"</code> で囲んだものは、計算されずに文字のまま出るんだ。数の <code>123</code> と文字の <code>"123"</code> は、別のものなんだよ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>1 時間は 3600 秒です。1 日は何秒か、1 週間は何秒かを出してみましょう。</li>
+<li>1000 円で 130 円のジュースは何本買えて、何円残るかを <code>\</code> と <code>Mod</code> で出してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step02_kaimono.zip">step02_kaimono.zip</a>（kaimono.abp）</p>
+
+<div class="nav"><span><a href="../step01/">&lt;&lt; Vol1. はじめに</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step03/">Vol3. 変数 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>

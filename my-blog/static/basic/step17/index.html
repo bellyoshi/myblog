@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol17. テキスト ファイルに書く - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol17</p>
+<h1>テキスト ファイルに書く</h1>
+
+<div class="talk a"><div class="who"><img src="../img/a_crying.png" alt=""><span>あくとば</span></div><div class="say">毎日の歩数を記録したいのに、プログラムを閉じると消えちゃう。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">変数の値は、プログラムが終わると消えるんだ。ファイルに書いておけば、次に実行したときに読み返したり、メモ帳など別のアプリで見たりできるよ。まずは文字だけのファイル（テキスト ファイル）に書いてみよう。</div></div>
+<div class="cap">kiroku.abp</div><pre class="code">#console
+' テキスト ファイルに書く: 毎日の歩数の記録
+Dim steps As Long
+Dim memo As String
+Dim i As Long
+
+Input "今日の歩数"; steps
+Input "ひとこと"; memo
+
+' Append: ファイルの最後に足す（無ければ作る）
+Open "walk.txt" For Append As #1
+Print #1, Date$(), steps, memo          ' カンマで区切られて 1 行になる
+Close #1
+Print "walk.txt に記録しました。"
+
+' Output: 新しく作る（前の中身は消える）
+Open "goal.txt" For Output As #2
+Print #2, "1 日 8000 歩を目標にすると"
+For i = 1 To 7
+    Print #2, Str$(i) + " 日目までに " + Str$(i * 8000) + " 歩"
+Next
+Close #2
+Print "goal.txt を作りました。"
+
+Exec "notepad.exe", "walk.txt"          ' メモ帳で開いて見る</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">2 回実行したところだよ。</div></div>
+<div class="cap">実行したところ</div><pre class="cmd">今日の歩数? 10233
+ひとこと? 公園を一周
+walk.txt に記録しました。
+goal.txt を作りました。</pre>
+<div class="cap">walk.txt</div><pre class="cmd">2026/12/10,8421,駅まで歩いた
+2026/12/10,10233,公園を一周</pre>
+<h2>ファイルに書く手順</h2>
+<div class="flow"><div>1. <code>Open "ファイル名" For Output As #1</code>　開く（番号を付ける）</div><div>2. <code>Print #1, 値, 値, ...</code>　書く（何回でも）</div><div>3. <code>Close #1</code>　閉じる</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">開くときに 1〜16 の番号を付けて、そのあとは番号でファイルを指すよ。同時にいくつかのファイルを開くときは、番号を変えるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Close</code> を忘れたら？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_troubled.png" alt=""><span>バク</span></div><div class="say">書いた内容がファイルに残らないことがあるよ。開いたら必ず閉じてね。</div></div>
+<h2>開き方</h2>
+<table class="t"><tr><th>書き方</th><th>動き</th></tr>
+<tr><td><code>For Output</code></td><td>新しく作る。同じ名前のファイルがあれば、中身を消して書き直す</td></tr>
+<tr><td><code>For Append</code></td><td>最後に書き足す。ファイルが無ければ作る</td></tr>
+<tr><td><code>For Input</code></td><td>読む（Vol18）</td></tr></table>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">記録を残していく <code>walk.txt</code> は <code>Append</code>、毎回作り直す <code>goal.txt</code> は <code>Output</code> で開いているよ。</div></div>
+<h2>Print # の区切り</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Print #1, Date$(), steps, memo</code> のように <code>,</code> で区切ると、ファイルの中ではカンマで区切られた 1 行になるよ。この形（CSV）は、Vol18 の <code>Input #</code> でそのまま読めて、表計算アプリでも開けるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ファイルはどこにできるの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">ファイル名だけを書くと、プログラム（exe）と同じフォルダーにできるよ。</div></div>
+<h2>Exec でアプリを起動する</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">最後の <code>Exec "notepad.exe", "walk.txt"</code> は、メモ帳を起動して <code>walk.txt</code> を開くよ。<code>Exec</code> は、ほかのアプリやファイルを開く命令なんだ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>1 から 10 までの数と、その 2 乗・3 乗を、1 行に 1 つずつ <code>table.txt</code> に書いてみましょう。</li>
+<li>空の行が打たれるまで文を受け取り、日付と一緒に <code>diary.txt</code> へ書き足していく日記を作ってみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step17_kiroku.zip">step17_kiroku.zip</a>（kiroku.abp）</p>
+
+<div class="nav"><span><a href="../step16/">&lt;&lt; Vol16. ポインタとメモリ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step18/">Vol18. テキスト ファイルを読む &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>

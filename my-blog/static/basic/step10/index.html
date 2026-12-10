@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol10. Function と ByRef - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol10</p>
+<h1>Function と ByRef</h1>
+
+<div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say"><code>Sub</code> で計算して、答えだけ受け取ることはできないの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">それが <code>Function</code>（関数）だよ。<code>Sub</code> は仕事をするだけだけど、<code>Function</code> は仕事の結果の値を返すんだ。<code>Sqr(2)</code> のように、式の中で使えるのが特長だね。</div></div>
+<div class="cap">kansuu.abp</div><pre class="code">#console
+' Function は値を返す。ByRef の引数は呼び出し元の変数を書きかえる
+
+' 最大公約数（ユークリッドの互除法）
+Function Gcd(a As Long, b As Long) As Long
+    Dim r As Long
+    While b &lt;&gt; 0
+        r = a Mod b
+        a = b
+        b = r
+    Wend
+    Gcd = a                 ' 関数の名前に入れた値が戻り値になる
+End Function
+
+' 秒を「時・分・秒」に分ける。結果は ByRef の 3 つに入れる
+Sub SplitTime(total As Long, ByRef h As Long, ByRef m As Long, ByRef s As Long)
+    h = total \ 3600
+    m = (total Mod 3600) \ 60
+    s = total Mod 60
+End Sub
+
+' 2 けたにそろえた文字列にする
+Function Two$(n As Long) As String
+    If n &lt; 10 Then
+        Two$ = "0" + Str$(n)
+        Exit Function           ' ここで関数を終わる
+    End If
+    Two$ = Str$(n)
+End Function
+
+Dim x As Long, y As Long, g As Long
+Dim sec As Long, hh As Long, mm As Long, ss As Long
+
+Input "分数の分子"; x
+Input "分数の分母"; y
+g = Gcd(x, y)
+Print "約分すると " + Str$(x \ g) + "/" + Str$(y \ g) + "（最大公約数は " + Str$(g) + "）"
+Print "分子は"; x; "のまま（ByVal なので変わらない）"
+Print
+
+Input "秒数"; sec
+SplitTime(sec, hh, mm, ss)
+Print sec; "秒は " + Two$(hh) + ":" + Two$(mm) + ":" + Two$(ss) + " です。"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">分数の分子? 18
+分数の分母? 48
+約分すると 3/8（最大公約数は 6）
+分子は 18 のまま（ByVal なので変わらない）
+
+秒数? 4000
+4000 秒は 01:06:40 です。</pre>
+<h2>Function の形</h2>
+<pre class="api">Function 名前(引数 As 型, ...) As 戻り値の型
+    すること
+    名前 = 返す値
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">関数の名前に値を入れると、それが戻り値になるよ。呼び出すほうでは <code>g = Gcd(x, y)</code> のように、式の中に書いて値を受け取るんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Two$</code> の <code>$</code> は何？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_wink.png" alt=""><span>バク</span></div><div class="say">文字列を返す関数は、名前の最後に <code>$</code> を付ける習慣があるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Exit Function</code> を書くと、そこで関数を終わるよ。それまでに名前へ入れた値が返るんだ。</div></div>
+<h2>ByVal と ByRef</h2>
+<table class="t"><tr><th>書き方</th><th>渡されるもの</th><th>中で引数を変えると</th></tr>
+<tr><td><code>a As Long</code>（<code>ByVal a As Long</code>）</td><td>値のコピー</td><td>呼び出し元の変数は変わらない</td></tr>
+<tr><td><code>ByRef a As Long</code></td><td>変数そのもの</td><td>呼び出し元の変数も変わる</td></tr></table>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">何も書かないと <code>ByVal</code> だよ。<code>Gcd</code> の中では <code>a</code> と <code>b</code> を書きかえているけど、コピーだから、呼び出し元の <code>x</code> は 18 のままなんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">「時・分・秒」みたいに、答えが 3 つあるときはどうするの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">関数が返せる値は 1 つだけなんだ。だから <code>SplitTime</code> のように <code>ByRef</code> の引数を用意して、そこに答えを入れてもらうよ。</div></div>
+<h2>ユークリッドの互除法</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Gcd</code> は、「大きいほうを小さいほうで割った余りを求めて、割る数と余りで同じことをくり返す。余りが 0 になったときの割る数が最大公約数」という方法だよ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">48 と 18 なら、18 → 12 → 6 → 0 で、答えは 6！</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_blushing.png" alt=""><span>バク</span></div><div class="say">そのとおり。<code>a</code> と <code>b</code> の大小は気にしなくても、1 回目で入れかわるんだ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>2 つの数の大きいほうを返す <code>Function Bigger(a As Long, b As Long) As Long</code> を作ってみましょう。</li>
+<li>2 つの変数の中身を入れかえる <code>Sub Swap(ByRef a As Long, ByRef b As Long)</code> を作り、入れかわったことを確かめましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step10_kansuu.zip">step10_kansuu.zip</a>（kansuu.abp）</p>
+
+<div class="nav"><span><a href="../step09/">&lt;&lt; Vol9. Sub を作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">Vol11. 変数の見える範囲と Const &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>

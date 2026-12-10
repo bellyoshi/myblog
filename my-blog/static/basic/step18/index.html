@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol18. テキスト ファイルを読む - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol18</p>
+<h1>テキスト ファイルを読む</h1>
+
+<div class="talk a"><div class="who"><img src="../img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">ファイルに書けたから、今度は読みたい！</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol17 で書いたようなカンマ区切りのファイルを読み込んで、成績の平均を出してみよう。データをファイルにしておけば、プログラムを変えずに、ファイルを差しかえるだけで別のデータを計算できるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">サンプルの zip には、プログラムと同じフォルダーに置くデータ <code>seiseki.txt</code> が入っているよ。</div></div>
+<div class="cap">seiseki.txt</div><pre class="cmd">青木,82,75,90
+石川,64,88,71
+上田,91,93,85
+江藤,58,70,66
+大野,77,62,80</pre>
+<div class="cap">seiseki.abp</div><pre class="code">#console
+' テキスト ファイルを読む: 成績の表から合計と平均を出す
+' seiseki.txt の 1 行は「名前,国語,算数,英語」
+Dim name As String
+Dim a As Long, b As Long, c As Long
+Dim n As Long, total As Long, best As Long, bestName As String
+Dim sumA As Long, sumB As Long, sumC As Long
+
+Open "seiseki.txt" For Input As #1
+Print "名前    国語 算数 英語  合計"
+Do While Eof(1) = 0                     ' 終わりまで来ると Eof は -1
+    Input #1, name, a, b, c             ' カンマで区切られた 4 つを順に読む
+    total = a + b + c
+    Print name + "   " + Str$(a) + "   " + Str$(b) + "   " + Str$(c) + "   " + Str$(total)
+    sumA = sumA + a : sumB = sumB + b : sumC = sumC + c
+    If total &gt; best Then
+        best = total
+        bestName = name
+    End If
+    n = n + 1
+Loop
+Close #1
+If n = 0 Then
+    Print "seiseki.txt が読めませんでした。"        ' ファイルが無いと、すぐに Eof が -1 になる
+    End
+End If
+
+Print
+Print Str$(n) + " 人の平均  国語 " + Str$(sumA \ n) + "  算数 " + Str$(sumB \ n) + "  英語 " + Str$(sumC \ n)
+Print "合計が一番高いのは " + bestName + " さん（" + Str$(best) + " 点）"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">名前    国語 算数 英語  合計
+青木   82   75   90   247
+石川   64   88   71   223
+上田   91   93   85   269
+江藤   58   70   66   194
+大野   77   62   80   219
+
+5 人の平均  国語 74  算数 77  英語 78
+合計が一番高いのは 上田 さん（269 点）</pre>
+<h2>ファイルを読む手順</h2>
+<div class="flow"><div>1. <code>Open "ファイル名" For Input As #1</code>　読むために開く</div><div>2. <code>Input #1, 変数, 変数, ...</code>　カンマや改行で区切られた値を、前から順に変数へ読む</div><div>3. <code>Eof(1)</code> が -1 になったら、ファイルの終わり</div><div>4. <code>Close #1</code>　閉じる</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Input #</code> は、変数の型に合わせて読むよ。<code>name</code> は <code>String</code> だから文字列のまま、<code>a</code> 〜 <code>c</code> は <code>Long</code> だから数として入るんだ。</div></div>
+<h2>終わりまで読む</h2>
+<pre class="api">Do While Eof(1) = 0
+    Input #1, ...
+Loop</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Eof(番号)</code> は、まだ読むものがあれば 0、終わりまで読んだら -1 を返すよ。何行あるか分からないファイルも、この形で最後まで読めるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">データが 5 人でも 100 人でも、プログラムは同じでいいんだね！</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say"><code>seiseki.txt</code> を置き忘れたら、「データがありません」って出たよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_troubled.png" alt=""><span>バク</span></div><div class="say">ファイルが無いときに <code>For Input</code> で開いても、エラーにはならないんだ。<code>Eof</code> がすぐに -1 を返して、何も読めない。そのまま 0 人で平均を出すと 0 で割ることになるから、サンプルでは読めた人数 <code>n</code> が 0 なら、メッセージを出して終わるようにしているよ。<code>seiseki.txt</code> は exe（ProjectEditor から実行するときは .abp）と同じフォルダーに置いてね。</div></div>
+<h2>読みながら集計する</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 行読むたびに、教科ごとの合計に足して、合計点がいちばん高い人を覚えておくよ。全部読み終わったところで、人数で割って平均を出すんだ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>3 教科の合計が 240 点以上の人だけを、<code>goukaku.txt</code> に書き出してみましょう（読みながら、別の番号で開いたファイルに書きます）。</li>
+<li>Vol17 の <code>walk.txt</code> を読んで、歩数の合計と平均を出してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step18_seiseki.zip">step18_seiseki.zip</a>（seiseki.abp、seiseki.txt）</p>
+
+<div class="nav"><span><a href="../step17/">&lt;&lt; Vol17. テキスト ファイルに書く</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step19/">Vol19. ランダム アクセス ファイル &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+</body>
+</html>
