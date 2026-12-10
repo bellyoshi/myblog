@@ -83,8 +83,9 @@ End Sub</pre>
     If showSecond Then DrawHand(hDC, cx, cy, st.wSecond * 6, r * 0.85, 1, RGB(220, 40, 40))
 End Sub</pre>
 <h2>ちらつかせない</h2>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">針がちらちらする……。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">針がちらちらする……。DirectX のときはちらつかなかったのに。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ウィンドウに直接、消して描いてをくり返すとそうなるんだ。見えないメモリの DC に全部描いてから、<code>BitBlt</code> で一度に写そう（ダブル バッファ）。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">DirectX は裏の画面に描いてから表に出していたから、ちらつかなかったんだ。同じことを自分でするわけだね。</div></div>
 <div class="cap">MainWnd.sbp</div><pre class="code">Sub MainWnd_Timer(TimerID As Long)
     Dim st As SYSTEMTIME
     GetLocalTime(st)

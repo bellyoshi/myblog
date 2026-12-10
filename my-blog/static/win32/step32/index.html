@@ -16,6 +16,7 @@
 <p class="shot"><img src="scr.png" alt="マップの上を歩くキャラクター"></p>
 <h2>キャラクターの絵</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>chara.bmp</code> は、向き（下・左・右・上）ごとの行に、右足・立ち・左足の 3 こまを並べたものだよ。まわりはマゼンタ RGB(255,0,255) で塗ってあって、ここを透明にして重ねるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">マゼンタを透明にするの、DirectX のシューティングの <code>sprites.bmp</code> と同じだね！</div></div>
 <p><img src="chara.png" alt="キャラクターの絵" width="192" height="256" style="image-rendering:pixelated"></p>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">透明色を使って重ねる <code>TransparentBlt</code> は Include に宣言が無いから、Vol21 と同じように自分で宣言するよ（<code>msimg32.dll</code> の関数だよ）。</div></div>
 <div class="cap">MainWnd.sbp</div><pre class="code">Declare Function TransparentBlt Lib "msimg32" (hdcDest As HDC, xDest As Long, yDest As Long, wDest As Long, hDest As Long, hdcSrc As HDC, xSrc As Long, ySrc As Long, wSrc As Long, hSrc As Long, crTransparent As DWord) As Long</pre>

@@ -45,6 +45,8 @@ END</pre>
 <p class="shot"><img src="scr.png" alt="こんにちは、ActBa64！ のウィンドウ"></p>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">わたし、コードを 1 行も書いてないよ？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">ウィンドウを作る処理は <code>.wnd</code> から作られて、閉じたときの処理（<code>MainWnd_Destroy</code>）は最初から <code>MainWnd.sbp</code> に入っているんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">DirectX のときは、毎フレーム全部描き直してたよね。こっちもそうなの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">ここが大きなちがいだよ。Windows のアプリは、何か起きたとき（イベント）だけ動くんだ。ボタンが押された、メニューが選ばれた、描き直しが必要になった、というときに、そのためのプロシージャが呼ばれるよ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step05_hello.zip">step05_hello.zip</a>（Hello プロジェクト）</p>
 
 <div class="nav"><span><a href="../step04/">&lt;&lt; Vol4. Sub と Function を作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">Vol6. ボタンを使う &gt;&gt;</a></span></div>
