@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol10. 落ちたところで止まる - ActBa64 デバッガー講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 デバッガー講座</a></div>
+<p class="vol">Vol10</p>
+<h1>落ちたところで止まる</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_crying.png" alt=""><span>あくとば</span></div><div class="say">バク……プログラムが、何も言わずに消えちゃう。</div></div>
+<div class="cap">crash.abp</div><pre class="code">Type Player
+    hp As Long
+    name As String
+End Type
+Function Damage(p As *Player, d As Long) As Long
+    p-&gt;hp = p-&gt;hp - d
+    Damage = p-&gt;hp
+End Function
+Dim hero As *Player
+Print "攻撃！"
+Print Damage(hero, 10)</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">&gt; crash.exe
+攻撃！
+（終了コード C0000005。エラーの知らせは何も出ない）</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">「攻撃！」のあと、何も出ずに終わってるね。こういうのを「落ちる」っていうんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">どこで落ちたのかも分からない……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">デバッガーで動かせば、落ちたところで止まってくれるよ。F5 を押してみて。</div></div>
+<p class="shot"><img src="s10_crash.jpg" alt="6 行目 p-&gt;hp = p-&gt;hp - d が黄色になって止まり、メッセージに exception C0000005、ローカルの p が &amp;H0"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">6 行目で止まった！　メッセージに「exception C0000005」って出てる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>C0000005</code> は「読んだり書いたりしてはいけない番地をさわった」という意味。ローカルの <code>p</code> を見て。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>&amp;H0</code>……0？</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ポインタノ サキハ 0 バンチ デス。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say"><code>p</code> はポインタ、つまり「<code>Player</code> がメモリのどこにいるか」という番地を入れる変数。でも、<code>hero</code> にはまだ何も入れていないから、0 番地を指している。0 番地には何も無いから、<code>p-&gt;hp</code> を読もうとしたところで落ちたんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">呼び出し履歴を見ると、11 行目の <code>Damage(hero, 10)</code> から来てる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>hero</code> を作らないまま渡していた、というのがバグだね。</div></div>
+<h2>直す</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Player</code> の変数を本当に作って、その番地（<code>VarPtr</code>）を渡そう。</div></div>
+<div class="cap">crash_fixed.abp</div><pre class="code">Type Player
+    hp As Long
+    name As String
+End Type
+Function Damage(p As *Player, d As Long) As Long
+    p-&gt;hp = p-&gt;hp - d
+    Damage = p-&gt;hp
+End Function
+Dim hero As Player
+hero.hp = 30
+Print "攻撃！"
+Print Damage(VarPtr(hero), 10)</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">攻撃！
+20</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">HP 30 から 10 減って 20！</div></div>
+<h2>まとめ</h2>
+<ul><li>プログラムが黙って落ちたら、デバッガーで動かす。落ちた行で止まる。</li>
+<li><code>C0000005</code> はさわってはいけない番地をさわったしるし。ポインタが <code>&amp;H0</code> になっていないか見る。</li>
+<li>呼び出し履歴で、そのポインタがどこから来たのかをたどる。</li></ul>
+<p class="note">デバッガーで落ちたところから F5 で続けると、プログラムは終わります。</p>
+<p class="dl">サンプル: <a href="step10_ochiru.zip">step10_ochiru.zip</a>（crash.abp、crash_fixed.abp）</p>
+
+<div class="nav"><span><a href="../step09/">&lt;&lt; Vol9. 条件付きブレークポイント</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">Vol11. 配列のはみ出し &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。画面は ActBa64 Ver0.2.9 の ProjectEditor です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

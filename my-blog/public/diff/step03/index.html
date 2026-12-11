@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>発表 3. コマンドラインでコンパイルできる - ActBa64 は ここを改善したよ発表会</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
+<p class="vol">発表 3</p>
+<h1>コマンドラインでコンパイルできる</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 3。ActiveBasic でコンパイルするときは、どうしてた？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ProjectEditor を開いて、メニューから「デバッグ実行」。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActBa64 は、ボタンを押さなくてもコンパイルできるんだ。ビット、見せてあげて。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smug.png" alt=""><span>ビット</span></div><div class="say"><code>actba64 hello.abp -o hello.exe</code>。ワタシガ コンパイル バクソクデ デキマス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">バクソク……爆速？　バクだけに？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_blushing.png" alt=""><span>バク</span></div><div class="say">……ビットの冗談は気にしないで。</div></div>
+<div class="cap">コマンドプロンプトや PowerShell で</div><pre class="cmd">&gt; actba64 hello.abp -o hello.exe
+&gt; hello.exe
+Hello World</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>actba64</code> のあとにソースの名前、<code>-o</code> のあとに作る exe の名前。うまくいったときは何も言わない。まちがいがあれば、ファイルの名前と行の番号を出す。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">でも、ボタンのほうが楽じゃない？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">1 個ならね。じゃあ、100 個のテストを全部コンパイルして、全部動かして、答えが合ってるか調べるのは？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">100 回ボタンを押す……。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_wink.png" alt=""><span>ビット</span></div><div class="say">ワタシナラ イッシュンデス。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">コマンドなら、バッチファイルやスクリプトに並べておけば、全部まとめてやってくれる。ActBa64 は、毎回たくさんのテストをこうやって動かして、壊れていないか確かめながら作ってるんだ。AI のアシスタントにビルドを頼むこともできる。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ProjectEditor はもう無いの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActBa64 用の ProjectEditor もあるよ。<code>.pj</code> を開いて、今までどおりボタンでビルドできる。好きなほうを使えばいい。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">コマンドでも、<code>.pj</code> は使える？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">うん。<code>actba64 game.pj</code> のように、<code>.pj</code> を渡せばいい。exe の名前は <code>.pj</code> に書いてあれば <code>-o</code> もいらない。</div></div>
+<h2>2004 年の入門講座の注意書き</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">発表 1 の昔の入門講座には、こんな注意書きもあったんだ。「結果が確認できたら閉じるを押して終了させましょう。閉じるを押さないで次にデバッグ実行すると『Exe ファイルの書き込みに失敗しました』というメッセージが出てしまいます」</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">あ、それ、やったことある。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">これは ActBa64 でも同じ。動いている exe は、Windows が上書きさせてくれない。コマンドでも、前の exe を閉じてからコンパイルしよう。</div></div>
+<h2>まとめ</h2>
+<ul><li>ActiveBasic: ProjectEditor のボタンでコンパイルする。</li>
+<li>ActBa64: <code>actba64 ソース -o exe</code> でもコンパイルできる。スクリプトから何個でもまとめてビルド・テストできる。</li>
+<li>ProjectEditor もあるので、ボタンでも作れる。</li></ul>
+<p class="dl">サンプル: <a href="step03_hello.zip">step03_hello.zip</a>（hello.abp）</p>
+
+<div class="nav"><span><a href="../step02/">&lt;&lt; 発表 2. MsgBox "HelloWorld" が通る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step04/">発表 4. 64 ビットの exe &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol16 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

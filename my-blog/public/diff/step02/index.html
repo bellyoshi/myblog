@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>発表 2. MsgBox "HelloWorld" が通る - ActBa64 は ここを改善したよ発表会</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
+<p class="vol">発表 2</p>
+<h1>MsgBox "HelloWorld" が通る</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 2。発表 1 は、コンソールに出す <code>Print</code> だった。じゃあ、窓で「HelloWorld」って出したいときは？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">それなら知ってる！　<code>MsgBox</code>！</div></div>
+<div class="cap">msgbox.abp</div><pre class="code">MsgBox "HelloWorld"</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">これも 1 行だけ。ActiveBasic でビルドすると？</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic 4.24 ノ ケッカヲ ウツシマス。</div></div>
+<div class="cap ab4c">ActiveBasic 4.24 でビルドしたところ</div><pre class="ab4">msgbox.abp(1) - "MSGBOX" のパラメータ指定が間違っています</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">パラメータ指定？　文字を 1 つ渡しただけなのに！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">ActiveBasic の <code>MsgBox</code> は、いちばん最初に「どの窓の上に出すか」を書く決まりなんだ。窓の番号のことを<b>ウィンドウハンドル</b>（<code>hWnd</code>）っていう。窓を持っていないプログラムなら、<code>0</code> を書く。</div></div>
+<div class="cap">msgbox_hwnd.abp</div><pre class="code">MsgBox 0, "HelloWorld"</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">窓が無いのに、窓の番号を書くの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>0</code> は「どの窓の上でもない」っていう意味。はじめての人が、いちばんつまずきやすいところだね。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_troubled.png" alt=""><span>ビット</span></div><div class="say">ゼロ カンマ。ワスレルト エラーデス。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>0,</code> を付ければ、ActiveBasic でもちゃんと出るよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_wink.png" alt=""><span>バク</span></div><div class="say">じゃあ ActBa64 では？　最初の 1 行のまま、ビルドしてみるよ。</div></div>
+<div class="pair"><figure><img src="ab4_msgbox.png" alt="ActiveBasic 4.24（MsgBox 0, &quot;HelloWorld&quot;）"><figcaption>ActiveBasic 4.24（MsgBox 0, "HelloWorld"）</figcaption></figure><figure><img src="ab64_msgbox.png" alt="ActBa64（MsgBox &quot;HelloWorld&quot;）"><figcaption>ActBa64（MsgBox "HelloWorld"）</figcaption></figure></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smug.png" alt=""><span>ビット</span></div><div class="say">HelloWorld。ワタシガ マドヲ ダシマシタ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">出た！　ちゃんと窓になってる！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">……あれ？　ActiveBasic のほうは、窓の上に「エラー」って書いてある。エラーじゃないのに！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">よく見てるね。<code>MsgBox</code> の 3 つ目の引数は、窓の上に出す題。省くと、ActiveBasic は「題なし」を Windows に渡す。そうすると Windows が、代わりに「エラー」って付けちゃうんだ。ActBa64 は空の題を渡すから、何も出ない。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ダイヲ ツケレバ ドチラモ オナジデス。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActBa64 は、<code>MsgBox</code> の引数が 1 つだけなら「それは出したい文字だな」って考えて、<code>hWnd</code> は <code>0</code> にしておくんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>0,</code> を書いてある昔のソースは？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そのまま動くよ。<code>MsgBox 0, "HelloWorld"</code> も ActBa64 で通る。書いても書かなくてもいい。発表 1 の <code>#console</code> と同じだね。</div></div>
+<h2>黒い窓は出る？</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">発表 1 では、<code>Print</code> を見つけたらコンソールのプログラムになったよね。<code>MsgBox</code> だけのときは？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">このプログラムには <code>Print</code> が無いから、コンソールは開かない。メッセージボックスだけが出る。<code>Print</code> と <code>MsgBox</code> の両方があれば、コンソールとメッセージボックスの両方が出るよ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ヒツヨウナ マドダケ ダシマス。</div></div>
+<h2>Linux では？</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 は Linux 用も作れるんだよね（発表 12）。<code>MsgBox</code> は？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">同じ 1 行を <code>-linux</code> でビルドすると、窓は出さないで、文字を 1 行書くんだ。</div></div>
+<div class="cap">Linux（WSL）で動かしたところ</div><pre class="cmd">&gt; actba64 msgbox.abp -linux -o msgbox
+
+（ここから Linux（WSL）の中）
+$ ./msgbox
+HelloWorld</pre>
+<h2>まとめ</h2>
+<table class="t"><tr><th></th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
+<tr><td><code>MsgBox "HelloWorld"</code></td><td>「パラメータ指定が間違っています」</td><td>窓が出る（<code>hWnd</code> は <code>0</code>）</td></tr>
+<tr><td><code>MsgBox 0, "HelloWorld"</code></td><td>窓が出る</td><td>窓が出る</td></tr>
+<tr><td>題を省いたとき</td><td>窓の題が「エラー」</td><td>窓の題が空</td></tr></table>
+<h2>題を付けるときは</h2>
+<div class="cap">msgbox_title.abp</div><pre class="code">MsgBox 0, "HelloWorld", "あいさつ"</pre>
+<p class="shot"><img src="ab64_msgbox_t3.png" alt="ActBa64 で題を付けたところ"></p>
+<p class="note">題を付けるときは、ActiveBasic と同じに <code>MsgBox 0, "本文", "題"</code> と書きます。<code>hWnd</code> を省けるのは、引数が 1 つのときだけです（<code>MsgBox "本文", "題"</code> とは書けません）。</p>
+<p class="dl">サンプル: <a href="step02_msgbox.zip">step02_msgbox.zip</a>（msgbox.abp、msgbox_hwnd.abp、msgbox_title.abp）</p>
+
+<div class="nav"><span><a href="../step01/">&lt;&lt; 発表 1. #console がいらなくなった</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step03/">発表 3. コマンドラインでコンパイルできる &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol16 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

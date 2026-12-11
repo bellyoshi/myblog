@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol23. WAVE を鳴らす（PlaySound） - ActBa64 Win32プログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,11 +12,13 @@
 <p class="vol">Vol23</p>
 <h1>WAVE を鳴らす（PlaySound）</h1>
 
-<p><code>PlaySound</code> は、WAVE ファイルや Windows の効果音を 1 行で鳴らせる関数です。いろいろな鳴らし方を試す「SoundBox」を作ります。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">アプリから音を鳴らしたい！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>PlaySound</code> なら、WAVE ファイルや Windows の効果音を 1 行で鳴らせるよ。いろいろな鳴らし方を試す「SoundBox」を作ろう。</div></div>
 <p class="shot"><img src="scr.png" alt="SoundBox"></p>
-<p class="note"><code>PlaySound</code> はマルチメディアの関数です。<code>.idx</code> に <code>#include &lt;api_mmsys.sbp&gt;</code> を足しておきます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say"><code>PlaySound</code> はマルチメディアの関数だから、<code>.idx</code> に <code>#include &lt;api_mmsys.sbp&gt;</code> を足しておいてね。</div></div>
 <h2>Windows の音</h2>
-<p><code>SND_ALIAS</code> を付けて名前を渡すと、コントロール パネルの「サウンド」で決めた音が鳴ります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>SND_ALIAS</code> を付けて名前を渡すと、コントロール パネルの「サウンド」で決めた音が鳴るよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">エラーのときの「ポーン」だ！</div></div>
 <div class="cap">MainWnd.sbp</div><pre class="code">Sub PlayAlias(name As String, label As String)
     PlaySound(name, 0, SND_ALIAS Or SND_ASYNC)
     ShowState("「" + label + "」の音を鳴らしました")
@@ -57,13 +59,14 @@ Sub MainWnd_StopButton_Click()
     ShowState("止めました")
 End Sub</pre>
 <table class="t"><tr><th>フラグ</th><th>意味</th></tr><tr><td><code>SND_FILENAME</code></td><td>名前はファイルのパス</td></tr><tr><td><code>SND_ASYNC</code></td><td>鳴らし始めたらすぐ戻る（無いと、鳴り終わるまでウィンドウが固まる）</td></tr><tr><td><code>SND_LOOP</code></td><td>止めるまでくり返す</td></tr><tr><td><code>SND_ALIAS</code></td><td>名前は Windows の音の名前</td></tr></table>
-<p>「ファイルを開く」ダイアログの <code>lpstrInitialDir</code> に <code>C:\Windows\Media</code> を入れて、Windows に入っている WAVE ファイルの所から選べるようにしています。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">「ファイルを開く」ダイアログの <code>lpstrInitialDir</code> に <code>C:\Windows\Media</code> を入れて、Windows に入っている WAVE ファイルの所から選べるようにしているよ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step23_playsound.zip">step23_playsound.zip</a>（SoundBox プロジェクト）</p>
 
 <div class="nav"><span><a href="../step22/">&lt;&lt; Vol22. システム モニター②　設定とレジストリ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step24/">Vol24. MCI で音楽を再生する &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

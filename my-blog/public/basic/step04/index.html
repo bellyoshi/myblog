@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol4. キーボードから入力する - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol4</p>
+<h1>キーボードから入力する</h1>
+
+<div class="talk a"><div class="who"><img src="../img/a_sleepy.png" alt=""><span>あくとば</span></div><div class="say">いままでのプログラムって、何回動かしても同じ答えだよね。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Input</code> を使うと、実行している人に値を打ち込んでもらって、それで計算できるよ。</div></div>
+<div class="cap">benkyou.abp</div><pre class="code">#console
+' 勉強した時間を「時間と分」に直す
+Dim name As String
+Dim minutes As Long
+Dim days As Long
+
+Input "あなたの名前は"; name
+Input "今週、勉強したのは全部で何分"; minutes
+Input "何日に分けましたか: ", days
+
+Print
+Print name + " さんは、今週 " + Str$(minutes \ 60) + " 時間 " + Str$(minutes Mod 60) + " 分 勉強しました。"
+Print "1 日あたり"; minutes / days; "分です。"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">あなたの名前は? ゆうき
+今週、勉強したのは全部で何分? 425
+何日に分けましたか: 5
+
+ゆうき さんは、今週 7 時間 5 分 勉強しました。
+1 日あたり 85 分です。</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">「実行したところ」の <code>?</code> の後ろが、キーボードから打ち込んだところだよ。打ち込んで Enter キーを押すと、次へ進むんだ。</div></div>
+<h2>Input の書き方</h2>
+<table class="t"><tr><th>書き方</th><th>画面</th></tr>
+<tr><td><code>Input "名前"; name</code></td><td><code>名前? </code> と出して待つ（<code>;</code> のときは <code>?</code> が付く）</td></tr>
+<tr><td><code>Input "名前: ", name</code></td><td><code>名前: </code> と出して待つ（<code>,</code> のときは <code>?</code> が付かない）</td></tr>
+<tr><td><code>Input a, b</code></td><td>1 行に <code>3,5</code> のようにカンマで区切って打つと、<code>a</code> と <code>b</code> に入る</td></tr></table>
+<div class="talk a"><div class="who"><img src="../img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">数の変数に「あいう」って打ったらどうなるの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_troubled.png" alt=""><span>バク</span></div><div class="say">打ち込んだ値は、変数の型に合わせて入るんだ。<code>Long</code> の変数に数でない文字を打つと、0 になるよ。</div></div>
+<h2>計算は受け取ったあと</h2>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">プログラムは上から順に動くから、<code>Input</code> で値が入るより前の行では、その値を使えないよ。「受け取る → 計算する → 出す」の順に書くのが基本だね。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">サンプルの <code>\ 60</code> と <code>Mod 60</code> は、前の回でやったやつだ！</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_wink.png" alt=""><span>バク</span></div><div class="say">そう。分の合計を <code>\ 60</code> で「時間」に、<code>Mod 60</code> で「残りの分」にしているんだ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>身長（cm）と体重（kg）を受け取って、身長を m に直した値と、体重を身長（m）で 2 回割った値を出してみましょう。</li>
+<li>生まれた年を受け取って、今年の誕生日で何歳になるかを出してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step04_benkyou.zip">step04_benkyou.zip</a>（benkyou.abp）</p>
+
+<div class="nav"><span><a href="../step03/">&lt;&lt; Vol3. 変数</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step05/">Vol5. If で分ける &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

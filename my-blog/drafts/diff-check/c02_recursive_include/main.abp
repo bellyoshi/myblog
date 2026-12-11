@@ -1,0 +1,4 @@
+#console
+#include "a.sbp"
+FromA()
+FromB()

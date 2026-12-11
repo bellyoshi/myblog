@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol25. アナログ時計を作る - ActBa64 Win32プログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,10 +12,11 @@
 <p class="vol">Vol25</p>
 <h1>アナログ時計を作る</h1>
 
-<p>針が動くアナログ時計を作ります。線や円を描く GDI の関数と、三角関数を使います。右クリックのメニューで「いつも手前に表示」と「秒針」を切り替えられます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">針が動くアナログ時計を作ろう。線や円を描く GDI の関数と、三角関数を使うよ。右クリックのメニューで「いつも手前に表示」と「秒針」を切り替えられるようにするよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">三角関数、ここで使うんだ！</div></div>
 <p class="shot"><img src="scr.png" alt="アナログ時計"></p>
 <h2>針の先の位置</h2>
-<p>12 時の方向を 0 度として時計回りに <code>angle</code> 度、中心から <code>r</code> の点は、<code>Sin</code> と <code>Cos</code> で求まります。画面の y は下向きなので、<code>Cos</code> の方を引きます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">12 時の方向を 0 度として時計回りに <code>angle</code> 度、中心から <code>r</code> の点は、<code>Sin</code> と <code>Cos</code> で求まるよ。画面の y は下向きだから、<code>Cos</code> の方を引くんだ。</div></div>
 <div class="cap">MainWnd.sbp</div><pre class="code">Sub ClockPoint(cx As Long, cy As Long, angle As Double, r As Double, ByRef p As POINTAPI)
     p.x = cx + Int(Sin(angle * PI / 180) * r)
     p.y = cy - Int(Cos(angle * PI / 180) * r)
@@ -82,7 +83,9 @@ End Sub</pre>
     If showSecond Then DrawHand(hDC, cx, cy, st.wSecond * 6, r * 0.85, 1, RGB(220, 40, 40))
 End Sub</pre>
 <h2>ちらつかせない</h2>
-<p>ウィンドウに直接、消して描いてをくり返すと、ちらついて見えます。見えないメモリの DC に全部描いてから、<code>BitBlt</code> で一度に写します（ダブル バッファ）。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">針がちらちらする……。DirectX のときはちらつかなかったのに。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ウィンドウに直接、消して描いてをくり返すとそうなるんだ。見えないメモリの DC に全部描いてから、<code>BitBlt</code> で一度に写そう（ダブル バッファ）。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">DirectX は裏の画面に描いてから表に出していたから、ちらつかなかったんだ。同じことを自分でするわけだね。</div></div>
 <div class="cap">MainWnd.sbp</div><pre class="code">Sub MainWnd_Timer(TimerID As Long)
     Dim st As SYSTEMTIME
     GetLocalTime(st)
@@ -104,9 +107,9 @@ Sub MainWnd_Paint(hDC As HDC)
     DeleteObject(hBmp)
     DeleteDC(memDC)
 End Sub</pre>
-<p><code>InvalidateRect</code> の最後の引数を <code>FALSE</code> にすると、背景を消さずに <code>Paint</code> を呼んでもらえます。どうせ全部を描き直すので、消さない方がちらつきません。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>InvalidateRect</code> の最後の引数を <code>FALSE</code> にすると、背景を消さずに <code>Paint</code> を呼んでもらえるよ。どうせ全部を描き直すから、消さない方がちらつかないんだ。</div></div>
 <h2>右クリックのメニュー</h2>
-<p>メニューを <code>.wnd</code> に書き、ウィンドウの <code>MENUID</code> には付けません。RAD は <code>hMenu_ClockMenu_0</code> という名前で、最初の <code>POPUP</code> の中身をメニューにしてくれます。これを <code>TrackPopupMenu</code> でマウスの所に出します。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">メニューを <code>.wnd</code> に書いて、ウィンドウの <code>MENUID</code> には付けないでおくよ。RAD は <code>hMenu_ClockMenu_0</code> という名前で、最初の <code>POPUP</code> の中身をメニューにしてくれるんだ。これを <code>TrackPopupMenu</code> でマウスの所に出すよ。</div></div>
 <div class="cap">AnalogClock.wnd（メニュー）</div><pre class="code">MENU:ClockMenu
     POPUP     = "dummy",0
         ITEM      = IDM_TOPMOST,"いつも手前に表示(&amp;T)",0
@@ -138,13 +141,14 @@ Sub CheckItem(id As Long, on As Long)
         CheckMenuItem(hMenu_ClockMenu_0, id, MF_BYCOMMAND Or MF_UNCHECKED)
     End If
 End Sub</pre>
-<p><code>SetWindowPos</code> に <code>HWND_TOPMOST</code> を渡すと、ほかのウィンドウより常に手前に出ます。<code>CheckMenuItem</code> でメニューの項目にチェックの印を付けます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>SetWindowPos</code> に <code>HWND_TOPMOST</code> を渡すと、ほかのウィンドウより常に手前に出るよ。<code>CheckMenuItem</code> でメニューの項目にチェックの印を付けるんだ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step25_clock.zip">step25_clock.zip</a>（AnalogClock プロジェクト）</p>
 
 <div class="nav"><span><a href="../step24/">&lt;&lt; Vol24. MCI で音楽を再生する</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step26/">Vol26. N88BASIC スタイルで描く &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

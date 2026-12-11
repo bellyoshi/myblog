@@ -1,0 +1,4 @@
+#include "b.sbp"
+Sub FromA()
+    Print "a.sbp"
+End Sub

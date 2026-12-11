@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol9. Sub を作る - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol9</p>
+<h1>Sub を作る</h1>
+
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">線を引く <code>For</code> を、あっちにもこっちにも書いてる……。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">プログラムが長くなると、同じような行が何か所にも出てくるよね。ひとまとまりの仕事に名前を付けて「部品」にしたものが <code>Sub</code>（サブ ルーチン）だよ。一度作れば、名前を書くだけで何度でも呼び出せるんだ。</div></div>
+<div class="cap">midashi.abp</div><pre class="code">#console
+' Sub で「見出し」と「棒グラフ」を作って使う
+
+' 文字 mark を n 個並べた線を出す
+Sub DrawRule(n As Long, mark As String)
+    Dim i As Long
+    For i = 1 To n
+        Print mark;
+    Next
+    Print
+End Sub
+
+' 見出しを線で囲んで出す
+Sub ShowTitle(text As String)
+    DrawRule(30, "=")
+    Print "  " + text
+    DrawRule(30, "=")
+End Sub
+
+' 名前と棒を 1 行で出す。■ 1 つが 10
+Sub ShowBar(label As String, value As Long)
+    Print label + " ";
+    DrawRule(value \ 10, "■")
+End Sub
+
+ShowTitle("図書室で借りた本の数")
+ShowBar("4 月", 40)
+ShowBar("5 月", 70)
+ShowBar("6 月", 30)
+ShowBar("7 月", 90)
+DrawRule(30, "-")
+Print "■ 1 つで 10 冊"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">==============================
+  図書室で借りた本の数
+==============================
+4 月 ■■■■
+5 月 ■■■■■■■
+6 月 ■■■
+7 月 ■■■■■■■■■
+------------------------------
+■ 1 つで 10 冊</pre>
+<h2>Sub の形</h2>
+<pre class="api">Sub 名前(引数1 As 型, 引数2 As 型, ...)
+    すること
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">呼び出すときは <code>名前(値1, 値2)</code> と書くよ。<code>DrawRule(30, "=")</code> と呼ぶと、<code>DrawRule</code> の中では <code>n</code> が 30、<code>mark</code> が <code>"="</code> になるんだ。</div></div>
+<h2>どこに書くか</h2>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">プログラムは上から実行されるのに、いちばん上の <code>Sub</code> はいきなり動かないの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say"><code>Sub</code> から <code>End Sub</code> までのかたまりは、呼び出されたときだけ動いて、上から来たときは素通りされるんだ。このサンプルみたいに、先に <code>Sub</code> を並べて、最後にそれを使う本体を書くと読みやすいよ。</div></div>
+<h2>部品から部品を呼ぶ</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>ShowTitle</code> と <code>ShowBar</code> は、中で <code>DrawRule</code> を呼んでいるよ。「線を引く」という小さな部品を作っておくと、見出しにも棒グラフにも使い回せるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">線の長さや文字を変えたくなっても、呼び方を変えるだけでいいんだね！</div></div>
+<h2>Sub の中の変数</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>DrawRule</code> の中で <code>Dim</code> した <code>i</code> は、その <code>Sub</code> の中だけで使える変数だよ。呼ばれるたびに新しく作られて、<code>End Sub</code> で消えるんだ。別の <code>Sub</code> に同じ名前の変数があっても、ぶつからないよ（くわしくは Vol11 で）。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">途中で <code>Sub</code> を終わりたいときは <code>Exit Sub</code> と書いてね。</div></div>
+<h2>やってみよう</h2>
+<ul><li>名前を受け取って「〇〇さん、こんにちは」と出す <code>Sub Hello(name As String)</code> を作り、3 人ぶん呼んでみましょう。</li>
+<li>段の数を受け取って、その段の九九を 1 行で出す <code>Sub ShowDan(n As Long)</code> を作ってみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step09_midashi.zip">step09_midashi.zip</a>（midashi.abp）</p>
+
+<div class="nav"><span><a href="../step08/">&lt;&lt; Vol8. While と Do でくり返す</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step10/">Vol10. Function と ByRef &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

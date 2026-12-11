@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol4. 色のついた四角形を描く - ActBa64 DirectXプログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,7 +12,8 @@
 <p class="vol">Vol4</p>
 <h1>色のついた四角形を描く</h1>
 
-<p><code>CImage2D</code> は 2D の画像を描くクラスですが、画像を読み込まなければ、色をつけた四角形を描けます。これで夜の街を描いてみます。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">図形も描けるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>CImage2D</code> は 2D の画像を描くクラスだけど、画像を読み込まなければ、色をつけた四角形を描けるんだ。これで夜の街を描いてみよう。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="ビルが並ぶ夜の街"></p>
 <h2>CImage2D の使い方</h2>
 <pre class="api">Dim p As *CImage2D
@@ -20,7 +21,7 @@ p = New CImage2D            '作る
 p-&gt;SetColor(色)             '色を決める
 p-&gt;Draw(x, y, 幅, 高さ)      '四角形を描く
 Delete p                    '使い終わったら消す</pre>
-<p>1 つの CImage2D で、色を変えながら何回でも描けます。描いた順に重なるので、背景から先に描きます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 つの CImage2D で、色を変えながら何回でも描けるよ。描いた順に重なるから、背景から先に描くんだ。</div></div>
 <h2>コード</h2>
 <div class="cap">グローバル変数</div><pre class="code">Dim pBox As *CImage2D       &#x27;テクスチャを貼らない四角形
 Dim Height[11] As Long      &#x27;ビルの高さ</pre>
@@ -29,7 +30,8 @@ pBox=New CImage2D
 For i=0 To 11
     Height[i]=90+((i*73+40) Mod 230)
 Next</pre>
-<p>ビルの高さは、乱数の代わりに簡単な計算でばらつかせています。<code>Mod</code> は割り算の余りです。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ビルの高さがばらばらなのは、乱数？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">乱数の代わりに簡単な計算でばらつかせているんだ。<code>Mod</code> は割り算の余りだったね。</div></div>
 <div class="cap">RenderProc</div><pre class="code">Dim i As Long, x As Long, y As Long
 
 &#x27;夜空と月
@@ -51,15 +53,16 @@ For i=0 To 11
         End If
     Next
 Next</pre>
-<p>窓は、ビルの番号と高さの位置から 3 回に 1 回だけ消しておくと、明かりのついた窓とついていない窓がまざって見えます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">窓は、ビルの番号と高さの位置から 3 回に 1 回だけ消しておくと、明かりのついた窓とついていない窓がまざって見えるよ。</div></div>
 <div class="cap">QuitProc</div><pre class="code">Delete pBox</pre>
-<p class="note">New で作ったものは、QuitProc で必ず Delete します。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">New で作ったものは、QuitProc で必ず Delete してね。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step04_shapes.zip">step04_shapes.zip</a>（shapes プロジェクト）</p>
 
 <div class="nav"><span><a href="../step03/">&lt;&lt; Vol3. 画面に文字を出す</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step05/">Vol5. 画像を貼る（テクスチャ） &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

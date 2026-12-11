@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol13. abdbg をコマンドで使う - ActBa64 デバッガー講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 デバッガー講座</a></div>
+<p class="vol">Vol13</p>
+<h1>abdbg をコマンドで使う</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ProjectEditor のデバッガーは、じつは裏で <code>abdbg.exe</code> という別のプログラムを動かしているんだ。ProjectEditor が <code>abdbg</code> にコマンドを送って、答えを画面に出している。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、<code>abdbg</code> にじかにコマンドを送ることもできる？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">できるよ。ActBa64 のフォルダーにある <code>abdbg.exe</code> を、コマンドプロンプトや PowerShell で動かすんだ。</div></div>
+<div class="cap">コマンドプロンプトや PowerShell で</div><pre class="cmd">&gt; actba64 avg.abp -debug -o avg.exe
+&gt; abdbg avg.exe</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>abdbg</code> は、1 行に 1 つ、コマンドを受け取る。</div></div>
+<table class="t"><tr><th>コマンド</th><th>すること</th><th>ProjectEditor では</th></tr>
+<tr><td><code>b 8</code></td><td>8 行目にブレークポイント</td><td>F9</td></tr>
+<tr><td><code>b 8 if i = 3</code></td><td>条件付きブレークポイント</td><td>条件付きブレークポイント</td></tr>
+<tr><td><code>r</code></td><td>動かし始める</td><td>F5</td></tr>
+<tr><td><code>c</code></td><td>続ける</td><td>F5</td></tr>
+<tr><td><code>n</code> / <code>s</code> / <code>o</code></td><td>ステップ オーバー / イン / アウト</td><td>F10 / F11 / Shift+F11</td></tr>
+<tr><td><code>l</code></td><td>今の段の変数をぜんぶ出す</td><td>ローカルのタブ</td></tr>
+<tr><td><code>w 式</code></td><td>式の値を出す</td><td>ウォッチ式</td></tr>
+<tr><td><code>bt</code></td><td>呼び出し履歴</td><td>呼び出し履歴</td></tr>
+<tr><td><code>q</code></td><td>やめる</td><td>Shift+F5</td></tr></table>
+<h2>コマンドをファイルに書いて流す</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">コマンドをファイルに書いておけば、まとめて流せる。Vol3 と同じ調べ方を、ファイルにしてみたよ。</div></div>
+<div class="cap">avg.in</div><pre class="code">b 8
+r
+l
+w score(i)
+c
+l
+q</pre>
+<div class="cap">コマンドプロンプトで</div><pre class="cmd">&gt; abdbg avg.exe &lt; avg.in</pre>
+<div class="cap">abdbg が答えたこと</div><pre class="cmd">ready
+bp 1 8 avg.abp
+running
+stop bp 1 8 Total avg.abp
+locals 3
+var n Long 4
+var Total Long 0
+var i Long 1
+wv 65 (&amp;H00000041)
+running
+stop bp 1 8 Total avg.abp
+locals 3
+var n Long 4
+var Total Long 65
+var i Long 2</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">Vol3 で画面で見たのと同じ！　1 回目は <code>i</code> が 1、2 回目は <code>Total</code> が 65。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ワタシ ニ コマンドヲ オクッテ クダサイ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">同じファイルを流せば、何度でも同じ調べ方ができる。直したあとにもう一度流して、ちゃんと直ったか確かめるのにも使えるよ。じつは ActBa64 自身も、デバッガーのテストをこうやって自動で動かしているんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">答えの <code>wv 65 (&amp;H00000041)</code> の <code>wv</code> は？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">「watch value」、ウォッチ式の値という意味の印。<code>abdbg</code> の答えは、ProjectEditor が読みやすいように、行の頭に種類の印が付いているんだ。<code>stop bp 1 8 Total</code> は「ブレークポイント 1 番で、8 行目の <code>Total</code> の中で止まった」。</div></div>
+<h2>まとめ</h2>
+<ul><li><code>-debug</code> でコンパイルして、<code>abdbg exe の名前</code> で動かす。</li>
+<li>1 行 1 コマンド。ファイルに書いて <code>&lt;</code> で流すと、同じ調べ方を何度でもできる。</li>
+<li>配列の値を見るときは、<code>w score[i]</code> のように <code>w</code>（ウォッチ式）を使う。</li></ul>
+<p class="note">ActBa64 Ver0.2.9 の <code>abdbg</code> では、<code>p score[i]</code> のように <code>p</code> コマンドで添字に変数を書くと、添字が正しく読まれません（<code>w score[i]</code> は正しく出ます）。ProjectEditor のウォッチ式は <code>w</code> を使っているので、画面の値は正しく出ます。</p>
+<p class="dl">サンプル: <a href="step13_command.zip">step13_command.zip</a>（avg.abp、avg.in）</p>
+
+<div class="nav"><span><a href="../step12/">&lt;&lt; Vol12. デバッグのときだけ動くコード</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step14/">Vol14. バグ探しの名探偵 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。画面は ActBa64 Ver0.2.9 の ProjectEditor です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

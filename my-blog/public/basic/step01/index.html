@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol1. はじめに - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol1</p>
+<h1>はじめに</h1>
+
+<div class="talk a"><div class="who"><img src="../img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">バク、今日からよろしくね！　ActBa64 って、そもそも何なの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smug.png" alt=""><span>バク</span></div><div class="say">ActiveBasic（4.20 / 4.24）の言葉で書いたプログラムを、Windows の実行ファイル（exe）にするコンパイラだよ。この講座では、文字だけの画面で動く「コンソール アプリケーション」を作りながら、BASIC の書き方を 1 つずつ覚えていこう。</div></div>
+<h2>ActBa64 を用意する</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><a href="https://github.com/bellyoshi/ActBa64/releases">GitHub の Releases</a> から最新の zip を取ってきて、好きなフォルダーに展開してね。インストールはいらないよ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say">中のファイルは、ばらばらにしないでそのまま使えばいいんだね。</div></div>
+<table class="t"><tr><th>ファイル</th><th>役割</th></tr>
+<tr><td><code>ProjectEditor.exe</code></td><td>エディター。プログラムを書いて、コンパイルして、実行する</td></tr>
+<tr><td><code>actba64.exe</code></td><td>コンパイラ。ProjectEditor が呼ぶ</td></tr>
+<tr><td><code>Include\</code></td><td>組み込みの関数や Windows の API の宣言が入ったファイル</td></tr></table>
+<h2>はじめてのプログラム</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>ProjectEditor.exe</code> を起動して、「ファイル」→「新規」で白い文書を出したら、次のプログラムを書いてみて。</div></div>
+<div class="cap">hello.abp</div><pre class="code">#console
+' はじめてのコンソール プログラム
+' ' から行の終わりまではコメント（説明書き）で、実行されない
+
+Print "ActBa64 へようこそ！"
+Print "これはコンソールの画面です。"
+Print                       ' 何も書かない Print は空の行
+Print 2026                  ' 数はそのまま書ける
+Print "3 秒待ちます..."
+Sleep(3000)                 ' 3000 ミリ秒 = 3 秒
+Print "おしまい"
+End</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">「ファイル」→「名前を付けて保存」で <code>hello.abp</code> という名前で保存して、「Basic」→「実行」を選ぶんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">わっ、黒い画面が開いて、上から順に文字が出てきた！</div></div>
+<p class="shot"><img src="scr.png" alt="hello.abp を実行したコンソールの画面"></p>
+<h2>1 行ずつ読む</h2>
+<table class="t"><tr><th>書いたもの</th><th>意味</th></tr>
+<tr><td><code>#console</code></td><td>「コンソールのプログラムを作る」という印。ファイルの 1 行目に書く</td></tr>
+<tr><td><code>' ...</code></td><td>コメント。<code>'</code> から行の終わりまでは無視される。説明やメモを書く</td></tr>
+<tr><td><code>Print "文字"</code></td><td><code>"</code> で囲んだ文字を出して、次の行へ進む</td></tr>
+<tr><td><code>Print</code></td><td>何も出さずに改行する（空の行）</td></tr>
+<tr><td><code>Print 2026</code></td><td>数は <code>"</code> で囲まずに書ける</td></tr>
+<tr><td><code>Sleep(3000)</code></td><td>3000 ミリ秒（3 秒）待つ</td></tr>
+<tr><td><code>End</code></td><td>プログラムを終わる。最後の行まで来たときも終わるので、ここでは省いてもよい</td></tr></table>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">プログラムは、上の行から下の行へ順に 1 つずつ実行されるよ。<code>Print</code> や <code>Sleep</code> のように何かをさせる言葉を「命令」、命令に渡す値（<code>"文字"</code> や <code>3000</code>）を「引数（ひきすう）」っていうんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>print</code> って小文字で書いても動く？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_wink.png" alt=""><span>バク</span></div><div class="say">動くよ。命令の名前では、大文字と小文字を区別しないんだ。この講座では、ActiveBasic の習慣どおり先頭を大文字で書くね。</div></div>
+<h2>できた exe</h2>
+<div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">保存したフォルダーに <code>hello.exe</code> ができてる！</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smug.png" alt=""><span>バク</span></div><div class="say">それは ActBa64 が入っていないパソコンでも、そのまま動くよ。ProjectEditor から実行したときは、プログラムが終わったあとも画面が残るから、結果をゆっくり見られるんだ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>自分の名前と好きな食べ物を、2 行に分けて出してみましょう。</li>
+<li><code>Sleep</code> を使って、1 秒ごとに「3」「2」「1」と出してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step01_hello.zip">step01_hello.zip</a>（hello.abp）</p>
+
+<div class="nav"><span></span><span><a href="../">目次へ戻る</a></span><span><a href="../step02/">Vol2. 計算する &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

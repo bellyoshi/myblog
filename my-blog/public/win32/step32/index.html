@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol32. キャラクターを歩かせる - ActBa64 Win32プログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,15 +12,16 @@
 <p class="vol">Vol32</p>
 <h1>キャラクターを歩かせる</h1>
 
-<p>マップの上にキャラクターを出し、矢印キーで歩かせます。1 マスを 8 回に分けてなめらかに動き、足を交互に出します。画面はキャラクターについてスクロールします。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">マップの上にキャラクターを出して、矢印キーで歩かせよう。1 マスを 8 回に分けてなめらかに動いて、足を交互に出すよ。画面はキャラクターについてスクロールするんだ。</div></div>
 <p class="shot"><img src="scr.png" alt="マップの上を歩くキャラクター"></p>
 <h2>キャラクターの絵</h2>
-<p><code>chara.bmp</code> は、向き（下・左・右・上）ごとの行に、右足・立ち・左足の 3 こまを並べたものです。まわりはマゼンタ RGB(255,0,255) で塗ってあり、ここを透明にして重ねます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>chara.bmp</code> は、向き（下・左・右・上）ごとの行に、右足・立ち・左足の 3 こまを並べたものだよ。まわりはマゼンタ RGB(255,0,255) で塗ってあって、ここを透明にして重ねるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">マゼンタを透明にするの、DirectX のシューティングの <code>sprites.bmp</code> と同じだね！</div></div>
 <p><img src="chara.png" alt="キャラクターの絵" width="192" height="256" style="image-rendering:pixelated"></p>
-<p>透明色を使って重ねる <code>TransparentBlt</code> は Include に宣言が無いので、Vol21 と同じように自分で宣言します（<code>msimg32.dll</code> の関数です）。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">透明色を使って重ねる <code>TransparentBlt</code> は Include に宣言が無いから、Vol21 と同じように自分で宣言するよ（<code>msimg32.dll</code> の関数だよ）。</div></div>
 <div class="cap">MainWnd.sbp</div><pre class="code">Declare Function TransparentBlt Lib "msimg32" (hdcDest As HDC, xDest As Long, yDest As Long, wDest As Long, hDest As Long, hdcSrc As HDC, xSrc As Long, ySrc As Long, wSrc As Long, hSrc As Long, crTransparent As DWord) As Long</pre>
 <h2>ゲームのループ</h2>
-<p>タイマーで 30 ミリ秒ごとに <code>MainWnd_Timer</code> を呼び、そのたびに「動かす → 描く」をします。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">タイマーで 30 ミリ秒ごとに <code>MainWnd_Timer</code> を呼んで、そのたびに「動かす → 描く」をするよ。</div></div>
 <div class="cap">MainWnd.sbp（MainWnd_Timer）</div><pre class="code">Sub MainWnd_Timer(TimerID As Long)
     Dim k As Long
     If moving Then
@@ -89,8 +90,9 @@ End Sub</pre>
 
 <div class="nav"><span><a href="../step31/">&lt;&lt; Vol31. マップを描く</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step33/">Vol33. 通れない所と看板 &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

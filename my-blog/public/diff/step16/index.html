@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>発表 16. 20 年前の入門講座を動かす - ActBa64 は ここを改善したよ発表会</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
+<p class="vol">発表 16</p>
+<h1>20 年前の入門講座を動かす</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">最後の発表。発表 1 で見た、よしさんの 2004 年の入門講座のサンプルを、ActBa64 で動かすよ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ウェブ アーカイブカラ 3 ツ。<code>sample.abp</code>、<code>syouhi.abp</code>、<code>quiz.abp</code>。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>print</code> が小文字だし、<code>Endif</code> がくっついてる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic は大文字・小文字を区別しない。<code>Endif</code> も <code>End If</code> と同じ。ActBa64 も同じように読むよ。そのままビルドしてみよう。</div></div>
+<h2>計算をする（sample.abp）</h2>
+<div class="cap">sample.abp</div><pre class="code">'sample.abp
+#prompt
+print "よしくんです。"
+print "はじめまして、よろしくね"
+print "計算をします。"
+print "10+6=";
+print 10+6
+print "20/2=";
+print 20/2
+print "3の4乗は";
+print 3^4
+print "12×11=";
+print 12*11</pre>
+<div class="pair"><figure><img src="ab4_sample.png" alt="ActiveBasic 4.24"><figcaption>ActiveBasic 4.24</figcaption></figure><figure><img src="ab64_sample.png" alt="ActBa64"><figcaption>ActBa64</figcaption></figure></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">同じだ！</div></div>
+<h2>クイズ（quiz.abp）</h2>
+<div class="cap">quiz.abp</div><pre class="code">'quiz.abp
+#prompt
+Dim ans As Long'ここにはユーザーが答えたものが入る。
+Dim right_ans As Long'ここには正しい答えが入っている。
+Dim x As Long
+Dim y As Long
+x=13
+y=12
+right_ans=x+y
+print x;"+";y;"はいくらになりますか"
+input ans
+if ans=right_ans then
+print "正解です。"
+Endif</pre>
+<p class="shot"><img src="ab4_quiz.png" alt="ActiveBasic 4.24 で 25 と答えたところ"></p>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ActBa64 デモ 25 ト イレルト……。</div></div>
+<div class="cap">ActBa64（#prompt を消してコンソールで動かし、25 を入れたところ）</div><pre class="cmd">13 + 12 はいくらになりますか
+正解です。</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">正解です！</div></div>
+<h2>おつりの計算（syouhi.abp）</h2>
+<div class="cap">syouhi.abp</div><pre class="code">'syouhi.abp
+#prompt
+Dim money As Long
+Dim syouhin As Long
+syouhin=3200
+money=10000
+print "商品価格 ";
+print syouhin
+print "消費税 ";
+print syouhin*0.05
+print "合計";
+print money*1.05
+print "出した金額 ";
+print money
+print "おつり ";
+print money-syouhin*1.05</pre>
+<div class="pair"><figure><img src="ab4_syouhi.png" alt="ActiveBasic 4.24"><figcaption>ActiveBasic 4.24</figcaption></figure><figure><img src="ab64_syouhi.png" alt="ActBa64"><figcaption>ActBa64</figcaption></figure></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">20 年前のプログラムが、3 つともそのまま動いてる！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">……あれ？　3200 円の品物で、合計 10500 円？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">気づいた？　合計の行が <code>print money*1.05</code> になってる。<code>money</code> は「出したお金」の 10000 円。品物の値段じゃなくて、出したお金に消費税をかけちゃってるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">20 年前のバグ発見！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">正しくは <code>syouhin*1.05</code> で、3200 × 1.05 = 3360 円。おつりの行は <code>money-syouhin*1.05</code> で合ってるから、6640 円は正しいんだけどね。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_victory.png" alt=""><span>ビット</span></div><div class="say">ナオシテ ミマシタ。</div></div>
+<div class="pair"><figure><img src="ab4_syouhi.png" alt="直す前（ActiveBasic 4.24）"><figcaption>直す前（ActiveBasic 4.24）</figcaption></figure><figure><img src="ab64_syouhi_fixed.png" alt="合計の行を直した後（ActBa64）"><figcaption>合計の行を直した後（ActBa64）</figcaption></figure></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">合計 3360！</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_troubled.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic 4.24 デモ 合計10500。ワタシト オナジ デス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">バグまで同じに出るのって、いいこと？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">いいこと。昔のプログラムがちゃんと同じに動くから、昔のバグも同じに出る。ActBa64 が勝手に答えを変えたら、どっちが正しいのか分からなくなっちゃう。それが「互換」っていうことなんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">なるほど……。同じに動くから、安心して直せるんだね。</div></div>
+<h2>閉会</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">今日見せた改善を、もう一度並べるね。</div></div>
+<table class="t"><tr><th>発表</th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
+<tr><td>1</td><td><code>#console</code> 無しの <code>Print</code> は「無効な識別子です」</td><td>コンソールに出る</td></tr>
+<tr><td>2</td><td><code>MsgBox "HelloWorld"</code> は「パラメータ指定が間違っています」</td><td>窓が出る（hWnd は 0）</td></tr>
+<tr><td>3</td><td>ProjectEditor でコンパイル</td><td>コマンドでもコンパイルできる</td></tr>
+<tr><td>4</td><td>32 ビット（64 ビットは実質使えない）</td><td>64 ビット（<code>-actba32</code> で 32 ビット）</td></tr>
+<tr><td>5</td><td>Shift_JIS</td><td>UTF-8。窓に世界中の文字</td></tr>
+<tr><td>6</td><td><code>Int64</code> の最大値が <code>9.22337203685478e+018</code></td><td><code>9223372036854775807</code></td></tr>
+<tr><td>7</td><td><code>Virtual</code> / <code>Override</code> は「文法が間違っています」</td><td>使える</td></tr>
+<tr><td>8</td><td>自分の関数に <code>cdecl</code> は「文法が間違っています」</td><td>使える</td></tr>
+<tr><td>9</td><td>お互いに <code>#include</code> で「準備中」のまま固まる</td><td>止まらない</td></tr>
+<tr><td>10</td><td>同じ値の <code>Const</code> で「すでに定義されています」</td><td>通る。<code>As</code> 忘れを警告。<code>-X</code></td></tr>
+<tr><td>11</td><td>DirectX 9</td><td>DirectX 11（同じ書き方）</td></tr>
+<tr><td>12</td><td>Windows だけ</td><td>Linux でも動く</td></tr>
+<tr><td>13</td><td>―</td><td>N88-BASIC と ActiveBasic 2.62 も読む</td></tr>
+<tr><td>14</td><td>エディターの中のデバッガー</td><td>別のプログラムのデバッガー</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">昔のプログラムは昔のまま動いて、困ったところだけ直ってる。わたしも、昔のプログラムを探して動かしてみる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_excited.png" alt=""><span>バク</span></div><div class="say">以上で、「ActBa64 は ここを改善したよ発表会」を終わります。ご清聴ありがとうございました！</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_victory.png" alt=""><span>ビット</span></div><div class="say">パチパチパチパチ。</div></div>
+<p class="note">このページのサンプルは、作者のよしさんが 2004 年ごろ「Yoshi's ActiveBasic」（abyoshi.hp.infoseek.co.jp、今はありません）で公開していた「ActiveBasic入門」から、Internet Archive に残っていたものを写しました。<code>syouhi_fixed.abp</code> は、合計の行だけを直したものです。ActiveBasic 4.24 の画面は、これらを Shift_JIS で保存し直して ProjectEditor でビルドしたものです。</p>
+<p class="dl">サンプル: <a href="step16_yoshi.zip">step16_yoshi.zip</a>（quiz.abp、sample.abp、syouhi.abp、syouhi_fixed.abp）</p>
+<p>次は <a href="../../debug/">ActBa64 デバッガー講座</a>。あくとばちゃんのバグを、デバッガーで探します。</p>
+
+<div class="nav"><span><a href="../step15/">&lt;&lt; 発表 15. まだ同じところ・まだ足りないところ</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol16 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

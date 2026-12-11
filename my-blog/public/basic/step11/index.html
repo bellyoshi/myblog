@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol11. 変数の見える範囲と Const - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol11</p>
+<h1>変数の見える範囲と Const</h1>
+
+<div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say">前に、<code>Sub</code> の中の変数はその中だけって言ってたよね。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。変数には使える場所の広さ（スコープ）があって、どこで <code>Dim</code> したかで決まるんだ。今日は自動販売機を作りながら、それと、変わらない値に名前を付ける <code>Const</code> を見ていこう。</div></div>
+<div class="cap">jihanki.abp</div><pre class="code">#console
+' 変数の見える範囲（スコープ）と Const
+Const PRICE_TEA = 130           ' 値の変わらない名前は Const にする
+Const PRICE_WATER = 100
+
+Dim money As Long               ' Sub の外の Dim: どこからでも使える（グローバル変数）
+Dim sold As Long
+
+' お金を入れる
+Sub PutCoin(coin As Long)
+    money = money + coin
+    Print Str$(coin) + " 円を入れました。（いま " + Str$(money) + " 円）"
+End Sub
+
+' 買う。足りなければ買えない
+Sub Buy(name As String, price As Long)
+    Dim change As Long          ' Sub の中の Dim: この Sub の中だけ（ローカル変数）
+    If money &lt; price Then
+        Print name + "は " + Str$(price) + " 円です。あと " + Str$(price - money) + " 円入れてください。"
+        Exit Sub
+    End If
+    change = money - price
+    money = 0
+    sold = sold + 1
+    Print name + "を買いました。おつりは " + Str$(change) + " 円です。"
+End Sub
+
+PutCoin(100)
+Buy("お茶", PRICE_TEA)
+PutCoin(50)
+Buy("お茶", PRICE_TEA)
+PutCoin(100)
+Buy("水", PRICE_WATER)
+Print "売れた数:"; sold</pre>
+<div class="cap">実行したところ</div><pre class="cmd">100 円を入れました。（いま 100 円）
+お茶は 130 円です。あと 30 円入れてください。
+50 円を入れました。（いま 150 円）
+お茶を買いました。おつりは 20 円です。
+100 円を入れました。（いま 100 円）
+水を買いました。おつりは 0 円です。
+売れた数: 2</pre>
+<h2>グローバル変数とローカル変数</h2>
+<table class="t"><tr><th></th><th>どこで Dim するか</th><th>使える所</th><th>値が残る間</th></tr>
+<tr><td>グローバル変数</td><td><code>Sub</code> / <code>Function</code> の外</td><td>プログラムのどこからでも</td><td>プログラムが終わるまで</td></tr>
+<tr><td>ローカル変数</td><td><code>Sub</code> / <code>Function</code> の中</td><td>その中だけ</td><td>呼ばれてから終わるまで</td></tr></table>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">入っているお金 <code>money</code> は、<code>PutCoin</code> でも <code>Buy</code> でも使うから、グローバル変数にしているよ。おつりの <code>change</code> は <code>Buy</code> の中だけで使うから、ローカル変数だね。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">全部グローバル変数にしちゃえば楽じゃない？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_troubled.png" alt=""><span>バク</span></div><div class="say">便利だけど、どこからでも書きかえられるから、増えすぎると「どこで値が変わったのか」が分からなくなるんだ。Sub の中だけで使う値はローカル変数に、Sub に渡したい値は引数にするのが基本だよ。</div></div>
+<h2>Const で値に名前を付ける</h2>
+<pre class="api">Const 名前 = 値</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Const</code> の名前は、変数と同じように式に書けるけど、値を入れ直すことはできないよ。<code>130</code> と書くより <code>PRICE_TEA</code> と書いたほうが何の数か分かるし、値段が変わったときも <code>Const</code> の 1 行を直すだけで済むんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">大文字なのは？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_wink.png" alt=""><span>バク</span></div><div class="say">変数と見分けやすいように、<code>Const</code> の名前は大文字で書く習慣があるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">あっ、<code>Money</code> って書いたら「不明な識別子」って怒られた。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">命令の名前は大文字・小文字を区別しないけど、自分で <code>Dim</code> した変数の名前は区別するんだ。<code>Dim money As Long</code> なら、いつも <code>money</code> と書いてね。</div></div>
+<h2>やってみよう</h2>
+<ul><li>自動販売機に「ジュース 150 円」を足してみましょう。<code>Const</code> を 1 つ足し、本体で <code>Buy</code> を呼びます。</li>
+<li>売り上げの合計をグローバル変数に足していき、最後に出してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step11_jihanki.zip">step11_jihanki.zip</a>（jihanki.abp）</p>
+
+<div class="nav"><span><a href="../step10/">&lt;&lt; Vol10. Function と ByRef</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step12/">Vol12. 数の関数と乱数 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

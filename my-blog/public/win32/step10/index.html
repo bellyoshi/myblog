@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol10. ビットマップ ビューアを作る - ActBa64 Win32プログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,12 +12,13 @@
 <p class="vol">Vol10</p>
 <h1>ビットマップ ビューアを作る</h1>
 
-<p>ビットマップ（.bmp）を開いて、ウィンドウいっぱいに表示するプログラムを作ります。ウィンドウの大きさを変えても、縦横の比を保ったまま大きさが合います。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">自分で描いた絵を表示したいな。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ビットマップ（.bmp）を開いて、ウィンドウいっぱいに表示するプログラムを作ろう。ウィンドウの大きさを変えても、縦横の比を保ったまま大きさが合うようにするよ。</div></div>
 <p class="shot"><img src="scr.png" alt="ビットマップを表示したウィンドウ"></p>
 <h2>メニュー</h2>
-<p>AB4プロジェクト <code>BmpView</code> に、「ファイル」（開く・終了）と「ヘルプ」（バージョン情報）のメニューを付けます。書き方は Vol8 と同じです。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">AB4プロジェクト <code>BmpView</code> に、「ファイル」（開く・終了）と「ヘルプ」（バージョン情報）のメニューを付けるよ。書き方は Vol8 と同じだよ。</div></div>
 <h2>読み込み</h2>
-<p><code>LoadImage</code> に <code>LR_LOADFROMFILE</code> を付けると、ファイルからビットマップを読み込めます。読み込んだビットマップ（<code>HBITMAP</code>）はグローバル変数に持っておき、要らなくなったら <code>DeleteObject</code> で捨てます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>LoadImage</code> に <code>LR_LOADFROMFILE</code> を付けると、ファイルからビットマップを読み込めるよ。読み込んだビットマップ（<code>HBITMAP</code>）はグローバル変数に持っておいて、要らなくなったら <code>DeleteObject</code> で捨てるんだ。</div></div>
 <div class="cap">MainWnd.sbp（上のほう）</div><pre class="code">Dim hBmp As HBITMAP     '読み込んだビットマップ（無ければ 0）
 Dim bmpW As Long, bmpH As Long
 
@@ -38,9 +39,11 @@ Sub LoadBmp(path As String)
     SetWindowText(hMainWnd, "BmpView - " + path + "（" + Str$(bmpW) + " × " + Str$(bmpH) + "）")
     InvalidateRect(hMainWnd, ByVal 0, TRUE)
 End Sub</pre>
-<p><code>GetObject</code> で <code>BITMAP</code> 構造体に情報を入れてもらうと、絵の幅と高さが分かります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>GetObject</code> で <code>BITMAP</code> 構造体に情報を入れてもらうと、絵の幅と高さが分かるよ。</div></div>
 <h2>描く</h2>
-<p>ウィンドウを描き直す必要があるとき、Windows は <code>MainWnd_Paint</code> を呼びます。ここで受け取る <code>hDC</code>（デバイス コンテキスト）に描くと、ウィンドウに出ます。描き直してほしいときは、自分で <code>InvalidateRect</code> を呼びます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ウィンドウを描き直す必要があるとき、Windows は <code>MainWnd_Paint</code> を呼ぶんだ。ここで受け取る <code>hDC</code>（デバイス コンテキスト）に描くと、ウィンドウに出るよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">自分で描き直したいときは？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>InvalidateRect</code> を呼べば、描き直してもらえるよ。</div></div>
 <div class="cap">MainWnd.sbp（Resize と Paint）</div><pre class="code">Sub MainWnd_Resize(SizeType As Long, cx As Integer, cy As Integer)
     InvalidateRect(hMainWnd, ByVal 0, TRUE)
 End Sub
@@ -99,13 +102,14 @@ Sub MainWnd_IDM_OPEN_MenuClick()
     If GetOpenFileName(ofn) = 0 Then Exit Sub
     LoadBmp(MakeStr(ofn.lpstrFile))
 End Sub</pre>
-<p class="note">zip には試しに開ける <code>sample.bmp</code> を入れてあります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">zip には試しに開ける <code>sample.bmp</code> を入れてあるよ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step10_bmpview.zip">step10_bmpview.zip</a>（BmpView プロジェクト）</p>
 
 <div class="nav"><span><a href="../step09/">&lt;&lt; Vol9. 構造体と「ファイルを開く」ダイアログ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">Vol11. タイマーとプログレスバー &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

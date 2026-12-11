@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol3. 画面に文字を出す - ActBa64 DirectXプログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,9 +12,10 @@
 <p class="vol">Vol3</p>
 <h1>画面に文字を出す</h1>
 
-<p>画面に文字を出す <code>dx_DrawText</code> を使います。点数や説明を出すのにいつも使う関数です。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">基本講座の <code>Print</code> みたいに、文字を出したいな。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">DirectX の画面では <code>dx_DrawText</code> を使うよ。点数や説明を出すのにいつも使う関数だよ。</div></div>
 <pre class="api">dx_DrawText(x, y, 文字列, 色)</pre>
-<p>(x, y) は文字の左上の位置で、画面の左上が (0, 0)、右へ x、下へ y が増えます。色は <code>D3DCOLOR_XRGB(赤, 緑, 青)</code> で、それぞれ 0～255 です。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">(x, y) は文字の左上の位置で、画面の左上が (0, 0)、右へ x、下へ y が増えるよ。色は <code>D3DCOLOR_XRGB(赤, 緑, 青)</code> で、それぞれ 0～255 だよ。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="文字を表示したところ"></p>
 <h2>コード</h2>
 <div class="cap">グローバル変数</div><pre class="code">Dim StartTime As DWord    &#x27;起動した時刻（ミリ秒）</pre>
@@ -34,19 +35,22 @@ For i=0 To 5
 Next
 
 dx_DrawText(40,420,&quot;Esc キーで終わります&quot;,D3DCOLOR_XRGB(160,160,160))</pre>
-<p>文字列の変数を渡すときは <code>StrPtr(s)</code> と書きます。数は <code>Str$</code> で文字列にしてからつなぎます。
-<code>GetTickCount()</code> は Windows が起動してからのミリ秒なので、起動したときの値を覚えておき、差を 1000 で割れば秒になります。</p>
-<p>RenderProc は毎フレーム呼ばれるので、秒の数字は勝手に増えていきます。「毎回すべて描き直す」のが、ゲームの画面の基本です。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">文字列の変数を渡すときは <code>StrPtr(s)</code> と書くよ。数は <code>Str$</code> で文字列にしてからつなぐんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>GetTickCount()</code> って何？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Windows が起動してからのミリ秒だよ。起動したときの値を覚えておいて、差を 1000 で割れば秒になるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">秒の数字が勝手に増えていく！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">RenderProc は毎フレーム呼ばれるからね。「毎回すべて描き直す」のが、ゲームの画面の基本だよ。</div></div>
 <h2>Esc キーで終わる</h2>
 <div class="cap">InputActionProc</div><pre class="code">&#x27;Esc キーで終わる
 If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
-<p><code>dx_KeyDown</code> は、キーが押されていれば 0 以外を返します。<code>PostQuitMessage(0)</code> でメインループが終わり、QuitProc が呼ばれます。キーについては Vol8 でくわしく扱います。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>dx_KeyDown</code> は、キーが押されていれば 0 以外を返すよ。<code>PostQuitMessage(0)</code> でメインループが終わって、QuitProc が呼ばれるんだ。キーについては Vol8 でくわしくね。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step03_text.zip">step03_text.zip</a>（text プロジェクト）</p>
 
 <div class="nav"><span><a href="../step02/">&lt;&lt; Vol2. DirectX のプロジェクトを作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step04/">Vol4. 色のついた四角形を描く &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

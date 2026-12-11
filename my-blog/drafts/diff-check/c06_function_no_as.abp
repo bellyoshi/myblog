@@ -1,0 +1,5 @@
+#console
+Function Half(x As Long)
+    Half = x / 2
+End Function
+Print Half(3)

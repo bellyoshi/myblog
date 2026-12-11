@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol20. 【横スクロール シューティング】弾を撃つ - ActBa64 DirectXプログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,7 +12,8 @@
 <p class="vol">Vol20</p>
 <h1>【横スクロール シューティング】弾を撃つ</h1>
 
-<p>スペースキーで弾を撃ちます。Vol17 で考えた「入れ物の配列」を使います。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">弾を撃ちたい！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">スペースキーで撃てるようにしよう。Vol17 で考えた「入れ物の配列」を使うよ。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="弾を撃っているところ"></p>
 <h2>コード</h2>
 <div class="cap">グローバル変数に足す行</div><pre class="code">&#x27;弾
@@ -36,7 +37,7 @@ Sub Fire()
         End If
     Next
 End Sub</pre>
-<p>あいている入れ物を前から探し、見つけたら自機の先から撃ち出します。全部使っていれば撃てません。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">あいている入れ物を前から探して、見つけたら自機の先から撃ち出すよ。全部使っていれば撃てないんだ。</div></div>
 <pre class="code">Sub MoveShots()
     Dim i As Long
     If ShotWait&gt;0 Then ShotWait=ShotWait-1
@@ -51,8 +52,8 @@ End Sub</pre>
         End If
     Next
 End Sub</pre>
-<p>押しっぱなしで撃ち続けられますが、毎フレーム撃つと弾がつながってしまうので、<code>ShotWait</code> で 6 フレームに 1 発にしています。
-弾は 1 フレームに 12 ピクセル右へ進み、画面の右へ出たら入れ物を空けます。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">押しっぱなしにしたら、弾がつながってビームみたい！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">毎フレーム撃つとそうなるから、<code>ShotWait</code> で 6 フレームに 1 発にしているよ。弾は 1 フレームに 12 ピクセル右へ進んで、画面の右へ出たら入れ物を空けるんだ。</div></div>
 <div class="cap">RenderProc</div><pre class="code">Dim i As Long, s As String
 &#x27;景色（遠い順に描く）
 DrawLoop(pSky,SkyX,0,640,480)
@@ -68,8 +69,9 @@ pSprites-&gt;DrawStretch(ShipX,ShipY,SHIP_W,SHIP_H,(ShipTilt+1)*64,0,SHIP_W,SHIP
 
 <div class="nav"><span><a href="../step19/">&lt;&lt; Vol19. 【横スクロール シューティング】自機を動かす</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step21/">Vol21. 【横スクロール シューティング】敵を出す &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

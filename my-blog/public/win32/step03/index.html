@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol3. If・Select Case・くり返し - ActBa64 Win32プログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,9 +12,10 @@
 <p class="vol">Vol3</p>
 <h1>If・Select Case・くり返し</h1>
 
-<p>プログラムは上から順に動きますが、条件によって動きを変えたり、同じことをくり返したりできます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">プログラムは上から順に動くけど、条件によって動きを変えたり、同じことをくり返したりできたね。メッセージ ボックスと組み合わせてみよう。</div></div>
 <h2>If で分かれる</h2>
-<p><code>MessageBox</code> に <code>MB_YESNO</code> を渡すと「はい」「いいえ」のボタンが出て、押したボタンが戻り値で分かります（<code>IDYES</code> か <code>IDNO</code>）。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>MessageBox</code> に <code>MB_YESNO</code> を渡すと「はい」「いいえ」のボタンが出て、押したボタンが戻り値で分かるよ（<code>IDYES</code> か <code>IDNO</code>）。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">メッセージ ボックスで質問もできるんだ！</div></div>
 <div class="cap">breakfast.abp</div><pre class="code">' If 文: 答えによってメッセージを変える
 Dim ret As Long
 
@@ -25,9 +26,9 @@ If ret = IDYES Then
 Else
     MessageBox(0, "パンを 1 枚でも食べると、頭がよく働きますよ。", "こたえ", MB_OK)
 End If</pre>
-<p><code>If 条件 Then</code> から <code>End If</code> までが 1 つのまとまりです。条件が成り立たないときは <code>Else</code> の後ろが動きます。<code>ElseIf</code> で条件をいくつも並べることもできます（Vol4 で使います）。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>If 条件 Then</code> から <code>End If</code> までが 1 つのまとまりだよ。条件が成り立たないときは <code>Else</code> の後ろが動くんだ。<code>ElseIf</code> で条件をいくつも並べることもできるよ（Vol4 で使うね）。</div></div>
 <h2>For でくり返す</h2>
-<p><code>For</code> は、変数を 1 ずつ増やしながら <code>Next</code> までをくり返します。7 の段の九九を 1 つの文字列に並べてみます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>For</code> は、変数を 1 ずつ増やしながら <code>Next</code> までをくり返すよ。7 の段の九九を 1 つの文字列に並べてみよう。</div></div>
 <div class="cap">kuku.abp</div><pre class="code">' For 文: 7 の段の九九を 1 つの文字列に並べる
 Dim i As Long
 Dim s As String
@@ -38,9 +39,9 @@ For i = 1 To 9
 Next
 
 MessageBox(0, s, "7 の段", MB_OK)</pre>
-<p><code>For i = 10 To 1 Step -1</code> のように <code>Step</code> を付けると、増やし方を変えられます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>For i = 10 To 1 Step -1</code> のように <code>Step</code> を付けると、増やし方を変えられるよ。</div></div>
 <h2>Do ～ Loop と Select Case</h2>
-<p>何回くり返すか決まっていないときは <code>Do</code> ～ <code>Loop</code> を使い、<code>Exit Do</code> で抜けます。1 つの値でいくつにも分かれるときは、<code>If</code> を並べるより <code>Select Case</code> が読みやすくなります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">何回くり返すか決まっていないときは <code>Do</code> ～ <code>Loop</code> を使って、<code>Exit Do</code> で抜けるよ。1 つの値でいくつにも分かれるときは、<code>If</code> を並べるより <code>Select Case</code> が読みやすいんだ。</div></div>
 <div class="cap">dice.abp</div><pre class="code">' Do ～ Loop と Select Case: 「いいえ」を押すまでサイコロを振る
 Dim n As Long
 Dim word As String
@@ -75,8 +76,9 @@ MessageBox(0, Str$(times) + " 回振りました。", "おしまい", MB_OK)</pr
 
 <div class="nav"><span><a href="../step02/">&lt;&lt; Vol2. 変数と演算子</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step04/">Vol4. Sub と Function を作る &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

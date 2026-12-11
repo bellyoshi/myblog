@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol7. 関数の中へ（F11） - ActBa64 デバッガー講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 デバッガー講座</a></div>
+<p class="vol">Vol7</p>
+<h1>関数の中へ（F11）</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">13 行目で、<code>Total</code> の中に入りたいときは？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そのときは <b>F11</b>（ステップ <b>イン</b>）。呼び出す関数の中へ入って止まるんだ。</div></div>
+<div class="cap">avg.abp</div><pre class="code">' テストの点数の平均を出す（まちがいがある）
+Dim score[4] As Long
+score[0] = 80 : score[1] = 65 : score[2] = 90 : score[3] = 72 : score[4] = 58
+
+Function Total(n As Long) As Long
+    Dim i As Long
+    For i = 1 To n
+        Total = Total + score[i]
+    Next
+End Function
+
+Dim sum As Long
+sum = Total(4)
+Print "合計:"; sum
+Print "平均:"; sum / 5</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol6 のように F10 で 13 行目まで来たら、今度は F11 を押してみて。</div></div>
+<p class="shot"><img src="s07_stepin.jpg" alt="Total の 7 行目 For i = 1 To n で止まっている。呼び出し履歴は Total avg.abp(7) と (module) avg.abp(13)。ローカルは n 4、Total 0、i 0、ウォッチ式 score(i) は 80"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>Total</code> の中の 7 行目に入った！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ローカルを見て。<code>n</code> が 4 になってるね。<code>Total(4)</code> の 4 が、引数の <code>n</code> に入ったところだよ。<code>i</code> はまだ <code>For</code> が動いていないから 0。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ココカラ Total ノ ナカヲ ウツシマス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">そこから F10 を押していけば、<code>For</code> の中を 1 行ずつ見られるんだ。</div></div>
+<h2>関数から出る（Shift+F11）</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">中を見終わったら、ループを全部 F10 で回さないといけない？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そういうときは <b>Shift+F11</b>（ステップ <b>アウト</b>）。今の関数が終わって、呼んだところに戻るまで一気に進める。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">13 行目に戻ってくるんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>sum = Total(4)</code> の途中、<code>Total</code> から戻ってきたところで止まる。もう一度 F10 で、<code>sum</code> に答えが入るよ。</div></div>
+<h2>入らない関数</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Print</code> で F11 を押したら、<code>Print</code> の中に入る？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">入らない。<code>Print</code> や <code>Len</code> のような ActBa64 が用意している関数や、Windows の API には入らないんだ。F11 で入るのは、自分で書いた <code>Function</code> と <code>Sub</code> だけ。</div></div>
+<h2>まとめ</h2>
+<table class="t"><tr><th>キー</th><th>名前</th><th>動き</th></tr>
+<tr><td>F10</td><td>ステップ オーバー</td><td>関数を呼ぶ行も 1 行として越える</td></tr>
+<tr><td>F11</td><td>ステップ イン</td><td>自分の関数の中に入って止まる</td></tr>
+<tr><td>Shift+F11</td><td>ステップ アウト</td><td>今の関数から、呼んだところに戻るまで進める</td></tr></table>
+<p class="dl">サンプル: <a href="step07_heikin.zip">step07_heikin.zip</a>（avg.abp）</p>
+
+<div class="nav"><span><a href="../step06/">&lt;&lt; Vol6. 1 行ずつ進める（F10）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">Vol8. 呼び出し履歴と再帰 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。画面は ActBa64 Ver0.2.9 の ProjectEditor です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

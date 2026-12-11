@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol16. ポインタとメモリ - ActBa64 コンソール プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンソール プログラミング講座</a></div>
+<p class="vol">Vol16</p>
+<h1>ポインタとメモリ</h1>
+
+<p>変数は、パソコンのメモリのどこかに置かれています。その場所（番地）を入れておく変数がポインタです。ポインタを使うと、番地を通して値を読み書きしたり、必要になってからメモリを借りたりできます。Windows の API を使うときにもよく出てくるので、しくみを知っておきましょう。</p>
+<div class="cap">pointer.abp</div><pre class="code">#console
+' ポインタ: 変数の「番地」を使って値を読み書きする
+Dim a As Long
+Dim p As *Long                  ' Long を指すポインタ
+Dim b As *Byte                  ' Byte を指すポインタ
+Dim i As Long, n As Long
+Dim nums As *Long
+Dim sum As Long
+
+' 1. 変数の番地を取り、番地を通して値を変える
+a = 100
+p = VarPtr(a)                   ' a の番地
+p[0] = p[0] + 23                ' 番地の先にある Long を書きかえる = a が変わる
+Print "a ="; a
+Print "GetDWord(p) ="; GetDWord(p)
+Print
+
+' 2. Long の中身を 1 バイトずつ見る
+a = &amp;H12345678
+b = VarPtr(a)
+Print "&amp;H12345678 は、メモリの上では";
+For i = 0 To 3
+    Print " " + Hex$(b[i]);
+Next
+Print "（小さい桁が先）"
+Print
+
+' 3. 数がいくつか分からないとき、メモリを後から借りる
+Input "いくつの数を足しますか"; n
+If n &lt; 1 Then End
+nums = calloc(SizeOf(Long) * n)     ' Long n 個ぶんの 0 で埋めたメモリ
+For i = 0 To n - 1
+    nums[i] = (i + 1) * (i + 1)     ' 1, 4, 9, 16, ...
+Next
+sum = 0
+For i = 0 To n - 1
+    sum = sum + nums[i]
+Next
+Print "1 から " + Str$(n) + " までの 2 乗の合計:"; sum
+free(nums)                          ' 借りたメモリは返す</pre>
+<div class="cap">実行したところ</div><pre class="cmd">a = 123
+GetDWord(p) = 123
+
+&amp;H12345678 は、メモリの上では 78 56 34 12（小さい桁が先）
+
+いくつの数を足しますか? 10
+1 から 10 までの 2 乗の合計: 385</pre>
+<h2>ポインタの変数</h2>
+<table class="t"><tr><th>書き方</th><th>意味</th></tr>
+<tr><td><code>Dim p As *Long</code></td><td>Long が置かれた番地を入れる変数</td></tr>
+<tr><td><code>p = VarPtr(a)</code></td><td>変数 a の番地を入れる</td></tr>
+<tr><td><code>p[0]</code></td><td>番地 p にある Long。<code>p[1]</code> はその次の Long</td></tr>
+<tr><td><code>GetDWord(p)</code> / <code>SetDWord(p, v)</code></td><td>番地 p の 4 バイトを読む / 書く</td></tr></table>
+<p><code>p[0] = p[0] + 23</code> は、<code>a</code> の名前を使わずに <code>a</code> の値を変えています。<code>Sub</code> の <code>ByRef</code> の引数も、中ではこのように番地を受け取って動いています。</p>
+<h2>メモリの中を見る</h2>
+<p><code>*Byte</code> のポインタで Long の番地を指すと、1 バイトずつ取り出せます。<code>&amp;H12345678</code> は、メモリの上では <code>78 56 34 12</code> の順に並んでいます。Windows のパソコンでは、小さい桁のバイトが先に置かれます。</p>
+<h2>メモリを借りる</h2>
+<table class="t"><tr><th>関数</th><th>動き</th></tr>
+<tr><td><code>calloc(バイト数)</code></td><td>メモリを借りて 0 で埋め、その番地を返す</td></tr>
+<tr><td><code>malloc(バイト数)</code></td><td>メモリを借りて番地を返す（中身は決まっていない）</td></tr>
+<tr><td><code>free(番地)</code></td><td>借りたメモリを返す</td></tr>
+<tr><td><code>SizeOf(型)</code></td><td>その型のバイト数（<code>Long</code> は 4）</td></tr></table>
+<p><code>Dim a[10]</code> の配列は、プログラムを書くときに大きさを決めます。いくつ必要か実行してみるまで分からないときは、<code>calloc(SizeOf(Long) * n)</code> で n 個ぶんを借りて、<code>nums[i]</code> と配列のように使えます。使い終わったら、必ず <code>free</code> で返します。</p>
+<p class="note">ポインタは、まちがった番地を読み書きするとプログラムが止まったり、別の変数をこわしたりします。借りた個数より後ろの <code>nums[n]</code> を使う、<code>free</code> したあとに使う、といったまちがいに気をつけましょう。</p>
+<h2>やってみよう</h2>
+<ul><li>Double の変数の番地を <code>*Byte</code> で指して、8 バイトを 16 進数で出してみましょう（<code>1.0</code> と <code>-1.0</code> で比べてみます）。</li>
+<li>個数を受け取って calloc で借りたメモリに乱数を入れ、その中の一番大きい値を出してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step16_pointer.zip">step16_pointer.zip</a>（pointer.abp）</p>
+
+<div class="nav"><span><a href="../step15/">&lt;&lt; Vol15. 構造体（Type）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step17/">Vol17. テキスト ファイルに書く &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

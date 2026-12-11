@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol14. バグ探しの名探偵 - ActBa64 デバッガー講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 デバッガー講座</a></div>
+<p class="vol">Vol14</p>
+<h1>バグ探しの名探偵</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">バク、ゲームを作ったの！　モンスターを 3 匹たおすゲーム。……でも、動かない。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">よし、最後はバグ探しの名探偵になろう。ここまでの道具を全部使うよ。</div></div>
+<div class="cap">monster.abp</div><pre class="code">' モンスター退治（バグが 3 つある）
+Type Monster
+    hp As Long
+    keiken As Long
+End Type
+
+Function MakeMonster(hp As Long, keiken As Long) As *Monster
+    Dim m As *Monster
+    m = calloc(SizeOf(Monster))
+    m-&gt;hp = hp
+    m-&gt;keiken = keiken
+    MakeMonster = m
+End Function
+
+Dim namae[2] As String
+Dim mon[2] As *Monster
+namae[0] = "スライム" : mon[0] = MakeMonster(12, 5)
+namae[1] = "ゴブリン" : mon[1] = MakeMonster(20, 12)
+
+Dim attack As Long
+attack = 7
+Dim gokei As Long
+Dim turn As Long
+Dim nokori As Long
+Dim k As Long
+Dim m As *Monster
+Do
+    turn = turn + 1
+    nokori = 0
+    For k = 0 To 2
+        m = mon[k]
+        If m-&gt;hp &lt;&gt; 0 Then
+            m-&gt;hp = m-&gt;hp - attack
+            If m-&gt;hp = 0 Then
+                Print namae[k]; "をたおした！"
+                gokei = gokei + m-&gt;hp
+            Else
+                nokori = nokori + 1
+            End If
+        End If
+    Next
+Loop While nokori &gt; 0
+Print turn; " ターンで全部たおした。けいけんち:"; gokei</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">スライム（HP 12）、ゴブリン（HP 20）、ドラゴン（HP 30）を、毎ターン 7 ずつ攻撃する。たおしたら、けいけんちがもらえる。</div></div>
+<h2>事件 1: 何も言わずに消える</h2>
+<div class="cap">動かしたところ</div><pre class="cmd">&gt; monster.exe
+（終了コード C0000005）</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_crying.png" alt=""><span>あくとば</span></div><div class="say">何も出ずに終わっちゃった。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">黙って落ちたら？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">デバッガーで動かす！（Vol10）</div></div>
+<div class="cap">デバッガーで動かして、ウォッチ式 k と m を見たところ</div><pre class="cmd">ready
+running
+stop exception C0000005 32 (module) monster.abp
+wv 2 (&amp;H00000002)
+wv &amp;H0</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">32 行目で <code>C0000005</code>。<code>k</code> は 2、<code>m</code> は <code>&amp;H0</code>……3 匹目のモンスターが 0 番地！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>mon[2]</code> を作ったところは？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">……ドラゴンを作るのを忘れてた！</div></div>
+<div class="cap">直したところ（1）</div><pre class="code">namae[1] = "ゴブリン" : mon[1] = MakeMonster(20, 12)
+namae[2] = "ドラゴン" : mon[2] = MakeMonster(30, 40)    ' ← 足した</pre>
+<h2>事件 2: いつまでも終わらない</h2>
+<div class="cap">直して動かしたところ</div><pre class="cmd">&gt; stage1.exe
+（いつまでも終わらないので、20 秒で止めた）</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">今度は終わらない！　何も出ない！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">終わらないループは、どこで止めればいい？　ふつうのブレークポイントだと、毎回止まってしまうね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">条件付きブレークポイント！（Vol9）　3 匹とも 5 ターンもあればたおせるはずだから、<code>turn &gt; 10</code> で止める。</div></div>
+<p class="shot"><img src="s14_loop.jpg" alt="33 行目の橙の四角で止まり、ウォッチ式の turn が 11、k が 0、m-&gt;hp が -58"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">11 ターン目なのに、スライムの HP が -58！　とっくに死んでるのに、まだ攻撃してる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">33 行目の条件を見て。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>If m-&gt;hp &lt;&gt; 0 Then</code>……「HP が 0 でなければ攻撃」。12 → 5 → -2 で、0 を飛びこしちゃったから、いつまでも 0 にならない！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">35 行目の「たおした」の判定も同じだね。</div></div>
+<div class="cap">直したところ（2）</div><pre class="code">        If m-&gt;hp &gt; 0 Then          ' ← &lt;&gt; 0 を &gt; 0 に
+            m-&gt;hp = m-&gt;hp - attack
+            If m-&gt;hp &lt;= 0 Then     ' ← = 0 を &lt;= 0 に</pre>
+<h2>事件 3: けいけんちがマイナス</h2>
+<div class="cap">直して動かしたところ</div><pre class="cmd">スライム をたおした！
+ゴブリン をたおした！
+ドラゴン をたおした！
+5  ターンで全部たおした。けいけんち: -8</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">3 匹とも、たおした！　……けいけんち -8？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">たおしたら、けいけんちを足しているところは？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">37 行目に F9 でブレークポイントを置いて、ウォッチ式に <code>m-&gt;hp</code> と <code>m-&gt;keiken</code>……あ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>gokei = gokei + m-&gt;hp</code>。けいけんちじゃなくて、HP を足してた！　たおした直後の HP は -2、-1、-5 だから、足すと -8！</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ケイケンチヲ タシテ クダサイ。</div></div>
+<div class="cap">直したところ（3）</div><pre class="code">                gokei = gokei + m-&gt;keiken    ' ← m-&gt;hp を m-&gt;keiken に</pre>
+<div class="cap">3 つ直して動かしたところ</div><pre class="cmd">スライム をたおした！
+ゴブリン をたおした！
+ドラゴン をたおした！
+5  ターンで全部たおした。けいけんち: 57</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">5 ターンで全部たおして、けいけんち 57！　5 + 12 + 40 = 57、合ってる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">事件解決！　名探偵あくとばちゃんだ。</div></div>
+<h2>どの道具をいつ使う？</h2>
+<table class="t"><tr><th>こんなとき</th><th>使う道具</th><th>回</th></tr>
+<tr><td>答えがおかしい</td><td>ブレークポイントで止めて、変数とウォッチ式を見る</td><td>3〜5</td></tr>
+<tr><td>どの順番で動くか知りたい</td><td>F10 / F11 / Shift+F11 で 1 行ずつ</td><td>6・7</td></tr>
+<tr><td>関数がどこから呼ばれたか知りたい</td><td>呼び出し履歴</td><td>8</td></tr>
+<tr><td>何千回もまわるループの 1 回だけ見たい</td><td>条件付きブレークポイント</td><td>9</td></tr>
+<tr><td>終わらない</td><td>条件付きブレークポイント（回数が多すぎたら止める）</td><td>9・14</td></tr>
+<tr><td>黙って落ちる</td><td>デバッガーで動かして、落ちた行で止める</td><td>10</td></tr>
+<tr><td>落ちないけど、あやしい</td><td>ウォッチ式で配列の範囲を確かめる、<code>#ifdef _DEBUG</code> で確かめを書く</td><td>11・12</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">バグが出ても、もうこわくない！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">バグの無いプログラムを書ける人はいない。大事なのは、見つけ方を知っていること。デバッガーは、そのいちばんの相棒だよ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_victory.png" alt=""><span>ビット</span></div><div class="say">ワタシモ アイボウ デス。</div></div>
+<p class="dl">サンプル: <a href="step14_monster.zip">step14_monster.zip</a>（monster.abp、monster_fixed.abp、stage1.abp、stage2.abp）</p>
+
+<p>次は <a href="../../asm/">ActBa64 機械語講座</a>。コンパイラ講座で写しただけだった機械語を、1 バイトずつ読めるようにします。</p>
+<div class="nav"><span><a href="../step13/">&lt;&lt; Vol13. abdbg をコマンドで使う</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。画面は ActBa64 Ver0.2.9 の ProjectEditor です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

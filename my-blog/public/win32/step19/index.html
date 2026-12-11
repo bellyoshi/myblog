@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol19. ツールバー③　ホット イメージ - ActBa64 Win32プログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,13 +12,13 @@
 <p class="vol">Vol19</p>
 <h1>ツールバー③　ホット イメージ</h1>
 
-<p>ふだんは灰色の絵で、マウスを乗せたボタンだけ色が付く、という見せ方をします。乗せたときの絵を「ホット イメージ」といいます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ふだんは灰色の絵で、マウスを乗せたボタンだけ色が付く、という見せ方をしよう。乗せたときの絵を「ホット イメージ」っていうんだ。</div></div>
 <p class="shot"><img src="scr.png" alt="マウスを乗せたボタンだけ色が付いたツールバー"></p>
 <h2>2 組の絵</h2>
-<p>色の付いた絵（<code>tools.bmp</code>）と、灰色の絵（<code>tools_gray.bmp</code>）を用意します。こちらはフルカラー（24 ビット）で保存します。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">色の付いた絵（<code>tools.bmp</code>）と、灰色の絵（<code>tools_gray.bmp</code>）を用意するよ。こちらはフルカラー（24 ビット）で保存してね。</div></div>
 <p><img src="tools_gray.png" alt="灰色の絵" width="240" height="48" style="image-rendering:pixelated"></p>
 <h2>イメージ リスト</h2>
-<p>同じ大きさの絵をまとめたものを「イメージ リスト」といいます。<code>ImageList_LoadImage</code> でビットマップから作り、ツールバーに <code>TB_SETIMAGELIST</code>（ふだんの絵）と <code>TB_SETHOTIMAGELIST</code>（乗せたときの絵）で渡します。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">同じ大きさの絵をまとめたものを「イメージ リスト」というよ。<code>ImageList_LoadImage</code> でビットマップから作って、ツールバーに <code>TB_SETIMAGELIST</code>（ふだんの絵）と <code>TB_SETHOTIMAGELIST</code>（乗せたときの絵）で渡すんだ。</div></div>
 <div class="cap">MainWnd.sbp</div><pre class="code">Sub MainWnd_Create(ByRef CreateStruct As CREATESTRUCT)
     Dim btn[5] As TBBUTTON
     padColor = RGB(255, 255, 255)
@@ -56,8 +56,9 @@ End Sub</pre>
 
 <div class="nav"><span><a href="../step18/">&lt;&lt; Vol18. ツールバー②　平らなボタン</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step20/">Vol20. ツールバー④　ツールチップ &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

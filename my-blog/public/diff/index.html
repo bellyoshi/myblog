@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ActBa64 は ここを改善したよ発表会</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a></div>
+<h1>ActBa64 は ここを改善したよ発表会</h1>
+<p>ActBa64 は、ActiveBasic のプログラムがそのまま動くように作った、64 ビットの BASIC コンパイラーです。書き方はほとんど同じ。でも、ActiveBasic で困ったところは直しました。この講座は、その「直したところ」を 1 つずつ見せる発表会です。どの回も、<b>ActiveBasic 4.24 で本当にビルドして出たエラーや結果</b>と、ActBa64 で動かした結果を並べています。</p>
+<div class="cast">
+<figure><img src="../basic/img/akutoba_one.jpg" alt="あくとばちゃん"><figcaption><b>あくとばちゃん</b>　基本講座を終えたところ。今日は最前列で発表を聞く。気になったことは、すぐ手を挙げて質問する。</figcaption></figure>
+<figure><img src="baku_bowtie.jpg" alt="蝶ネクタイをしたバクとビット"><figcaption><b>バク</b>　64 ビットの機械バチ。今日は発表者なので、この講座だけ蝶ネクタイをしている。そばに浮かぶモニターは相棒の<b>ビット</b>。スライドを映し、ときどきカタカナでしゃべる。</figcaption></figure>
+</div>
+<h2>開会のあいさつ</h2>
+<div class="talk a"><div class="who"><img src="../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">バク、なんで蝶ネクタイしてるの？</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">今日は発表会だからね。題して「ActBa64 は ここを改善したよ発表会」！</div></div>
+<div class="talk t"><div class="who"><img src="../basic/img/t_victory.png" alt=""><span>ビット</span></div><div class="say">パチパチパチ。ワタシガ ハクシュ デキマス。</div></div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 って、ActiveBasic と同じじゃないの？</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">書き方はほとんど同じだよ。昔の ActiveBasic のプログラムが、書き直さなくてもそのまま動くように作ってある。でも、ActiveBasic で困ったところは直したんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">困ったところ？</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">たとえば、コンパイラーが固まったり、大きな数が変な形で出たり、64 ビットの exe が作れなかったり。</div></div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">固まるの!?</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/bt_wink.png" alt=""><span>バク</span></div><div class="say">それは発表 9 で。今日の発表は全部で 16 個。ActiveBasic でも本当にビルドして、本当に出たエラーを見せるよ。</div></div>
+<div class="talk t"><div class="who"><img src="../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic ノ ケッカハ、コノ イロノ ワクデ ウツシマス。</div></div>
+<div class="toc">
+<div><h2>書きやすくなった</h2><ol class="menu" start="1">
+<li><a href="step01/">#console がいらなくなった</a></li>
+<li><a href="step02/">MsgBox &quot;HelloWorld&quot; が通る</a></li>
+<li><a href="step03/">コマンドラインでコンパイルできる</a></li>
+</ol></div>
+<div><h2>今のパソコンに合わせた</h2><ol class="menu" start="4">
+<li><a href="step04/">64 ビットの exe</a></li>
+<li><a href="step05/">文字は UTF-8</a></li>
+<li><a href="step06/">大きな数が、ちゃんと出る</a></li>
+</ol></div>
+<div><h2>書ける文が増えた</h2><ol class="menu" start="7">
+<li><a href="step07/">Virtual と Override</a></li>
+<li><a href="step08/">cdecl の関数を自分で書ける</a></li>
+</ol></div>
+<div><h2>止まらない・困らない</h2><ol class="menu" start="9">
+<li><a href="step09/">#include で固まらない</a></li>
+<li><a href="step10/">小さなやさしさ</a></li>
+</ol></div>
+<div><h2>広がった</h2><ol class="menu" start="11">
+<li><a href="step11/">DirectX 9 から DirectX 11 へ</a></li>
+<li><a href="step12/">Linux でも動く</a></li>
+<li><a href="step13/">もっと昔のプログラムも</a></li>
+<li><a href="step14/">デバッガー</a></li>
+</ol></div>
+<div><h2>おわりに</h2><ol class="menu" start="15">
+<li><a href="step15/">まだ同じところ・まだ足りないところ</a></li>
+<li><a href="step16/">20 年前の入門講座を動かす</a></li>
+</ol></div>
+</div>
+<h2>この発表会の決まり</h2>
+<ul>
+<li>「ActiveBasic」は、主に <b>ActiveBasic 4.24</b> のことです。ActBa64 は 3.10・3.13・4.23・4.24 のプログラムが動くことを目標にしています。</li>
+<li>ActiveBasic の結果は、ActiveBasic 4.24 の ProjectEditor（IDE）とコンパイラーで実際にビルドしたものです。茶色の枠で見せます。</li>
+<li>ActiveBasic のエラーに出るファイル名は、試したときの名前（<code>c09_virtual.abp</code> など）を、ページのサンプルの名前に置き換えてあります。中身は同じです。</li>
+<li>ActBa64 の結果は、ActBa64 Ver0.2.9 でコンパイルして動かした出力を、そのまま載せています。黒い枠で見せます。</li>
+<li>サンプルは x64（64 ビット）の Windows で動きます。ActiveBasic で試すサンプルには、ActiveBasic で <code>Print</code> を使えるように <code>#console</code> を付けてあります（理由は発表 1 で）。</li>
+</ul>
+<div class="talk a"><div class="who"><img src="../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、最前列で聞いてるね。</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/bt_excited.png" alt=""><span>バク</span></div><div class="say">では、発表 1 から！</div></div>
+<p><a href="../basic/">基本講座</a>を終えていれば読めます。発表 11 は <a href="../directx/">DirectX 講座</a>、発表 7・8 は少し上級です。</p>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol16 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../js/copy.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol7. 3 つの立方数の和 - ActBa64 究極の疑問講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 究極の疑問講座</a></div>
+<p class="vol">Vol7</p>
+<h1>3 つの立方数の和</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">ここからが本番だよ。数学には、こんな問題があるんだ。</div></div>
+<pre class="api">x³ + y³ + z³ = n 　（x, y, z は整数。マイナスでもよい）</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">n が 1〜100 のとき、それぞれ x, y, z を見つけられるか。42 は、この問題で最後まで見つからなかった数なんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">まずは探してみよう！</div></div>
+<div class="cap">rippou.abp</div><pre class="code">#console
+' 1〜100 の数を、3 つの整数の立方（3 乗）の和で書けるか探す
+' x^3 + y^3 + z^3 = n 　（x, y, z はマイナスでもよい）
+
+Const R = 200        ' x, y, z を -R〜R の中で探す
+Const MAX_N = 100
+
+Dim cube[2 * R] As Int64
+' 見つけた x, y, z を覚えておく（found が 0 なら、まだ見つかっていない）
+Dim found[MAX_N] As Long, fx[MAX_N] As Long, fy[MAX_N] As Long, fz[MAX_N] As Long
+Dim i As Long, j As Long, k As Long, n As Long, t As DWord
+Dim s As Int64, v As Int64
+
+For i = 0 To 2 * R
+	cube[i] = (i - R) As Int64 * (i - R) * (i - R)
+Next
+
+t = GetTickCount()
+For i = 0 To 2 * R
+	For j = i To 2 * R
+		s = cube[i] + cube[j]
+		For k = j To 2 * R
+			v = s + cube[k]
+			If v &gt; MAX_N Then Exit For
+			If v &gt;= 1 Then
+				If found[v] = 0 Then
+					found[v] = 1
+					fx[v] = i - R : fy[v] = j - R : fz[v] = k - R
+				End If
+			End If
+		Next
+	Next
+Next
+Print "-" + Str$(R) + "〜" + Str$(R) + " を調べました（" + Str$(GetTickCount() - t) + " ミリ秒）"
+Print
+
+Print "たとえば"
+For n = 1 To 10
+	If found[n] Then Print "  " + Str$(n) + " = (" + Str$(fx[n]) + ")^3 + (" + Str$(fy[n]) + ")^3 + (" + Str$(fz[n]) + ")^3"
+Next
+Print
+
+Print "見つからなかった数"
+For n = 1 To MAX_N
+	If found[n] = 0 Then
+		If n Mod 9 = 4 Or n Mod 9 = 5 Then
+			Print "  " + Str$(n) + "　（9 で割った余りが " + Str$(n Mod 9) + "。3 つの立方数の和にはならない）"
+		Else
+			Print "  " + Str$(n) + "　← まだ見つからない"
+		End If
+	End If
+Next</pre>
+<div class="cap">実行したところ</div><pre class="cmd">-200〜200 を調べました（16 ミリ秒）
+
+たとえば
+  1 = (-200)^3 + (1)^3 + (200)^3
+  2 = (-161)^3 + (-54)^3 + (163)^3
+  3 = (-5)^3 + (4)^3 + (4)^3
+  6 = (-58)^3 + (-43)^3 + (65)^3
+  7 = (-169)^3 + (44)^3 + (168)^3
+  8 = (-200)^3 + (2)^3 + (200)^3
+  9 = (0)^3 + (1)^3 + (2)^3
+  10 = (-171)^3 + (130)^3 + (141)^3
+
+見つからなかった数
+  4　（9 で割った余りが 4。3 つの立方数の和にはならない）
+  5　（9 で割った余りが 5。3 つの立方数の和にはならない）
+  13　（9 で割った余りが 4。3 つの立方数の和にはならない）
+  14　（9 で割った余りが 5。3 つの立方数の和にはならない）
+  22　（9 で割った余りが 4。3 つの立方数の和にはならない）
+  23　（9 で割った余りが 5。3 つの立方数の和にはならない）
+  30　← まだ見つからない
+  31　（9 で割った余りが 4。3 つの立方数の和にはならない）
+  32　（9 で割った余りが 5。3 つの立方数の和にはならない）
+  33　← まだ見つからない
+  39　← まだ見つからない
+  40　（9 で割った余りが 4。3 つの立方数の和にはならない）
+  41　（9 で割った余りが 5。3 つの立方数の和にはならない）
+  42　← まだ見つからない
+  49　（9 で割った余りが 4。3 つの立方数の和にはならない）
+  50　（9 で割った余りが 5。3 つの立方数の和にはならない）
+  51　← まだ見つからない
+  52　← まだ見つからない
+  58　（9 で割った余りが 4。3 つの立方数の和にはならない）
+  59　（9 で割った余りが 5。3 つの立方数の和にはならない）
+  67　（9 で割った余りが 4。3 つの立方数の和にはならない）
+  68　（9 で割った余りが 5。3 つの立方数の和にはならない）
+  74　← まだ見つからない
+  75　← まだ見つからない
+  76　（9 で割った余りが 4。3 つの立方数の和にはならない）
+  77　（9 で割った余りが 5。3 つの立方数の和にはならない）
+  84　← まだ見つからない
+  85　（9 で割った余りが 4。3 つの立方数の和にはならない）
+  86　（9 で割った余りが 5。3 つの立方数の和にはならない）
+  87　← まだ見つからない
+  94　（9 で割った余りが 4。3 つの立方数の和にはならない）
+  95　（9 で割った余りが 5。3 つの立方数の和にはならない）</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">42 は見つからなかった……。それに、「ありえない」数もある。</div></div>
+<h2>9 で割った余り</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">整数を 3 乗して 9 で割ると、余りは必ず 0、1、8 のどれかになるんだ。3 つ足しても、余りは 0〜3 か 6〜8 にしかならない。だから 9 で割った余りが 4 か 5 の数は、どんなに探しても見つからないよ。</div></div>
+<table class="t"><tr><th>x を 9 で割った余り</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+<tr><td>x³ を 9 で割った余り</td><td>0</td><td>1</td><td>8</td><td>0</td><td>1</td><td>8</td><td>0</td><td>1</td><td>8</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">探す前に、「ありえない」ことが分かるんだね。</div></div>
+<h2>探し方の工夫</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">3 乗は先に配列 <code>cube</code> に計算しておくよ。<code>x ≤ y ≤ z</code> の順にだけ調べれば、同じ組を何回も試さずに済むね。z を大きくすると和も大きくなるから、100 をこえたらそこで <code>Exit For</code> しているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">見つけた x, y, z は、文字列ではなく数のまま配列に覚えて、表示するときだけ文字列にしているよ。探すとちゅうで文字列を作ると、そのたびにメモリを使って遅くなるんだ。</div></div>
+<h2>42 はどこに</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">-200〜200 では見つからない数が、42 をふくめて 10 個残ったね。範囲を広げると少しずつ見つかるけど、42 は世界中の人が何十年も探しても見つからなかった。2019 年に、50 万台ものコンピューターの空き時間を使って、ついに見つかったんだよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">どんな数だったの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">17 けたの数だったんだ。Int64 でも 3 乗すると入りきらない。次の回で、その答えを確かめよう。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>R</code> を 500 にして、見つからない数がいくつ減るか試しましょう。時間もくらべましょう。</li>
+<li><code>MAX_N</code> を 200 にして、101〜200 の数も調べてみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step07_rippou.zip">step07_rippou.zip</a>（rippou.abp）</p>
+
+<div class="nav"><span><a href="../step06/">&lt;&lt; Vol6. 42 を調べる</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">Vol8. 多倍長整数で確かめる &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

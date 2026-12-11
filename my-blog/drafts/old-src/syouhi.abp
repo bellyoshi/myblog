@@ -1,0 +1,16 @@
+'syouhi.abp
+#prompt
+Dim money As Long
+Dim syouhin As Long
+syouhin=3200
+money=10000
+print "¤•i‰¿Ši ";
+print syouhin
+print "Á”ïÅ ";
+print syouhin*0.05
+print "‡Œv";
+print money*1.05
+print "o‚µ‚½‹àŠz ";
+print money
+print "‚¨‚Â‚è ";
+print money-syouhin*1.05

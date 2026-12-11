@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol21. まとめ　宝探しゲーム - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol21</p>
+<h1>まとめ　宝探しゲーム</h1>
+
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">いよいよ最後の回だよ。ここまでの内容をまとめて、キーで「@」を動かして宝を探すゲームを作ろう。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">やったー！　宝はどこにあるの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">宝の場所は見えないけど、動くたびに「近い」「遠い」のヒントが出るよ。少ない歩数で見つけると、記録がファイルに残るんだ。</div></div>
+<p class="shot"><img src="scr.png" alt="宝探しゲームの画面"></p>
+<div class="cap">takara.abp</div><pre class="code">#console
+' まとめ: 宝探しゲーム
+' W A S D で動き、宝の場所を当てる。歩数が少ないほどよい記録
+
+Declare Function _getch Lib "msvcrt.dll" () As Long          ' キーを 1 つ待って、その文字コードを返す
+Declare Function SetConsoleTextAttribute Lib "kernel32.dll" (ByVal hOut As HANDLE, ByVal attr As Word) As Long
+
+Const STD_OUT = &amp;HFFFFFFF5
+Const MAP_W = 24
+Const MAP_H = 10
+Const ROCKS = 30
+Const LIMIT = 60                ' 歩ける数
+Const LEFT_X = 2                ' 画面の上でのマップの左上
+Const TOP_Y = 3
+
+Type Pos
+    x As Long
+    y As Long
+End Type
+
+Dim field[MAP_W - 1, MAP_H - 1] As Long      ' 0: 草  1: 岩
+Dim seen[MAP_W - 1, MAP_H - 1] As Long       ' 歩いた所は 1
+Dim player As Pos, treasure As Pos
+Dim steps As Long, best As Long
+
+Sub SetColor(fore As Long)
+    SetConsoleTextAttribute(GetStdHandle(STD_OUT), fore)
+End Sub
+
+' マップの 1 マスを描く
+Sub DrawCell(x As Long, y As Long)
+    Locate LEFT_X + x * 2, TOP_Y + y
+    If x = player.x And y = player.y Then
+        SetColor(14)
+        Print "@";
+    ElseIf field[x, y] = 1 Then
+        SetColor(8)
+        Print "#";
+    ElseIf seen[x, y] Then
+        SetColor(2)
+        Print ",";
+    Else
+        SetColor(10)
+        Print ".";
+    End If
+    SetColor(7)
+End Sub
+
+' 宝までの近さ（縦と横の差の合計）
+Function Distance(ByRef a As Pos, ByRef b As Pos) As Long
+    Distance = Abs(a.x - b.x) + Abs(a.y - b.y)
+End Function
+
+' 下の行にメッセージを出す
+Sub ShowStatus()
+    Dim d As Long
+    d = Distance(player, treasure)
+    Locate 0, TOP_Y + MAP_H + 1
+    Print "歩数: " + Str$(steps) + " / " + Str$(LIMIT) + "    宝は ";
+    If d &lt;= 2 Then
+        SetColor(12) : Print "すぐそば！  ";
+    ElseIf d &lt;= 6 Then
+        SetColor(14) : Print "近い        ";
+    ElseIf d &lt;= 12 Then
+        SetColor(11) : Print "少し遠い    ";
+    Else
+        SetColor(9) : Print "遠い        ";
+    End If
+    SetColor(7)
+End Sub
+
+' 前の記録を読む。ファイルが無ければ 0
+Function LoadBest() As Long
+    Dim n As Long
+    LoadBest = 0
+    If GetFileAttributes("best.txt") = &amp;HFFFFFFFF Then Exit Function
+    Open "best.txt" For Input As #1
+    Input #1, n
+    Close #1
+    LoadBest = n
+End Function
+
+Sub SaveBest(n As Long)
+    Open "best.txt" For Output As #1
+    Print #1, n
+    Close #1
+End Sub
+
+' 宝と岩を置く
+Sub MakeField()
+    Dim i As Long, x As Long, y As Long
+    player.x = 0 : player.y = 0
+    Do
+        treasure.x = Int(Rnd() * MAP_W)
+        treasure.y = Int(Rnd() * MAP_H)
+    Loop While Distance(player, treasure) &lt; 12          ' 近すぎない所に置く
+    For i = 1 To ROCKS
+        x = Int(Rnd() * MAP_W)
+        y = Int(Rnd() * MAP_H)
+        ' 宝の上と、スタートのそば（左上の 3 マス）には置かない
+        If (x &lt;&gt; treasure.x Or y &lt;&gt; treasure.y) And x + y &gt; 1 Then field[x, y] = 1
+    Next
+End Sub
+
+Dim key As Long, x As Long, y As Long, nx As Long, ny As Long
+
+Randomize
+MakeField()
+best = LoadBest()
+seen[0, 0] = 1
+
+Cls
+SetColor(15)
+Print "宝探し  W:上 A:左 S:下 D:右  Q:やめる"
+SetColor(7)
+If best &gt; 0 Then
+    Print "これまでの最高記録: " + Str$(best) + " 歩"
+Else
+    Print "まだ記録はありません"
+End If
+For y = 0 To MAP_H - 1
+    For x = 0 To MAP_W - 1
+        DrawCell(x, y)
+    Next
+Next
+ShowStatus()
+
+Do
+    key = _getch()
+    nx = player.x
+    ny = player.y
+    Select Case key
+        Case &amp;H77, &amp;H57         ' w W
+            ny = ny - 1
+        Case &amp;H73, &amp;H53         ' s S
+            ny = ny + 1
+        Case &amp;H61, &amp;H41         ' a A
+            nx = nx - 1
+        Case &amp;H64, &amp;H44         ' d D
+            nx = nx + 1
+        Case &amp;H71, &amp;H51         ' q Q
+            Exit Do
+        Case Else
+            Continue Do
+    End Select
+    If nx &lt; 0 Or nx &gt;= MAP_W Or ny &lt; 0 Or ny &gt;= MAP_H Then Continue Do   ' 外へは出られない
+    If field[nx, ny] = 1 Then Continue Do                                   ' 岩は通れない
+
+    x = player.x : y = player.y
+    player.x = nx : player.y = ny
+    seen[nx, ny] = 1
+    steps = steps + 1
+    DrawCell(x, y)
+    DrawCell(nx, ny)
+    ShowStatus()
+
+    If Distance(player, treasure) = 0 Then
+        Locate 0, TOP_Y + MAP_H + 3
+        SetColor(14)
+        Print "宝を見つけました！ " + Str$(steps) + " 歩でした。"
+        SetColor(7)
+        If best = 0 Or steps &lt; best Then
+            SaveBest(steps)
+            Print "最高記録です。best.txt に残しました。"
+        End If
+        Exit Do
+    End If
+    If steps &gt;= LIMIT Then
+        Locate 0, TOP_Y + MAP_H + 3
+        Print "歩けなくなりました。宝は ("; treasure.x; ","; treasure.y; ") にありました。"
+        Exit Do
+    End If
+Loop
+Locate 0, TOP_Y + MAP_H + 5
+Print "おしまい"</pre>
+<h2>遊び方</h2>
+<ul><li>W・A・S・D キーで、上・左・下・右に 1 マス動きます（Enter はいりません）。Q でやめます。</li>
+<li><code>#</code> は岩で、通れません。歩いた所は <code>,</code> になります。</li>
+<li>60 歩までに宝のマスに乗れば成功です。これまでで一番少ない歩数なら、<code>best.txt</code> に残ります。</li></ul>
+<h2>使っているもの</h2>
+<table class="t"><tr><th>ところ</th><th>使っているもの</th><th>回</th></tr>
+<tr><td>マップの岩と、歩いた所</td><td>2 次元の配列 <code>field</code> / <code>seen</code></td><td>Vol14</td></tr>
+<tr><td>自分と宝の位置</td><td><code>Type Pos</code>（x と y）</td><td>Vol15</td></tr>
+<tr><td>宝までの近さ</td><td><code>Function Distance</code>、<code>Abs</code></td><td>Vol10・12</td></tr>
+<tr><td>宝と岩の場所</td><td><code>Randomize</code> と <code>Rnd</code></td><td>Vol12</td></tr>
+<tr><td>キーで分ける</td><td><code>Select Case</code>、<code>Continue Do</code></td><td>Vol6・8</td></tr>
+<tr><td>マスを描く・ヒントを出す</td><td><code>Locate</code>、色</td><td>Vol20</td></tr>
+<tr><td>最高記録</td><td><code>Open</code>、<code>Input #</code>、<code>Print #</code></td><td>Vol17・18</td></tr></table>
+<h2>キーを 1 つ受け取る</h2>
+<div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say"><code>Input</code> だと、毎回 Enter を押さないと動かないよね。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">だからゲームの操作には向かないんだ。ここでは、Windows の C ランタイム（<code>msvcrt.dll</code>）にある <code>_getch</code> を <code>Declare</code> して使っているよ。<code>_getch()</code> はキーが 1 つ押されるまで待って、その文字コードを返すんだ。画面にその文字は出ないよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">W の文字コードは小文字なら <code>&amp;H77</code>、大文字なら <code>&amp;H57</code> だよ。<code>Case &amp;H77, &amp;H57</code> と並べて、どちらでも動くようにしているんだ。</div></div>
+<h2>書きかえるのは変わった所だけ</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">はじめに <code>Cls</code> してマップ全体を描いたあとは、動くたびに「前にいたマス」と「いまいるマス」の 2 つだけを <code>DrawCell</code> で描き直しているよ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">全部描き直さないんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">そのほうが速いし、ちらつきもないんだ。</div></div>
+<h2>ファイルが無いとき</h2>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">はじめて遊ぶときは、<code>best.txt</code> がまだ無いよね？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>LoadBest</code> では、Windows の API <code>GetFileAttributes</code> でファイルがあるか調べて、無ければ（<code>&amp;HFFFFFFFF</code> が返ったら）読まずに 0 を返しているよ。</div></div>
+<h2>改造してみよう</h2>
+<ul><li>宝を 3 つにして、全部見つけるまでの歩数を競うようにしてみましょう（<code>Pos</code> の配列を使います）。</li>
+<li>ときどき岩が増える、歩数の残りが少なくなると色が変わる、など自分のアイデアを足してみましょう。</li>
+<li>マップをテキスト ファイルから読むようにすると、自分でステージを作れます。</li></ul>
+<div class="talk a"><div class="who"><img src="../img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">宝、見つけた！　記録も残ったよ！</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_victory.png" alt=""><span>バク</span></div><div class="say">おつかれさま。この講座で使った命令がそろえば、コンソールで動くたいていの道具やゲームが作れるよ。次は <a href="../../directx/">DirectXプログラミング講座</a> で、グラフィックのあるゲームを作ってみよう。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">うん、次はゲームだね！</div></div>
+<p class="dl">サンプル プロジェクト: <a href="step21_takara.zip">step21_takara.zip</a>（takara.abp）</p>
+
+<div class="nav"><span><a href="../step20/">&lt;&lt; Vol20. 画面の位置と色</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

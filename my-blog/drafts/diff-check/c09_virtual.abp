@@ -1,0 +1,17 @@
+#console
+Class Animal
+Public
+    Virtual Sub Speak()
+        Print "..."
+    End Sub
+End Class
+Class Cat
+    Inherits Animal
+Public
+    Override Sub Speak()
+        Print "Nya"
+    End Sub
+End Class
+Dim p As *Animal
+p = New Cat
+p->Speak()

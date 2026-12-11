@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol14. 逆アセンブラを作る - ActBa64 機械語講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 機械語講座</a></div>
+<p class="vol">Vol14</p>
+<h1>逆アセンブラを作る</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">ねえバク。わたし、objdump が何をしているのか、もう分かる気がする。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">言ってみて。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">バイトを 1 つ読んで、<code>48</code> とかの REX なら印を覚えて、次のバイトで命令を決めて、ModR/M があれば 2・3・3 ビットに分けて、レジスターの名前を引く。それを、終わりまでくり返す！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">大正解。それを<b>逆アセンブラ</b>っていうんだ。機械語をアセンブリに戻すから「逆」。最後は、それを自分で作ってみよう。この講座で出てきた命令だけを読む、小さな逆アセンブラ。</div></div>
+<div class="cap">gyaku.abp</div><pre class="code">' gyaku.abp - 小さな逆アセンブラ
+' この講座で出てきた x64 の命令だけを読んで、名前に直す。読めないバイトは db で出す
+
+Function Tasu(a As Long, b As Long) As Long
+	Tasu = a + b
+End Function
+
+Function Goukei(n As Long) As Long
+	Dim i As Long, s As Long
+	For i = 1 To n
+		s = s + i
+	Next
+	Goukei = s
+End Function
+
+' ===== レジスターの名前 =====
+Dim r64[15] As String, r32[15] As String, jcc[15] As String, i As Long
+r64[0] = "rax" : r64[1] = "rcx" : r64[2] = "rdx" : r64[3] = "rbx"
+r64[4] = "rsp" : r64[5] = "rbp" : r64[6] = "rsi" : r64[7] = "rdi"
+r32[0] = "eax" : r32[1] = "ecx" : r32[2] = "edx" : r32[3] = "ebx"
+r32[4] = "esp" : r32[5] = "ebp" : r32[6] = "esi" : r32[7] = "edi"
+For i = 8 To 15
+	r64[i] = "r" + Str$(i)
+	r32[i] = r64[i] + "d"
+Next
+' 7x / 0F 8x の跳び方（下 4 ビットで決まる）
+jcc[0] = "jo" : jcc[1] = "jno" : jcc[2] = "jb" : jcc[3] = "jae"
+jcc[4] = "je" : jcc[5] = "jne" : jcc[6] = "jbe" : jcc[7] = "ja"
+jcc[8] = "js" : jcc[9] = "jns" : jcc[10] = "jp" : jcc[11] = "jnp"
+jcc[12] = "jl" : jcc[13] = "jge" : jcc[14] = "jle" : jcc[15] = "jg"
+
+' ===== バイトを読む =====
+Dim p As *Byte, pc As Long
+Dim rexW As Long, rexR As Long, rexB As Long
+Dim mdMod As Long, mdReg As Long, mdRm As Long
+
+Function Hex2(b As Long) As String
+	Hex2 = Right$("0" + Hex$(b And &amp;HFF), 2)
+End Function
+
+' 次の 1 バイト（0〜255）
+Function B1() As Long
+	B1 = p[pc]
+	pc = pc + 1
+End Function
+
+' 次の 1 バイトを、符号付き（-128〜127）で
+Function S8() As Long
+	S8 = B1()
+	If S8 &gt;= 128 Then S8 = S8 - 256
+End Function
+
+' 次の 4 バイトを、符号付きの数で（下の桁のバイトから）
+Function S32() As Long
+	Dim v As Long
+	v = B1()
+	v = v Or (B1() &lt;&lt; 8)
+	v = v Or (B1() &lt;&lt; 16)
+	v = v Or (B1() &lt;&lt; 24)
+	S32 = v
+End Function
+
+' 数を、+ か - を付けて（0 なら空）
+Function Zure(d As Long) As String
+	If d &gt; 0 Then Zure = "+" + Str$(d)
+	If d &lt; 0 Then Zure = "-" + Str$(-d)
+End Function
+
+' レジスターの名前（w が 1 なら 64 ビット）
+Function RegName(n As Long, w As Long) As String
+	If w Then
+		RegName = r64[n]
+	Else
+		RegName = r32[n]
+	End If
+End Function
+
+' ModR/M を読んで、mode・reg・rm に分ける
+Sub ReadModRM()
+	Dim m As Long
+	m = B1()
+	mdMod = m &gt;&gt; 6
+	mdReg = ((m &gt;&gt; 3) And 7) + rexR * 8
+	mdRm = m And 7
+End Sub
+
+' ModR/M の rm の側（レジスターか、メモリー [ ... ]）
+Function RmText(w As Long) As String
+	Dim base As String, d As Long
+	If mdMod = 3 Then
+		RmText = RegName(mdRm + rexB * 8, w)
+		Exit Function
+	End If
+	If mdRm = 4 Then
+		base = r64[(B1() And 7) + rexB * 8]    ' SIB のバイト（ここでは土台のレジスターだけ見る）
+	ElseIf mdMod = 0 And mdRm = 5 Then
+		base = "rip"
+	Else
+		base = r64[mdRm + rexB * 8]
+	End If
+	If mdMod = 1 Then d = S8()
+	If mdMod = 2 Or (mdMod = 0 And mdRm = 5) Then d = S32()
+	RmText = "[" + base + Zure(d) + "]"
+End Function
+
+' メモリーのときは大きさを付ける（inc や cmp の相手が数のとき、大きさが分からないので）
+Function RmSize(w As Long) As String
+	If mdMod &lt;&gt; 3 Then
+		If w Then RmSize = "qword " Else RmSize = "dword "
+	End If
+	RmSize = RmSize + RmText(w)
+End Function
+
+' 00〜3F の計算の名前（番号の上の 3 ビットで決まる）と、81 / 83 の /番号
+Function Keisan(n As Long) As String
+	Select Case n
+		Case 0 : Keisan = "add"
+		Case 1 : Keisan = "or"
+		Case 4 : Keisan = "and"
+		Case 5 : Keisan = "sub"
+		Case 6 : Keisan = "xor"
+		Case 7 : Keisan = "cmp"
+		Case Else : Keisan = "?"
+	End Select
+End Function
+
+' 跳ぶ先（関数の先頭からの位置）
+Function Saki(d As Long) As String
+	Saki = Right$("000" + Hex$(pc + d), 4)
+End Function
+
+' pc の 1 命令を読んで、命令の名前を返す
+Function Ichi() As String
+	Dim op As Long, w As Long, nm As String, x As Long, v As Int64
+	rexW = 0 : rexR = 0 : rexB = 0
+	op = B1()
+	If op &gt;= &amp;H40 And op &lt;= &amp;H4F Then          ' REX（48 など）
+		rexW = (op &gt;&gt; 3) And 1 : rexR = (op &gt;&gt; 2) And 1 : rexB = op And 1
+		op = B1()
+	End If
+	w = rexW
+	If op &gt;= &amp;H50 And op &lt;= &amp;H57 Then
+		Ichi = "push " + r64[op - &amp;H50 + rexB * 8]
+	ElseIf op &gt;= &amp;H58 And op &lt;= &amp;H5F Then
+		Ichi = "pop " + r64[op - &amp;H58 + rexB * 8]
+	ElseIf op &gt;= &amp;HB8 And op &lt;= &amp;HBF Then
+		If w Then
+			v = S32() And &amp;HFFFFFFFF
+			v = v Or ((S32() As Int64) &lt;&lt; 32)
+			Ichi = "mov " + RegName(op - &amp;HB8 + rexB * 8, 1) + ", " + Str$(v)
+		Else
+			Ichi = "mov " + RegName(op - &amp;HB8 + rexB * 8, 0) + ", " + Str$(S32())
+		End If
+	ElseIf op &lt; &amp;H40 And (op And 7) &lt;= 3 Then  ' add / or / and / sub / xor / cmp
+		nm = Keisan(op &gt;&gt; 3)
+		ReadModRM()
+		If op And 2 Then
+			Ichi = nm + " " + RegName(mdReg, w) + ", " + RmText(w)
+		Else
+			Ichi = nm + " " + RmText(w) + ", " + RegName(mdReg, w)
+		End If
+	ElseIf op = &amp;H85 Or op = &amp;H89 Or op = &amp;H8B Then
+		If op = &amp;H85 Then nm = "test" Else nm = "mov"
+		ReadModRM()
+		If op = &amp;H8B Then
+			Ichi = nm + " " + RegName(mdReg, w) + ", " + RmText(w)
+		Else
+			Ichi = nm + " " + RmText(w) + ", " + RegName(mdReg, w)
+		End If
+	ElseIf op = &amp;H81 Or op = &amp;H83 Then
+		ReadModRM()
+		nm = Keisan(mdReg And 7) + " " + RmSize(w)
+		If op = &amp;H81 Then x = S32() Else x = S8()
+		Ichi = nm + ", " + Str$(x)
+	ElseIf op = &amp;HFF Or op = &amp;HF7 Then
+		ReadModRM()
+		x = mdReg And 7
+		If op = &amp;HFF And x = 0 Then Ichi = "inc " + RmSize(w)
+		If op = &amp;HFF And x = 1 Then Ichi = "dec " + RmSize(w)
+		If op = &amp;HFF And x = 2 Then Ichi = "call " + RmText(1)
+		If op = &amp;HF7 And x = 7 Then Ichi = "idiv " + RmSize(w)
+	ElseIf op = &amp;H0F Then
+		op = B1()
+		If op = &amp;HAF Then
+			ReadModRM()
+			Ichi = "imul " + RegName(mdReg, w) + ", " + RmText(w)
+		ElseIf op &gt;= &amp;H80 And op &lt;= &amp;H8F Then
+			x = S32()
+			Ichi = jcc[op - &amp;H80] + " " + Saki(x)
+		End If
+	ElseIf op &gt;= &amp;H70 And op &lt;= &amp;H7F Then
+		x = S8()
+		Ichi = jcc[op - &amp;H70] + " " + Saki(x)
+	ElseIf op = &amp;HEB Then
+		x = S8()
+		Ichi = "jmp " + Saki(x)
+	ElseIf op = &amp;HE9 Then
+		x = S32()
+		Ichi = "jmp " + Saki(x)
+	ElseIf op = &amp;HE8 Then
+		x = S32()
+		Ichi = "call " + Saki(x)
+	ElseIf op = &amp;H99 Then
+		If w Then Ichi = "cqo" Else Ichi = "cdq"
+	ElseIf op = &amp;HC3 Then
+		Ichi = "ret"
+	ElseIf op = &amp;HC9 Then
+		Ichi = "leave"
+	End If
+End Function
+
+' 関数の先頭 q から n バイトを、1 命令ずつ出す
+Sub Gyaku(q As *Byte, n As Long)
+	Dim start As Long, s As String, t As String, k As Long
+	p = q
+	pc = 0
+	Do While pc &lt; n
+		start = pc
+		s = Ichi()
+		If s = "" Then                 ' 読めない命令は 1 バイトだけ進める
+			pc = start + 1
+			s = "db &amp;H" + Hex2(p[start])
+		End If
+		t = ""
+		For k = start To pc - 1
+			t = t + Hex2(p[k]) + " "
+		Next
+		If Len(t) &lt; 31 Then t = t + Space$(31 - Len(t))
+		Print Right$("000" + Hex$(start), 4) + ": " + t + s
+	Loop
+End Sub
+
+' 関数の先頭 q から、終わり（leave のあとの ret）までのバイト数
+Function Nagasa(q As *Byte) As Long
+	Dim k As Long
+	Do
+		If q[k] = &amp;HC9 And q[k + 1] = &amp;HC3 Then
+			Nagasa = k + 2
+			Exit Function
+		End If
+		k = k + 1
+	Loop
+End Function
+
+' 64 ビットの exe のときだけ読む
+Dim ptrSize[1] As VoidPtr
+If VarPtr(ptrSize[1]) - VarPtr(ptrSize[0]) &lt;&gt; 8 Then
+	Print "この逆アセンブラは 64 ビットの機械語用です。ActBa64 でコンパイルしてください。"
+	End
+End If
+
+Print "Tasu(3, 4) ="; Tasu(3, 4)
+Gyaku(AddressOf(Tasu), Nagasa(AddressOf(Tasu)))
+Print
+Print "Goukei(100) ="; Goukei(100)
+Gyaku(AddressOf(Goukei), Nagasa(AddressOf(Goukei)))</pre>
+<h2>動かしてみる</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">読ませるのは、Vol11 の <code>Tasu</code> と、Vol12 の <code>Goukei</code>。ActBa64 が作った、本物の機械語だよ。</div></div>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">Tasu(3, 4) = 7
+0000: 55                             push rbp
+0001: 48 89 E5                       mov rbp, rsp
+0004: 48 81 EC 00 10 00 00           sub rsp, 4096
+000B: 85 04 24                       test [rsp], eax
+000E: 48 81 EC 00 10 00 00           sub rsp, 4096
+0015: 85 04 24                       test [rsp], eax
+0018: 48 81 EC 40 00 00 00           sub rsp, 64
+001F: 48 89 8D F8 FF FF FF           mov [rbp-8], rcx
+0026: 48 89 95 F0 FF FF FF           mov [rbp-16], rdx
+002D: B8 00 00 00 00                 mov eax, 0
+0032: 48 89 85 E8 FF FF FF           mov [rbp-24], rax
+0039: 48 8B 85 F8 FF FF FF           mov rax, [rbp-8]
+0040: 50                             push rax
+0041: 48 83 EC 08                    sub rsp, 8
+0045: 48 8B 85 F0 FF FF FF           mov rax, [rbp-16]
+004C: 48 83 C4 08                    add rsp, 8
+0050: 59                             pop rcx
+0051: 01 C8                          add eax, ecx
+0053: 48 89 85 E8 FF FF FF           mov [rbp-24], rax
+005A: 48 8B 85 E8 FF FF FF           mov rax, [rbp-24]
+0061: C9                             leave
+0062: C3                             ret
+
+Goukei(100) = 5050
+0000: 55                             push rbp
+0001: 48 89 E5                       mov rbp, rsp
+0004: 48 81 EC 00 10 00 00           sub rsp, 4096
+000B: 85 04 24                       test [rsp], eax
+000E: 48 81 EC 00 10 00 00           sub rsp, 4096
+0015: 85 04 24                       test [rsp], eax
+0018: 48 81 EC 50 00 00 00           sub rsp, 80
+001F: 48 89 8D F8 FF FF FF           mov [rbp-8], rcx
+0026: B8 00 00 00 00                 mov eax, 0
+002B: 48 89 85 F0 FF FF FF           mov [rbp-16], rax
+0032: B8 00 00 00 00                 mov eax, 0
+0037: 48 89 85 E8 FF FF FF           mov [rbp-24], rax
+003E: B8 00 00 00 00                 mov eax, 0
+0043: 48 89 85 E0 FF FF FF           mov [rbp-32], rax
+004A: B8 01 00 00 00                 mov eax, 1
+004F: 48 89 85 E8 FF FF FF           mov [rbp-24], rax
+0056: B8 01 00 00 00                 mov eax, 1
+005B: 85 C0                          test eax, eax
+005D: 0F 8C 1D 00 00 00              jl 0080
+0063: 48 8B 85 E8 FF FF FF           mov rax, [rbp-24]
+006A: 50                             push rax
+006B: 48 8B 85 F8 FF FF FF           mov rax, [rbp-8]
+0072: 59                             pop rcx
+0073: 39 C1                          cmp ecx, eax
+0075: 0F 8F 49 00 00 00              jg 00C4
+007B: E9 18 00 00 00                 jmp 0098
+0080: 48 8B 85 E8 FF FF FF           mov rax, [rbp-24]
+0087: 50                             push rax
+0088: 48 8B 85 F8 FF FF FF           mov rax, [rbp-8]
+008F: 59                             pop rcx
+0090: 39 C1                          cmp ecx, eax
+0092: 0F 8C 2C 00 00 00              jl 00C4
+0098: 48 8B 85 E0 FF FF FF           mov rax, [rbp-32]
+009F: 50                             push rax
+00A0: 48 83 EC 08                    sub rsp, 8
+00A4: 48 8B 85 E8 FF FF FF           mov rax, [rbp-24]
+00AB: 48 83 C4 08                    add rsp, 8
+00AF: 59                             pop rcx
+00B0: 01 C8                          add eax, ecx
+00B2: 48 89 85 E0 FF FF FF           mov [rbp-32], rax
+00B9: FF 85 E8 FF FF FF              inc dword [rbp-24]
+00BF: E9 92 FF FF FF                 jmp 0056
+00C4: 48 8B 85 E0 FF FF FF           mov rax, [rbp-32]
+00CB: 48 89 85 F0 FF FF FF           mov [rbp-16], rax
+00D2: 48 8B 85 F0 FF FF FF           mov rax, [rbp-16]
+00D9: C9                             leave
+00DA: C3                             ret</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">読めた！　Vol11 の objdump と、1 行ずつ同じ！</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>jl 0080</code>、<code>jg 00C4</code>、<code>jmp 0098</code>、<code>jmp 0056</code>。オブジェダンプト、トブサキモ オナジデス。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">書き方が少しちがうのは、数を 10 進数で出しているから（objdump は <code>sub rsp, 0x1000</code>、こっちは <code>sub rsp, 4096</code>）。中身は同じだよ。</div></div>
+<h2>どうやって読んでいるか</h2>
+<table class="t"><tr><th>関数</th><th>すること</th><th>出てきた回</th></tr>
+<tr><td><code>Ichi</code> の最初</td><td><code>40</code>〜<code>4F</code> なら REX。W・R・B を覚えて、次のバイトへ</td><td>Vol4</td></tr>
+<tr><td><code>ReadModRM</code></td><td>2・3・3 ビットに分ける。reg には R を、rm には B を足す</td><td>Vol5</td></tr>
+<tr><td><code>RmText</code></td><td>mode 11 ならレジスター、ほかはメモリー <code>[...]</code>。mode 01 は 1 バイト、10 は 4 バイトのずらし。rm 100 なら SIB を 1 バイト読む</td><td>Vol9</td></tr>
+<tr><td><code>Keisan</code></td><td>番号の上の 3 ビット（と <code>81</code> / <code>83</code> の /番号）から add・sub・xor・cmp</td><td>Vol5・9</td></tr>
+<tr><td><code>Saki</code></td><td>跳ぶ距離を「次の命令の位置」に足して、跳ぶ先を出す</td><td>Vol8</td></tr>
+<tr><td><code>S8</code> / <code>S32</code></td><td>下の桁のバイトから組み立てる。1 バイトは 128 以上なら 256 を引いて負に</td><td>Vol2・8</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Ichi</code> の中の長い <code>If</code> は、この講座の表そのものだね。<code>50</code>〜<code>57</code> は push、<code>B8</code>〜<code>BF</code> は mov、<code>0F</code> ならもう 1 バイト……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">本物の x64 の命令は、この何十倍もある。でも、どれも「REX・番号・ModR/M・ずらし・数」の組み合わせなんだ。読み方の骨組みは、もうこの中にあるよ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_troubled.png" alt=""><span>ビット</span></div><div class="say">ヨメナイ バイトハ <code>db</code> デ ダシマス。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">この逆アセンブラは 64 ビットの機械語用。32 ビットでコンパイルすると、最初の確かめで止まる。</div></div>
+<div class="cap">-actba32 でコンパイルしたとき</div><pre class="cmd">この逆アセンブラは 64 ビットの機械語用です。ActBa64 でコンパイルしてください。</pre>
+<h2>コンパイラ講座を読み返す</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">……ねえ、コンパイラ講座の Vol9 から Vol13、もう一回読んでみる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">うん。今のあくとばちゃんなら、全部読めるはず。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>48 89 83</code> + 4 バイトで、変数を <code>[rbx+…]</code> にしまう（<code>83</code> は <code>10 000 011</code>、rm が rbx で 4 バイトずらす）。<code>0F 84</code> + 4 バイトで、0 なら跳ぶ。跳ぶ先が分からないから 0 で書いて、あとで <code>Patch4</code>。<code>FF D0</code> で <code>Print</code> を呼ぶ前に、rsp を 16 の倍数に……。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_crying.png" alt=""><span>あくとば</span></div><div class="say">全部、分かる。写しただけだったのが、ぜんぶ分かる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">おめでとう、あくとばちゃん。これで、BASIC の 1 行が CPU のバイトになるまで、全部の道がつながったね。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_victory.png" alt=""><span>ビット</span></div><div class="say">パチパチパチパチ。ワタシモ ウレシイデス。</div></div>
+<h2>やってみよう</h2>
+<ul><li>Vol12 の <code>Ookii</code> も読ませてみましょう（<code>Gyaku(AddressOf(Ookii), Nagasa(AddressOf(Ookii)))</code>）。</li>
+<li>Vol6 の <code>cqo</code> と <code>idiv</code> は、もう読めるようにしてあります。Vol6 のわり算の関数を BASIC で書いて（<code>a \ b</code>）、<code>cdq</code> と <code>idiv ecx</code> が出てくるのを確かめましょう。</li>
+<li>読めない命令（<code>db</code>）に出会ったら、objdump で名前を調べて、<code>Ichi</code> に足してみましょう。</li></ul>
+<p class="dl">サンプル: <a href="step14_gyaku.zip">step14_gyaku.zip</a>（gyaku.abp）</p>
+
+<div class="nav"><span><a href="../step13/">&lt;&lt; Vol13. 32 ビットの機械語</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

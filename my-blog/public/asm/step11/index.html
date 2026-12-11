@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol11. ActBa64 が作った機械語をのぞく - ActBa64 機械語講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 機械語講座</a></div>
+<p class="vol">Vol11</p>
+<h1>ActBa64 が作った機械語をのぞく</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">ここからは、ActBa64 が作った機械語を読むよ。BASIC で書いた関数の機械語を、のぞいてみよう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">そんなことできるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>AddressOf(関数)</code> は、その関数の機械語の先頭の番地。だから <code>*Byte</code> にすれば、1 バイトずつ読めるんだ。ActBa64 の関数は <code>leave</code>（<code>C9</code>）と <code>ret</code>（<code>C3</code>）で終わるから、そこまで読む。</div></div>
+<div class="cap">nozoku.abp</div><pre class="code">' ActBa64 が作った関数の機械語をのぞく
+Function Tasu(a As Long, b As Long) As Long
+	Tasu = a + b
+End Function
+
+' ===== のぞく道具 =====
+' 1 バイトを 2 けたの 16 進数に
+Function Hex2(b As Long) As String
+	Hex2 = Right$("0" + Hex$(b And &amp;HFF), 2)
+End Function
+
+' 関数の先頭 p から、終わり（leave のあとの ret）までのバイト数
+Function Nagasa(p As *Byte) As Long
+	Dim i As Long
+	Do
+		If p[i] = &amp;HC9 And p[i + 1] = &amp;HC3 Then
+			Nagasa = i + 2           ' leave / ret
+			Exit Function
+		End If
+		If p[i] = &amp;HC9 And p[i + 1] = &amp;HC2 Then
+			Nagasa = i + 4           ' leave / ret 数（32 ビット）
+			Exit Function
+		End If
+		i = i + 1
+	Loop
+End Function
+
+' p から n バイトを、16 バイトずつ 16 進数で出す
+Sub Nozoku(p As *Byte, n As Long)
+	Dim i As Long, t As String
+	For i = 0 To n - 1
+		If i Mod 16 = 0 Then t = Right$("000" + Hex$(i), 4) + ": "
+		t = t + Hex2(p[i]) + " "
+		If i Mod 16 = 15 Or i = n - 1 Then Print t
+	Next
+End Sub
+
+' p から n バイトを、そのままファイルに保存する（objdump で答え合わせをするため）
+Sub Hozon(p As *Byte, n As Long, fname As String)
+	Dim h As HANDLE, written As DWord
+	h = CreateFile(fname, GENERIC_WRITE, 0, ByVal 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0)
+	WriteFile(h, p, n, written, ByVal 0)
+	CloseHandle(h)
+End Sub
+
+Dim n As Long
+Print "Tasu(3, 4) ="; Tasu(3, 4)
+n = Nagasa(AddressOf(Tasu))
+Print "Tasu の機械語:"; n; "バイト"
+Nozoku(AddressOf(Tasu), n)
+Hozon(AddressOf(Tasu), n, "tasu.bin")</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">Tasu(3, 4) = 7
+Tasu の機械語: 99 バイト
+0000: 55 48 89 E5 48 81 EC 00 10 00 00 85 04 24 48 81 
+0010: EC 00 10 00 00 85 04 24 48 81 EC 40 00 00 00 48 
+0020: 89 8D F8 FF FF FF 48 89 95 F0 FF FF FF B8 00 00 
+0030: 00 00 48 89 85 E8 FF FF FF 48 8B 85 F8 FF FF FF 
+0040: 50 48 83 EC 08 48 8B 85 F0 FF FF FF 48 83 C4 08 
+0050: 59 01 C8 48 89 85 E8 FF FF FF 48 8B 85 E8 FF FF 
+0060: FF C9 C3 </pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">99 バイト！　<code>a + b</code> だけなのに！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">objdump に読ませてみよう。</div></div>
+<div class="cap">objdump で答え合わせ（WSL）</div><pre class="cmd obj">&gt; wsl objdump -D -b binary -m i386:x86-64 -M intel tasu.bin
+
+tasu.bin:     file format binary
+
+
+Disassembly of section .data:
+
+0000000000000000 &lt;.data&gt;:
+   0:   55                      push   rbp
+   1:   48 89 e5                mov    rbp,rsp
+   4:   48 81 ec 00 10 00 00    sub    rsp,0x1000
+   b:   85 04 24                test   DWORD PTR [rsp],eax
+   e:   48 81 ec 00 10 00 00    sub    rsp,0x1000
+  15:   85 04 24                test   DWORD PTR [rsp],eax
+  18:   48 81 ec 40 00 00 00    sub    rsp,0x40
+  1f:   48 89 8d f8 ff ff ff    mov    QWORD PTR [rbp-0x8],rcx
+  26:   48 89 95 f0 ff ff ff    mov    QWORD PTR [rbp-0x10],rdx
+  2d:   b8 00 00 00 00          mov    eax,0x0
+  32:   48 89 85 e8 ff ff ff    mov    QWORD PTR [rbp-0x18],rax
+  39:   48 8b 85 f8 ff ff ff    mov    rax,QWORD PTR [rbp-0x8]
+  40:   50                      push   rax
+  41:   48 83 ec 08             sub    rsp,0x8
+  45:   48 8b 85 f0 ff ff ff    mov    rax,QWORD PTR [rbp-0x10]
+  4c:   48 83 c4 08             add    rsp,0x8
+  50:   59                      pop    rcx
+  51:   01 c8                   add    eax,ecx
+  53:   48 89 85 e8 ff ff ff    mov    QWORD PTR [rbp-0x18],rax
+  5a:   48 8b 85 e8 ff ff ff    mov    rax,QWORD PTR [rbp-0x18]
+  61:   c9                      leave
+  62:   c3                      ret</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">……長い。でも、知ってる命令ばっかりだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">上から順に、分けて読もう。</div></div>
+<h2>1. 入り口（0〜&H1E）</h2>
+<table class="t"><tr><th>命令</th><th>すること</th></tr>
+<tr><td><code>push rbp</code> / <code>mov rbp, rsp</code></td><td>呼んだ側の rbp を積んでしまい、今の rsp を rbp に。これからは rbp が「この関数の変数の目印」</td></tr>
+<tr><td><code>sub rsp, 0x1000</code> / <code>test [rsp], eax</code>（2 回）</td><td>スタックを 4096 バイト（1 ページ）下げて、そこを 1 回さわる。これを 2 回</td></tr>
+<tr><td><code>sub rsp, 0x40</code></td><td>さらに 64 バイト。この関数の変数の場所</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>test [rsp], eax</code> は何のため？　答えを使ってないよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Windows のスタックは、1 ページずつ順番にさわらないと広がらない約束なんだ。いきなり何ページも先を使うと、プログラムが落ちる。だから ActBa64 は、1 ページ下げるたびに、メモリーを読んで「さわって」いる。<b>スタック プローブ</b>っていうんだ。</div></div>
+<h2>2. 引数と答えの変数（&H1F〜&H38）</h2>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>mov [rbp-0x8], rcx</code>。<code>mov [rbp-0x10], rdx</code>。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">引数の a と b！　rcx と rdx で来たのを、rbp の下にしまってる（Vol10 の約束）。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>[rbp-8]</code> が a、<code>[rbp-16]</code> が b。次の <code>mov eax, 0</code> と <code>mov [rbp-0x18], rax</code> は、関数の答えの変数 <code>Tasu</code> を 0 にしてる。BASIC の関数の答えは、何も入れないと 0 だったよね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">eax に 0 を入れて、rax を書いてる。Vol3 の「eax に書くと上半分は 0」だ！</div></div>
+<h2>3. a + b（&H39〜&H52）</h2>
+<pre class="code">mov rax, [rbp-0x8]     ' a を rax に
+push rax               ' 積む（左）
+sub rsp, 0x8           ' 16 の倍数にそろえる
+mov rax, [rbp-0x10]    ' b を rax に（右）
+add rsp, 0x8           ' そろえたのを戻す
+pop rcx                ' 左を rcx に
+add eax, ecx           ' 足す（Long なので 32 ビット）</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">Vol7 のスタックの計算と同じ形！　左を積んで、右を計算して、下ろして足す。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">コンパイラ講座のコンパイラとそっくりでしょ。ちがうのは <code>sub rsp, 8</code> / <code>add rsp, 8</code>。push で rsp が 8 ずれたのを、もう 8 ずらして 16 の倍数に戻している。右の式で API を呼ぶことがあっても、Vol10 の約束が守られるように。ActBa64 のソースにも、そう書いてあるよ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>01 C8</code>。add eax, ecx。<code>48</code> ガ アリマセン。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Long は 4 バイトだから、32 ビットで足すんだ。Vol4 の「48 なし」が、本物のコンパイラの中に出てきたね。</div></div>
+<h2>4. 出口（&H53〜&H62）</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">足した答えを <code>Tasu</code>（<code>[rbp-0x18]</code>）にしまって、もう一度 rax に読む。最後の <code>leave</code> は「<code>mov rsp, rbp</code> と <code>pop rbp</code>」を 1 バイトでする命令。入り口で下げた rsp も、積んだ rbp も、元に戻して <code>ret</code>。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">しまって、すぐ読むの、むだじゃない？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">むだだね。ActBa64 は、速さより「どの文も同じ形で、まちがえない」を大事にしてるんだ。<code>Tasu = a + b</code> の文と、<code>End Function</code> の「答えを rax に入れて戻る」を、別々に作っているから、こうなる。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>Tasu</code> の引数を 3 つにすると、3 つ目は r8 から <code>[rbp-0x18]</code> にしまわれ、答えの変数は <code>[rbp-0x20]</code> に動きます。確かめてみましょう。</li></ul>
+<p class="dl">サンプル: <a href="step11_nozoku.zip">step11_nozoku.zip</a>（nozoku.abp）</p>
+
+<div class="nav"><span><a href="../step10/">&lt;&lt; Vol10. 関数を呼ぶ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step12/">Vol12. For と If の機械語 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

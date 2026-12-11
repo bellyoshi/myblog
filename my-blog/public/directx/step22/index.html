@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol22. 【横スクロール シューティング】当たり判定とゲームオーバー - ActBa64 DirectXプログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,10 +12,11 @@
 <p class="vol">Vol22</p>
 <h1>【横スクロール シューティング】当たり判定とゲームオーバー</h1>
 
-<p>弾が敵に当たったら敵を消し、敵が自機に当たったらゲームオーバーにします。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_angry.png" alt=""><span>あくとば</span></div><div class="say">弾が敵をすり抜けちゃう！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">まだ当たり判定がないからね。弾が敵に当たったら敵を消して、敵が自機に当たったらゲームオーバーにしよう。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="弾を当てて点数が入る"></p>
 <h2>四角形どうしの重なり</h2>
-<p>2 つの四角形 A と B が重ならないのは、「A が B より完全に左」「B が A より完全に左」「A が完全に上」「B が完全に上」のどれかのときです。どれでもなければ重なっています。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">2 つの四角形 A と B が重ならないのは、「A が B より完全に左」「B が A より完全に左」「A が完全に上」「B が完全に上」のどれかのときだよ。どれでもなければ重なっているんだ。</div></div>
 <pre class="code">&#x27;2 つの四角形が重なっているか
 Function Overlap(ax As Single, ay As Single, aw As Single, ah As Single, bx As Single, by As Single, bw As Single, bh As Single) As Long
     Overlap=0
@@ -51,8 +52,9 @@ Dim GameOver As Long</pre>
         End If
     Next
 End Sub</pre>
-<p>敵 1 機ごとに、すべての弾と重なりを調べます。当たったら弾と敵の両方を空け、100 点を足します。</p>
-<p>自機との当たりは、絵より小さい四角で調べています。絵のすみが少しかすっただけでやられると、遊ぶ人は理不尽に感じるからです。逆に、弾が敵に当たる四角は少し大きめでもかまいません。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">敵 1 機ごとに、すべての弾と重なりを調べるよ。当たったら弾と敵の両方を空けて、100 点を足すんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">自機の当たりの四角、絵より小さくない？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">わざとだよ。絵のすみが少しかすっただけでやられると、遊ぶ人は理不尽に感じるからね。逆に、弾が敵に当たる四角は少し大きめでもかまわないんだ。</div></div>
 <h2>ゲームオーバーとやり直し</h2>
 <div class="cap">InputActionProc</div><pre class="code">ScrollBack()
 
@@ -76,13 +78,14 @@ Sub Restart()
     Score=0
     GameOver=0
 End Sub</pre>
-<p>ゲームオーバーの間は、背景だけを流して自機や敵を止め、Enter を待ちます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ゲームオーバーの間は、背景だけを流して自機や敵を止めて、Enter を待つよ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step22_shooter.zip">step22_shooter.zip</a>（shooter プロジェクト）</p>
 
 <div class="nav"><span><a href="../step21/">&lt;&lt; Vol21. 【横スクロール シューティング】敵を出す</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step23/">Vol23. 【横スクロール シューティング】爆発のアニメーション &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol18. 【横スクロール シューティング】背景を流して自機を出す - ActBa64 DirectXプログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,10 +12,13 @@
 <p class="vol">Vol18</p>
 <h1>【横スクロール シューティング】背景を流して自機を出す</h1>
 
-<p>まずは背景を流し、自機を表示します。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">さあ、作るぞー！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">まずは背景を流して、自機を表示しよう。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="流れる星空と丘、自機"></p>
 <h2>2 枚並べてスクロール</h2>
-<p>640 ピクセル幅の景色を、少しずつ左へずらして描きます。ずらすと右側にすき間ができるので、同じ景色をすぐ右にもう 1 枚描きます。ずらした量が 640 になったら 0 に戻せば、切れ目なく流れ続けます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">640 ピクセル幅の景色を、少しずつ左へずらして描くよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ずらしたら、右側が空いちゃうよ？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">だから同じ景色をすぐ右にもう 1 枚描くんだ。ずらした量が 640 になったら 0 に戻せば、切れ目なく流れ続けるよ。</div></div>
 <pre class="code">&#x27;景色を 2 枚並べて描き、すき間なく横に流す
 Sub DrawLoop(pImg As *CImage2D, x As Single, y As Single, w As Single, h As Single)
     pImg-&gt;Draw(-x,y,w,h)
@@ -28,7 +31,7 @@ Sub ScrollBack()
     HillX=HillX+2                 &#x27;近くは速く
     If HillX&gt;=640 Then HillX=HillX-640
 End Sub</pre>
-<p>遠くの星空はゆっくり、近くの丘は速く流すと、奥行きが出ます（多重スクロール）。丘の画像は上半分がマゼンタなので、星空の上に重ねると丘だけが見えます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">遠くの星空はゆっくり、近くの丘は速く流すと、奥行きが出るよ（多重スクロール）。丘の画像は上半分がマゼンタだから、星空の上に重ねると丘だけが見えるんだ。</div></div>
 <table class="t imgs"><tr><td><img src="sky.png" width="320" height="240" alt="sky.bmp"></td><td><img src="hills.png" width="320" height="80" alt="hills.bmp"></td></tr>
 <tr><td>sky.bmp（640×480）</td><td>hills.bmp（640×160）</td></tr></table>
 <h2>コード</h2>
@@ -59,13 +62,14 @@ DrawLoop(pSky,SkyX,0,640,480)
 DrawLoop(pHills,HillX,320,640,160)
 &#x27;自機（傾きで 3 つの絵を使い分ける）
 pSprites-&gt;DrawStretch(ShipX,ShipY,SHIP_W,SHIP_H,(ShipTilt+1)*64,0,SHIP_W,SHIP_H)</pre>
-<p>自機の絵は、上昇・水平・下降の 3 つが横に並んでいます。<code>ShipTilt</code> が -1・0・1 なので、<code>(ShipTilt+1)*64</code> がその絵の x になります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">自機の絵は、上昇・水平・下降の 3 つが横に並んでいるよ。<code>ShipTilt</code> が -1・0・1 だから、<code>(ShipTilt+1)*64</code> がその絵の x になるんだ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step18_shooter.zip">step18_shooter.zip</a>（shooter プロジェクトと画像）</p>
 
 <div class="nav"><span><a href="../step17/">&lt;&lt; Vol17. 【横スクロール シューティング】ゲームの作りを考える</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step19/">Vol19. 【横スクロール シューティング】自機を動かす &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol13. ミニBASIC を exe にする - ActBa64 コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座</a></div>
+<p class="vol">Vol13</p>
+<h1>ミニBASIC を exe にする</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">いよいよ最後の仕上げだよ。Vol11 の機械語を、Vol12 の PE ファイルに入れて、ミニBASIC を exe にしよう。</div></div>
+<div class="cap">実行したところ</div><pre class="cmd">ミニBASIC のファイル名? sum.mb
+sum.exe を作りました（コードとデータ 634 バイト）</pre>
+<div class="cap">実行したところ</div><pre class="cmd">ミニBASIC のファイル名? prime.mb
+prime.exe を作りました（コードとデータ 818 バイト）</pre>
+<div class="cap">実行したところ</div><pre class="cmd">&gt; sum.exe
+55
+&gt; prime.exe
+2
+3
+5
+7
+11
+13
+17
+19
+23
+29
+31
+37
+41
+43
+47</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">わたしのコンパイラーで作った exe が動いた！</div></div>
+<h2>exe の中の Print</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">でも exe の中では、BASIC の <code>PrintNum</code> は呼べないよね？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう。だから、数を 10 進の文字にして出す機械語も、自分で書いて exe に入れるんだ。文字を出すのは Windows の <code>WriteFile</code> にまかせるよ。</div></div>
+<div class="cap">mbc.abp より</div><pre class="code">' rcx の数を 10 進の文字にして、改行を付けてコンソールに書く
+Sub GenPrintRoutine()
+	Dim loopTop As Long
+	printAt = cp
+	Emit1(&amp;H53) : Emit1(&amp;H56) : Emit1(&amp;H57)                     ' push rbx / rsi / rdi
+	Emit1(&amp;H48) : Emit1(&amp;H83) : Emit1(&amp;HEC) : Emit1(80)         ' sub rsp, 80
+	Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;HC8)                     ' mov rax, rcx
+	Emit1(&amp;H48) : Emit1(&amp;H8D) : Emit1(&amp;H7C) : Emit1(&amp;H24) : Emit1(71)  ' lea rdi, [rsp+71]
+	Emit1(&amp;HC6) : Emit1(&amp;H07) : Emit1(10)                       ' mov byte [rdi], 10（改行）
+	Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;HFE)                     ' mov rsi, rdi
+	Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;HC3)                     ' mov rbx, rax（符号を覚える）
+	Emit1(&amp;H48) : Emit1(&amp;H85) : Emit1(&amp;HC0)                     ' test rax, rax
+	Emit1(&amp;H79) : Emit1(3)                                      ' jns +3
+	Emit1(&amp;H48) : Emit1(&amp;HF7) : Emit1(&amp;HD8)                     ' neg rax
+	Emit1(&amp;HB9) : Emit4(10)                                     ' mov ecx, 10
+	loopTop = cp
+	Emit1(&amp;H31) : Emit1(&amp;HD2)                                   ' xor edx, edx
+	Emit1(&amp;H48) : Emit1(&amp;HF7) : Emit1(&amp;HF1)                     ' div rcx
+	Emit1(&amp;H80) : Emit1(&amp;HC2) : Emit1(&amp;H30)                     ' add dl, '0'
+	Emit1(&amp;H48) : Emit1(&amp;HFF) : Emit1(&amp;HCE)                     ' dec rsi
+	Emit1(&amp;H88) : Emit1(&amp;H16)                                   ' mov [rsi], dl
+	Emit1(&amp;H48) : Emit1(&amp;H85) : Emit1(&amp;HC0)                     ' test rax, rax
+	Emit1(&amp;H75) : Emit1(loopTop - (cp + 1))                     ' jnz loopTop
+	Emit1(&amp;H48) : Emit1(&amp;H85) : Emit1(&amp;HDB)                     ' test rbx, rbx
+	Emit1(&amp;H79) : Emit1(6)                                      ' jns +6
+	Emit1(&amp;H48) : Emit1(&amp;HFF) : Emit1(&amp;HCE)                     ' dec rsi
+	Emit1(&amp;HC6) : Emit1(&amp;H06) : Emit1(&amp;H2D)                     ' mov byte [rsi], '-'
+	Emit1(&amp;H48) : Emit1(&amp;HC7) : Emit1(&amp;HC1) : Emit4(-11)        ' mov rcx, -11（STD_OUTPUT_HANDLE）
+	Emit1(&amp;HFF) : Emit1(&amp;H15)                                   ' call [GetStdHandle]
+	iatFix1 = cp
+	Emit4(0)
+	Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;HC1)                     ' mov rcx, rax
+	Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;HF2)                     ' mov rdx, rsi
+	Emit1(&amp;H4C) : Emit1(&amp;H8D) : Emit1(&amp;H47) : Emit1(1)          ' lea r8, [rdi+1]
+	Emit1(&amp;H49) : Emit1(&amp;H29) : Emit1(&amp;HF0)                     ' sub r8, rsi（文字数）
+	Emit1(&amp;H4C) : Emit1(&amp;H8D) : Emit1(&amp;H4C) : Emit1(&amp;H24) : Emit1(40)  ' lea r9, [rsp+40]
+	Emit1(&amp;H48) : Emit1(&amp;HC7) : Emit1(&amp;H44) : Emit1(&amp;H24) : Emit1(32) : Emit4(0)  ' mov qword [rsp+32], 0
+	Emit1(&amp;HFF) : Emit1(&amp;H15)                                   ' call [WriteFile]
+	iatFix2 = cp
+	Emit4(0)
+	Emit1(&amp;H48) : Emit1(&amp;H83) : Emit1(&amp;HC4) : Emit1(80)         ' add rsp, 80
+	Emit1(&amp;H5F) : Emit1(&amp;H5E) : Emit1(&amp;H5B)                     ' pop rdi / rsi / rbx
+	Emit1(&amp;HC3)                                                 ' ret
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">数を 10 で割った余りが、いちばん下の桁だね。それを文字にして、バッファの後ろから前へ並べていくよ。マイナスなら最後に <code>-</code> を付けるんだ。</div></div>
+<h2>インポート</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>WriteFile</code> がメモリのどこにあるかは、どうやって分かるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">exe には「kernel32.dll の GetStdHandle と WriteFile を使います」という表（インポート表）を書いておくんだ。Windows が exe を読み込むとき、IAT という場所に本当のアドレスを書きこんでくれるよ。機械語は <code>call [IAT]</code> で、そこに書かれた場所を呼ぶんだ。</div></div>
+<div class="cap">mbc.abp より</div><pre class="code">Sub GenImports()
+	Dim ilt As Long, dllName As Long, hint1 As Long, hint2 As Long
+	Align(8)
+	impDir = cp
+	Emit4(0) : Emit4(0) : Emit4(0) : Emit4(0) : Emit4(0)   ' kernel32.dll（あとで書く）
+	Emit4(0) : Emit4(0) : Emit4(0) : Emit4(0) : Emit4(0)   ' 終わりの印
+	ilt = cp
+	Emit8(0) : Emit8(0) : Emit8(0)
+	iat = cp
+	Emit8(0) : Emit8(0) : Emit8(0)
+	dllName = cp
+	EmitString("kernel32.dll")
+	Align(2)
+	hint1 = cp
+	Emit1(0) : Emit1(0) : EmitString("GetStdHandle")
+	Align(2)
+	hint2 = cp
+	Emit1(0) : Emit1(0) : EmitString("WriteFile")
+	' 表を埋める
+	Patch4(impDir, SECT_RVA + ilt)          ' 関数名の表
+	Patch4(impDir + 12, SECT_RVA + dllName) ' DLL の名前
+	Patch4(impDir + 16, SECT_RVA + iat)     ' アドレスが入る表（IAT）
+	Patch4(ilt, SECT_RVA + hint1)
+	Patch4(ilt + 8, SECT_RVA + hint2)
+	Patch4(iat, SECT_RVA + hint1)
+	Patch4(iat + 8, SECT_RVA + hint2)
+	' Print の中の call [IAT] を、IAT の場所に向ける
+	Patch4(iatFix1, iat - (iatFix1 + 4))
+	Patch4(iatFix2, iat + 8 - (iatFix2 + 4))
+End Sub</pre>
+<table class="t"><tr><th>表</th><th>中身</th></tr>
+<tr><td>インポート ディレクトリ</td><td>DLL ごとに 20 バイト。関数名の表・DLL の名前・IAT の場所。最後に 0 の 20 バイト</td></tr>
+<tr><td>関数名の表</td><td>関数の名前（ヒントと名前）の場所を 8 バイトずつ並べる。最後は 0</td></tr>
+<tr><td>IAT</td><td>はじめは関数名の表と同じ。読み込まれると本当のアドレスになる</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">オプション ヘッダーの「データ ディレクトリ」に、インポート ディレクトリと IAT の場所を書けば完成だよ。</div></div>
+<h2>全体の流れ</h2>
+<div class="cap">mbc.abp より</div><pre class="code">' ===== 本体 =====
+Dim fname As String, src As String, prog As Long, exeName As String, i As Long
+Input "ミニBASIC のファイル名"; fname
+src = LoadText(fname)
+If src = "" Then
+	Print fname + " が読めません"
+	End
+End If
+Tokenize(src)
+pos = 1
+prog = ParseBlock("", "")
+If tkKind[pos] &lt;&gt; TK_EOF Then Fail("文の始まりではありません: " + tkText[pos])
+
+code = calloc(65536)
+GenProgram(prog)
+GenPrintRoutine()
+For i = 1 To callCount
+	Patch4(callFix[i], printAt - (callFix[i] + 4))
+Next
+GenImports()
+
+exeName = Left$(fname, InStr(1, fname, ".") - 1) + ".exe"
+WriteExe(exeName)
+Print exeName + " を作りました（コードとデータ " + Str$(cp) + " バイト）"</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">読む・木にする・機械語にする・Print とインポートを足す・PE にして書き出す。ここまでの全部だ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">そう、これで本物のコンパイラーだよ。できた exe は、ActBa64 も何も入っていないパソコンでも動くんだ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>できた <code>prime.exe</code> を、ほかのフォルダーにコピーして動かしてみましょう。</li>
+<li><code>Print</code> の出す数の後ろに、改行の代わりに空白を出すように変えてみましょう（<code>mov byte [rdi], 10</code> の 10）。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step13_mbc.zip">step13_mbc.zip</a>（mbc.abp、sum.mb、prime.mb）</p>
+
+<div class="nav"><span><a href="../step12/">&lt;&lt; Vol12. PE ファイルを作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step14/">Vol14. まとめ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

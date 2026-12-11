@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol14. 3D の中でカートを走らせる - ActBa64 DirectXプログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,10 +12,11 @@
 <p class="vol">Vol14</p>
 <h1>3D の中でカートを走らせる</h1>
 
-<p>3D の中を、自分で操作するカートで走ります。コーンを並べたコースと、カートを後ろから追いかけるカメラを作ります。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">3D の中を走ってみたい！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">自分で操作するカートを作ろう。コーンを並べたコースと、カートを後ろから追いかけるカメラも作るよ。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="カートを後ろから見る"></p>
 <h2>向きと進み方</h2>
-<p>カートの向きを角度 <code>KartAngle</code>（0 で +z 方向）で持ちます。この向きに速さ <code>KartSpeed</code> で進むと、1 秒あたりの移動は x 方向に sin、z 方向に cos を掛けた分です。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">カートの向きを角度 <code>KartAngle</code>（0 で +z 方向）で持つよ。この向きに速さ <code>KartSpeed</code> で進むと、1 秒あたりの移動は x 方向に sin、z 方向に cos を掛けた分だよ。</div></div>
 <div class="cap">グローバル変数</div><pre class="code">Dim pKart As *CMeshModel
 Dim pCone As *CMeshModel
 Dim pRoad As *CRectPolygon
@@ -40,8 +41,8 @@ Sub Drive(accel As Long, brake As Long, steer As Long, dt As Single)
     KartX=KartX+Sin(KartAngle)*KartSpeed*dt
     KartZ=KartZ+Cos(KartAngle)*KartSpeed*dt
 End Sub</pre>
-<p>アクセルで速くなり、ブレーキと「何もしない」で遅くなります。ハンドルは、止まっているときは効かず、速いほどよく曲がるようにしています。
-<code>dt</code> は前のフレームからの秒数で、Vol7 と同じくパソコンの速さに左右されない動きにしています。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">アクセルで速くなって、ブレーキと「何もしない」で遅くなるよ。ハンドルは、止まっているときは効かず、速いほどよく曲がるようにしているんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say"><code>dt</code> は Vol7 でやった、パソコンの速さに左右されない書き方だね。</div></div>
 <pre class="code">Function FrameSeconds() As Single
     Dim now As DWord
     now=GetTickCount()
@@ -57,7 +58,7 @@ Sub FollowCamera()
     SetVec(VarPtr(up),0,1,0)
     dx_SetCamera(VarPtr(eye),VarPtr(at),VarPtr(up))
 End Sub</pre>
-<p>目はカートの 6m 後ろ、3.2m の高さに置き、カートの 2m 前を見ます。カートの向きが変わればカメラも回り込みます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">目はカートの 6m 後ろ、3.2m の高さに置いて、カートの 2m 前を見るよ。カートの向きが変わればカメラも回り込むんだ。</div></div>
 <h2>描く</h2>
 <div class="cap">RenderProc</div><pre class="code">Dim pos As D3DVECTOR, dir As D3DVECTOR, i As Long, a As Single, s As String
 FollowCamera()
@@ -79,7 +80,7 @@ pKart-&gt;Draw(VarPtr(pos),VarPtr(dir))
 s=&quot;速さ &quot;+Str$(Int(KartSpeed*3.6))+&quot; km/h&quot;
 dx_DrawText(20,20,StrPtr(s),D3DCOLOR_XRGB(255,255,255))
 dx_DrawText(20,440,&quot;↑ アクセル  ↓ ブレーキ  ←→ ハンドル&quot;,D3DCOLOR_XRGB(220,220,220))</pre>
-<p>コーンは 1 つの CMeshModel を、場所を変えて 12 回描いています。同じ形を何度も使うときは、読み込みは 1 回で済みます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">コーンは 1 つの CMeshModel を、場所を変えて 12 回描いているよ。同じ形を何度も使うときは、読み込みは 1 回で済むんだ。</div></div>
 <div class="cap">InputActionProc</div><pre class="code">Dim steer As Long
 steer=0
 If dx_KeyDown(VK_LEFT) Then steer=-1
@@ -92,8 +93,9 @@ If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
 
 <div class="nav"><span><a href="../step13/">&lt;&lt; Vol13. 3D サウンド ― まわりを飛ぶドローン</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step15/">Vol15. 速さに合わせてエンジン音を変える &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol6. Select Case で分ける - ActBa64 コンソール プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンソール プログラミング講座</a></div>
+<p class="vol">Vol6</p>
+<h1>Select Case で分ける</h1>
+
+<p>1 つの値が「1 のとき」「2 のとき」「3 のとき」…と分かれるときは、<code>If</code> を並べるより <code>Select Case</code> のほうがすっきり書けます。</p>
+<div class="cap">kisetsu.abp</div><pre class="code">#console
+' 月から季節と、その月の日数を出す
+Dim month As Long
+Dim days As Long
+
+Input "何月ですか（1〜12）"; month
+
+Select Case month
+    Case 3, 4, 5
+        Print month; "月は 春 です。"
+    Case 6, 7, 8
+        Print month; "月は 夏 です。"
+    Case 9, 10, 11
+        Print month; "月は 秋 です。"
+    Case 12, 1, 2
+        Print month; "月は 冬 です。"
+    Case Else
+        Print "1 から 12 までの数を入れてください。"
+        End
+End Select
+
+Select Case month
+    Case 2
+        days = 28
+    Case 4, 6, 9, 11
+        days = 30
+    Case Else
+        days = 31
+End Select
+Print "日数は"; days; "日です（2 月はうるう年なら 29 日）。"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">何月ですか（1〜12）? 11
+11 月は 秋 です。
+日数は 30 日です（2 月はうるう年なら 29 日）。</pre>
+<h2>Select Case の形</h2>
+<pre class="api">Select Case 調べる値
+    Case 値1
+        値1 のときにすること
+    Case 値2, 値3, 値4
+        値2・値3・値4 のどれかのときにすること
+    Case Else
+        どの Case にも当てはまらないときにすること
+End Select</pre>
+<ul><li>上の <code>Case</code> から順に比べ、最初に当てはまった所だけを実行します。</li>
+<li><code>Case</code> の値は <code>,</code> で区切っていくつでも並べられます。</li>
+<li><code>Case Else</code> は最後に書きます。無くてもかまいません。</li>
+<li>文字列も調べられます（<code>Case "はい", "yes"</code>）。</li></ul>
+<p>サンプルでは、範囲の外の月が打たれたとき <code>Case Else</code> でメッセージを出し、<code>End</code> でプログラムを終えています。</p>
+<p class="note">ActBa64 の <code>Case</code> に書けるのは、値と、それを <code>,</code> で並べたものだけです。「60 以上」のような範囲で分けたいときは、<code>If</code> と <code>ElseIf</code> を使います。</p>
+<h2>If とどちらを使う？</h2>
+<p>「1 つの値が、どれと等しいか」で分けるなら <code>Select Case</code>、「大きい・小さい」や、いくつかの値を組み合わせた条件なら <code>If</code> が向いています。</p>
+<h2>やってみよう</h2>
+<ul><li>0〜6 の数を受け取って、0 なら「日曜」、1 なら「月曜」…と曜日を出してみましょう。</li>
+<li>メニューを出して「1: あいさつ　2: 時刻　3: 終わる」のどれかを選ばせ、選んだものに合わせて何かを出してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step06_kisetsu.zip">step06_kisetsu.zip</a>（kisetsu.abp）</p>
+
+<div class="nav"><span><a href="../step05/">&lt;&lt; Vol5. If で分ける</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">Vol7. For でくり返す &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

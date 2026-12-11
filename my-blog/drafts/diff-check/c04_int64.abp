@@ -1,0 +1,9 @@
+#console
+Dim big As Int64
+big = 9223372036854775807
+Print big
+Dim d As Double
+d = -3000000000
+Print d
+d = -2147483648
+Print d

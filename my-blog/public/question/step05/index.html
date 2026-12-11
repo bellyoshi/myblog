@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol5. 6 × 9 が 42 になる世界 - ActBa64 究極の疑問講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 究極の疑問講座</a></div>
+<p class="vol">Vol5</p>
+<h1>6 × 9 が 42 になる世界</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">実はね、小説にはこんな話があるんだ。究極の疑問の手がかりとして出てきたのが「6 かける 9 は？」だった、って。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">6 × 9 は 54 だよ。42 じゃない。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">10 進数ならね。数の書き方を変えたらどうなるか、調べてみよう。</div></div>
+<div class="cap">shinsu.abp</div><pre class="code">#console
+' 6 × 9 = 54 を、いろいろな進数で書いてみる。「42」と書く進数はある？
+
+' n を base 進数の文字列にする
+Function ToBase(n As Long, base As Long) As String
+	Dim s As String, d As Long
+	Const DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	If n = 0 Then ToBase = "0" : Exit Function
+	While n &gt; 0
+		d = n Mod base
+		s = Mid$(DIGITS, d + 1, 1) + s
+		n = n \ base
+	Wend
+	ToBase = s
+End Function
+
+Dim base As Long, a As Long, b As Long, count As Long
+Print "6 × 9 = 54 を書くと"
+For base = 2 To 16
+	Print "  " + Right$(" " + Str$(base), 2) + " 進数: " + ToBase(54, base)
+Next
+
+Print
+Print "a × b の答えが「42」と書ける進数（a, b は 1 けた）"
+For base = 5 To 36
+	For a = 2 To base - 1
+		For b = a To base - 1
+			If ToBase(a * b, base) = "42" Then
+				Print "  " + Str$(base) + " 進数で " + ToBase(a, base) + " × " + ToBase(b, base) + " = 42"
+				count = count + 1
+			End If
+		Next
+	Next
+Next
+Print Str$(count) + " 個見つかりました。"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">6 × 9 = 54 を書くと
+   2 進数: 110110
+   3 進数: 2000
+   4 進数: 312
+   5 進数: 204
+   6 進数: 130
+   7 進数: 105
+   8 進数: 66
+   9 進数: 60
+  10 進数: 54
+  11 進数: 4A
+  12 進数: 46
+  13 進数: 42
+  14 進数: 3C
+  15 進数: 39
+  16 進数: 36
+
+a × b の答えが「42」と書ける進数（a, b は 1 けた）
+  7 進数で 5 × 6 = 42
+  10 進数で 6 × 7 = 42
+  12 進数で 5 × A = 42
+  13 進数で 6 × 9 = 42
+  16 進数で 6 × B = 42
+  17 進数で 5 × E = 42
+  17 進数で 7 × A = 42
+  19 進数で 6 × D = 42
+  22 進数で 5 × I = 42
+  22 進数で 6 × F = 42
+  22 進数で 9 × A = 42
+  24 進数で 7 × E = 42
+  25 進数で 6 × H = 42
+  27 進数で 5 × M = 42
+  27 進数で A × B = 42
+  28 進数で 6 × J = 42
+  31 進数で 6 × L = 42
+  31 進数で 7 × I = 42
+  31 進数で 9 × E = 42
+  32 進数で 5 × Q = 42
+  32 進数で A × D = 42
+  34 進数で 6 × N = 42
+22 個見つかりました。</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">13 進数だと、54 は「42」と書くんだ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">13 進数の「42」は、4 × 13 + 2 = 54 だからね。小説の作者は「わざとじゃない」と言っていたそうだけど、プログラムで探すと、ほかにもたくさん見つかるよ。</div></div>
+<h2>進数に直す</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>ToBase</code> は、数を <code>base</code> で割った余りを下の桁にして、商でまた同じことをくり返すんだ。10 より大きい桁は A、B、C… で書くよ。</div></div>
+<div class="cap">shinsu.abp より</div><pre class="code">' n を base 進数の文字列にする
+Function ToBase(n As Long, base As Long) As String
+	Dim s As String, d As Long
+	Const DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	If n = 0 Then ToBase = "0" : Exit Function
+	While n &gt; 0
+		d = n Mod base
+		s = Mid$(DIGITS, d + 1, 1) + s
+		n = n \ base
+	Wend
+	ToBase = s
+End Function</pre>
+<table class="t"><tr><th>54 を 13 で割る</th><th>商</th><th>余り（桁）</th></tr>
+<tr><td>54 ÷ 13</td><td>4</td><td>2 → いちばん下の桁</td></tr>
+<tr><td>4 ÷ 13</td><td>0</td><td>4 → その上の桁</td></tr></table>
+<h2>「42」と書けるかけ算を探す</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>a</code> と <code>b</code> は、その進数で 1 けたの数（<code>base - 1</code> まで）にしているよ。答えを <code>ToBase</code> で文字列にして、<code>"42"</code> と同じなら見つかり。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">7 進数の <code>5 × 6</code> も 42 なんだね。5 × 6 = 30 = 4 × 7 + 2 だ！</div></div>
+<h2>やってみよう</h2>
+<ul><li>2 進数で <code>101010</code> になる数は何でしょう。<code>ToBase</code> で確かめましょう。</li>
+<li>「42」の代わりに「24」や「100」で探してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step05_shinsu.zip">step05_shinsu.zip</a>（shinsu.abp）</p>
+
+<div class="nav"><span><a href="../step04/">&lt;&lt; Vol4. かっこも分数も、再帰で探す</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">Vol6. 42 を調べる &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

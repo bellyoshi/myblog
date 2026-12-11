@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>発表 14. デバッガー - ActBa64 は ここを改善したよ発表会</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
+<p class="vol">発表 14</p>
+<h1>デバッガー</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">発表 14。プログラムを途中で止めて、中をのぞく道具の話。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActiveBasic の「デバッグ実行」？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そう。ActiveBasic は、エディターの中にデバッガーがあった。ActBa64 のデバッガーは <code>abdbg.exe</code> という、別のプログラムなんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">別のプログラムだと、何がいいの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">デバッグしているプログラムが落ちても、エディターはいっしょに落ちない。それに、コマンドで動かせるから、発表 3 みたいに、スクリプトから使うこともできる。もちろん ProjectEditor からも使えるよ。ブレークポイントを置いて、F5 で動かして、変数を見られる。</div></div>
+<h2>Debug の行で止める</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">今日は、いちばん簡単な止め方を見せるね。<code>Debug</code> と書いた行で止まるんだ。</div></div>
+<div class="cap">debug.abp</div><pre class="code">Dim i As Long
+Dim total As Long
+For i = 1 To 5
+    total = total + i
+    If i = 3 Then Debug
+Next
+Print "total ="; total</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>-debug</code> を付けてコンパイルすると、exe のほかに「どの機械語がどの行か」を書いたファイル（<code>debug.abdbg</code>）ができる。それを <code>abdbg</code> が読む。</div></div>
+<div class="cap">コンパイルして、デバッガーで動かす</div><pre class="cmd">&gt; actba64 debug.abp -debug -o debug.exe
+&gt; abdbg debug.exe</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>abdbg</code> には、1 行に 1 つ、コマンドを送る。今回送ったのはこの 4 つ。</div></div>
+<table class="t"><tr><th>コマンド</th><th>意味</th></tr>
+<tr><td><code>r</code></td><td>動かし始める</td></tr>
+<tr><td><code>p i</code></td><td>変数 <code>i</code> の値を見る</td></tr>
+<tr><td><code>p total</code></td><td>変数 <code>total</code> の値を見る</td></tr>
+<tr><td><code>c</code></td><td>続きを動かす</td></tr></table>
+<div class="cap">abdbg が答えたこと（パスは短くしてあります）</div><pre class="cmd">ready
+running
+stop debug 5 (module) C:\work\debug.abp
+value 3
+value 6
+running
+total = 15
+exit 0</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">5 行目で止まって、<code>i</code> が 3、<code>total</code> が 6！</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ソノ トキノ アタイデス。1 + 2 + 3 = 6。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">止まったところで値を見て、<code>c</code> で続けたら、最後まで動いて <code>total = 15</code>。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Debug</code> を消し忘れたら、ふつうに動かしたときも止まっちゃう？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">大丈夫。デバッガー無しで動かしたときは、<code>Debug</code> の行は何もしない。だから消し忘れても困らないんだ。</div></div>
+<h2>まとめ</h2>
+<ul><li>ActiveBasic: エディターの中のデバッガー。</li>
+<li>ActBa64: <code>-debug</code> でコンパイルして、別のプログラム <code>abdbg.exe</code> で動かす。ProjectEditor からも使える（ブレークポイント、ステップ実行、変数の表示）。</li>
+<li><code>Debug</code> の行は、デバッガーの下でだけ止まる。</li></ul>
+<p class="dl">サンプル: <a href="step14_debug.zip">step14_debug.zip</a>（debug.abp）</p>
+
+<div class="nav"><span><a href="../step13/">&lt;&lt; 発表 13. もっと昔のプログラムも</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step15/">発表 15. まだ同じところ・まだ足りないところ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol16 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

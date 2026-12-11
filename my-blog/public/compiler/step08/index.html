@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol8. 機械語を書いて動かす - ActBa64 コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座</a></div>
+<p class="vol">Vol8</p>
+<h1>機械語を書いて動かす</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ここからは機械語だよ。まずは、<code>(7 + 5) * 3</code> を計算する機械語を、手で 1 バイトずつ書いてみよう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">CPU って、どうやって計算してるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">CPU の中には「レジスター」という、とても速い小さな変数がいくつかあるんだ。64 ビットのものは rax、rcx、rdx、rbx などの名前が付いているよ。計算は、レジスターどうしでするんだ。</div></div>
+<div class="cap">kikaigo.abp</div><pre class="code">#console
+' 機械語を 1 バイトずつ書いて、(7 + 5) * 3 を計算させる
+
+' この機械語は x64（64 ビット）用。32 ビットの exe では動かないので、ここで止める
+Dim ptrSize[1] As VoidPtr
+If VarPtr(ptrSize[1]) - VarPtr(ptrSize[0]) &lt;&gt; 8 Then
+	Print "この講座の機械語は 64 ビット用です。ActBa64 でコンパイルしてください。"
+	End
+End If
+
+' ===== 機械語を書く =====
+Dim code As *Byte, cp As Long
+
+Sub Emit1(b As Long)
+	code[cp] = b And &amp;HFF
+	cp = cp + 1
+End Sub
+
+Sub Emit4(v As Long)
+	Emit1(v) : Emit1(v &gt;&gt; 8) : Emit1(v &gt;&gt; 16) : Emit1(v &gt;&gt; 24)
+End Sub
+
+Sub Emit8(v As Int64)
+	Dim i As Long
+	For i = 0 To 7
+		Emit1((v &gt;&gt; (i * 8)) And &amp;HFF)
+	Next
+End Sub
+
+' at に書いておいた 4 バイトを、あとから書き直す
+Sub Patch4(at As Long, v As Long)
+	code[at] = v And &amp;HFF
+	code[at + 1] = (v &gt;&gt; 8) And &amp;HFF
+	code[at + 2] = (v &gt;&gt; 16) And &amp;HFF
+	code[at + 3] = (v &gt;&gt; 24) And &amp;HFF
+End Sub
+
+Sub Dump()
+	Dim i As Long
+	For i = 0 To cp - 1
+		If i Mod 16 = 0 Then Print "  ";
+		Print Right$("0" + Hex$(code[i]), 2) + " ";
+		If i Mod 16 = 15 Then Print
+	Next
+	If cp Mod 16 &lt;&gt; 0 Then Print
+End Sub
+
+Dim f As *Function() As Int64
+code = VirtualAlloc(0, 4096, MEM_COMMIT Or MEM_RESERVE, PAGE_EXECUTE_READWRITE)
+
+Emit1(&amp;H48) : Emit1(&amp;HB8) : Emit8(7)                ' mov rax, 7
+Emit1(&amp;H50)                                         ' push rax
+Emit1(&amp;H48) : Emit1(&amp;HB8) : Emit8(5)                ' mov rax, 5
+Emit1(&amp;H50)                                         ' push rax
+Emit1(&amp;H59)                                         ' pop rcx
+Emit1(&amp;H58)                                         ' pop rax
+Emit1(&amp;H48) : Emit1(&amp;H01) : Emit1(&amp;HC8)             ' add rax, rcx
+Emit1(&amp;H50)                                         ' push rax
+Emit1(&amp;H48) : Emit1(&amp;HB8) : Emit8(3)                ' mov rax, 3
+Emit1(&amp;H50)                                         ' push rax
+Emit1(&amp;H59)                                         ' pop rcx
+Emit1(&amp;H58)                                         ' pop rax
+Emit1(&amp;H48) : Emit1(&amp;H0F) : Emit1(&amp;HAF) : Emit1(&amp;HC1)  ' imul rax, rcx
+Emit1(&amp;H50)                                         ' push rax
+Emit1(&amp;H58)                                         ' pop rax（答え）
+Emit1(&amp;HC3)                                         ' ret
+
+Print "機械語 " + Str$(cp) + " バイト:"
+Dump()
+f = code As VoidPtr
+Print "答え:"; f()
+VirtualFree(code, 0, MEM_RELEASE)</pre>
+<div class="cap">実行したところ</div><pre class="cmd">機械語 48 バイト:
+  48 B8 07 00 00 00 00 00 00 00 50 48 B8 05 00 00 
+  00 00 00 00 00 50 59 58 48 01 C8 50 48 B8 03 00 
+  00 00 00 00 00 00 50 59 58 48 0F AF C1 50 58 C3 
+答え: 36</pre>
+<h2>使った命令</h2>
+<table class="t"><tr><th>機械語</th><th>命令（アセンブリ）</th><th>すること</th></tr>
+<tr><td><code>48 B8</code> + 8 バイト</td><td><code>mov rax, 数</code></td><td>rax に数を入れる</td></tr>
+<tr><td><code>50</code></td><td><code>push rax</code></td><td>rax をスタックに積む</td></tr>
+<tr><td><code>58</code> / <code>59</code></td><td><code>pop rax</code> / <code>pop rcx</code></td><td>スタックのいちばん上を取り出す</td></tr>
+<tr><td><code>48 01 C8</code></td><td><code>add rax, rcx</code></td><td>rax = rax + rcx</td></tr>
+<tr><td><code>48 0F AF C1</code></td><td><code>imul rax, rcx</code></td><td>rax = rax × rcx</td></tr>
+<tr><td><code>C3</code></td><td><code>ret</code></td><td>呼んだ所へ戻る（答えは rax）</td></tr></table>
+<h2>スタックで計算する</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">push と pop は、何のためにあるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">計算のとちゅうの値を、積み上げて置いておく場所がスタックだよ。お皿を積むみたいに、最後に積んだものから取り出すんだ。</div></div>
+<div class="flow">
+<div>7 を積む → [7]</div>
+<div>5 を積む → [7, 5]</div>
+<div>2 つ取り出して足し、積む → [12]</div>
+<div>3 を積む → [12, 3]</div>
+<div>2 つ取り出してかけ、積む → [36]</div>
+<div>取り出して答えにする → 36</div>
+</div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">この形なら、どんな式でも「左を積む・右を積む・2 つ取り出して計算して積む」のくり返しで書けるんだ。次の回で、構文木からこれを自動で作るよ。</div></div>
+<h2>数は下の桁から</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>48 B8 07 00 00 00 00 00 00 00</code> の 7 が、最初に来てる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">x64 の CPU は、数を下の桁のバイトから順に並べるんだ（リトル エンディアン）。<code>Emit8</code> は、64 ビットの数を 8 ビットずつ右にずらして、下から 1 バイトずつ書いているよ。</div></div>
+<div class="cap">kikaigo.abp より</div><pre class="code">Sub Emit1(b As Long)
+	code[cp] = b And &amp;HFF
+	cp = cp + 1
+End Sub
+
+Sub Emit8(v As Int64)
+	Dim i As Long
+	For i = 0 To 7
+		Emit1((v &gt;&gt; (i * 8)) And &amp;HFF)
+	Next
+End Sub</pre>
+<p class="note">サンプルの最初の数行は、64 ビットの exe かどうかを調べています。ポインタ 2 つの配列で、隣どうしの場所の差が 8 バイトなら 64 ビットです。ActiveBasic 4（32 ビット）でコンパイルしたときは、x64 の機械語を動かさずに止めます。</p>
+<h2>やってみよう</h2>
+<ul><li><code>add</code> を <code>sub rax, rcx</code>（<code>48 29 C8</code>）に変えて、<code>(7 - 5) * 3</code> にしてみましょう。</li>
+<li>7 を大きな数（<code>10000000000</code>）にして、64 ビットで計算できることを確かめましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step08_kikaigo.zip">step08_kikaigo.zip</a>（kikaigo.abp）</p>
+
+<div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. If と While</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. 式を機械語にする &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

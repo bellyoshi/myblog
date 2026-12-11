@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol13. 32 ビットの機械語 - ActBa64 機械語講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 機械語講座</a></div>
+<p class="vol">Vol13</p>
+<h1>32 ビットの機械語</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActiveBasic 4 の exe は 32 ビットだよね。32 ビットの機械語は、どうちがうの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol11 の <code>nozoku.abp</code> を、そのまま <code>-actba32</code> でコンパイルしてみよう。このサンプルは、32 ビットでも動くように書いてあるんだ（ポインタの大きさに頼っていない）。</div></div>
+<pre class="cmd">&gt; actba64 nozoku.abp -actba32 -o nozoku32.exe
+&gt; nozoku32.exe</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">Tasu(3, 4) = 7
+Tasu の機械語: 67 バイト
+0000: 55 89 E5 81 EC 00 10 00 00 85 04 24 81 EC 00 10 
+0010: 00 00 85 04 24 83 EC 40 B8 00 00 00 00 89 85 F0 
+0020: FF FF FF 8B 85 08 00 00 00 50 8B 85 0C 00 00 00 
+0030: 59 01 C8 89 85 F0 FF FF FF 8B 85 F0 FF FF FF C9 
+0040: C2 08 00 </pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">67 バイト。64 ビットより短い！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">32 ビットの機械語は <code>-m i386</code> で読ませる。</div></div>
+<div class="cap">objdump で答え合わせ（WSL）</div><pre class="cmd obj">&gt; wsl objdump -D -b binary -m i386 -M intel tasu.bin
+
+tasu.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00000000 &lt;.data&gt;:
+   0:   55                      push   ebp
+   1:   89 e5                   mov    ebp,esp
+   3:   81 ec 00 10 00 00       sub    esp,0x1000
+   9:   85 04 24                test   DWORD PTR [esp],eax
+   c:   81 ec 00 10 00 00       sub    esp,0x1000
+  12:   85 04 24                test   DWORD PTR [esp],eax
+  15:   83 ec 40                sub    esp,0x40
+  18:   b8 00 00 00 00          mov    eax,0x0
+  1d:   89 85 f0 ff ff ff       mov    DWORD PTR [ebp-0x10],eax
+  23:   8b 85 08 00 00 00       mov    eax,DWORD PTR [ebp+0x8]
+  29:   50                      push   eax
+  2a:   8b 85 0c 00 00 00       mov    eax,DWORD PTR [ebp+0xc]
+  30:   59                      pop    ecx
+  31:   01 c8                   add    eax,ecx
+  33:   89 85 f0 ff ff ff       mov    DWORD PTR [ebp-0x10],eax
+  39:   8b 85 f0 ff ff ff       mov    eax,DWORD PTR [ebp-0x10]
+  3f:   c9                      leave
+  40:   c2 08 00                ret    0x8</pre>
+<h2>64 ビットとのちがい</h2>
+<table class="t"><tr><th></th><th>64 ビット（Vol11）</th><th>32 ビット</th></tr>
+<tr><td>レジスター</td><td>rax・rbp・rsp（8 バイト）</td><td>eax・ebp・esp（4 バイト）</td></tr>
+<tr><td>48（REX）</td><td>あちこちにある</td><td>無い（32 ビットの CPU には REX が無い）</td></tr>
+<tr><td>引数</td><td>rcx・rdx で来て、自分でしまう</td><td>呼ぶ側がスタックに積んで来る。<code>[ebp+8]</code> が a、<code>[ebp+0xc]</code> が b</td></tr>
+<tr><td>a + b</td><td><code>01 C8</code>（add eax, ecx）</td><td><code>01 C8</code>（add eax, ecx）</td></tr>
+<tr><td>戻るとき</td><td><code>ret</code></td><td><code>ret 8</code>（引数の 8 バイトを下ろしてから戻る）</td></tr></table>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>01 C8</code>。add eax, ecx。64 ビットト オナジ バイトデス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ほんとに同じ！　Vol4 で言ってた「32 ビットの足し算はいつも <code>01 C8</code>」だ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">引数が <code>[ebp+8]</code> なのは、どうして？　プラス？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">32 ビットでは、引数は呼ぶ側が先に push して、それから call する。だから関数に入ったとき、スタックは上から「戻る番地」「a」「b」の順。<code>push ebp</code> でもう 1 つ積むと、ebp から見て +4 が戻る番地、+8 が a、+12（&HC）が b。ebp より上（番地の大きいほう）にあるから、プラスなんだ。</div></div>
+<table class="t"><tr><th>場所</th><th>中身</th></tr>
+<tr><td><code>[ebp+0xc]</code></td><td>b（先に積まれた）</td></tr>
+<tr><td><code>[ebp+8]</code></td><td>a</td></tr>
+<tr><td><code>[ebp+4]</code></td><td>戻る番地（call が積んだ）</td></tr>
+<tr><td><code>[ebp]</code></td><td>呼んだ側の ebp（<code>push ebp</code>）</td></tr>
+<tr><td><code>[ebp-0x10]</code></td><td>答えの変数 <code>Tasu</code></td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>ret 8</code>（<code>C2 08 00</code>）は、戻るついでに、積んでもらった引数 8 バイトを下ろす。呼ばれた側が片付ける約束だよ。ActiveBasic 4 の関数も、同じ約束（stdcall）なんだ。</div></div>
+<h2>機械語講座のサンプルを 32 ビットで</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol1 の <code>yonjuuni.abp</code> を <code>-actba32</code> でコンパイルしたら？</div></div>
+<pre class="cmd">この講座の機械語は 64 ビット用です。ActBa64 でコンパイルしてください。</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>kikai.sbp</code> の最初の確かめで止まる。<code>B8 2A 00 00 00 C3</code> は 32 ビットでも動くけど、<code>48</code> で始まる命令は、32 ビットの CPU では別の命令（<code>dec eax</code>）になってしまうからね。</div></div>
+<h2>やってみよう</h2>
+<ul><li>32 ビットの <code>Goukei</code> ものぞいてみましょう（Vol12 のサンプルを <code>-actba32</code> で）。<code>inc DWORD PTR [ebp-...]</code> が見つかります。</li></ul>
+<p class="dl">サンプル: <a href="step13_bit32.zip">step13_bit32.zip</a>（nozoku.abp）</p>
+
+<div class="nav"><span><a href="../step12/">&lt;&lt; Vol12. For と If の機械語</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step14/">Vol14. 逆アセンブラを作る &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

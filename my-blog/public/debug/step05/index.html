@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol5. ウォッチ式 - ActBa64 デバッガー講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 デバッガー講座</a></div>
+<p class="vol">Vol5</p>
+<h1>ウォッチ式</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">デバッグの窓の右はしは<b>ウォッチ式</b>。「この値を見はって」と、自分で式を書いておく場所だよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol3 で <code>score(i)</code> が入ってたところだ。</div></div>
+<h2>ウォッチ式を足す</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ウォッチ式の表のいちばん下の <code>...</code> をクリックすると、その場で式を書ける。Enter で足す。Delete で消す。</div></div>
+<p class="shot"><img src="s03_stop.jpg" alt="ウォッチ式の表に score(i) があり、値は 65"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>score(i)</code> と書いたら、今の <code>i</code> のときの点数が出た！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">変数の窓だと、<code>score</code> を開いて、<code>i</code> の番号の行を探さないといけない。ウォッチ式なら、知りたい値がすぐ見える。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ワタシガ ミハッテ イマス。</div></div>
+<h2>計算も書ける</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ウォッチ式には計算も書けるよ。たとえば Vol3 の 8 行目で止まっているとき、こんなふうに。</div></div>
+<table class="t"><tr><th>ウォッチ式</th><th>意味</th></tr>
+<tr><td><code>score(i)</code></td><td>今足そうとしている点数</td></tr>
+<tr><td><code>Total + score(i)</code></td><td>この行を実行したあとの <code>Total</code></td></tr>
+<tr><td><code>i = n</code></td><td>最後の周回か（本当なら -1、ちがえば 0）</td></tr>
+<tr><td><code>score(i) Mod 2</code></td><td>偶数なら 0、奇数なら 1</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">「このあとどうなるか」まで分かるんだ。</div></div>
+<h2>見えないときは教えてくれる</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ウォッチ式の変数が、今は無いこともある。たとえば、プログラムのいちばん最初で止まったとき。</div></div>
+<p class="shot"><img src="s06_first.jpg" alt="3 行目で止まっていて、ウォッチ式の score(i) の値が error: no such variable: i になっている"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">「error: no such variable: i」って出てる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>i</code> は <code>Total</code> の中の変数だから、<code>Total</code> の外で止まっているときは「そんな変数は無いよ」と教えてくれるんだ。<code>Total</code> の中で止まれば、また値が出る。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">もう 1 つ。配列の範囲の外を見ようとしたときも、エラーで教えてくれるよ。これは Vol11 で大事になるから、覚えておいてね。</div></div>
+<h2>まとめ</h2>
+<ul><li>ウォッチ式は、表の <code>...</code> をクリックして書く。止まるたびに値が新しくなる。</li>
+<li><code>+</code> <code>-</code> <code>*</code> <code>/</code> <code>Mod</code>、比べる <code>=</code> <code>&lt;</code> なども書ける。</li>
+<li>求められないときは <code>error:</code> で理由が出る。</li>
+<li>変数の窓の項目を右クリックして「ウォッチ式に追加」でも足せる。</li></ul>
+<p class="dl">サンプル: <a href="step05_heikin.zip">step05_heikin.zip</a>（avg.abp）</p>
+
+<div class="nav"><span><a href="../step04/">&lt;&lt; Vol4. 変数を見る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">Vol6. 1 行ずつ進める（F10） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。画面は ActBa64 Ver0.2.9 の ProjectEditor です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

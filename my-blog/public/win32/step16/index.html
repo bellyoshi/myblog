@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol16. ステータスバー③　アイコンを付ける - ActBa64 Win32プログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,10 +12,11 @@
 <p class="vol">Vol16</p>
 <h1>ステータスバー③　アイコンを付ける</h1>
 
-<p>ステータスバーの欄の左に、小さなアイコンを付けます。少しの手間で、ぐっと見やすくなります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ステータスバーの欄の左に、小さなアイコンを付けよう。少しの手間で、ぐっと見やすくなるよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">かわいくなりそう！</div></div>
 <p class="shot"><img src="scr.png" alt="アイコンの付いたステータスバー"></p>
 <h2>アイコンを用意する</h2>
-<p>16×16 のアイコンを 3 つ用意し、Vol13 と同じようにリソースにします。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">16×16 のアイコンを 3 つ用意して、Vol13 と同じようにリソースにするよ。</div></div>
 <div class="cap">MouseStatus.rc</div><pre class="code">IDI_POS ICON "pos.ico"
 IDI_BUTTON ICON "button.ico"
 IDI_SIZE ICON "size.ico"</pre>
@@ -23,7 +24,7 @@ IDI_SIZE ICON "size.ico"</pre>
 Const IDI_BUTTON=102
 Const IDI_SIZE=103</pre>
 <h2>読み込んで付ける</h2>
-<p><code>LoadImage</code> に、リソースの番号と大きさ（16×16）を渡して読み込みます。欄に付けるのは <code>SB_SETICON</code> です。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>LoadImage</code> に、リソースの番号と大きさ（16×16）を渡して読み込むよ。欄に付けるのは <code>SB_SETICON</code> だよ。</div></div>
 <div class="cap">MainWnd.sbp</div><pre class="code">Sub MainWnd_Create(ByRef CreateStruct As CREATESTRUCT)
     Dim i As Long
     hStatus = CreateStatusWindow(WS_CHILD Or WS_VISIBLE Or SBARS_SIZEGRIP, "", hMainWnd, ID_STATUS)
@@ -60,8 +61,9 @@ End Sub</pre>
 
 <div class="nav"><span><a href="../step15/">&lt;&lt; Vol15. ステータスバー②　欄を分ける</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step17/">Vol17. ツールバー①　ボタンを並べる &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

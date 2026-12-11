@@ -1,0 +1,4 @@
+#console
+#include "c03_once.sbp"
+#include "c03_once.sbp"
+Print "end"

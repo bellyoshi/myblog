@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol29. DLL を作る - ActBa64 Win32プログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,11 +12,13 @@
 <p class="vol">Vol29</p>
 <h1>DLL を作る</h1>
 
-<p>DLL は、ほかのプログラムから呼び出せる関数を入れたファイルです。よく使う関数を DLL にしておくと、いくつものプログラムで共有できます。うるう年や月の日数を求める関数と、語の数を数える関数を DLL にして、別のプログラムから呼んでみます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">DLL は、ほかのプログラムから呼び出せる関数を入れたファイルだよ。よく使う関数を DLL にしておくと、いくつものプログラムで共有できるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">Windows の API も DLL に入ってるんだよね。わたしも作れるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">うん。うるう年や月の日数を求める関数と、語の数を数える関数を DLL にして、別のプログラムから呼んでみよう。</div></div>
 <h2>DLL のプロジェクトを作る</h2>
-<p>「ファイル」→「AB4プロジェクト作成」で、アプリケーション タイプに「DLL - プロシージャ ライブラリ」を選び、名前を <code>TextTool</code> にします。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">「ファイル」→「AB4プロジェクト作成」で、アプリケーション タイプに「DLL - プロシージャ ライブラリ」を選んで、名前を <code>TextTool</code> にしてね。</div></div>
 <pre class="cmd">ProjectCmd -createPj TextTool -dll -dir C:\work</pre>
-<p><code>TextTool.pj</code> には <code>#MODULETYPE=1</code>（DLL を作る印）が入り、<code>TextTool.abp</code> には DLL が読み込まれたときに呼ばれる <code>DllMain</code> ができています。その下に関数を書きます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>TextTool.pj</code> には <code>#MODULETYPE=1</code>（DLL を作る印）が入って、<code>TextTool.abp</code> には DLL が読み込まれたときに呼ばれる <code>DllMain</code> ができているよ。その下に関数を書くんだ。</div></div>
 <div class="cap">TextTool.abp（DllMain の下に足す）</div><pre class="code">'-------------------------------------------------------------------
 ' ここから、ほかのプログラムから呼べる関数（Export を付ける）
 '-------------------------------------------------------------------
@@ -57,9 +59,9 @@ Function Export CountWords(s As BytePtr) As Long
         i = i + 1
     Wend
 End Function</pre>
-<p>ほかのプログラムから呼べるようにする関数には <code>Export</code> を付けます。ビルドすると <code>TextTool.dll</code> ができます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ほかのプログラムから呼べるようにする関数には <code>Export</code> を付けるよ。ビルドすると <code>TextTool.dll</code> ができるんだ。</div></div>
 <h2>DLL を呼ぶ</h2>
-<p>呼ぶ側は、Win32 API と同じように <code>Declare</code> で宣言します。<code>Lib</code> の後ろが DLL の名前です。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">呼ぶ側は、Win32 API と同じように <code>Declare</code> で宣言するよ。<code>Lib</code> の後ろが DLL の名前だよ。</div></div>
 <div class="cap">usedll.abp</div><pre class="code">#console
 ' TextTool.dll の関数を呼ぶ。TextTool.dll をこの exe と同じフォルダに置く
 Declare Function IsLeapYear Lib "TextTool" (year As Long) As Long
@@ -84,14 +86,16 @@ Print Chr$(34) + s + Chr$(34) + " は " + Str$(CountWords(StrPtr(s))) + " 語で
 2025 年はうるう年ではありません（2 月は 28 日）
 2026 年はうるう年ではありません（2 月は 28 日）
 "ActBa64 makes Windows programs" は 4 語です</pre>
-<p class="note"><code>TextTool.dll</code> を、<code>usedll.exe</code> と同じフォルダーに置いてから動かします。見つからないと、起動したところで止まります。ActBa64 が作る DLL は 64 ビットなので、呼ぶ側も 64 ビット（Basic メニューの「64bit」）で作ります。</p>
-<p>文字列は <code>StrPtr(s)</code> で、文字列の先頭のポインタとして渡しています。DLL の側は <code>BytePtr</code> で受け取り、Vol28 と同じように 1 バイトずつ見ます。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">起動したところで止まっちゃった！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say"><code>TextTool.dll</code> を、<code>usedll.exe</code> と同じフォルダーに置いてから動かしてね。見つからないと、起動したところで止まるんだ。それと、ActBa64 が作る DLL は 64 ビットだから、呼ぶ側も 64 ビット（Basic メニューの「64bit」）で作ってね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">文字列は <code>StrPtr(s)</code> で、文字列の先頭のポインタとして渡しているよ。DLL の側は <code>BytePtr</code> で受け取って、Vol28 と同じように 1 バイトずつ見るんだ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step29_dll.zip">step29_dll.zip</a>（TextTool（DLL）と usedll.abp）</p>
 
 <div class="nav"><span><a href="../step28/">&lt;&lt; Vol28. Byte の配列とポインタで文字列を扱う</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step30/">Vol30. デバッガーを使う &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

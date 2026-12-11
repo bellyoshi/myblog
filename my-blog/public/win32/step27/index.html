@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol27. コンソール アプリケーション - ActBa64 Win32プログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,7 +12,8 @@
 <p class="vol">Vol27</p>
 <h1>コンソール アプリケーション</h1>
 
-<p>ウィンドウを作らず、コマンド プロンプトの黒い画面で動くプログラムを「コンソール アプリケーション」といいます。ファイルの最初に <code>#console</code> と書くだけで作れます。<code>Print</code> で文字を出し、<code>Input</code> で打ち込んだ値を受け取ります。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">これは基本講座でたくさんやったやつ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう、コンソール アプリケーションだね。ファイルの最初に <code>#console</code> と書くだけで作れて、<code>Print</code> で文字を出し、<code>Input</code> で打ち込んだ値を受け取るんだった。今回は割り勘の計算をしてみよう。</div></div>
 <h2>割り勘の計算</h2>
 <div class="cap">warikan.abp</div><pre class="code">#console
 ' 割り勘の計算。0 を入れるまでくり返す
@@ -46,13 +47,14 @@ Print "おしまい"</pre>
 合計の金額（円。0 で終わり）? 0
 おしまい</pre>
 <ul><li><code>Input "文"; 変数</code> は、文を出してから、打ち込んだ値を変数に入れます。</li><li><code>Continue</code> は、ループの残りを飛ばして次の回へ進みます。</li><li><code>(a + 99) \ 100 * 100</code> で、100 円単位に切り上げています。</li></ul>
-<p>ProjectEditor で「Basic」→「実行」すると、<code>#console</code> のプログラムはコマンド プロンプトの中で動き、終わったあとも画面が残ります。作った exe は、自分で開いたコマンド プロンプトから名前を打って動かすこともできます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ProjectEditor で「Basic」→「実行」すると、<code>#console</code> のプログラムはコマンド プロンプトの中で動いて、終わったあとも画面が残るよ。作った exe は、自分で開いたコマンド プロンプトから名前を打って動かすこともできるんだ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step27_console.zip">step27_console.zip</a>（warikan.abp）</p>
 
 <div class="nav"><span><a href="../step26/">&lt;&lt; Vol26. N88BASIC スタイルで描く</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step28/">Vol28. Byte の配列とポインタで文字列を扱う &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

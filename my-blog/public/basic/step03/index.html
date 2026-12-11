@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol3. 変数 - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol3</p>
+<h1>変数</h1>
+
+<div class="talk a"><div class="who"><img src="../img/a_sleepy.png" alt=""><span>あくとば</span></div><div class="say">同じ数を何回も書くの、ちょっと面倒だね。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">そんなときは「変数」を使おう。数や、とちゅうの答えを入れておく「箱」だよ。名前を付けておけば、何度でも取り出したり、入れ直したりできるんだ。</div></div>
+<div class="cap">kadan.abp</div><pre class="code">#console
+' 花だんの計算。数は変数に入れておくと、何度でも使える
+Dim title As String
+Dim w As Long, h As Long        ' 横と縦（m）
+Dim area As Long, around As Long
+Dim seedPerM2 As Double         ' 1 平方 m にまく種（袋）
+
+title = "花だんの計算"
+w = 6
+h = 4
+seedPerM2 = 0.25
+
+area = w * h
+around = (w + h) * 2
+
+Print "== " + title + " =="
+Print "横"; w; "m、縦"; h; "m"
+Print "面積:"; area; "平方 m"
+Print "まわりのさく:"; around; "m"
+Print "種:"; area * seedPerM2; "袋"
+Print
+
+' 横を 2 m 広げる。変数の値は何度でも入れ直せる
+w = w + 2
+area = w * h
+Print "横を広げて"; w; "m にすると、面積は"; area; "平方 m"
+Print "文字列は + でつなげる: " + title + "（" + Str$(area) + " 平方 m）"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">== 花だんの計算 ==
+横 6 m、縦 4 m
+面積: 24 平方 m
+まわりのさく: 20 m
+種: 6 袋
+
+横を広げて 8 m にすると、面積は 32 平方 m
+文字列は + でつなげる: 花だんの計算（32 平方 m）</pre>
+<h2>Dim で変数を作る</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Dim 名前 As 型</code> で変数を作るよ。型は、その箱に入れるものの種類。<code>,</code> で区切れば、1 行にいくつも書けるんだ。</div></div>
+<table class="t"><tr><th>型</th><th>入れるもの</th><th>はじめの値</th></tr>
+<tr><td><code>Long</code></td><td>整数（約 -21 億〜21 億）</td><td>0</td></tr>
+<tr><td><code>Double</code></td><td>小数を含む数</td><td>0</td></tr>
+<tr><td><code>String</code></td><td>文字列</td><td><code>""</code>（空）</td></tr></table>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">型はこの 3 つだけ？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">ほかに、小さい整数の <code>Integer</code>、0〜255 の <code>Byte</code>、少しの小数の <code>Single</code> なんかもあるよ。でも、はじめは「整数は <code>Long</code>、小数は <code>Double</code>、文字は <code>String</code>」と覚えれば十分だよ。</div></div>
+<h2>= は「入れる」</h2>
+<div class="talk a"><div class="who"><img src="../img/a_angry.png" alt=""><span>あくとば</span></div><div class="say"><code>w = w + 2</code> って変だよ。w と w + 2 が等しいわけないもん。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_surprised.png" alt=""><span>バク</span></div><div class="say">いいところに気づいたね。プログラムの <code>=</code> は「入れる」なんだ。右側を先に計算してから左の変数に入れるから、「いまの w に 2 を足して、w に入れ直す」という意味になるよ。</div></div>
+<h2>名前の付け方</h2>
+<ul><li>英字で始め、英字・数字・<code>_</code> を続けます（<code>area</code>、<code>seedPerM2</code>、<code>max_count</code>）。</li>
+<li><code>Print</code> や <code>Dim</code> など、命令と同じ名前は使えません。<code>line</code> や <code>color</code> も命令と同じなので避けます。</li>
+<li>何が入っているか分かる名前にしておくと、あとで読むときに楽です。</li></ul>
+<h2>文字列をつなぐ</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">文字列どうしは <code>+</code> でつなげるよ。数を文字列につなぐときは、<code>Str$(数)</code> で文字列に直してからつなぐんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>As</code> を書き忘れたらどうなるの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say"><code>Dim a</code> とだけ書くと、<code>Double</code> の変数になるよ。文字列を入れる変数には、必ず <code>As String</code> を付けてね。</div></div>
+<h2>やってみよう</h2>
+<ul><li>半径を変数 <code>r</code>（Double）に入れて、円の周りの長さ（<code>2 * 3.14 * r</code>）と面積を出してみましょう。</li>
+<li>String の変数に <code>"*"</code> を入れ、<code>s = s + "*"</code> を 3 回くり返しながら、毎回 Print してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step03_kadan.zip">step03_kadan.zip</a>（kadan.abp）</p>
+
+<div class="nav"><span><a href="../step02/">&lt;&lt; Vol2. 計算する</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step04/">Vol4. キーボードから入力する &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

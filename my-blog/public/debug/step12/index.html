@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol12. デバッグのときだけ動くコード - ActBa64 デバッガー講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 デバッガー講座</a></div>
+<p class="vol">Vol12</p>
+<h1>デバッグのときだけ動くコード</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol2 で、F5 は <code>-debug</code> を付けてコンパイルする、って言ったよね。<code>-debug</code> を付けると、もう 1 つ起きることがあるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">なに？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>_DEBUG</code> という名前が「定義される」。<code>#ifdef _DEBUG</code> と <code>#endif</code> ではさんだところは、デバッグのときだけコンパイルされるんだ。</div></div>
+<div class="cap">debugdake.abp</div><pre class="code">' デバッグのときだけ、確かめのコードを動かす
+Function Heikin(sum As Long, n As Long) As Double
+#ifdef _DEBUG
+    If n = 0 Then Print "【確かめ】n が 0 です！"
+#endif
+    If n = 0 Then
+        Heikin = 0
+    Else
+        Heikin = sum / n
+    End If
+End Function
+
+Print "平均:"; Heikin(365, 5)
+Print "平均:"; Heikin(0, 0)</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">平均を出す関数で、人数が 0 だったら知らせる「確かめのコード」を入れてみた。</div></div>
+<h2>2 通りにコンパイルする</h2>
+<div class="cap">ふつうにコンパイル（-debug なし）</div><pre class="cmd">&gt; actba64 debugdake.abp -o rel.exe
+&gt; rel.exe
+平均: 73
+平均: 0</pre>
+<div class="cap">デバッグでコンパイル（-debug あり。F5 と同じ）</div><pre class="cmd">&gt; actba64 debugdake.abp -debug -o dbg.exe
+&gt; dbg.exe
+平均: 73
+平均: 【確かめ】n が 0 です！
+0</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">デバッグのときだけ「【確かめ】n が 0 です！」が出た！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ふつうにコンパイルしたほうには、<code>#ifdef _DEBUG</code> の中は入っていない。だから、できあがった exe を人に配るときは、確かめのコードは消えている。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">タシカメハ デバッグノ トキダケ デス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、「ここは絶対 0 じゃないはず」っていうところに、どんどん書いておけばいいんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。おかしな値が来たときに、すぐ気づける。バグは、見つけるのが早いほど直すのが楽なんだ。</div></div>
+<h2>Debug 文との組み合わせ</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">確かめのコードの中に <code>Debug</code> を書くと、おかしいときだけデバッガーで止まるようにもできるよ。</div></div>
+<div class="cap">たとえば</div><pre class="code">#ifdef _DEBUG
+    If n = 0 Then
+        Print "【確かめ】n が 0 です！"
+        Debug
+    End If
+#endif</pre>
+<h2>まとめ</h2>
+<ul><li><code>-debug</code>（ProjectEditor の F5）でコンパイルすると <code>_DEBUG</code> が定義される。</li>
+<li><code>#ifdef _DEBUG</code> 〜 <code>#endif</code> の中は、デバッグのときだけ入る。配る exe には入らない。</li>
+<li>「ありえない値」の確かめを書いておくと、バグに早く気づける。</li></ul>
+<p class="dl">サンプル: <a href="step12_debugdake.zip">step12_debugdake.zip</a>（debugdake.abp）</p>
+
+<div class="nav"><span><a href="../step11/">&lt;&lt; Vol11. 配列のはみ出し</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">Vol13. abdbg をコマンドで使う &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。画面は ActBa64 Ver0.2.9 の ProjectEditor です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

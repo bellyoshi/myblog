@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol20. ツールバー④　ツールチップ - ActBa64 Win32プログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,13 +12,14 @@
 <p class="vol">Vol20</p>
 <h1>ツールバー④　ツールチップ</h1>
 
-<p>絵だけのボタンは、何をするボタンか分かりにくいものです。マウスを止めたときに説明（ツールチップ）を出します。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">このボタン、何をするボタンだっけ……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">絵だけのボタンは分かりにくいよね。マウスを止めたときに説明（ツールチップ）を出そう。</div></div>
 <p class="shot"><img src="scr.png" alt="ボタンの説明が出たところ"></p>
 <h2>ツールチップを有効にする</h2>
-<p><code>CreateToolbarEx</code> のスタイルに <code>TBSTYLE_TOOLTIPS</code> を足します。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>CreateToolbarEx</code> のスタイルに <code>TBSTYLE_TOOLTIPS</code> を足すよ。</div></div>
 <pre class="code">    hToolbar = CreateToolbarEx(hMainWnd, WS_CHILD Or WS_VISIBLE Or TBSTYLE_TOOLTIPS, ID_TOOLBAR, _</pre>
 <h2>説明の文を答える</h2>
-<p>マウスが止まると、ツールチップが親のウィンドウに「このボタンの説明は？」と <code>WM_NOTIFY</code> で尋ねてきます（コードは <code>TTN_NEEDTEXT</code>）。RAD では <code>MainWnd_Notify</code> が呼ばれます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">マウスが止まると、ツールチップが親のウィンドウに「このボタンの説明は？」と <code>WM_NOTIFY</code> で尋ねてくるんだ（コードは <code>TTN_NEEDTEXT</code>）。RAD では <code>MainWnd_Notify</code> が呼ばれるよ。</div></div>
 <div class="cap">MainWnd.sbp（MainWnd_Notify）</div><pre class="code">Sub MainWnd_Notify(ByRef nmHdr As NMHDR)
     Dim tip As *TOOLTIPTEXT
     If nmHdr.code &lt;&gt; TTN_NEEDTEXT Then Exit Sub
@@ -41,8 +42,9 @@ End Sub</pre>
 
 <div class="nav"><span><a href="../step19/">&lt;&lt; Vol19. ツールバー③　ホット イメージ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step21/">Vol21. システム モニター① &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

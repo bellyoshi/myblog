@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol18. ツールバー②　平らなボタン - ActBa64 Win32プログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,7 +12,8 @@
 <p class="vol">Vol18</p>
 <h1>ツールバー②　平らなボタン</h1>
 
-<p>今のアプリのツールバーは、ふだんは平らで、マウスを乗せたボタンだけが浮き上がります。この形にするのは 1 行です。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">今のアプリのツールバーって、ふだんは平らだよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">マウスを乗せたボタンだけが浮き上がる形だね。これにするのは 1 行だよ。</div></div>
 <p class="shot"><img src="scr.png" alt="平らなボタンのツールバー"></p>
 <div class="cap">MainWnd.sbp（MainWnd_Create）</div><pre class="code">Sub MainWnd_Create(ByRef CreateStruct As CREATESTRUCT)
     Dim btn[5] As TBBUTTON
@@ -33,14 +34,15 @@
     'TBSTYLE_FLAT を足すと、ボタンは平らになり、マウスを乗せたときだけ浮き上がる
     SetWindowLong(hToolbar, GWL_STYLE, GetWindowLong(hToolbar, GWL_STYLE) Or TBSTYLE_FLAT)
 End Sub</pre>
-<p><code>GetWindowLong</code> でツールバーのスタイルを読み、<code>TBSTYLE_FLAT</code> を <code>Or</code> で足して <code>SetWindowLong</code> で戻します。作るときの <code>CreateToolbarEx</code> の 2 つ目の引数に <code>TBSTYLE_FLAT</code> を足しても同じです。</p>
-<p>ほかは Vol17 と同じです。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>GetWindowLong</code> でツールバーのスタイルを読んで、<code>TBSTYLE_FLAT</code> を <code>Or</code> で足して <code>SetWindowLong</code> で戻すよ。作るときの <code>CreateToolbarEx</code> の 2 つ目の引数に <code>TBSTYLE_FLAT</code> を足しても同じだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ほかは Vol17 と同じだよ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step18_toolbar2.zip">step18_toolbar2.zip</a>（ColorPad プロジェクト）</p>
 
 <div class="nav"><span><a href="../step17/">&lt;&lt; Vol17. ツールバー①　ボタンを並べる</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step19/">Vol19. ツールバー③　ホット イメージ &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

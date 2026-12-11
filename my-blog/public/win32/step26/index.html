@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol26. N88BASIC スタイルで描く - ActBa64 Win32プログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,10 +12,14 @@
 <p class="vol">Vol26</p>
 <h1>N88BASIC スタイルで描く</h1>
 
-<p>ファイルの最初に <code>#N88BASIC</code> と書くと、昔の N88-BASIC のような 640×480 の黒い画面の窓が出て、<code>PSET</code>・<code>LINE</code>・<code>CIRCLE</code>・<code>LOCATE</code>・<code>PRINT</code> で手軽に絵や文字を出せます。ちょっと計算して絵にしてみたいときに便利です。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">えっ、N88-BASIC みたいな画面が出せるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">ファイルの最初に <code>#N88BASIC</code> と書くと、昔の N88-BASIC のような 640×480 の黒い画面の窓が出て、<code>PSET</code>・<code>LINE</code>・<code>CIRCLE</code>・<code>LOCATE</code>・<code>PRINT</code> で手軽に絵や文字を出せるんだ。ちょっと計算して絵にしてみたいときに便利だよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">レトロでかわいい！</div></div>
 <p class="shot"><img src="scr.png" alt="三角形の点の模様"></p>
 <h2>点を打って模様を作る</h2>
-<p>三角形の 3 つの頂点のうちどれかをでたらめに選んで、今の点からその頂点へ半分だけ近づいた所に点を打つ、をくり返します。それだけで、三角形の中に三角形が入れ子になった模様（シェルピンスキーの三角形）が浮かび上がります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">三角形の 3 つの頂点のうちどれかをでたらめに選んで、今の点からその頂点へ半分だけ近づいた所に点を打つ、をくり返すよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">それだけで、三角形の中に三角形が入れ子になった模様が出てきた！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">シェルピンスキーの三角形っていうんだ。</div></div>
 <div class="cap">chaos.abp</div><pre class="code">#N88BASIC
 ' 三角形の 3 つの頂点のどれかへ、半分だけ近づく点を打ち続けると……
 Dim ax(2), ay(2), x, y, i, k
@@ -34,7 +38,7 @@ NEXT
 LOCATE 1, 1 : PRINT "CHAOS GAME"</pre>
 <table class="t"><tr><th>命令</th><th>すること</th></tr><tr><td><code>CLS 3</code></td><td>画面を消す</td></tr><tr><td><code>PSET (x, y), 色</code></td><td>点を打つ。色は 0〜7（0 黒、1 青、2 赤、3 紫、4 緑、5 水色、6 黄、7 白）</td></tr><tr><td><code>LINE (x1, y1)-(x2, y2), 色</code></td><td>線を引く。最後に <code>, B</code> で四角、<code>, BF</code> で塗った四角</td></tr><tr><td><code>CIRCLE (x, y), 半径, 色</code></td><td>円を描く</td></tr><tr><td><code>LOCATE 桁, 行</code> と <code>PRINT</code></td><td>文字を出す位置を決めて、出す</td></tr></table>
 <h2>スピログラフ</h2>
-<p>大きな円の内側を小さな円が転がるとき、小さな円の中のペン先がえがく線です。三角関数で 1 点ずつ求めて打ちます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">大きな円の内側を小さな円が転がるとき、小さな円の中のペン先がえがく線だよ。三角関数で 1 点ずつ求めて打つんだ。</div></div>
 <div class="cap">spiro.abp</div><pre class="code">#N88BASIC
 ' スピログラフ: 大きな円の内側を小さな円が転がるときの、ペン先の跡
 Dim R, r, d, t, x, y, c
@@ -50,7 +54,7 @@ NEXT
 LOCATE 1, 1 : PRINT "SPIROGRAPH"</pre>
 <p><img src="spiro.png" alt="スピログラフ" width="320" height="240"></p>
 <h2>キーで動かす</h2>
-<p><code>INKEY$()</code> は、押されたキーを 1 文字返します。押されていなければ空の文字列です。待たずにすぐ戻るので、キーを見ながら動き続けるプログラムが書けます。矢印キーは <code>CHR$(28)</code>（→）・<code>CHR$(29)</code>（←）・<code>CHR$(30)</code>（↑）・<code>CHR$(31)</code>（↓）で返ります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>INKEY$()</code> は、押されたキーを 1 文字返すよ。押されていなければ空の文字列。待たずにすぐ戻るから、キーを見ながら動き続けるプログラムが書けるんだ。矢印キーは <code>CHR$(28)</code>（→）・<code>CHR$(29)</code>（←）・<code>CHR$(30)</code>（↑）・<code>CHR$(31)</code>（↓）で返るよ。</div></div>
 <div class="cap">walker.abp</div><pre class="code">#N88BASIC
 ' テンキーの 8・2・4・6 か矢印キーで ★ を動かす。Q で終わり
 Dim x, y, k$
@@ -70,13 +74,15 @@ WHILE 1
         LOCATE x, y : PRINT "*"
     END IF
 WEND</pre>
-<p class="note">ActiveBasic の書き方のまま使うので、関数には括弧を付けます（<code>RND()</code>、<code>INKEY$()</code>）。行番号の付いた昔のソースは、Basic メニューの「N88BASIC構文(-pN88)」を入れると、そのまま読めます。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">雑誌に載ってた、行番号の付いたプログラムも動く？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic の書き方のまま使うから、関数には括弧を付けてね（<code>RND()</code>、<code>INKEY$()</code>）。行番号の付いた昔のソースは、Basic メニューの「N88BASIC構文(-pN88)」を入れると、そのまま読めるよ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step26_n88.zip">step26_n88.zip</a>（chaos.abp・spiro.abp・walker.abp）</p>
 
 <div class="nav"><span><a href="../step25/">&lt;&lt; Vol25. アナログ時計を作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step27/">Vol27. コンソール アプリケーション &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

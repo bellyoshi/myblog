@@ -1,0 +1,5 @@
+#console
+Function Twice cdecl(x As Long) As Long
+    Twice = x * 2
+End Function
+Print Twice(21)

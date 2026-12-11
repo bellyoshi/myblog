@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol19. ランダム アクセス ファイル - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol19</p>
+<h1>ランダム アクセス ファイル</h1>
+
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">単語帳を作ったんだけど、100 番目の単語を直したいときはどうするの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">テキスト ファイルは前から順に読むから、100 番目を読むにも 99 個を読み飛ばさないといけないね。1 件の長さを決めておけば、何番目のデータでも直接読み書きできるよ。これをランダム アクセス ファイルっていうんだ。</div></div>
+<div class="cap">tango.abp</div><pre class="code">#console
+' ランダム アクセス ファイル: 決まった長さの「レコード」を番号で読み書きする
+' 単語帳。1 レコードは 40 バイト（英単語 15 バイト + 意味 25 バイト）
+Const REC_LEN = 40
+Const WORD_LEN = 15
+
+' 後ろの空白を取る
+Function TrimRight$(s As String) As String
+    Dim n As Long
+    n = Len(s)
+    While n &gt; 0
+        If Mid$(s, n, 1) &lt;&gt; " " Then Exit While
+        n = n - 1
+    Wend
+    TrimRight$ = Left$(s, n)
+End Function
+
+' 英単語を WORD_LEN バイトにそろえて、意味とつなげる
+Function MakeRec$(eng As String, jpn As String) As String
+    MakeRec$ = Left$(eng + Space$(WORD_LEN), WORD_LEN) + jpn
+End Function
+
+Dim rec As String, eng As String, jpn As String
+Dim cmd As Long, no As Long, count As Long
+
+Open "tango.dat" As #1                  ' For を書かないと、読み書きの両方ができる
+Field #1, REC_LEN
+Do
+    count = Lof(1)                      ' レコードの数
+    Print
+    Print "単語帳（" + Str$(count) + " 語）  1: 足す  2: 見る  3: 直す  0: 終わり"
+    Input "番号"; cmd
+    Select Case cmd
+        Case 1
+            Input "英単語"; eng
+            Input "意味"; jpn
+            Put #1, count + 1, MakeRec$(eng, jpn)       ' 最後の次に書く
+        Case 2
+            For no = 1 To count
+                Get #1, no, rec
+                Print Str$(no) + ". " + TrimRight$(Left$(rec, WORD_LEN)) + " = " + TrimRight$(Mid$(rec, WORD_LEN + 1))
+            Next
+        Case 3
+            Input "何番を直しますか"; no
+            If no &gt;= 1 And no &lt;= count Then
+                Get #1, no, rec
+                Print "いま: " + TrimRight$(rec)
+                Input "英単語"; eng
+                Input "意味"; jpn
+                Put #1, no, MakeRec$(eng, jpn)          ' 同じ番号に上書きする
+            End If
+        Case 0
+            Exit Do
+    End Select
+Loop
+Close #1</pre>
+<div class="cap">実行したところ</div><pre class="cmd">
+単語帳（0 語）  1: 足す  2: 見る  3: 直す  0: 終わり
+番号? 1
+英単語? apple
+意味? りんご
+
+単語帳（1 語）  1: 足す  2: 見る  3: 直す  0: 終わり
+番号? 1
+英単語? river
+意味? 山
+
+単語帳（2 語）  1: 足す  2: 見る  3: 直す  0: 終わり
+番号? 1
+英単語? library
+意味? 図書館
+
+単語帳（3 語）  1: 足す  2: 見る  3: 直す  0: 終わり
+番号? 2
+1. apple = りんご
+2. river = 山
+3. library = 図書館
+
+単語帳（3 語）  1: 足す  2: 見る  3: 直す  0: 終わり
+番号? 3
+何番を直しますか? 2
+いま: river          山
+英単語? river
+意味? 川
+
+単語帳（3 語）  1: 足す  2: 見る  3: 直す  0: 終わり
+番号? 2
+1. apple = りんご
+2. river = 川
+3. library = 図書館
+
+単語帳（3 語）  1: 足す  2: 見る  3: 直す  0: 終わり
+番号? 0</pre>
+<h2>レコードとフィールド</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">決まった長さのかたまりを「レコード」と呼んで、1 番から番号を付けるよ。この単語帳は 1 レコード 40 バイトで、前の 15 バイトが英単語、後ろの 25 バイトが意味だよ。</div></div>
+<table class="t"><tr><th>書き方</th><th>動き</th></tr>
+<tr><td><code>Open "tango.dat" As #1</code></td><td><code>For</code> を書かずに開くと、読み書きの両方ができる。無ければ作る</td></tr>
+<tr><td><code>Field #1, 40</code></td><td>1 レコードの長さを 40 バイトにする</td></tr>
+<tr><td><code>Put #1, 番号, 文字列</code></td><td>その番号のレコードに書く。短いときは空白で埋め、長いときは切る</td></tr>
+<tr><td><code>Get #1, 番号, 変数</code></td><td>その番号のレコードを文字列の変数に読む</td></tr>
+<tr><td><code>Lof(1)</code></td><td>レコードの数</td></tr></table>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">新しい単語は <code>Lof(1) + 1</code> 番に書いて、最後に足しているよ。直すときは、同じ番号に <code>Put</code> すると上書きされるんだ。ほかのレコードは動かないよ。</div></div>
+<h2>決まった長さにそろえる</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>MakeRec$</code> は、英単語の後ろに空白を足してから <code>Left$</code> で 15 バイトに切って、意味とつないでいるよ。読むときは <code>Left$(rec, 15)</code> と <code>Mid$(rec, 16)</code> で 2 つに分けて、<code>TrimRight$</code> で後ろの空白を取るんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_smug.png" alt=""><span>あくとば</span></div><div class="say"><code>TrimRight$</code> は自分で作った関数だね。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">うん。後ろから 1 文字ずつ見て、空白でない所までを残しているよ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_crying.png" alt=""><span>あくとば</span></div><div class="say">意味が長いと切れちゃった。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_troubled.png" alt=""><span>バク</span></div><div class="say">25 バイトは、日本語なら 8 文字までなんだ（1 文字 3 バイト）。長い意味を入れたいときは、<code>REC_LEN</code> を大きくしてね。ただ、すでに作った <code>tango.dat</code> はレコードの長さが合わなくなるから、消してから作り直すこと。</div></div>
+<h2>ファイルを消す・フォルダーを作る</h2>
+<div class="talk b"><div class="who"><img src="../img/b_angry.png" alt=""><span>バク</span></div><div class="say"><code>Kill "tango.dat"</code> でファイルを消して、<code>MkDir "data"</code> でフォルダーを作れるよ。<code>Kill</code> で消したファイルはごみ箱に入らないから、使うときは気をつけて。</div></div>
+<h2>やってみよう</h2>
+<ul><li>メニューに「4: テスト」を足し、乱数で選んだ番号の英単語を出して、意味を当てさせてみましょう。</li>
+<li>名前（20 バイト）と電話番号（15 バイト）の住所録を、同じしくみで作ってみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step19_tango.zip">step19_tango.zip</a>（tango.abp）</p>
+
+<div class="nav"><span><a href="../step18/">&lt;&lt; Vol18. テキスト ファイルを読む</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step20/">Vol20. 画面の位置と色 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

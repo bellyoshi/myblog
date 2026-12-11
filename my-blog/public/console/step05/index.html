@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol5. If で分ける - ActBa64 コンソール プログラミング講座</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンソール プログラミング講座</a></div>
+<p class="vol">Vol5</p>
+<h1>If で分ける</h1>
+
+<p>「もし〜なら、これをする」のように、条件によってする事を変えるのが <code>If</code> です。条件分けができると、プログラムが打ち込まれた値に合わせて答えを変えられるようになります。</p>
+<div class="cap">uruu.abp</div><pre class="code">#console
+' うるう年かどうかと、入場料を調べる
+Dim year As Long
+Dim age As Long
+
+Input "西暦で年を入れてください"; year
+' 4 で割り切れて 100 で割り切れない年と、400 で割り切れる年がうるう年
+If year Mod 400 = 0 Then
+    Print year; "年はうるう年です（400 で割り切れる）。"
+ElseIf year Mod 100 = 0 Then
+    Print year; "年はうるう年ではありません（100 で割り切れる）。"
+ElseIf year Mod 4 = 0 Then
+    Print year; "年はうるう年です。"
+Else
+    Print year; "年はうるう年ではありません。"
+End If
+
+' 同じことを And と Or で 1 つの条件にまとめる
+If (year Mod 4 = 0 And year Mod 100 &lt;&gt; 0) Or year Mod 400 = 0 Then
+    Print "→ 2 月は 29 日まであります。"
+Else
+    Print "→ 2 月は 28 日までです。"
+End If
+Print
+
+Input "年齢を入れてください"; age
+If age &lt; 6 Or age &gt;= 70 Then
+    Print "入場料は無料です。"
+ElseIf age &lt;= 15 Then
+    Print "入場料は 300 円です。"
+Else
+    Print "入場料は 800 円です。"
+End If</pre>
+<div class="cap">実行したところ</div><pre class="cmd">西暦で年を入れてください? 2100
+2100 年はうるう年ではありません（100 で割り切れる）。
+→ 2 月は 28 日までです。
+
+年齢を入れてください? 12
+入場料は 300 円です。</pre>
+<h2>If の形</h2>
+<pre class="api">If 条件1 Then
+    条件1 が正しいときにすること
+ElseIf 条件2 Then
+    条件1 はちがって、条件2 が正しいときにすること
+Else
+    どれでもないときにすること
+End If</pre>
+<p>上から順に条件を調べ、最初に正しかった所だけを実行して <code>End If</code> の後ろへ進みます。<code>ElseIf</code> はいくつでも書けて、<code>ElseIf</code> と <code>Else</code> は無くてもかまいません。中の行は字下げ（行の頭を空ける）しておくと、どこからどこまでが <code>If</code> の中か、ひと目で分かります。</p>
+<p>するのが 1 つだけなら、<code>If a &lt; 0 Then Print "マイナス"</code> のように 1 行でも書けます（このときは <code>End If</code> を書きません）。</p>
+<h2>比べる記号</h2>
+<table class="t"><tr><th>記号</th><th>意味</th><th>記号</th><th>意味</th></tr>
+<tr><td><code>a = b</code></td><td>等しい</td><td><code>a &lt;&gt; b</code></td><td>等しくない</td></tr>
+<tr><td><code>a &lt; b</code></td><td>a は b より小さい</td><td><code>a &lt;= b</code></td><td>a は b 以下</td></tr>
+<tr><td><code>a &gt; b</code></td><td>a は b より大きい</td><td><code>a &gt;= b</code></td><td>a は b 以上</td></tr></table>
+<p><code>If</code> の条件の中の <code>=</code> は「入れる」ではなく「等しいか調べる」になります。</p>
+<h2>条件を組み合わせる</h2>
+<table class="t"><tr><th>書き方</th><th>正しくなるとき</th></tr>
+<tr><td><code>条件1 And 条件2</code></td><td>両方とも正しい</td></tr>
+<tr><td><code>条件1 Or 条件2</code></td><td>どちらか片方でも正しい</td></tr>
+<tr><td><code>Not (条件)</code></td><td>条件が正しくない</td></tr></table>
+<p><code>And</code> は <code>Or</code> より先に組み合わされます。サンプルのうるう年の条件のように、まとめたい所は <code>( )</code> で囲むと読みまちがえません。</p>
+<p class="note">比べた結果は、正しいとき -1、正しくないとき 0 という数になります。<code>Print 3 &gt; 2</code> とすると -1 が出ます。</p>
+<h2>やってみよう</h2>
+<ul><li>点数を受け取り、80 点以上なら「よくできました」、50 点以上なら「合格」、それより下なら「もう少し」と出してみましょう。</li>
+<li>2 つの数を受け取り、大きいほうを出してみましょう。同じなら「同じです」と出します。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step05_uruu.zip">step05_uruu.zip</a>（uruu.abp）</p>
+
+<div class="nav"><span><a href="../step04/">&lt;&lt; Vol4. キーボードから入力する</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">Vol6. Select Case で分ける &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+</div>
+</div>
+</body>
+</html>

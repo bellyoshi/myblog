@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol5. RAD でウィンドウを作る - ActBa64 Win32プログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,17 +12,18 @@
 <p class="vol">Vol5</p>
 <h1>RAD でウィンドウを作る</h1>
 
-<p>ここからは、ボタンやメニューのあるウィンドウのプログラムを作ります。ActBa64 では、ActiveBasic 4 と同じ「AB4プロジェクト」で作ります。ウィンドウと部品の配置は絵で決め、動きはイベントごとに書きます。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">いよいよウィンドウだね！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ここからは、ボタンやメニューのあるウィンドウのプログラムを作るよ。ActBa64 では、ActiveBasic 4 と同じ「AB4プロジェクト」で作るんだ。ウィンドウと部品の配置は絵で決めて、動きはイベントごとに書くよ。</div></div>
 <h2>プロジェクトを作る</h2>
-<p>ProjectEditor の「ファイル」→「AB4プロジェクト作成」を選び、次のように入れて作成します。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ProjectEditor の「ファイル」→「AB4プロジェクト作成」を選んで、次のように入れて作成してね。</div></div>
 <table class="t"><tr><th>項目</th><th>入れるもの</th></tr><tr><td>プロジェクト名</td><td><code>Hello</code>（英字・数字・<code>_</code>）</td></tr><tr><td>ディレクトリ</td><td>作る場所。ここに <code>Hello</code> フォルダーができる</td></tr><tr><td>アプリケーション タイプ</td><td>EXE - ノーマル ウィンドウ ベース</td></tr></table>
-<p>コマンドで作るときは次のとおりです。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">コマンドで作るときは次のとおりだよ。</div></div>
 <pre class="cmd">ProjectCmd -createPj Hello -normalWnd -dir C:\work</pre>
-<p>できたフォルダーには、次のファイルが入っています。自分で書くのは <code>MainWnd.sbp</code> だけです。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">できたフォルダーには、次のファイルが入っているよ。自分で書くのは <code>MainWnd.sbp</code> だけなんだ。</div></div>
 <table class="t"><tr><th>ファイル</th><th>中身</th></tr><tr><td><code>Hello.pj</code></td><td>プロジェクト。ProjectEditor ではこれを開く</td></tr><tr><td><code>Hello.wnd</code></td><td>ウィンドウと部品の定義（大きさ、位置、文字など）</td></tr><tr><td><code>MainWnd.sbp</code></td><td>メイン ウィンドウのイベントを書くファイル</td></tr><tr><td><code>Callback.wbp</code>・<code>MakeWindow.wbp</code></td><td>.wnd から作られるコード。ビルドのたびに作り直されるので、手で直さない</td></tr><tr><td><code>Hello.abp</code>・<code>Hello.idx</code></td><td>メッセージ ループと、ファイルの読み込み順</td></tr></table>
 <h2>文字を置く</h2>
-<p>プロジェクトのツリーで <code>Hello.wnd</code> を選ぶと、AB4デザイナーでウィンドウが出ます。右の「- コントロール -」から「テキスト」（スタティック テキスト）を選んで、ウィンドウの中を押すと部品が置けます。下のプロパティの「キャプション」の「変更」で、文字を <code>こんにちは、ActBa64！</code> にします。</p>
-<p><code>.wnd</code> はテキストのファイルなので、F12 でコードの表示に切り替えると中身が見えます。部品は <code>ITEM</code> の行です。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">プロジェクトのツリーで <code>Hello.wnd</code> を選ぶと、AB4デザイナーでウィンドウが出るよ。右の「- コントロール -」から「テキスト」（スタティック テキスト）を選んで、ウィンドウの中を押すと部品が置けるんだ。下のプロパティの「キャプション」の「変更」で、文字を <code>こんにちは、ActBa64！</code> にしてね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>.wnd</code> はテキストのファイルだから、F12 でコードの表示に切り替えると中身が見えるよ。部品は <code>ITEM</code> の行だよ。</div></div>
 <div class="cap">Hello.wnd</div><pre class="code">WINDOW:MainWnd
     HANDLE    = hMainWnd
     POINT     = -2147483648,-2147483648
@@ -40,15 +41,19 @@
     ITEM      = Static1,40,40,220,16,"こんにちは、ActBa64！",&amp;H50000001,&amp;H00000000,11
 END</pre>
 <h2>実行する</h2>
-<p>「Basic」→「実行」で、ウィンドウが出ます。× で閉じるとプログラムが終わります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">「Basic」→「実行」で、ウィンドウが出るよ。× で閉じるとプログラムが終わるんだ。</div></div>
 <p class="shot"><img src="scr.png" alt="こんにちは、ActBa64！ のウィンドウ"></p>
-<p>コードは 1 行も書いていません。ウィンドウを作る処理は <code>.wnd</code> から作られ、閉じたときの処理（<code>MainWnd_Destroy</code>）は最初から <code>MainWnd.sbp</code> に入っています。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">わたし、コードを 1 行も書いてないよ？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">ウィンドウを作る処理は <code>.wnd</code> から作られて、閉じたときの処理（<code>MainWnd_Destroy</code>）は最初から <code>MainWnd.sbp</code> に入っているんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">DirectX のときは、毎フレーム全部描き直してたよね。こっちもそうなの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">ここが大きなちがいだよ。Windows のアプリは、何か起きたとき（イベント）だけ動くんだ。ボタンが押された、メニューが選ばれた、描き直しが必要になった、というときに、そのためのプロシージャが呼ばれるよ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step05_hello.zip">step05_hello.zip</a>（Hello プロジェクト）</p>
 
 <div class="nav"><span><a href="../step04/">&lt;&lt; Vol4. Sub と Function を作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">Vol6. ボタンを使う &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

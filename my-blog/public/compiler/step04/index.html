@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol4. 式を読みながら計算する - ActBa64 コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座</a></div>
+<p class="vol">Vol4</p>
+<h1>式を読みながら計算する</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">トークンに分けたら、次はかけ算だね！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ここからが「構文解析」だよ。かけ算が先、かっこの中が先、という決まりどおりに読むのが大事なんだ。決まりを、こう書いてみよう。</div></div>
+<pre class="api">式           = 足し算の式 [ 比べる記号 足し算の式 ]
+足し算の式   = かけ算の式 { (+ か -) かけ算の式 }
+かけ算の式   = 項 { (* か / か Mod) 項 }
+項           = { - } ( 数 か "(" 式 ")" )</pre>
+<p><code>[ ]</code> は「あっても無くてもよい」、<code>{ }</code> は「何回くり返してもよい」という意味です。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">「項」の中に「式」が出てくる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そこがポイントなんだ。決まり 1 つを関数 1 つにすると、関数がお互いを呼び合って、かっこが何重になっても読めるんだよ。このやり方を「再帰下降」っていうんだ。</div></div>
+<div class="cap">実行したところ</div><pre class="cmd">式（空で終わり）? 2 + 3 * 4
+  答え: 14
+式（空で終わり）? (2 + 3) * 4
+  答え: 20
+式（空で終わり）? -3 * -3
+  答え: 9
+式（空で終わり）? 17 / 5
+  答え: 3
+式（空で終わり）? 17 Mod 5
+  答え: 2
+式（空で終わり）? 1 + 2 = 3
+  答え: -1
+式（空で終わり）? </pre>
+<h2>決まりを関数にする</h2>
+<div class="cap">shiki.abp より</div><pre class="code">' 足し算の式 = かけ算の式 { (+|-) かけ算の式 }
+Function CalcAdd() As Int64
+	Dim a As Int64
+	a = CalcMul()
+	While Peek("+") Or Peek("-")
+		If Peek("+") Then
+			pos = pos + 1
+			a = a + CalcMul()
+		Else
+			pos = pos + 1
+			a = a - CalcMul()
+		End If
+	Wend
+	CalcAdd = a
+End Function
+
+' かけ算の式 = 項 { (*|/|Mod) 項 }
+Function CalcMul() As Int64
+	Dim a As Int64, op As String
+	a = CalcUnary()
+	While Peek("*") Or Peek("/") Or Peek("mod")
+		op = tkText[pos]
+		pos = pos + 1
+		Select Case op
+			Case "*" : a = a * CalcUnary()
+			Case "/" : a = a \ CalcUnary()
+			Case "mod" : a = a Mod CalcUnary()
+		End Select
+	Wend
+	CalcMul = a
+End Function
+
+' 項 = { - } ( 数 | "(" 式 ")" )
+Function CalcUnary() As Int64
+	Dim neg As Long, a As Int64
+	While Peek("-")
+		pos = pos + 1
+		neg = neg + 1
+	Wend
+	If tkKind[pos] = TK_NUM Then
+		a = tkNum[pos]
+		pos = pos + 1
+	ElseIf Peek("(") Then
+		pos = pos + 1
+		a = CalcExpr()
+		Expect(")")
+	Else
+		Fail("数がありません")
+	End If
+	If neg Mod 2 = 1 Then a = -a
+	CalcUnary = a
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>2 + 3 * 4</code> だと、<code>CalcAdd</code> はまず <code>CalcMul</code> を呼んで 2 をもらう。次に <code>+</code> を見つけたら、もう 1 回 <code>CalcMul</code> を呼ぶよ。その <code>CalcMul</code> が <code>3 * 4</code> をまとめて 12 にして返すから、2 + 12 = 14 になるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">かけ算の関数が先に計算しちゃうから、かけ算が先になるんだね！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>(2 + 3) * 4</code> は、<code>CalcUnary</code> が <code>(</code> を見つけて <code>CalcExpr</code> を呼び直すから、かっこの中が先に計算されるよ。</div></div>
+<h2>読み進める道具</h2>
+<div class="cap">shiki.abp より</div><pre class="code">' ===== 読みながら計算する =====
+Function Peek(text As String) As Long
+	Peek = (tkKind[pos] = TK_SYM Or tkKind[pos] = TK_KEY) And tkText[pos] = text
+End Function
+
+Sub Expect(text As String)
+	If Peek(text) = 0 Then Fail(text + " がありません")
+	pos = pos + 1
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>pos</code> がいま読んでいるトークンの番号だよ。<code>Peek</code> は「いまのトークンがこれか」を調べるだけ、<code>Expect</code> は「これでなければエラー」にして 1 つ進むんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>CalcUnary</code> は、<code>-</code> を数えてるだけ？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">ここは理由があるんだ。ActiveBasic では、関数の中で関数の名前を書くと、戻り値の変数のことになるよね。だから引数の無い関数が、自分自身を <code>CalcUnary()</code> と呼ぶことはできないんだ。<code>-</code> がいくつ続いても、数えてから 1 回で反転すれば同じだよ。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>2 * (3 + 4) * 5</code>、<code>100 / 7 Mod 3</code> を計算させて、手計算と合わせてみましょう。</li>
+<li><code>(1 + 2</code> のように、かっこを閉じ忘れるとどうなるでしょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step04_shiki.zip">step04_shiki.zip</a>（shiki.abp）</p>
+
+<div class="nav"><span><a href="../step03/">&lt;&lt; Vol3. トークンに分ける</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step05/">Vol5. 構文木を作る &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

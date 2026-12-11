@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>発表 1. #console がいらなくなった - ActBa64 は ここを改善したよ発表会</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
+<p class="vol">発表 1</p>
+<h1>#console がいらなくなった</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">では発表 1。この 1 行だけのプログラムを見て。</div></div>
+<div class="cap">hello.abp</div><pre class="code">Print "Hello World"</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic でビルドすると、どうなると思う？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Hello World</code> って出る……んじゃないの？</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic 4.24 ノ ケッカヲ ウツシマス。</div></div>
+<div class="cap ab4c">ActiveBasic 4.24 でビルドしたところ</div><pre class="ab4">c01_hello.abp(1) - "Print" 無効な識別子です</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>Print</code> が無効!?　いちばん最初に習う命令なのに！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic の <code>Print</code> は、ソースの先頭に <code>#console</code> か <code>#prompt</code> を書いたときに読み込まれる命令なんだ。書き忘れると、<code>Print</code> そのものが無いことになる。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">わたし、ぜったい書き忘れる……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_wink.png" alt=""><span>バク</span></div><div class="say">じゃあ ActBa64 では？</div></div>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">Hello World</pre>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smug.png" alt=""><span>ビット</span></div><div class="say">Hello World。ワタシガ コンソールデ ダシマシタ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">ActBa64 は、画面への <code>Print</code> を見つけたら「あ、コンソールで使いたいんだな」って、コンソールのプログラムにするんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>#console</code> を書いてある昔のソースは？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">そのまま動くよ。書いても書かなくてもいい。</div></div>
+<h2>昔の入門講座から</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">ここで、昔の資料を 1 つ。ActBa64 を作っているよしさんは、20 年くらい前に「Yoshi's ActiveBasic」っていうサイトで、ActiveBasic の入門講座を書いてたんだ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ウェブ アーカイブカラ ヒッパッテ キマシタ。2004 ネンノ ページデス。</div></div>
+<p>その入門講座の第一回のサンプルです（ファイルの名前のコメントもそのまま）。</p>
+<div class="cap">sample.abp（2004 年の入門講座より）</div><pre class="code">'sample.abp
+#prompt
+print "よしくんです。"
+print "はじめまして、よろしくね"
+print "計算をします。"
+print "10+6=";
+print 10+6
+...</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">いちばん上に <code>#prompt</code> って書いてある。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">その講座には、こう書いてあるんだ。「<code>#prompt</code> は真っ黒な画面を表示させる命令なんだなと思ってください（本当は違うかも）」</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">本当は違うかも、って！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">20 年越しの答え合わせをすると、<code>#prompt</code> は「Prompt 窓で使う命令や関数を読み込んで」という合図。だから無いと <code>Print</code> が見つからない。真っ黒な窓も出るから、半分当たりだね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 だと、この昔のサンプルは？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say"><code>#prompt</code> のままビルドすれば、黒い窓（ActBa64 では N88-BASIC の画面）が開いて、そこに出る。<code>#prompt</code> の行を消せば、コンソールに出る。</div></div>
+<div class="pair"><figure><img src="ab4_sample.png" alt="ActiveBasic 4.24（#prompt）"><figcaption>ActiveBasic 4.24（#prompt）</figcaption></figure><figure><img src="ab64_sample.png" alt="ActBa64（#prompt）"><figcaption>ActBa64（#prompt）</figcaption></figure></div>
+<div class="cap">#prompt の行を消して ActBa64 で動かしたところ</div><pre class="cmd">よしくんです。
+はじめまして、よろしくね
+計算をします。
+10+6=16
+20/2=10
+3の4乗は81
+12×11=132</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">20 年前のプログラムが、どっちでも動いた！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_wink.png" alt=""><span>バク</span></div><div class="say">このサンプルの続きは、最後の発表 16 でもう一度見るよ。</div></div>
+<h2>まとめ</h2>
+<table class="t"><tr><th></th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
+<tr><td><code>#console</code> 無しの <code>Print</code></td><td>「無効な識別子です」</td><td>コンソールに出る</td></tr>
+<tr><td><code>#console</code> 付き</td><td>コンソールに出る</td><td>コンソールに出る</td></tr>
+<tr><td><code>#prompt</code> 付き</td><td>Prompt 窓に出る</td><td>N88-BASIC の窓に出る</td></tr></table>
+<p class="note">窓を出すプログラム（Win32）で、コンソールを出したくないときは、プロジェクトの <code>.pj</code> に <code>#USEWINDOW=1</code> を書きます。</p>
+<p class="dl">サンプル: <a href="step01_hello.zip">step01_hello.zip</a>（hello.abp）</p>
+
+<div class="nav"><span><a href="../">&lt;&lt; 開会のあいさつ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step02/">発表 2. MsgBox "HelloWorld" が通る &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol16 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

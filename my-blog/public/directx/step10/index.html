@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol10. X ファイルのモデルを表示する - ActBa64 DirectXプログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,18 +12,18 @@
 <p class="vol">Vol10</p>
 <h1>X ファイルのモデルを表示する</h1>
 
-<p>複雑な形は、板を 1 枚ずつ並べるのでは大変です。3D の形をファイルにした「X ファイル」を <code>CMeshModel</code> で読み込んで表示します。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ロケットを作りたいけど、板を 1 枚ずつ並べるのは大変そう……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">複雑な形は、3D の形をファイルにした「X ファイル」を <code>CMeshModel</code> で読み込んで表示するんだ。</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="X ファイルのロケット"></p>
 <h2>CMeshModel</h2>
 <pre class="api">p = New CMeshModel("rocket.x")   '読み込む
 p-&gt;Draw(位置, 向き)               '描く
 p-&gt;GetNumMaterials()              '材質の数
 p-&gt;GetMaterial(番号, 材質)  /  p-&gt;SetMaterial(番号, 材質)</pre>
-<p>X ファイルには、頂点・面・法線（面の向き）と「材質」が入っています。材質は面の色や光り方です。
-サンプルの <code>rocket.x</code> は、先端・胴体・帯・羽の 4 つの材質でできています。ActBa64 で読めるのはテキスト形式の X ファイルです。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">X ファイルには、頂点・面・法線（面の向き）と「材質」が入っているよ。材質は面の色や光り方のこと。サンプルの <code>rocket.x</code> は、先端・胴体・帯・羽の 4 つの材質でできているんだ。ActBa64 で読めるのはテキスト形式の X ファイルだよ。</div></div>
 <h2>光を当てる</h2>
-<p>CRectPolygon のサイコロは光を切って画像の色そのままで描きましたが、立体は光が当たって明暗がつかないと形が分かりません。
-<code>dx_SetDefaultLight()</code> で、白い平行光源とまわりの光（環境光）を入れます。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">サイコロのときは光なんて気にしなかったよね？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">サイコロは光を切って画像の色そのままで描いたけど、立体は光が当たって明暗がつかないと形が分からないんだ。<code>dx_SetDefaultLight()</code> で、白い平行光源とまわりの光（環境光）を入れるよ。</div></div>
 <h2>コード</h2>
 <pre class="code">&#x27;カメラを Distance だけ離れた斜め前に置く
 Sub PlaceCamera()
@@ -66,7 +66,9 @@ End If
 
 &#x27;Esc キーで終わる
 If dx_KeyDown(VK_ESCAPE) Then PostQuitMessage(0)</pre>
-<p>←→ でロケットを回し、↑↓ でカメラを近づけたり離したりします。C キーを押すたびに、材質 1（胴体）の色 <code>Diffuse</code> を書き換えて、白・緑・黒と塗り替えます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">←→ でロケットを回して、↑↓ でカメラを近づけたり離したりするよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">C キーで色が変わった！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">材質 1（胴体）の色 <code>Diffuse</code> を書き換えて、白・緑・黒と塗り替えているんだ。</div></div>
 <div class="cap">RenderProc</div><pre class="code">Dim pos As D3DVECTOR, dir As D3DVECTOR, s As String
 SetVec(VarPtr(pos),0,0,0)
 SetVec(VarPtr(dir),0.25,Turn,0)
@@ -79,8 +81,9 @@ dx_DrawText(20,440,&quot;←→ 回す  ↑↓ 近づく・離れる  C 色を�
 
 <div class="nav"><span><a href="../step09/">&lt;&lt; Vol9. 3D の板でサイコロを作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">Vol11. CAudio で WAVE と MIDI を鳴らす &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

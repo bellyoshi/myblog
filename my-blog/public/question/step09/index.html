@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol9. 究極の疑問マシン - ActBa64 究極の疑問講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 究極の疑問講座</a></div>
+<p class="vol">Vol9</p>
+<h1>究極の疑問マシン</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">ここまでの探し方を、ぜんぶ 1 つにまとめたい！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">いいね。答えを 1 つ打ちこむと、その答えになる「究極の疑問」をいろいろな方法で探すプログラムを作ろう。</div></div>
+<div class="cap">実行したところ</div><pre class="cmd">究極の答え? 42
+■ かけ算の質問
+  2 × 21 は？
+  3 × 14 は？
+  6 × 7 は？
+■ 進数の質問
+  7 進数で 5 × 6 は？
+  12 進数で 5 × A は？
+  13 進数で 6 × 9 は？
+  16 進数で 6 × B は？
+  17 進数で 5 × E は？
+■ 3 つの立方数の質問
+  -100〜100 では見つかりません。もっと大きな数で探そう
+■ 文字の質問
+  文字コードが 42 の文字「*」は何番？
+このプログラムの終了コードも 42 にして終わります。</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">42 なら、こんなにたくさん質問があるんだ。ほかの数でもやってみよう。</div></div>
+<div class="cap">実行したところ</div><pre class="cmd">究極の答え? 29
+■ かけ算の質問
+  1 とその数のほかに約数が無い（素数）ので、ありません
+■ 進数の質問
+  12 進数で 3 × B は？
+  13 進数で 5 × 7 は？
+  15 進数で 3 × D は？
+  18 進数で 3 × F は？
+  18 進数で 5 × 9 は？
+■ 3 つの立方数の質問
+  (-20)^3 + (13)^3 + (18)^3 は？
+このプログラムの終了コードも 29 にして終わります。</pre>
+<h2>ここまでの部品</h2>
+<table class="t"><tr><th>Sub</th><th>探す質問</th><th>使った回</th></tr>
+<tr><td><code>AskMul</code></td><td>かけ算</td><td>Vol1・2</td></tr>
+<tr><td><code>AskBase</code></td><td>ほかの進数のかけ算</td><td>Vol5</td></tr>
+<tr><td><code>AskCubes</code></td><td>3 つの立方数の和</td><td>Vol7</td></tr>
+<tr><td><code>AskChar</code></td><td>文字コード</td><td>Vol6</td></tr></table>
+<div class="cap">kyukyoku.abp より</div><pre class="code">' 3 つの立方数の質問（-R〜R で探す）
+Sub AskCubes(n As Long)
+	Dim x As Long, y As Long, z As Long, v As Int64
+	Print "■ 3 つの立方数の質問"
+	If n Mod 9 = 4 Or n Mod 9 = 5 Then
+		Print "  9 で割った余りが " + Str$(n Mod 9) + " なので、ありません"
+		Exit Sub
+	End If
+	For x = -R To R
+		For y = x To R
+			For z = y To R
+				v = x As Int64 * x * x + y As Int64 * y * y + z As Int64 * z * z
+				If v = n Then
+					Print "  (" + Str$(x) + ")^3 + (" + Str$(y) + ")^3 + (" + Str$(z) + ")^3 は？"
+					Exit Sub
+				End If
+				If v &gt; n Then Exit For
+			Next
+		Next
+	Next
+	Print "  -" + Str$(R) + "〜" + Str$(R) + " では見つかりません。もっと大きな数で探そう"
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say"><code>AskCubes</code> は、9 で割った余りが 4 か 5 なら探さないよ。Vol7 で分かった「ありえない」を先に調べて、むだに探さないようにしているんだ。</div></div>
+<h2>終了コードも答えにする</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">最後の <code>ExitProcess(n)</code> は、プログラムを終わらせて、n を終了コードにする Windows の関数だよ。コマンド プロンプトで <code>echo %ERRORLEVEL%</code> とすると見られるんだ。</div></div>
+<pre class="cmd">&gt; echo 42 | kyukyoku.exe
+&gt; echo %ERRORLEVEL%
+42</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">分かった！　テストの合図が「Exit 42」なのは、42 が究極の答えだからなんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">そう。All Green, Exit 42！</div></div>
+<h2>究極の疑問</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">結局、究極の疑問は何だったのかな。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">答えが 1 つでも、質問は数えきれないほどあったよね。大事なのは、答えをもらうことより、いい質問を考えることなのかもしれないね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">プログラムも同じだね。「何を調べたいか」が決まれば、コンピューターがぜんぶ試してくれる！</div></div>
+<h2>やってみよう</h2>
+<ul><li>Vol4 の「4 つの数で作る」を <code>AskFour</code> として足してみましょう。</li>
+<li><code>R</code> を大きくすると、どこで時間がかかるようになるか試しましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step09_kyukyoku.zip">step09_kyukyoku.zip</a>（kyukyoku.abp）</p>
+
+<p>次は <a href="../../diff/">ActBa64 は ここを改善したよ発表会</a>。ActiveBasic と ActBa64 のちがいを、バクが発表します。</p>
+<div class="nav"><span><a href="../step08/">&lt;&lt; Vol8. 多倍長整数で確かめる</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

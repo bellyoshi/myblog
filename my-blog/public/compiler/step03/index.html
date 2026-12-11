@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol3. トークンに分ける - ActBa64 コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座</a></div>
+<p class="vol">Vol3</p>
+<h1>トークンに分ける</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">文字を 1 つずつ見るのではなく、まず「意味のあるまとまり」に分けよう。このまとまりを「トークン」、分ける仕事を「字句解析」っていうんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">文章を単語に分けるみたいなもの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そのとおり。<code>x = 12 + y</code> なら、「変数 x」「記号 =」「数 12」「記号 +」「変数 y」の 5 つだね。空白は区切りに使うだけで、トークンにはならないよ。</div></div>
+<div class="cap">実行したところ</div><pre class="cmd">1 行（空で終わり）? x = 12 + y
+  [変数 x]
+  [記号 =]
+  [数 12]
+  [記号 +]
+  [変数 y]
+  [行末]
+  [終わり]
+1 行（空で終わり）? If a &lt;= 100 Then
+  [キーワード if]
+  [変数 a]
+  [記号 &lt;=]
+  [数 100]
+  [キーワード then]
+  [行末]
+  [終わり]
+1 行（空で終わり）? </pre>
+<h2>トークンの種類</h2>
+<table class="t"><tr><th>種類</th><th>例</th><th>決め方</th></tr>
+<tr><td>数</td><td><code>12</code></td><td>数字が続く間</td></tr>
+<tr><td>変数</td><td><code>x</code></td><td>英字が 1 文字だけ</td></tr>
+<tr><td>キーワード</td><td><code>print</code> <code>if</code></td><td>英字が 2 文字以上。小文字にそろえる</td></tr>
+<tr><td>記号</td><td><code>+</code> <code>&lt;=</code></td><td><code>&lt;&gt; &lt;= &gt;=</code> は 2 文字で 1 つ</td></tr>
+<tr><td>行末</td><td></td><td>改行。文の区切りになる</td></tr>
+<tr><td>終わり</td><td></td><td>ソースの最後に 1 つ置く</td></tr></table>
+<h2>コード</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">トークンは、種類・文字・数・行番号を、それぞれ配列に入れておくよ。</div></div>
+<div class="cap">token.abp より</div><pre class="code">' ===== 字句解析 =====
+Sub AddToken(kind As Long, text As String, lno As Long)
+	tkCount = tkCount + 1
+	tkKind[tkCount] = kind
+	tkText[tkCount] = text
+	tkLine[tkCount] = lno
+	If kind = TK_NUM Then tkNum[tkCount] = ToNumber(text)
+End Sub
+
+' "123" を 123 にする。1 けたずつ、10 倍して足していく
+Function ToNumber(text As String) As Int64
+	Dim i As Long, v As Int64
+	For i = 1 To Len(text)
+		v = v * 10 + (Asc(Mid$(text, i, 1)) - Asc("0"))
+	Next
+	ToNumber = v
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Tokenize</code> は、いまの文字を見て、どの種類のトークンが始まるかを決めるんだ。始まったら、そのトークンが終わるまで読み進めるよ。</div></div>
+<div class="cap">token.abp より</div><pre class="code">Sub Tokenize(src As String)
+	Dim i As Long, n As Long, lno As Long, c As String, w As String
+	n = Len(src)
+	i = 1
+	lno = 1
+	tkCount = 0
+	While i &lt;= n
+		c = Mid$(src, i, 1)
+		If c = " " Or c = Chr$(9) Or c = Chr$(13) Then
+			i = i + 1
+		ElseIf c = Chr$(10) Then
+			AddToken(TK_NL, "", lno)
+			lno = lno + 1
+			i = i + 1
+		ElseIf c = "'" Then
+			While i &lt;= n And Mid$(src, i, 1) &lt;&gt; Chr$(10)
+				i = i + 1
+			Wend
+		ElseIf IsDigit(c) Then
+			w = ""
+			While i &lt;= n And IsDigit(Mid$(src, i, 1))
+				w = w + Mid$(src, i, 1)
+				i = i + 1
+			Wend
+			AddToken(TK_NUM, w, lno)
+		ElseIf IsAlpha(c) Then
+			w = ""
+			While i &lt;= n And IsAlpha(Mid$(src, i, 1))
+				w = w + Mid$(src, i, 1)
+				i = i + 1
+			Wend
+			w = LowerCase(w)
+			If Len(w) = 1 Then
+				AddToken(TK_VAR, w, lno)
+			Else
+				AddToken(TK_KEY, w, lno)
+			End If
+		Else
+			w = Mid$(src, i, 2)
+			If w = "&lt;&gt;" Or w = "&lt;=" Or w = "&gt;=" Then
+				AddToken(TK_SYM, w, lno)
+				i = i + 2
+			ElseIf InStr(1, "+-*/()=&lt;&gt;", c) &gt; 0 Then
+				AddToken(TK_SYM, c, lno)
+				i = i + 1
+			Else
+				Print "エラー（" + Str$(lno) + " 行目）: 使えない文字 " + c
+				End
+			End If
+		End If
+	Wend
+	AddToken(TK_NL, "", lno)
+	AddToken(TK_EOF, "", lno)
+End Sub</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">「<code>&lt;=</code>」と「<code>&lt;</code>」は、どうやって見分けてるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Mid$(src, i, 2)</code> で 2 文字取って、2 文字の記号に当てはまるか先に調べているんだ。当てはまらなければ 1 文字の記号だよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">キーワードを小文字にしている <code>LowerCase</code> は？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ActBa64 には <code>Lower$</code> があるけど、ActiveBasic 4 には無いんだ。どちらでも動くように、自分で書いたよ。A〜Z の文字コードに 32 を足すと a〜z になるんだ。</div></div>
+<div class="cap">token.abp より</div><pre class="code">' 英字を小文字にする（A〜Z の文字コードに 32 を足す）
+Function LowerCase(s As String) As String
+	Dim i As Long, c As Long, r As String
+	For i = 1 To Len(s)
+		c = Asc(Mid$(s, i, 1))
+		If c &gt;= Asc("A") And c &lt;= Asc("Z") Then c = c + 32
+		r = r + Chr$(c)
+	Next
+	LowerCase = r
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">コメントの <code>'</code> を見つけたら、行の終わりまで読み飛ばすよ。行番号は、あとでエラーを出すときのために、トークンごとに覚えておくんだ。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>Print (a+b)*2</code> をトークンに分けて、空白が無くても正しく分かれることを確かめましょう。</li>
+<li><code>a = 1 # 2</code> のように使えない文字を入れると、どうなるでしょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step03_token.zip">step03_token.zip</a>（token.abp）</p>
+
+<div class="nav"><span><a href="../step02/">&lt;&lt; Vol2. 1 文字ずつ読む電卓</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step04/">Vol4. 式を読みながら計算する &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

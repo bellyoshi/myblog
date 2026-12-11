@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol11. If と While を機械語にする - ActBa64 コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座</a></div>
+<p class="vol">Vol11</p>
+<h1>If と While を機械語にする</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">最後に <code>If</code> と <code>While</code> を機械語にしよう。これで JIT コンパイラーの完成だよ。インタープリターと速さもくらべるよ。</div></div>
+<div class="cap">loop.mb</div><pre class="code">' 1 から 3000 万までの合計
+s = 0
+i = 1
+While i &lt;= 30000000
+  s = s + i
+  i = i + 1
+Wend
+Print s</pre>
+<div class="cap">実行したところ</div><pre class="cmd">ミニBASIC のファイル名? loop.mb
+-- インタープリター --
+450000015000000
+  3078 ミリ秒
+-- 機械語（JIT） --
+450000015000000
+  78 ミリ秒（機械語 385 バイト）</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">3078 ミリ秒が 78 ミリ秒！　40 倍くらい速い！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">木をたどり直すのではなく、CPU が機械語をそのまま実行するからね。これがコンパイラーを作るいちばんの理由だよ。</div></div>
+<h2>ジャンプ</h2>
+<table class="t"><tr><th>機械語</th><th>命令</th><th>すること</th></tr>
+<tr><td><code>48 85 C0</code></td><td><code>test rax, rax</code></td><td>rax が 0 かどうか調べる</td></tr>
+<tr><td><code>0F 84</code> + 4 バイト</td><td><code>jz 飛び先</code></td><td>0 だったら飛ぶ</td></tr>
+<tr><td><code>E9</code> + 4 バイト</td><td><code>jmp 飛び先</code></td><td>いつでも飛ぶ</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">飛び先は「ジャンプ命令の次から何バイト先か」で書くんだ。マイナスなら前へ戻るよ。</div></div>
+<h2>まだ決まっていない飛び先</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">でも、<code>If</code> の条件のあとで飛ぶ先って、中の文を作り終わるまで分からないよね？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">いいところに気づいたね。だから、ひとまず 0 を書いておいて、場所を覚えておくんだ。中を作り終わって飛び先が決まったら、そこを書き直すよ。これを「バックパッチ」っていうんだ。</div></div>
+<div class="cap">jit.abp より</div><pre class="code">' 飛び先がまだ決まっていないジャンプ。4 バイトの場所を返す
+Function EmitJz() As Long
+	Emit1(&amp;H58)                                 ' pop rax
+	Emit1(&amp;H48) : Emit1(&amp;H85) : Emit1(&amp;HC0)    ' test rax, rax
+	Emit1(&amp;H0F) : Emit1(&amp;H84)                   ' jz ????
+	EmitJz = cp
+	Emit4(0)
+End Function
+
+' ジャンプの飛び先を、いまの場所にする
+Sub PatchHere(at As Long)
+	Patch4(at, cp - (at + 4))
+End Sub</pre>
+<h2>If と While の機械語</h2>
+<div class="cap">jit.abp より</div><pre class="code">Sub GenBlock(nd As Long)
+	Dim j1 As Long, j2 As Long, top As Long
+	While nd &lt;&gt; 0
+		Select Case ndKind[nd]
+			Case N_LET
+				GenExpr(ndA[nd])
+				Emit1(&amp;H58)                                         ' pop rax
+				Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;H83) : Emit4(ndVal[nd] * 8)  ' mov [rbx+変数], rax
+			Case N_PRINT
+				GenExpr(ndA[nd])
+				Emit1(&amp;H59)                                         ' pop rcx（表示する数）
+				EmitCallPrint()
+			Case N_IF
+				GenExpr(ndA[nd])
+				j1 = EmitJz()
+				GenBlock(ndB[nd])
+				If ndC[nd] &lt;&gt; 0 Then
+					j2 = EmitJmp()
+					PatchHere(j1)
+					GenBlock(ndC[nd])
+					PatchHere(j2)
+				Else
+					PatchHere(j1)
+				End If
+			Case N_WHILE
+				top = cp
+				GenExpr(ndA[nd])
+				j1 = EmitJz()
+				GenBlock(ndB[nd])
+				j2 = EmitJmp()
+				Patch4(j2, top - (j2 + 4))
+				PatchHere(j1)
+		End Select
+		nd = ndNext[nd]
+	Wend
+End Sub</pre>
+<div class="flow">
+<div>If: 条件 → <code>jz Else へ</code> → Then の中 → <code>jmp End へ</code> → Else の中 → End</div>
+<div>While: 先頭: 条件 → <code>jz 終わりへ</code> → 中 → <code>jmp 先頭へ</code> → 終わり</div>
+</div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>While</code> の最後の <code>jmp</code> は先頭に戻るから、飛び先はもう分かっているね。<code>top - (j2 + 4)</code> がマイナスの数になって、前へ戻るんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">インタープリターの <code>Run</code> と同じ木なのに、できるものはぜんぜんちがうね。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>prime.mb</code> を動かして、インタープリターと同じ答えになることを確かめましょう。</li>
+<li><code>loop.mb</code> の 30000000 を 10 倍にして、時間をくらべてみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step11_jit.zip">step11_jit.zip</a>（jit.abp、loop.mb、prime.mb）</p>
+
+<div class="nav"><span><a href="../step10/">&lt;&lt; Vol10. 変数と Print を機械語にする</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step12/">Vol12. PE ファイルを作る &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

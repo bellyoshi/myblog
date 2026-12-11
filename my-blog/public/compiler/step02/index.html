@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol2. 1 文字ずつ読む電卓 - ActBa64 コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座</a></div>
+<p class="vol">Vol2</p>
+<h1>1 文字ずつ読む電卓</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">まずは何から作るの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">電卓だよ。文字列で書いた式を、左から 1 文字ずつ読んで計算するんだ。コンパイラーのいちばん最初の仕事は、こうして文字を読むことなんだよ。</div></div>
+<div class="cap">dentaku.abp</div><pre class="code">#console
+' 足し算と引き算だけの電卓。左から 1 文字ずつ読む
+
+Function Calc(s As String) As Long
+	Dim i As Long, c As String, num As Long, total As Long, sign As Long
+	sign = 1
+	For i = 1 To Len(s)
+		c = Mid$(s, i, 1)
+		If c &gt;= "0" And c &lt;= "9" Then
+			num = num * 10 + (Asc(c) - Asc("0"))
+		ElseIf c = "+" Or c = "-" Then
+			total = total + sign * num
+			num = 0
+			If c = "+" Then sign = 1 Else sign = -1
+		ElseIf c &lt;&gt; " " Then
+			Print "  分からない文字: " + c
+		End If
+	Next
+	Calc = total + sign * num
+End Function
+
+Dim s As String, v As Long
+Do
+	Input "式（空で終わり）"; s
+	If s = "" Then Exit Do
+	v = Calc(s)
+	Print "  答え:"; v
+Loop</pre>
+<div class="cap">実行したところ</div><pre class="cmd">式（空で終わり）? 12+30
+  答え: 42
+式（空で終わり）? 100 - 58 + 7
+  答え: 49
+式（空で終わり）? 3*4
+  分からない文字: *
+  答え: 34
+式（空で終わり）? </pre>
+<h2>数を組み立てる</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>"123"</code> は、<code>"1"</code> <code>"2"</code> <code>"3"</code> という 3 つの文字だよね。1 文字読むたびに、それまでの数を 10 倍して、いまの数字を足すんだ。</div></div>
+<table class="t"><tr><th>読んだ文字</th><th>計算</th><th>num</th></tr>
+<tr><td><code>1</code></td><td>0 × 10 + 1</td><td>1</td></tr>
+<tr><td><code>2</code></td><td>1 × 10 + 2</td><td>12</td></tr>
+<tr><td><code>3</code></td><td>12 × 10 + 3</td><td>123</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Asc(c) - Asc("0")</code> は何をしてるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">文字の「0」〜「9」は、文字コードが 48〜57 と順に並んでいるんだ。だから「0」のコードを引けば、0〜9 の数になるよ。</div></div>
+<h2>+ と - を覚えておく</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>+</code> か <code>-</code> が来たら、それまでの数を合計に足して、次の数の符号を <code>sign</code> に覚えておくよ。最後に、残っている数を足せば答えだね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">でも <code>3*4</code> が 34 になっちゃった……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">かけ算は知らないから、<code>*</code> を飛ばして 3 と 4 をくっつけてしまったんだ。それに、かけ算を入れると「かけ算が先」という順番も考えないといけない。1 文字ずつ見るだけのやり方では、だんだん難しくなるんだよ。だから次の回から、読む仕事を 2 つに分けるんだ。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>"10 - 20 - 30"</code> を計算させて、答えが合っているか確かめましょう。</li>
+<li>数字の間に空白がある <code>"1 2 + 3"</code> は、どうなるでしょう。なぜそうなるかも考えてみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step02_dentaku.zip">step02_dentaku.zip</a>（dentaku.abp）</p>
+
+<div class="nav"><span><a href="../step01/">&lt;&lt; Vol1. コンパイラって何？</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step03/">Vol3. トークンに分ける &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

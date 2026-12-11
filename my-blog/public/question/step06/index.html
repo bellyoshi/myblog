@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol6. 42 を調べる - ActBa64 究極の疑問講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 究極の疑問講座</a></div>
+<p class="vol">Vol6</p>
+<h1>42 を調べる</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">42 って、どんな数なんだろう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">いろいろな方向から調べてみよう。数を打ちこむと、約数、素因数分解、ほかの進数、文字コードを出すプログラムだよ。</div></div>
+<div class="cap">shiraberu.abp</div><pre class="code">#console
+' 42 という数を、いろいろな方向から調べる
+
+Function ToBase(n As Long, base As Long) As String
+	Dim s As String, d As Long
+	Const DIGITS = "0123456789ABCDEF"
+	If n = 0 Then ToBase = "0" : Exit Function
+	While n &gt; 0
+		d = n Mod base
+		s = Mid$(DIGITS, d + 1, 1) + s
+		n = n \ base
+	Wend
+	ToBase = s
+End Function
+
+Dim n As Long, i As Long, m As Long, p As Long, s As String, sum As Long
+Input "調べる数"; n
+
+' 約数
+s = ""
+For i = 1 To n
+	If n Mod i = 0 Then
+		s = s + Str$(i) + " "
+		sum = sum + i
+	End If
+Next
+Print "約数　　　: " + s
+Print "約数の和　: " + Str$(sum)
+
+' 素因数分解。小さい素数から順に割っていく
+s = ""
+m = n
+p = 2
+While m &gt; 1
+	If m Mod p = 0 Then
+		If s &lt;&gt; "" Then s = s + " × "
+		s = s + Str$(p)
+		m = m \ p
+	Else
+		p = p + 1
+	End If
+Wend
+Print "素因数分解: " + s
+
+' 連続する 2 つの数の積か
+For i = 1 To n
+	If i * (i + 1) = n Then Print "かけ算　　: " + Str$(i) + " × " + Str$(i + 1)
+Next
+
+' 1 から足していくと、ちょうどになるか
+m = 0
+For i = 1 To n
+	m = m + i
+	If m = n Then Print "1 からの和: 1 + 2 + … + " + Str$(i)
+Next
+
+Print "2 進数　　: " + ToBase(n, 2)
+Print "16 進数　 : " + ToBase(n, 16)
+If n &gt;= 33 And n &lt;= 126 Then Print "文字コード: " + Chr$(n)</pre>
+<div class="cap">実行したところ</div><pre class="cmd">調べる数? 42
+約数　　　: 1 2 3 6 7 14 21 42 
+約数の和　: 96
+素因数分解: 2 × 3 × 7
+かけ算　　: 6 × 7
+2 進数　　: 101010
+16 進数　 : 2A
+文字コード: *</pre>
+<h2>約数と素因数分解</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">約数は、1 から順に割ってみて、割り切れたものだね。素因数分解は、2 から順に割れるだけ割っていくよ。割れなくなったら次の数にするんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">4 や 6 で割らなくていいの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">2 で割れるだけ割ったあとは、もう 4 や 6 では割れないんだ。だから割れたときの数は、いつも素数になるよ。42 = 2 × 3 × 7 だね。</div></div>
+<h2>2 進数と文字コード</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">2 進数だと <code>101010</code>。1 と 0 が交互だ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">16 進数だと <code>2A</code>。Vol1 で見たね。コンパイラ講座の最初の機械語 <code>B8 2A 00 00 00</code> も、この 42 だったんだよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">文字コードの 42 は <code>*</code>！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>*</code> は、ファイル名の指定などで「何でもいい」という意味で使う記号だね。だから「究極の答えは、何にでも当てはまる」なんて言う人もいるよ。</div></div>
+<h2>連続する数の積</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">42 = 6 × 7 のように、となりどうしの数のかけ算になっている数もあるよ。1 から足していくとちょうどになる数（1 + 2 + 3 = 6 など）も調べているけど、42 はそうではないから表示されないんだ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>自分の生まれた年や、好きな数を調べてみましょう。</li>
+<li>素因数分解の <code>p</code> を、2 のあとは 3、5、7…と奇数だけにすると、少し速くなります。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step06_shiraberu.zip">step06_shiraberu.zip</a>（shiraberu.abp）</p>
+
+<div class="nav"><span><a href="../step05/">&lt;&lt; Vol5. 6 × 9 が 42 になる世界</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">Vol7. 3 つの立方数の和 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

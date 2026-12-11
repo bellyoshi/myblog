@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol9. 3D の板でサイコロを作る - ActBa64 DirectXプログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,11 +12,11 @@
 <p class="vol">Vol9</p>
 <h1>3D の板でサイコロを作る</h1>
 
-<p>ここから 3D です。最初は、4 つの角を指定した板 <code>CRectPolygon</code> を 6 枚組み合わせて、サイコロを作ります。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">ここから 3D だよ。最初は、4 つの角を指定した板 <code>CRectPolygon</code> を 6 枚組み合わせて、サイコロを作ろう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">いきなり 3D！</div></div>
 <p class="shot"><img src="scr.png" width="640" height="480" alt="矢印キーで回るサイコロ"></p>
 <h2>3D の座標</h2>
-<p>DirectX の 3D 座標は、x が右、y が上、z が奥です。点は <code>D3DVECTOR</code>（x, y, z の 3 つの Single）で表します。
-サンプルでは、3 つの値をまとめて入れる <code>SetVec</code> を作って使っています。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">DirectX の 3D 座標は、x が右、y が上、z が奥だよ。点は <code>D3DVECTOR</code>（x, y, z の 3 つの Single）で表すんだ。サンプルでは、3 つの値をまとめて入れる <code>SetVec</code> を作って使っているよ。</div></div>
 <pre class="code">&#x27;D3DVECTOR に 3 つの値をまとめて入れる
 Sub SetVec(p As *D3DVECTOR, x As Single, y As Single, z As Single)
     p-&gt;x=x : p-&gt;y=y : p-&gt;z=z
@@ -67,12 +67,14 @@ SetVec(VarPtr(up),0,1,0)
 dx_SetCamera(VarPtr(eye),VarPtr(at),VarPtr(up))
 dx_SetProjection(45*D3DX_PI/180,ScreenX/ScreenY,0.1,100)
 AngleX=0.5 : AngleY=0.6</pre>
-<p>立方体の 6 つの面の角を表にして並べ、面ごとに板を作ります。サイコロは向かい合う面の目を足すと 7 になるので、その組み合わせで貼っています。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">立方体の 6 つの面の角を表にして並べて、面ごとに板を作るよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">サイコロは向かい合う面を足すと 7 になるんだよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">その組み合わせで目を貼っているよ。</div></div>
 <h2>カメラ</h2>
 <pre class="api">dx_SetCamera(目の位置, 見る点, 上の向き)
 dx_SetProjection(視野の角度, 縦横比, 近い面, 遠い面)</pre>
-<p>3D では、どこから何を見るかを決めないと何も映りません。ここでは手前 6 の所から原点を見ています。
-<code>dx_SetProjection</code> の角度はラジアンで、<code>45*D3DX_PI/180</code> は 45 度です。近い面より手前と、遠い面より奥は描かれません。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">何も映らない……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">3D では、どこから何を見るか決めないと何も映らないんだ。ここでは手前 6 の所から原点を見ているよ。<code>dx_SetProjection</code> の角度はラジアンで、<code>45*D3DX_PI/180</code> は 45 度。近い面より手前と、遠い面より奥は描かれないよ。</div></div>
 <h2>回して描く</h2>
 <div class="cap">RenderProc</div><pre class="code">Dim pos As D3DVECTOR, dir As D3DVECTOR, i As Long
 SetVec(VarPtr(pos),0,0,0)
@@ -81,14 +83,15 @@ For i=0 To 5
     pFace[i]-&gt;Draw(VarPtr(pos),VarPtr(dir))
 Next
 dx_DrawText(20,20,&quot;矢印キーでサイコロを回す&quot;,D3DCOLOR_XRGB(255,255,255))</pre>
-<p><code>Draw</code> の 2 つ目の引数は、x 軸・y 軸・z 軸のまわりに回す角度（ラジアン）です。6 枚に同じ位置と角度を渡すので、サイコロ全体がいっしょに回ります。</p>
-<p class="note"><code>dx_SetCullMode(D3DCULL_NONE)</code> は、板の裏側も描く指定です。省くと、角の順番によっては板が裏向きと判断されて消えます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Draw</code> の 2 つ目の引数は、x 軸・y 軸・z 軸のまわりに回す角度（ラジアン）だよ。6 枚に同じ位置と角度を渡すから、サイコロ全体がいっしょに回るんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say"><code>dx_SetCullMode(D3DCULL_NONE)</code> は、板の裏側も描く指定だよ。省くと、角の順番によっては板が裏向きと判断されて消えちゃうんだ。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step09_cube.zip">step09_cube.zip</a>（cube プロジェクトと画像）</p>
 
 <div class="nav"><span><a href="../step08/">&lt;&lt; Vol8. キーで動かす</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step10/">Vol10. X ファイルのモデルを表示する &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像・音は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

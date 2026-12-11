@@ -1,0 +1,14 @@
+'quiz.abp
+#prompt
+Dim ans As Long'ここにはユーザーが答えたものが入る。
+Dim right_ans As Long'ここには正しい答えが入っている。
+Dim x As Long
+Dim y As Long
+x=13
+y=12
+right_ans=x+y
+print x;"+";y;"はいくらになりますか"
+input ans
+if ans=right_ans then
+print "正解です。"
+Endif

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol10. 変数と Print を機械語にする - ActBa64 コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座</a></div>
+<p class="vol">Vol10</p>
+<h1>変数と Print を機械語にする</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">変数と <code>Print</code> も機械語にできる？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">できるよ。変数は、メモリの決まった場所に置くんだ。<code>Print</code> は、機械語から BASIC の関数を呼んで出すよ。</div></div>
+<div class="cap">circle.mb</div><pre class="code">' 半径 r の円の、面積と周りの長さ（π を 314/100 とする）
+r = 10
+Print r * r * 314 / 100
+Print 2 * r * 314 / 100
+
+' 1 日は何秒？
+h = 24
+m = h * 60
+Print m * 60</pre>
+<div class="cap">実行したところ</div><pre class="cmd">ミニBASIC のファイル名? circle.mb
+機械語 490 バイトにしました。実行します。
+314
+62
+86400</pre>
+<h2>変数の置き場所</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">プログラムの最初で、スタックに 26 個 × 8 バイト = 208 バイトの場所を取って、その先頭を rbx に入れておくよ。a は rbx+0、b は rbx+8、……z は rbx+200 だね。</div></div>
+<div class="cap">jithensu.abp より</div><pre class="code">Sub GenProgram(prog As Long)
+	Dim i As Long
+	Emit1(&amp;H53)                                                 ' push rbx
+	Emit1(&amp;H48) : Emit1(&amp;H81) : Emit1(&amp;HEC) : Emit4(208)        ' sub rsp, 208（変数 26 個）
+	Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;HE3)                     ' mov rbx, rsp
+	Emit1(&amp;H31) : Emit1(&amp;HC0)                                   ' xor eax, eax
+	For i = 0 To 25
+		Emit1(&amp;H48) : Emit1(&amp;H89) : Emit1(&amp;H83) : Emit4(i * 8)  ' mov [rbx+変数], rax
+	Next
+	GenBlock(prog)
+	Emit1(&amp;H31) : Emit1(&amp;HC0)                                   ' xor eax, eax（終了コード 0）
+	Emit1(&amp;H48) : Emit1(&amp;H81) : Emit1(&amp;HC4) : Emit4(208)        ' add rsp, 208
+	Emit1(&amp;H5B)                                                 ' pop rbx
+	Emit1(&amp;HC3)                                                 ' ret
+End Sub</pre>
+<table class="t"><tr><th>機械語</th><th>命令</th><th>すること</th></tr>
+<tr><td><code>53</code> / <code>5B</code></td><td><code>push rbx</code> / <code>pop rbx</code></td><td>rbx を使う前に取っておき、最後に戻す</td></tr>
+<tr><td><code>48 81 EC</code> + 4 バイト</td><td><code>sub rsp, 208</code></td><td>スタックに 208 バイトの場所を取る</td></tr>
+<tr><td><code>48 89 E3</code></td><td><code>mov rbx, rsp</code></td><td>その先頭を rbx に入れる</td></tr>
+<tr><td><code>48 8B 83</code> + 4 バイト</td><td><code>mov rax, [rbx+場所]</code></td><td>変数を読む</td></tr>
+<tr><td><code>48 89 83</code> + 4 バイト</td><td><code>mov [rbx+場所], rax</code></td><td>変数に書く</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">rbx を取っておくのはどうして？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">Windows の 64 ビットの決まりで、rbx は「呼ばれた関数が、元の値に戻して返す」レジスターなんだ。ぼくたちの機械語も BASIC から呼ばれる関数だから、使ったら戻しておくよ。</div></div>
+<h2>Print は BASIC を呼ぶ</h2>
+<div class="cap">jithensu.abp より</div><pre class="code">' ===== Print は BASIC の関数を呼ぶ =====
+Sub PrintNum(v As Int64)
+	Print v
+End Sub
+
+Sub EmitCallPrint()
+	Emit1(&amp;H48) : Emit1(&amp;H83) : Emit1(&amp;HEC) : Emit1(32)         ' sub rsp, 32
+	Emit1(&amp;H48) : Emit1(&amp;HB8) : Emit8(AddressOf(PrintNum) As Int64)  ' mov rax, PrintNum の場所
+	Emit1(&amp;HFF) : Emit1(&amp;HD0)                                   ' call rax
+	Emit1(&amp;H48) : Emit1(&amp;H83) : Emit1(&amp;HC4) : Emit1(32)         ' add rsp, 32
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>AddressOf(PrintNum)</code> で、BASIC の関数 <code>PrintNum</code> がメモリのどこにあるかが分かるよ。その場所を rax に入れて <code>call rax</code> すれば、機械語から BASIC の関数を呼べるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>sub rsp, 32</code> は何？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">これも Windows の決まりなんだ。関数を呼ぶ前に、スタックに 32 バイトの空き（シャドウ スペース）を用意して、rsp を 16 の倍数にそろえておくこと。1 つ目の引数は rcx で渡すよ。</div></div>
+<div class="flow">
+<div>呼ばれた直後: rsp は 16 の倍数より 8 ずれている（戻る場所が積まれたから）</div>
+<div><code>push rbx</code> で 8 → 16 の倍数</div>
+<div><code>sub rsp, 208</code>（16 の倍数）→ 16 の倍数のまま</div>
+<div><code>Print</code> の前は、式の push と pop がそろっているので 16 の倍数。<code>sub rsp, 32</code> で呼べる</div>
+</div>
+<h2>やってみよう</h2>
+<ul><li><code>Print</code> を 3 回書いたプログラムを動かして、機械語のバイト数がどれだけ増えるか見ましょう。</li>
+<li><code>PrintNum</code> を、数の前に「&gt; 」を付けて出すように変えてみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step10_jithensu.zip">step10_jithensu.zip</a>（jithensu.abp、circle.mb）</p>
+
+<div class="nav"><span><a href="../step09/">&lt;&lt; Vol9. 式を機械語にする</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">Vol11. If と While を機械語にする &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

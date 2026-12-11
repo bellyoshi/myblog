@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol20. 画面の位置と色 - ActBa64 基本講座</title>
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 基本講座</a></div>
+<p class="vol">Vol20</p>
+<h1>画面の位置と色</h1>
+
+<div class="talk a"><div class="who"><img src="../img/a_sleepy.png" alt=""><span>あくとば</span></div><div class="say">文字が下へ流れていくだけじゃ、ゲームっぽくないなあ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">カーソルの位置を決めて書けば、画面の決まった場所を書きかえられるよ。文字の色も変えて、見やすい画面を作ってみよう。</div></div>
+<div class="cap">gamen.abp</div><pre class="code">#console
+' 画面の好きな位置に、好きな色で文字を出す
+' 文字の色を変える API は Include に無いので、自分で Declare する
+Declare Function SetConsoleTextAttribute Lib "kernel32.dll" (ByVal hOut As HANDLE, ByVal attr As Word) As Long
+
+Const STD_OUT = &amp;HFFFFFFF5          ' 標準出力（-11）
+
+' 色を変える。下位 4 ビットが文字、上位 4 ビットが背景
+'   1 青  2 緑  4 赤  8 明るく（足して 3 水色、5 紫、6 黄、7 白）
+Sub SetColor(fore As Long, back As Long)
+    SetConsoleTextAttribute(GetStdHandle(STD_OUT), (back &lt;&lt; 4) Or fore)
+End Sub
+
+' 位置 (x, y) から w×h の枠を描く
+Sub DrawBox(x As Long, y As Long, w As Long, h As Long)
+    Dim i As Long
+    Locate x, y
+    Print "+" + String$(w - 2, "-") + "+";
+    For i = 1 To h - 2
+        Locate x, y + i
+        Print "|" + Space$(w - 2) + "|";
+    Next
+    Locate x, y + h - 1
+    Print "+" + String$(w - 2, "-") + "+";
+End Sub
+
+Dim i As Long, c As Long
+
+Cls
+SetColor(15, 1)
+Locate 0, 0
+Print "  色と位置のテスト                                              ";
+SetColor(7, 0)
+
+' 16 色の見本
+Locate 2, 2
+Print "16 色:";
+For c = 0 To 15
+    Locate 10 + c * 4, 2
+    SetColor(7, c)                  ' 背景を c の色にして空白を出す
+    Print "  ";
+    SetColor(7, 0)
+    Print Hex$(c);
+Next
+SetColor(7, 0)
+
+' 枠の中に文字を出す
+SetColor(14, 0)
+DrawBox(2, 4, 40, 5)
+Locate 5, 6
+SetColor(11, 0)
+Print "Locate x, y で、x 桁目 y 行目へ";
+SetColor(7, 0)
+
+' 進み具合のバー
+Locate 2, 10
+Print "読み込み中";
+For i = 0 To 20
+    Locate 14, 10
+    SetColor(7, 2)
+    Print Space$(i);                ' 済んだぶんは緑の背景
+    SetColor(7, 8)
+    Print Space$(20 - i);           ' 残りは灰色の背景
+    SetColor(7, 0)
+    Print " " + Str$(i * 5) + "%";
+    Sleep(80)
+Next
+Locate 0, 12
+Print "おしまい"</pre>
+<p class="shot"><img src="scr.png" alt="色と位置を使ったコンソールの画面"></p>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">「読み込み中」のバーは、緑の部分が少しずつのびて、最後に 100% になるよ。</div></div>
+<h2>Cls と Locate</h2>
+<table class="t"><tr><th>書き方</th><th>動き</th></tr>
+<tr><td><code>Cls</code></td><td>画面を消して、カーソルを左上へ戻す</td></tr>
+<tr><td><code>Locate x, y</code></td><td>カーソルを x 桁目・y 行目へ動かす（左上が 0, 0）</td></tr></table>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Locate</code> のあとの <code>Print</code> は、その位置から書くよ。最後に <code>;</code> を付けて、改行で画面が流れないようにするのがこつだね。英数字は 1 桁、日本語の文字は 2 桁ぶんの幅を使うよ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">バーが動いて見えるのはどうして？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">同じ位置に <code>Locate</code> しては書き直しているんだ。<code>Sleep(80)</code> で少しずつ待たないと、一瞬で終わっちゃうよ。</div></div>
+<h2>文字の色</h2>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">色を変える Windows の API <code>SetConsoleTextAttribute</code> は ActBa64 の Include に入っていないから、<code>Declare</code> で自分で宣言して使うよ。</div></div>
+<pre class="api">Declare Function 名前 Lib "DLL の名前" (引数 As 型, ...) As 戻り値の型</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Declare</code> を書くと、Windows の DLL にある関数を、自分の <code>Function</code> と同じように呼べるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">色の値は、下の 4 ビットが文字の色、上の 4 ビットが背景の色だよ。<code>SetColor</code> の中では、背景の色を <code>&lt;&lt; 4</code>（16 倍）して文字の色と <code>Or</code> で合わせているんだ。</div></div>
+<table class="t"><tr><th>値</th><th>色</th><th>値</th><th>色</th></tr>
+<tr><td>0</td><td>黒</td><td>8</td><td>灰色</td></tr>
+<tr><td>1</td><td>青</td><td>9</td><td>明るい青</td></tr>
+<tr><td>2</td><td>緑</td><td>10（A）</td><td>明るい緑</td></tr>
+<tr><td>3</td><td>水色</td><td>11（B）</td><td>明るい水色</td></tr>
+<tr><td>4</td><td>赤</td><td>12（C）</td><td>明るい赤</td></tr>
+<tr><td>5</td><td>紫</td><td>13（D）</td><td>明るい紫</td></tr>
+<tr><td>6</td><td>黄（茶）</td><td>14（E）</td><td>黄</td></tr>
+<tr><td>7</td><td>白（薄い灰色）</td><td>15（F）</td><td>明るい白</td></tr></table>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">見本の色のマスは、背景の色を変えて空白を出したものだよ。色を変えたあとは、<code>SetColor(7, 0)</code> で元の白い文字・黒い背景に戻しておこうね。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_blushing.png" alt=""><span>あくとば</span></div><div class="say">最初 <code>■</code> でマスを描いたら、位置がずれちゃった。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_troubled.png" alt=""><span>バク</span></div><div class="say"><code>■</code> や <code>○</code> のような記号は、画面によって 1 桁になったり 2 桁になったりするんだ。位置をそろえたい所では、英数字の記号か、背景の色を付けた空白を使うと確実だよ。</div></div>
+<h2>やってみよう</h2>
+<ul><li>画面のまん中あたりに、Vol9 の <code>DrawRule</code> を使って枠付きのタイトルを出してみましょう。</li>
+<li>Vol12 のサイコロの棒グラフを、目ごとにちがう色で出してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step20_gamen.zip">step20_gamen.zip</a>（gamen.abp）</p>
+
+<div class="nav"><span><a href="../step19/">&lt;&lt; Vol19. ランダム アクセス ファイル</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step21/">Vol21. まとめ　宝探しゲーム &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

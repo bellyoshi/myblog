@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol33. 通れない所と看板 - ActBa64 Win32プログラミング講座</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -12,10 +12,11 @@
 <p class="vol">Vol33</p>
 <h1>通れない所と看板</h1>
 
-<p>このままでは、水の上も木の上も歩けてしまいます。タイルによって通れない所を作り、看板の前で Enter を押すと文が読めるようにします。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">見て見て、池の上を歩けるよ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_troubled.png" alt=""><span>バク</span></div><div class="say">それはちょっと困るね。タイルによって通れない所を作って、看板の前で Enter を押すと文が読めるようにしよう。</div></div>
 <p class="shot"><img src="scr.png" alt="橋のある川と看板"></p>
 <h2>通れるかどうか</h2>
-<p>歩き出す前に、行き先のマスを <code>CanWalk</code> で調べています（Vol32 の <code>MainWnd_Timer</code>）。ここを、タイルの番号で通れるかを決めるように書き換えます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">歩き出す前に、行き先のマスを <code>CanWalk</code> で調べているよね（Vol32 の <code>MainWnd_Timer</code>）。ここを、タイルの番号で通れるかを決めるように書き換えるよ。</div></div>
 <div class="cap">MainWnd.sbp（CanWalk）</div><pre class="code">' タイルの番号
 Const T_WATER = 3
 Const T_TREE = 4
@@ -32,9 +33,9 @@ Function CanWalk(x As Long, y As Long) As Long
     End Select
     CanWalk = 1
 End Function</pre>
-<p>通れないマスへ向かってキーを押すと、向きだけ変わって、その場に止まります。橋（6 番）は通れるので、川は橋の所でだけ渡れます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">通れないマスへ向かってキーを押すと、向きだけ変わって、その場に止まるよ。橋（6 番）は通れるから、川は橋の所でだけ渡れるんだ。</div></div>
 <h2>看板を読む</h2>
-<p>Enter か Space が押されたら、向いている先のマスが看板かどうかを見て、看板なら文を出します。どの看板かは、場所で見分けています。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Enter か Space が押されたら、向いている先のマスが看板かどうかを見て、看板なら文を出すよ。どの看板かは、場所で見分けているんだ。</div></div>
 <div class="cap">MainWnd.sbp</div><pre class="code">Function SignText(x As Long, y As Long) As String
     If x &lt; 20 Then
         SignText = "← 西の村　　東の川 →" + Chr$(13) + Chr$(10) + "川は橋をわたって越えてください。"
@@ -56,15 +57,19 @@ Sub MainWnd_KeyDown(key As Long, lParam As Long)
 End Sub</pre>
 <p class="shot"><img src="sign.png" alt="看板の文が出たところ"></p>
 <h2>ここから先へ</h2>
-<p>ここまでで、RPG のフィールドの基本ができました。たとえば次のようなことを足していくと、ゲームらしくなっていきます。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">RPG のフィールドができた！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">基本はこれで完成だよ。たとえば次のようなことを足していくと、ゲームらしくなっていくよ。</div></div>
 <ul><li><code>map.csv</code> を書き換えて、自分のマップにする。タイルの絵を描き足す。</li><li>町の入り口のマスに乗ったら、別の <code>map.csv</code> を読み込んで、町の中のマップに切り替える。</li><li>人のキャラクターを置いて、話しかけると文が出るようにする（看板と同じ考え方）。</li><li>一定の歩数ごとに、でたらめに敵が出る。</li></ul>
-<p>お疲れさまでした。この講座で使った Win32 API の多くは、ActiveBasic でも C 言語でも同じ名前・同じ使い方なので、ほかの本やサイトの説明もそのまま役に立ちます。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">おつかれさま。この講座で使った Win32 API の多くは、ActiveBasic でも C 言語でも同じ名前・同じ使い方だから、ほかの本やサイトの説明もそのまま役に立つよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say"><a href="../../directx/">DirectX 講座</a>のシューティングと、このマップを合わせたら、もっとすごいゲームが作れそう！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">それと、ActBa64 が BASIC をどうやって exe にしているか気になったら、<a href="../../compiler/">コンパイラ講座</a>で、自分でコンパイラーを作ってみよう。</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step33_field.zip">step33_field.zip</a>（Field プロジェクト）</p>
 
 <div class="nav"><span><a href="../step32/">&lt;&lt; Vol32. キャラクターを歩かせる</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
 </div>
 </div>
+<script src="../../js/copy.js"></script>
 </body>
 </html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ActBa64 機械語講座</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a></div>
+<h1>ActBa64 機械語講座</h1>
+<p>CPU（コンピューターの頭脳）が本当に読んでいるのは、<code>B8 2A 00 00 00 C3</code> のようなバイトの列、<b>機械語</b>です。この講座では、あくとばちゃんが ActBa64 で機械語を 1 バイトずつ書いて動かしながら、1 つ 1 つの命令の読み方を覚えます。最後は、ActBa64 が作った自分の関数の機械語を、自分で作った逆アセンブラで読みます。</p>
+<div class="cast">
+<figure><img src="../basic/img/akutoba_one.jpg" alt="あくとばちゃん"><figcaption><b>あくとばちゃん</b>　コンパイラ講座を最後までやった。でも、機械語のところは写して動かしただけで、本当は分かっていない。</figcaption></figure>
+<figure><img src="../basic/img/baku_one.jpg" alt="バクとビット"><figcaption><b>バク</b>　64 ビットの機械バチ。機械語は母国語みたいなもの。そばに浮かぶモニターは相棒の<b>ビット</b>。この講座では、バイトを 16 進数で映して、命令の名前に読み上げる係。</figcaption></figure>
+</div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">バク……。コンパイラ講座、最後まで終わったよ。ちゃんと exe もできた。</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">すごいじゃない！</div></div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_crying.png" alt=""><span>あくとば</span></div><div class="say">でもね、ほんとは分かってないの。<code>48 B8 07 00 00 00 00 00 00 00</code> とか <code>48 01 C8</code> とか、写したら動いたけど、なんで <code>C8</code> なのか、ぜんぜん分からなかった。</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">それなら、機械語そのものを勉強しよう。1 バイトずつ書いて、動かして、読めるようになるまで。</div></div>
+<div class="talk t"><div class="who"><img src="../basic/img/t_smug.png" alt=""><span>ビット</span></div><div class="say">ワタシガ バイトヲ ヨミアゲマス。</div></div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">うん！　今度こそ、全部分かりたい！</div></div>
+<div class="toc">
+<div><h2>はじめに</h2><ol class="menu" start="1">
+<li><a href="step01/">機械語ってなに？</a></li>
+<li><a href="step02/">16 進数とバイト</a></li>
+<li><a href="step03/">レジスター</a></li>
+</ol></div>
+<div><h2>命令を 1 つずつ</h2><ol class="menu" start="4">
+<li><a href="step04/">48 の印</a></li>
+<li><a href="step05/">なんで C8？（ModR/M）</a></li>
+<li><a href="step06/">かけ算とわり算</a></li>
+<li><a href="step07/">スタック</a></li>
+<li><a href="step08/">比べて跳ぶ</a></li>
+<li><a href="step09/">メモリーを読み書きする</a></li>
+<li><a href="step10/">関数を呼ぶ</a></li>
+</ol></div>
+<div><h2>ActBa64 の機械語を読む</h2><ol class="menu" start="11">
+<li><a href="step11/">ActBa64 が作った機械語をのぞく</a></li>
+<li><a href="step12/">For と If の機械語</a></li>
+<li><a href="step13/">32 ビットの機械語</a></li>
+<li><a href="step14/">逆アセンブラを作る</a></li>
+</ol></div>
+</div>
+<h2>この講座で使うもの</h2>
+<ul>
+<li><b>ActBa64</b>（Ver0.2.9 で確かめました）。機械語を書く場所を用意して、そこへバイトを書き、関数として呼びます。どのサンプルも、書いた命令をバイトといっしょに表示します。</li>
+<li><b>objdump</b>（WSL の Ubuntu に入っている、機械語を命令の名前に直す道具）。書いたバイトが正しいか、答え合わせに使います。入れ方は Vol1 で。</li>
+<li>この講座の機械語は x64（64 ビット）用です。32 ビットの exe（ActiveBasic 4 や ActBa64 の <code>-actba32</code>）でコンパイルしたときは、説明を出して止まります（Vol13 だけは 32 ビットでも動きます）。</li>
+</ul>
+<p><a href="../compiler/">コンパイラ講座</a>を終えていると、なお楽しめます（終えていなくても読めます）。<a href="../basic/">基本講座</a>の、ポインタと <code>Function</code> までが分かっていれば大丈夫です。</p>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+</div>
+</div>
+<script src="../js/copy.js"></script>
+</body>
+</html>
