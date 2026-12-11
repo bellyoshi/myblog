@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol19. 32 ビットと Linux - ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 のしくみ講座</a></div>
+<p class="vol">Vol19</p>
+<h1>32 ビットと Linux</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 は、32 ビットの exe も、Linux の実行ファイルも作れるんだよね。どこを切りかえているの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ほとんど最後の段階だけだ。前処理から IR までは共通で、機械語と、ファイルの形を切りかえる。同じプログラムを 3 通りにコンパイルしてみよう。</div></div>
+<div class="cap">同じソースを 3 通りに</div>
+<pre class="cmd">&gt; actba64 expr.abp -X -o e64x.exe
+&gt; actba64 expr.abp -actba32 -X -o e32x.exe
+&gt; actba64 expr.abp -linux -o elin
+
+e64x.exe  14,336 バイト  PE32+ executable (console) x86-64, for MS Windows, 4 sections
+e32x.exe   9,216 バイト  PE32 executable (console) Intel 80386, for MS Windows, 3 sections
+elin      33,281 バイト  ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, no section header
+
+&gt; e64x.exe
+19
+&gt; e32x.exe
+19
+$ ./elin
+19</pre>
+<h2>32 ビット（-actba32）</h2>
+<div class="cap">IR と i386 の機械語</div>
+<pre class="cmd">&gt; actba64 expr.abp -actba32 -dumpcode -X -o e32b.exe
+---- IR と機械語 ----
+[line 3]
+ 248F: B8 05 00 00 00                         OP_MOV_EAX_IMM 5
+ 2494: 50                                     OP_PUSH_RAX
+ 2495: B8 80 33 40 00                         OP_LEA_RAX_GLOB 896
+ 249A: 59                                     OP_POP_RCX
+ 249B: 89 08                                  OP_STORE_PTR
+[line 4]
+ 249D: B8 80 33 40 00                         OP_LEA_RAX_GLOB 896
+ 24A2: 8B 00                                  OP_LOAD_PTR
+ 24A4: 50                                     OP_PUSH_RAX
+ 24A5: B8 02 00 00 00                         OP_MOV_EAX_IMM 2
+ 24AA: 59                                     OP_POP_RCX
+ 24AB: 01 C8                                  OP_ADD_EAX_ECX
+ 24AD: 50                                     OP_PUSH_RAX
+ 24AE: B8 03 00 00 00                         OP_MOV_EAX_IMM 3
+ 24B3: 59                                     OP_POP_RCX
+ 24B4: 0F AF C1                               OP_IMUL_EAX_ECX
+ 24B7: 50                                     OP_PUSH_RAX
+ 24B8: B8 80 33 40 00                         OP_LEA_RAX_GLOB 896
+ 24BD: 8B 00                                  OP_LOAD_PTR
+ 24BF: 50                                     OP_PUSH_RAX
+ 24C0: B8 02 00 00 00                         OP_MOV_EAX_IMM 2
+ 24C5: 89 C1                                  OP_MOV_ECX_EAX
+ 24C7: 58                                     OP_POP_RAX
+ 24C8: 99 F7 F9                               OP_IDIV_ECX
+ 24CB: 59                                     OP_POP_RCX
+ 24CC: 91                                     OP_XCHG_RAX_RCX
+ 24CD: 29 C8                                  OP_SUB_EAX_ECX
+ 24CF: 50                                     OP_PUSH_RAX
+ 24D0: B8 88 33 40 00                         OP_LEA_RAX_GLOB 904
+ 24D5: 59                                     OP_POP_RCX
+ 24D6: 89 08                                  OP_STORE_PTR</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol17 の 64 ビット版とくらべてみよう。</div></div>
+<table class="t"><tr><th></th><th>64 ビット</th><th>32 ビット</th></tr>
+<tr><td><code>OP_PUSH_RAX</code> のあと</td><td><code>sub rsp, 8</code>（16 にそろえる）</td><td>無し</td></tr>
+<tr><td><code>OP_LEA_RAX_GLOB</code>（<code>x</code> の場所）</td><td><code>lea rax, [rip+ずれ]</code>（場所からの相対。1112 番地）</td><td><code>mov eax, 0x403380</code>（絶対アドレス。896 番地）</td></tr>
+<tr><td><code>OP_LOAD_PTR</code></td><td><code>mov rax, [rax]</code>（48 8B 00）</td><td><code>mov eax, [eax]</code>（8B 00）</td></tr>
+<tr><td><code>OP_XCHG_RAX_RCX</code></td><td><code>xchg rax, rcx</code>（48 91）</td><td><code>xchg eax, ecx</code>（91）</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">IR の名前は <code>RAX</code> のままでも、<code>CodeGen32.abp</code> は <code>eax</code> として機械語にする。命令の頭の <code>48</code>（REX、64 ビットの印）が無いだけで、同じ形の命令になるものが多いんだ。<code>x</code> の場所が 1112 と 896 でちがうのは、ヘッダーのグローバル変数に、ポインターの大きさ（8 と 4）で場所が変わるものがあるからだ。また、32 ビットには「場所からの相対」の番地の書き方が無いので、グローバル変数や文字列は絶対アドレス（イメージの先頭 <code>0x400000</code> から）で書く。</div></div>
+<div class="cap">CodeGen32.abp より</div>
+<pre class="code">Function CgAbs32Glob(dataRva As DWord, globOff As DWord) As DWord
+    Dim a As DWord
+    a = CgAbs32Add(CgImageBase32(), dataRva)
+    a = CgAbs32Add(a, globOff)
+    CgAbs32Glob = a
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">引数の渡し方（stdcall）や <code>Int64</code> の計算（<code>edx:eax</code> の組で計算する <code>OP_W32_*</code>）のように、32 ビットにしか無い IR もある。IR の段階で出力先を少しだけ意識して、機械語の段階で全部の違いを吸収する、という分担だね。</div></div>
+<h2>Linux（-linux）</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Linux 版は、もっと思い切っている。機械語は <b>64 ビットの Windows とまったく同じ</b>（呼び出しの約束も Win64 のまま）で、ファイルの形だけを ELF にする。</div></div>
+<div class="cap">LinuxRt.abp より（先頭のコメント）</div>
+<pre class="code">' ===================================================
+'  LinuxRt - -linux の API スロット
+'  呼び出し側は Windows と同じ call [rip+IAT]。ELF ではローダが無いので、
+'  各スロットに次のどれかの絶対アドレスを書いておく（ELF_BASE + TEXT_RVA + オフセット）。
+'   1) LinuxStub の Lx_Syscall / Lx_StackBase
+'   2) Include\linux の BASIC 関数 Lx_&lt;API名&gt;（Win64 規約で呼ばれるのでそのまま代わりになる）
+'   3) 名前ごとの踏み台 → 未対応 API として終了
+'   4) Lib が .so の取り込み: Win64 → SysV の踏み台（LinuxThunk）→ GOT（LinuxDyn）
+' ===================================================</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、<code>WriteFile</code> のような Windows の API はどうするの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>call [rip + IAT]</code> の箱に、Windows の代わりに、<b>ActiveBasic で書いた代わりの関数</b>のアドレスを入れておくんだ。たとえば <code>WriteFile</code> の箱には、<code>Include\linux</code> の <code>Lx_WriteFile</code> を入れる。</div></div>
+<div class="cap">Include\linux\LxConsole.abp より</div>
+<pre class="code">Function Lx_WriteFile(ByVal h As VoidPtr, ByVal buf As VoidPtr, ByVal n As DWord, ByVal done As *DWord, ByVal ov As VoidPtr) As Long
+    Dim r As VoidPtr
+    r = Lx_Syscall(LX_SYS_WRITE, LxFdOf(h), buf, n, 0, 0, 0)
+    Lx_WriteFile = 0
+    If (r As Long) &lt; 0 Then Exit Function
+    LxSetDoneCount(done, r)
+    Lx_WriteFile = 1
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Lx_WriteFile</code> は、Linux のシステムコール <code>write</code> を呼ぶだけだ。システムコールの入口（<code>Lx_Syscall</code>）は、機械語を直接書いた小さなスタブにある。</div></div>
+<div class="cap">LinuxStub.abp より（先頭のコメント）</div>
+<pre class="code">' ===================================================
+'  LinuxStub - -linux の機械語スタブ（.text の末尾、両パスで同じ大きさ）
+'   _start       : rsp を保存、x87 を Windows と同じ 53bit 精度に、
+'                  rsp を揃えて先頭（jmp main）を call。Windows の入口と同じ rsp≡8 (mod 16)
+'   Lx_Syscall   : Win64 の 7 引数（番号, a1..a6）を syscall の規約へ。rdi / rsi は保存する
+'   Lx_StackBase : _start が保存した rsp（GC のスタック底。[rsp]=argc, [rsp+8]=argv）
+'   未対応 API   : 名前ごとの踏み台 → "unsupported API: 名前" を stderr、終了コード 127
+' ===================================================</pre>
+<div class="cap">LinuxStub.abp より</div>
+<pre class="code">' "48 89 C8" の並びをそのまま出す（1 回 255 文字まで）
+Sub LxHex(cb As *CodeBuffer, hex As String)
+    Dim p As *Byte
+    Dim i As Long
+    p = StrPtr(hex)
+    i = 0
+    While i &lt; Len(hex)
+        LxHexPair(cb, p, i)
+    Wend
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">スタブの機械語は、<code>"48 89 C8"</code> のような 16 進の文字列で書いて、<code>LxHex</code> でバイトにしている。アセンブラーを持たない ActBa64 らしい書き方だね。</div></div>
+<ul><li>ELF には Windows のローダーが無いので、IAT の箱には、コンパイラーがはじめから絶対アドレスを書いておく。</li>
+<li>Windows 用の機械語をそのまま使えるように、<code>.text</code> などは PE と同じ RVA に置き、イメージの先頭を <code>0x400000</code> にする。</li>
+<li>C のライブラリーは使わない（静的な ELF）。<code>Lib "libc.so.6"</code> の <code>Declare</code> があるときだけ、動的リンクの ELF にして、Win64 → SysV の約束に並べかえる踏み台をはさむ。</li></ul>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">Vol2 で見たとおり、Linux 版の actba64 も、この方法で作られた ELF だ。5 万行のコンパイラーが、Windows の API の代わりを少し用意するだけで、Linux でも動いてしまうんだよ。</div></div>
+
+<div class="nav"><span><a href="../step18/">&lt;&lt; Vol18. exe を書く ― インポートと PE</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step20/">Vol20. まとめ ― 5 万行の歩き方 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

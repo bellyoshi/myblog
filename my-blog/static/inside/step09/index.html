@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol9. 型の表 ― Type と Class - ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 のしくみ講座</a></div>
+<p class="vol">Vol9</p>
+<h1>型の表 ― Type と Class</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Type</code> で作った構造体は、どうやって覚えているの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Types.abp</code> の <code>TypeTable</code> に入れる。構文解析の途中で <code>Type ... End Type</code> を読むたびに、名前とメンバーを登録していくんだ。</div></div>
+<div class="cap">Types.abp より</div>
+<pre class="code">Type TypeTable
+    nTypes As Long
+    nFields As Long
+    nVirts As Long
+    typeCap As Long
+    fieldCap As Long
+    virtCap As Long
+    typeNames As *Byte
+    typeSizes As *Long
+    typeFirst As *Long
+    typeIsClass As *Long
+    typeVirtFirst As *Long
+    typeVirtCount As *Long
+    typeExplicitAlign As *Long
+    typePtrAt As *Long
+    fieldNames As *Byte
+    fieldOffs As *Long
+    fieldSizes As *Long
+    fieldCounts As *Long
+    fieldNext As *Long
+    fieldTypeIdxs As *Long
+    virtNames As *Byte
+    virtNext As *Long
+    ' TypeDef F = *Function(...) の仮引数の鎖（AST）。関数ポインタ型でなければ使わない。
+    ' typeFirst（フィールドの先頭）とは別に持つ。フィールドを辿る処理が仮引数を読まないように
+    typeFnParams As *Long
+End Type</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">これも「番号で指す表」だね。型には番号があり、<code>typeNames</code>・<code>typeSizes</code>・<code>typeFirst</code>（最初のメンバーの番号）が並ぶ。メンバーは別の表に入れて、<code>fieldNext</code> で次のメンバーへつなぐ。構文木の <code>nxt</code> と同じ考え方だ。</div></div>
+<div class="cap">Types.abp より</div>
+<pre class="code">Function TyPrimSize(name As *Byte) As Long
+    TyPrimSize = 0
+    If ByteNameEqCI(name, "byte") &lt;&gt; 0 Then TyPrimSize = 1
+    If ByteNameEqCI(name, "word") &lt;&gt; 0 Or ByteNameEqCI(name, "integer") &lt;&gt; 0 Then TyPrimSize = 2
+    If ByteNameEqCI(name, "dword") &lt;&gt; 0 Or ByteNameEqCI(name, "long") &lt;&gt; 0 Then TyPrimSize = 4
+    If ByteNameEqCI(name, "single") &lt;&gt; 0 Then TyPrimSize = 4
+    If ByteNameEqCI(name, "double") &lt;&gt; 0 Then TyPrimSize = 8
+    If ByteNameEqCI(name, "string") &lt;&gt; 0 Or ByteNameEqCI(name, "handle") &lt;&gt; 0 Then TyPrimSize = TyPtrSize()
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>String</code> や <code>HANDLE</code> の大きさは <code>TyPtrSize()</code>、つまり<b>出力先のポインターの大きさ</b>だ。64 ビットなら 8 バイト、32 ビットなら 4 バイト。だから、同じ <code>Type</code> でも、出力先によって大きさが変わる。</div></div>
+<div class="cap">ty2.abp</div>
+<pre class="code">#console
+Type Person
+    age As Long
+    name As String
+End Type
+Print SizeOf(Person)</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">&gt; actba64 ty2.abp -o ty2.exe
+&gt; ty2.exe
+16
+&gt; actba64 ty2.abp -actba32 -o ty2_32.exe
+&gt; ty2_32.exe
+8</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">64 ビットでは、<code>age</code>（4 バイト）のあとに 4 バイトのすき間を空けて、<code>name</code>（8 バイト）を 8 の倍数の位置に置く。だから 16 バイト。32 ビットでは 4 + 4 で 8 バイトだ。</div></div>
+<h2>メンバーの並べ方</h2>
+<div class="cap">TypesField.abp より</div>
+<pre class="code">Function TyFieldAlign(t As *TypeTable, elemSize As Long, fieldTy As Long) As Long
+    Dim align As Long
+    ' ネスト UDT は「サイズ」ではなく「型のアライン」で整列（DXGI 等）
+    If fieldTy &gt;= 0 Then
+        align = TyAlignOf(t, fieldTy)
+    Else
+        align = elemSize
+    End If
+    If align &gt; 8 Then align = 8
+    If align &lt; 1 Then align = 1
+    TyFieldAlign = align
+End Function
+
+Function TyAlignFieldOff(off As Long, align As Long) As Long
+    Dim cur As Long
+    Dim last As Long
+    cur = align - 1
+    last = off And cur
+    While last &lt;&gt; 0
+        off = off + 1
+        last = off And cur
+    Wend
+    TyAlignFieldOff = off
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">メンバーは、自分の大きさの倍数の位置に置く（8 より大きい型は 8 まで）。Windows の C コンパイラー（MSVC）と同じ並べ方だ。Windows の API に構造体を渡すとき、C と同じ並びでないと困るからね。</div></div>
+<div class="cap">ty.abp</div>
+<pre class="code">#console
+Type Rec
+    b As Byte
+    n As Long
+    d As Double
+    w As Word
+End Type
+Dim r As Rec
+Print SizeOf(Rec)
+Print VarPtr(r.b) - VarPtr(r)
+Print VarPtr(r.n) - VarPtr(r)
+Print VarPtr(r.d) - VarPtr(r)
+Print VarPtr(r.w) - VarPtr(r)</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">&gt; ty.exe
+24
+0
+4
+8
+16</pre>
+<div class="cap">Rec の並び（24 バイト）</div>
+<pre class="api">オフセット  0     1  2  3  4        8                16    18       24
+            [b]  (すき間)   [n ......][d ...............][w..](すき間)</pre>
+<div class="cap">TypesField.abp より</div>
+<pre class="code">Sub TyFinalizeType(t As *TypeTable, typeIdx As Long)
+    Dim tsizes As *Long
+    Dim a As Long
+    Dim sz As Long
+    Dim remn As Long
+
+    If t = NULL Then Exit Sub
+    If typeIdx &lt; 0 Or typeIdx &gt;= t-&gt;nTypes Then Exit Sub
+    a = TyAlignOf(t, typeIdx)
+    If a &lt; 1 Then Exit Sub
+    tsizes = t-&gt;typeSizes
+    sz = tsizes[typeIdx]
+    remn = sz Mod a
+    If remn &lt;&gt; 0 Then
+        sz = sz + (a - remn)
+        tsizes[typeIdx] = sz
+    End If
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>End Type</code> まで読んだら、全体の大きさを、いちばん大きい並びの単位（ここでは <code>Double</code> の 8）の倍数に切り上げる。<code>w</code> のあとにも 6 バイトのすき間ができて、全部で 24 バイトになった。配列にしたとき、次の要素の <code>d</code> も 8 の倍数の位置に来るようにするためだ。</div></div>
+<h2>Class も同じ表</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Class</code> も、同じ <code>TypeTable</code> に入る。<code>typeIsClass</code> が 1 になるのがちがいだ。中身のある <code>Virtual</code> を持つ Class は、先頭に vtable を指すポインター（<code>__vptr</code>）を置く。メソッドは、<code>Animal_Voice</code> のように「Class の名前 + <code>_</code> + メソッドの名前」の普通の手続きとして作られる。くわしくは Vol16 で見よう。</div></div>
+<p class="note">-pN88 や -pAB2 でも、型の表は同じものを使います。</p>
+
+<div class="nav"><span><a href="../step08/">&lt;&lt; Vol8. 構文木（AST）を見る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step10/">Vol10. 下ろす ― AstToIr の全体 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

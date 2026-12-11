@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ActBa64 コンパイラ講座 パート2 ミニPascal を作る</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a></div>
+<h1>ActBa64 コンパイラ講座 パート2 ミニPascal を作る</h1>
+<p>ActBa64 で、Pascal の基本の文法をひととおり持つ小さな言語「ミニPascal」のコンパイラーを作る講座です。<a href="../compiler/">コンパイラ講座（パート1）</a>でミニBASIC のコンパイラーを作った<b>あくとばちゃん</b>が、<b>バク</b>といっしょに、型・手続き・配列・レコードのある言語に挑みます。作ったコンパイラーは、コンソールで動く x64 の exe を書き出します。</p>
+<div class="cast">
+<figure><img src="../basic/img/akutoba_one.jpg" alt="あくとばちゃん"><figcaption><b>あくとばちゃん</b>　ミニBASIC のコンパイラーを作りきった。次は「本物の言語」に挑戦したい。</figcaption></figure>
+<figure><img src="../basic/img/baku_one.jpg" alt="バクとビット"><figcaption><b>バク</b>　BASIC を一瞬で機械語にする、機械仕掛けのハチ。今回は Pascal のコンパイラーのしくみを話す。</figcaption></figure>
+</div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">バク、ミニBASIC の次は、もっと本物っぽい言語のコンパイラーを作りたい！</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">それなら Pascal だね。型があって、手続きと関数があって、配列もレコードも使える。コンパイラーの勉強のために生まれたような言語なんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 で、Pascal のコンパイラーを作るの！？</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">字句解析、構文解析、記号表と型の検査、アセンブラー、実行時ライブラリー、コード生成、そして exe。パート1 より回数を増やして、1 つずつくわしく見ていくよ。</div></div>
+<div class="toc">
+<div><h2>はじめに</h2><ol class="menu" start="1">
+<li><a href="step01/">Pascal ってどんな言語？</a></li>
+<li><a href="step02/">ミニPascal の文法</a></li>
+</ol></div>
+<div><h2>字句解析編</h2><ol class="menu" start="3">
+<li><a href="step03/">字句解析器を作る</a></li>
+<li><a href="step04/">記号・文字列・コメント</a></li>
+</ol></div>
+<div><h2>構文解析編</h2><ol class="menu" start="5">
+<li><a href="step05/">再帰下降で読む ― プログラムと宣言</a></li>
+<li><a href="step06/">式と演算子の優先順位</a></li>
+<li><a href="step07/">文を読む</a></li>
+<li><a href="step08/">手続きと関数を読む</a></li>
+</ol></div>
+<div><h2>意味解析編</h2><ol class="menu" start="9">
+<li><a href="step09/">記号表とスコープ</a></li>
+<li><a href="step10/">型と型検査</a></li>
+<li><a href="step11/">配列とレコードの型</a></li>
+</ol></div>
+<div><h2>機械語の土台編</h2><ol class="menu" start="12">
+<li><a href="step12/">小さなアセンブラー</a></li>
+<li><a href="step13/">exe の骨組み</a></li>
+<li><a href="step14/">write と writeln</a></li>
+</ol></div>
+<div><h2>コード生成編</h2><ol class="menu" start="15">
+<li><a href="step15/">式と代入</a></li>
+<li><a href="step16/">if・while・repeat</a></li>
+<li><a href="step17/">for と case</a></li>
+<li><a href="step18/">手続きと関数を呼ぶ</a></li>
+<li><a href="step19/">var 引数</a></li>
+<li><a href="step20/">入れ子の手続きと静的リンク</a></li>
+<li><a href="step21/">配列と範囲チェック</a></li>
+<li><a href="step22/">レコード</a></li>
+<li><a href="step23/">read と readln</a></li>
+</ol></div>
+<div><h2>完成編</h2><ol class="menu" start="24">
+<li><a href="step24/">ミニPascal で書いてみる</a></li>
+<li><a href="step25/">まとめ</a></li>
+</ol></div>
+</div>
+<h2>作るもの</h2>
+<p>ミニPascal は、整数（64 ビット）・boolean・char と、配列・レコードを持ち、<code>if</code>・<code>while</code>・<code>repeat</code>・<code>for</code>・<code>case</code>、引数とローカル変数のある手続き・関数（再帰・<code>var</code> 引数・入れ子）、<code>write</code>・<code>writeln</code>・<code>read</code>・<code>readln</code> が使える言語です。たとえば、こんなプログラムが書けます。</p>
+<pre class="api">program Queens;
+{ 8 クイーン: たがいに取られないように 8 個のクイーンを置く }
+const
+  n = 8;
+var
+  col: array[1..n] of integer;       { col[r] = r 行目のクイーンの列 }
+  used: array[1..n] of boolean;      { その列にもう置いたか }
+  up: array[2..16] of boolean;       { 右上がりの斜め  r + c }
+  down: array[-7..7] of boolean;     { 右下がりの斜め  r - c }
+  solutions: integer;
+
+procedure Show;
+var r, c: integer;
+begin
+  for r := 1 to n do
+  begin
+    for c := 1 to n do
+      if col[r] = c then write(' Q') else write(' .');
+    writeln
+  end
+end;
+
+procedure Place(r: integer);
+var c: integer;
+begin
+  for c := 1 to n do
+    if not used[c] and not up[r + c] and not down[r - c] then
+    begin
+      col[r] := c;
+      used[c] := true; up[r + c] := true; down[r - c] := true;
+      if r = n then
+      begin
+        solutions := solutions + 1;
+        if solutions = 1 then Show
+      end
+      else
+        Place(r + 1);
+      used[c] := false; up[r + c] := false; down[r - c] := false
+    end
+end;
+
+begin
+  solutions := 0;
+  Place(1);
+  writeln('答えは全部で ', solutions, ' 通り')
+end.</pre>
+<p>Vol24 では、このプログラムを 4.5 KB ほどの exe にして、ActBa64 も何も無いパソコンで動かします。</p>
+<h2>この講座について</h2>
+<ul><li>パート1（<a href="../compiler/">コンパイラ講座</a>）を読んでいると分かりやすいですが、必要なことはもう一度説明しています。</li>
+<li>コンパイラーは ActBa64 Ver0.2.9 でコンパイルして動かし、「実行したところ」は実際の出力をそのまま載せています。機械語は、作った exe を逆アセンブラーで読んだものです。</li>
+<li>作る exe は x64（64 ビット）の Windows 用です。</li>
+<li>各回のサンプルは zip でダウンロードできます。プログラムは 3 本（字句解析の <code>lex.abp</code>、構文解析の <code>parse.abp</code>、コンパイラーの <code>mpc.abp</code>）で、あとのものは前のものを中に含んでいます。</li></ul>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../js/copy.js"></script>
+</body>
+</html>

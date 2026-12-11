@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol6. abassembler ― 1 行ずつ機械語に - ActiveBasic セルフホスト講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActiveBasic セルフホスト講座</a></div>
+<p class="vol">Vol6</p>
+<h1>abassembler ― 1 行ずつ機械語に</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">次はアセンブラー。<code>push eax</code> みたいなテキストを、機械語のバイトにするんだよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。アセンブリは 1 行が 1 つの命令だから、1 行ずつ読んで、すぐ機械語にしていけばいい。</div></div>
+<div class="cap">abassembler.abp より（はじめ）</div>
+<pre class="code">' abassembler - Phase1 最小アセンブラ
+' 使い方: abassembler &lt;input.asm&gt; [output.obj]
+'
+' 対応構文:
+'   bits 32
+'   section .text / section .data
+'   extern &lt;name&gt; / global &lt;name&gt;
+'   &lt;label&gt;:
+'   db 'str', 0, ...     (.data)
+'   dd imm, ...          (.data) ― 32bit リトルエンディアン
+'   times N db 0         (.data) ― 連続ゼロ
+'   push/pop/call/ret/jmp/jcc
+'   mov / movzx / add/sub/cmp/and/or/xor / imul / neg / div / shr/shl
+
+Const MAX_CODE = 8388608
+Const MAX_DATA = 8388608
+Const MAX_SYMS = 8192
+Const MAX_RELOCS = 32768
+Const MAX_FIXUPS = 8192
+Const MAX_STRTAB = 131072
+Const MAX_NAMEPOOL = 262144
+Const MAX_LINE = 512
+' オープンアドレス法（線形探査）。空き=0、格納値はシンボル index+1
+Const SYM_HASH_SIZE = 8192
+Const SYM_HASH_MASK = 8191
+
+Const SECT_NONE = 0
+Const SECT_TEXT = 1
+Const SECT_DATA = 2
+
+Const IMAGE_SCN_CNT_CODE = &amp;H00000020
+Const IMAGE_SCN_CNT_INITIALIZED_DATA = &amp;H00000040
+Const IMAGE_SCN_ALIGN_16BYTES = &amp;H00500000
+Const IMAGE_SCN_MEM_EXECUTE = &amp;H20000000
+Const IMAGE_SCN_MEM_READ = &amp;H40000000
+Const IMAGE_SCN_MEM_WRITE = &amp;H80000000
+' IMAGE_SCN_CNT_CODE Or ALIGN_16 Or MEM_EXECUTE Or MEM_READ
+Const TEXT_CHARACTERISTICS = &amp;H60500020
+' INITIALIZED_DATA Or ALIGN_16 Or MEM_READ Or MEM_WRITE
+Const DATA_CHARACTERISTICS = &amp;HC0500040</pre>
+<h2>1 行を読む</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 行を、名前・数・<code>,</code>・<code>[</code>・<code>]</code>・<code>+</code>・レジスター・命令の名前などに分ける（<code>LexLine</code>）。それから、最初の言葉で何をするかを決めるよ。</div></div>
+<div class="cap">abassembler.abp より（AssembleLineBuf のはじめ）</div>
+<pre class="code">Sub AssembleLineBuf(p As *Byte, n As Long)
+    Dim op As Long
+    Dim idx As Long
+    Dim reg As Long
+    Dim reg2 As Long
+    Dim disp As Long
+    Dim hasDisp As Long
+    Dim imm As Long
+    Dim arithOp As Long
+    Dim isWord As Long
+    Dim cc As Long
+    Dim savedPos As Long
+    Dim tailOff As Long
+    Dim tailN As Long
+
+    If n &lt;= 0 Then Exit Sub
+    LexLine(p, n)
+    If gLxKind(gLxPos) = LX_EOF Then Exit Sub
+
+    ' label: / label: insn
+    If gLxKind(gLxPos) = LX_IDENT And gLxKind(gLxPos + 1) = LX_COLON Then
+        If gLxLen(gLxPos) &lt;= 0 Then
+            Print "empty label"
+            End
+        End If
+        DefineLabelLex(gLxPos)
+        gLxPos = gLxPos + 1
+        gLxPos = gLxPos + 1
+        If gLxKind(gLxPos) = LX_EOF Then Exit Sub
+    End If
+
+    ' label db/dd ... / label times ...（コロンなし）
+    If gLxKind(gLxPos) = LX_IDENT And gLxKind(gLxPos + 1) = LX_OP Then
+        op = gLxVal(gLxPos + 1)
+        If op = OP_DB Or op = OP_DD Or op = OP_TIMES Then
+            DefineLabelLex(gLxPos)
+            gLxPos = gLxPos + 1
+        End If
+    End If
+
+    If gLxKind(gLxPos) &lt;&gt; LX_OP Then
+        Print "unsupported instruction: " + LexText$(gLxPos)
+        End
+    End If
+    op = gLxVal(gLxPos)
+    gLxPos = gLxPos + 1
+
+    If op = OP_BITS Then
+        Exit Sub
+    End If
+
+    If op = OP_SECTION Then
+        If gLxKind(gLxPos) &lt;&gt; LX_IDENT Then
+            Print "unsupported section"
+            End
+        End If
+        If LexIsDotText(gLxPos) &lt;&gt; 0 Then
+            gCurSect = SECT_TEXT
+        ElseIf LexIsDotData(gLxPos) &lt;&gt; 0 Then
+            gCurSect = SECT_DATA
+        Else
+            Print "unsupported section: " + LexText$(gLxPos)
+            End
+        End If
+        Exit Sub
+    End If
+
+    If op = OP_EXTERN Or op = OP_GLOBAL Then
+        If gLxKind(gLxPos) &lt;&gt; LX_IDENT Then
+            Print "extern/global needs a name"
+            End
+        End If
+        idx = AddSymbolLex(gLxPos)
+        gSymGlobal(idx) = 1
+        Exit Sub
+    End If
+
+    If op = OP_DB Then
+        tailOff = gLxOff(gLxPos)
+        tailN = gLxN - tailOff
+        EmitDbBytes(VarPtr(gLxP[tailOff]), tailN)
+        Exit Sub
+    End If
+
+    If op = OP_DD Then
+        tailOff = gLxOff(gLxPos)
+        tailN = gLxN - tailOff
+        EmitDdBytes(VarPtr(gLxP[tailOff]), tailN)
+        Exit Sub
+    End If
+
+    If op = OP_TIMES Then
+        EmitTimesDbLex()
+        Exit Sub
+    End If
+
+    If op = OP_PUSH Then
+        If gLxKind(gLxPos) = LX_NUM Then
+            EmitPushImm(gLxVal(gLxPos))
+        ElseIf gLxKind(gLxPos) = LX_REG Then
+            EmitPushReg(gLxVal(gLxPos))
+        ElseIf gLxKind(gLxPos) = LX_IDENT Then
+            EmitPushSymLex(gLxPos)
+        Else
+            Print "push needs an operand"</pre>
+<table class="t"><tr><th>行</th><th>すること</th></tr>
+<tr><td><code>L1:</code></td><td>ラベル。いまの場所を覚える</td></tr>
+<tr><td><code>section .text</code></td><td>このあとは機械語に書く</td></tr>
+<tr><td><code>extern _lstrlenA@4</code></td><td>外の名前としてシンボルに登録</td></tr>
+<tr><td><code>str_0 db 32, 61, 32, 0</code></td><td>データにバイトを並べる</td></tr>
+<tr><td><code>push eax</code></td><td><code>50</code></td></tr>
+<tr><td><code>push 0</code></td><td><code>6A 00</code>（-128〜127 なら 2 バイト）</td></tr>
+<tr><td><code>push str_0</code></td><td><code>68</code> ＋ 4 バイト（リロケーション）</td></tr></table>
+<h2>命令をバイトにする</h2>
+<div class="cap">abassembler.abp より</div>
+<pre class="code">Sub EmitPushImm(imm As Long)
+    If gCurSect &lt;&gt; SECT_TEXT Then
+        Print "push only in .text"
+        End
+    End If
+    ' -128..127 -&gt; 6A ib / それ以外 -&gt; 68 id
+    If imm &gt;= -128 And imm &lt;= 127 Then
+        Emit2(&amp;H6A, imm And &amp;HFF)
+    Else
+        EmitOpImm32(&amp;H68, imm)
+    End If
+End Sub
+
+Sub EmitPushReg(reg As Long)
+    If gCurSect &lt;&gt; SECT_TEXT Then
+        Print "push only in .text"
+        End
+    End If
+    If reg &lt; 0 Or reg &gt; 7 Then
+        Print "bad register for push"
+        End
+    End If
+    EmitByte(&amp;H50 + reg)
+End Sub
+
+Sub EmitPopReg(reg As Long)
+    If gCurSect &lt;&gt; SECT_TEXT Then
+        Print "pop only in .text"
+        End
+    End If
+    EmitByte(&amp;H58 + reg)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">レジスターには 0〜7 の番号がある。<code>push</code> は <code>50</code> にレジスターの番号を足すだけ。<code>push ebx</code> なら 3 を足して <code>53</code> だ。</div></div>
+<table class="t"><tr><th>番号</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+<tr><td>レジスター</td><td>eax</td><td>ecx</td><td>edx</td><td>ebx</td><td>esp</td><td>ebp</td><td>esi</td><td>edi</td></tr></table>
+<div class="cap">abassembler.abp より</div>
+<pre class="code">' mod=11 の ModRM
+Sub EmitModRM_RR(regField As Long, rmField As Long)
+    EmitByte(&amp;HC0 + (regField * 8) + rmField)
+End Sub
+
+' [ebp+disp] の ModRM（regField は /r の reg）
+Sub EmitModRM_Ebp(regField As Long, disp As Long)
+    If disp &gt;= -128 And disp &lt;= 127 Then
+        Emit2(&amp;H40 + (regField * 8) + 5, disp And &amp;HFF)
+    Else
+        EmitByte(&amp;H80 + (regField * 8) + 5)
+        EmitDword(disp)
+    End If
+End Sub
+
+Sub EmitMovRegReg(dst As Long, src As Long)
+    Emit2(&amp;H8B, &amp;HC0 + (dst * 8) + src)
+End Sub
+
+Sub EmitMovRegMemEbp(dst As Long, disp As Long)
+    EmitByte(&amp;H8B)
+    EmitModRM_Ebp(dst, disp)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say"><code>mov ebx, ebp</code> は、<code>8B</code> のあとに ModRM <code>11 011 101</code> ＝ <code>DD</code>。Vol4 の逆アセンブルで見た <code>8B DD</code> だね。ずれが -128〜127 なら 1 バイト、それより大きければ 4 バイトで書くところも、本物のアセンブラーと同じだよ。</div></div>
+<h2>アセンブラーの出力</h2>
+<div class="cap">実行したところ</div>
+<pre class="cmd">&gt; abassembler t3_func.asm t3_func.obj
+OK: t3_func.asm -&gt; t3_func.obj
+text=94  data=4  relocs=5  syms=4  obj=339
+text: 55 8B EC 83 EC 04 8B DD 83 C3 08 8B 03 50 8B DD 83 C3 0C 8B 03 59 01 C8 8B DD 83 C3 FC 89 03 8B DD 83 C3 FC 8B 03 8B E5 5D C2 08 00 55 8B EC 83 EC 00 B8 04 00 00 00 50 B8 03 00 00 00 50 E8 00 ...
+data: 00 00 00 00</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>text:</code> が、できた機械語の先頭だよ。<code>55 8B EC 83 EC 04</code> は <code>push ebp</code> / <code>mov ebp, esp</code> / <code>sub esp, 4</code>。<code>_Add</code> の入口だね。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>t3_func.asm</code> の 1 行ずつを、上の <code>text:</code> のバイトと見くらべてみましょう。</li>
+<li><code>push 200</code> は何バイトになるでしょう（127 より大きい数です）。</li></ul>
+
+<div class="nav"><span><a href="../step05/">&lt;&lt; Vol5. ablinker ― COFF から exe へ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">Vol7. abassembler ― ラベルと COFF &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

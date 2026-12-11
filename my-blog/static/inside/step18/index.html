@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol18. exe を書く ― インポートと PE - ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 のしくみ講座</a></div>
+<p class="vol">Vol18</p>
+<h1>exe を書く ― インポートと PE</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">機械語ができたら、あとは exe のファイルにするだけ？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。でも exe には、機械語のほかにも、Windows に渡す情報がいろいろ入っている。Hello World の exe（<code>-X</code> 付き）の中を見てみよう。</div></div>
+<div class="cap">セクションの一覧</div>
+<pre class="cmd">$ objdump -h hello_x.exe
+Idx Name          Size      VMA               LMA               File off  Algn
+  0 .text         00002b87  0000000140001000  0000000140001000  00000400  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .data         00001000  0000000140004000  0000000140004000  00000000  2**4
+                  ALLOC
+  2 .idata        000001c1  0000000140005000  0000000140005000  00003000  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .pdata        00000194  0000000140006000  0000000140006000  00003200  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA</pre>
+<table class="t"><tr><th>セクション</th><th>中身</th></tr>
+<tr><td><code>.text</code></td><td>機械語</td></tr>
+<tr><td><code>.data</code></td><td>グローバル変数（中身は全部 0 なので、ファイルには入れない。ALLOC だけ）</td></tr>
+<tr><td><code>.idata</code></td><td>使う API の表（インポート）と、文字列の定数</td></tr>
+<tr><td><code>.pdata</code></td><td>例外のときの巻き戻しの情報（64 ビットだけ）</td></tr></table>
+<div class="cap">PeWriter.abp より（先頭のコメント）</div>
+<pre class="code">' ===================================================
+'  PeWriter - .text + .data + .idata [+ .rsrc]
+'  .data は大域変数で中身は全部 0。ファイルには持たず（BSS）、ローダーが 0 で埋める
+' ===================================================</pre>
+<h2>API の表（インポート）</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol14 で、API は <code>call [rip + IAT の場所]</code> で呼ぶ、と言ったね。IAT（インポート アドレス テーブル）は、exe の中の「API のアドレスを入れる箱」の並びだ。Windows は exe を読み込むときに、その箱に本当のアドレスを書きこんでくれる。</div></div>
+<div class="cap">hello_x.exe が使う API</div>
+<pre class="cmd">$ objdump -p hello_x.exe （インポートの部分）
+	DLL Name: kernel32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	50e8	    0  RtlMoveMemory
+	50f8	    0  GetProcessHeap
+	510a	    0  HeapFree
+	5116	    0  HeapAlloc
+	5122	    0  GetStdHandle
+	5132	    0  ExitProcess
+	5140	    0  GetFileType
+	514e	    0  GetConsoleOutputCP
+	5164	    0  MultiByteToWideChar
+	517a	    0  WideCharToMultiByte
+	5190	    0  WriteFile</pre>
+<div class="cap">CodeGen.abp より</div>
+<pre class="code">Sub IrCollect(list As *IrList, builder As *ImportBuilder)
+    Dim i As Long
+    Dim n As Long
+    Dim opv As Long
+    Dim ops As *IrOp
+    Dim tmp(TEXT_LEN - 1) As Byte
+    Dim dll(SYM_NAME_LEN - 1) As Byte
+    Dim api(SYM_NAME_LEN - 1) As Byte
+    Dim sid As Long
+
+    ops = list-&gt;ops
+    n = list-&gt;count
+    For i = 0 To n - 1
+        opv = ops[i].op
+        If opv = OP_CALL_API Then
+            If IrResolveApiNames(list, i, VarPtr(dll), VarPtr(api)) Then
+                IbAddImport(builder, VarPtr(dll), VarPtr(api))
+            End If
+        ElseIf opv = OP_LEA_RAX_STR And ops[i].arg1 &gt; 0 Then
+            ' 255 バイトを超える文字列（LongStr の番号 + 1）
+            sid = IbAddLongString(builder, ops[i].arg1 - 1)
+            If sid &lt; 0 Then
+                Print "error: " + Tr$(1078, "out of memory (string literals)")
+            End If
+            ops[i].strId = sid
+        ElseIf opv = OP_LEA_RDX_STR Or opv = OP_LEA_R8_STR Or opv = OP_LEA_RAX_STR Then
+            IrCopyStrAt(list, i, VarPtr(tmp))
+            If ops[i].arg2 &gt; 0 Then
+                sid = IbAddStringLen(builder, VarPtr(tmp), ops[i].arg2)
+            Else
+                sid = IbAddString(builder, VarPtr(tmp))
+            End If
+            If sid &lt; 0 Then
+                Print "error: " + Tr$(1078, "out of memory (string literals)")
+            End If
+            ops[i].strId = sid
+        End If
+    Next
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">機械語にする前に、<code>IrCollect</code> が IR をひととおり見て、<code>OP_CALL_API</code> に出てくる API の名前と、<code>OP_LEA_*_STR</code> の文字列を、<code>ImportBuilder</code> に集めておく。</div></div>
+<div class="cap">ImportBuilderWrite.abp より</div>
+<pre class="code">Sub IbFinalize(builder As *ImportBuilder, baseRva As DWord, outBuf As *Byte, ByRef totalSize As DWord)
+    Dim cur As DWord
+    Dim idtOff As DWord
+
+    cur = 0
+    IbLayoutIat(builder, baseRva, cur)
+    idtOff = cur
+    IbLayoutIdtIlt(builder, baseRva, cur)
+    IbLayoutNames(builder, baseRva, cur)
+
+    builder-&gt;totalSize = cur
+    totalSize = cur
+    ZeroMem(outBuf, cur)
+
+    IbWriteIatIlt(builder, baseRva, outBuf)
+    IbWriteIdt(builder, idtOff, outBuf)
+    IbWriteNamePool(builder, baseRva, outBuf)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>IbFinalize</code> が <code>.idata</code> の中身を並べる。IAT、DLL ごとの表（IDT と ILT）、API の名前、DLL の名前、そして<b>文字列の定数</b>の順だ。</div></div>
+<h2>文字列の定数も .idata に</h2>
+<div class="cap">"Hello World!" を指す命令と、.idata の中の文字列</div>
+<pre class="cmd"> 2EEB: 48 8D 05 BB 22 00 00                   OP_LEA_RAX_STR
+
+.idata の中（ファイルの 0x31a9 バイト目から）:
+  0C 00 00 00 48 65 6C 6C 6F 20 57 6F 72 6C 64 21 00
+  (長さ 12)   H  e  l  l  o     W  o  r  l  d  !  (0)</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>lea rax, [rip+0x22BB]</code> の飛び先は、次の命令の場所 0x2EF2 に 0x22BB を足した 0x51AD。<code>.idata</code>（0x5000 から）の中の <code>Hello World!</code> の先頭になる。その直前の 4 バイトに、長さ 12 が入っている。Vol15 で見た「文字列の形」と同じだから、文字列の定数も、ふつうの String として <code>Len</code> や <code>Print</code> に渡せるんだ。</div></div>
+<h2>.pdata</h2>
+<div class="cap">PeUnwind.abp より（先頭のコメント）</div>
+<pre class="code">' PeUnwind - x64 の例外の巻き戻し情報（.pdata）。64bit の Windows PE だけ（-actba32 / -linux は出さない）
+'
+' 例外を配るとき、OS は .pdata の RUNTIME_FUNCTION で関数ごとの巻き戻し方を知る。
+' 無いと関数を葉（[rsp] が戻り番地）とみなし、呼び出し履歴をたどれない。新しい Windows は
+' そこで fail fast（c0000409）にすることがあり、NULL の参照も c0000005 で終わらない。
+'
+' 手続きはどれも OP_ENTER（EmitEnter）で始まり、前置きは同じ形:
+'   +0 push rbp        (55)
+'   +1 mov rbp, rsp    (48 89 E5)
+'   +4 sub rsp, N      （4KB 超はページを触りながら。巻き戻しは rbp から戻すので書かない）
+' なので UNWIND_INFO は 1 つを全部の関数で共有する（rbp をフレーム レジスタにする）:
+'   Version 1, SizeOfProlog 4, CountOfCodes 2, FrameRegister rbp(5), FrameOffset 0
+'   code 0: offset 4 UWOP_SET_FPREG(3)
+'   code 1: offset 1 UWOP_PUSH_NONVOL(0) rbp</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">64 ビットの Windows は、例外が起きたとき、関数ごとの「巻き戻し方」を <code>.pdata</code> で調べる。ActBa64 の関数は、どれも同じ形の入口（<code>push rbp</code> / <code>mov rbp, rsp</code> / <code>sub rsp, N</code>）で始まるので、巻き戻し方の情報を 1 つ作って、全部の関数で使い回している。<code>OP_ENTER</code> を機械語にするたびに <code>PeUwNoteFunc</code> で関数の始まりを覚えておくんだ（Vol17 の <code>CgTryEmitA1</code>）。</div></div>
+<h2>使わない関数を消す（-X）</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol4 で、Hello World が <code>-X</code> で小さくなるのを見たね。そのしくみがこれだ。</div></div>
+<div class="cap">LinuxPrune.abp より（先頭のコメント）</div>
+<pre class="code">' ===================================================
+'  LinuxPrune - -linux と -X で呼ばれない関数を消す（IR の到達解析）
+'   領域: OP_LABEL の直後が OP_ENTER の所から次の領域の手前まで（先頭の jmp main は領域 0）
+'   辺:   分岐・OP_CALL_LAB・OP_LEA_RAX_LAB のラベルを含む領域。OP_CALL_API はその API の
+'         シム（LxPrApiLab。Lx_ 関数は API の呼び出しスロットからしか呼ばれない）
+'         最後が OP_LEAVE / OP_RET / OP_JMP でなければ次の領域へ落ちるので、次の領域も
+'         （Windows の -X では LxFindShim が -1 なので、API の呼び出しからは辺が出ない）
+'   根:   領域 0 と roots（DLL のエクスポート）
+'   届かない領域の命令は OP_NOP にする（コードも、API の取り込みも、文字列も出ない）
+' ===================================================</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">IR を「<code>OP_LABEL</code> のすぐあとが <code>OP_ENTER</code>」のところで手続きに区切る。IR の先頭（<code>jmp main</code>）から、ジャンプや <code>call</code> でたどれる手続きに印を付けていって、印の付かなかった手続きの IR を全部 <code>OP_NOP</code>（何もしない）にする。IR が機械語の命令そのままに近いから、こういう「あとから全体を見て消す」ことも簡単にできるんだ。</div></div>
+<div class="cap">-X の有り無し</div>
+<pre class="cmd">hello.exe      295,424 バイト
+hello_x.exe     13,312 バイト</pre>
+<p class="note">ファイル名が LinuxPrune なのは、最初は -linux のために作られたからです。-linux では、いつも呼ばれない関数を消します。</p>
+
+<div class="nav"><span><a href="../step17/">&lt;&lt; Vol17. IR から x64 の機械語へ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step19/">Vol19. 32 ビットと Linux &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

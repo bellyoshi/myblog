@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol4. 32 ビットの機械語と呼び出しの約束 - ActiveBasic セルフホスト講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActiveBasic セルフホスト講座</a></div>
+<p class="vol">Vol4</p>
+<h1>32 ビットの機械語と呼び出しの約束</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 の講座では 64 ビットの機械語だったけど、今回は 32 ビットなんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic 4.20 が作るのは 32 ビットの exe だから、最初の自作の道具も 32 ビットにしたんだ。32 ビットの x86 は、命令の形が 64 ビットより少し簡単だよ。</div></div>
+<h2>レジスター</h2>
+<table class="t"><tr><th>レジスター</th><th>この道具での使いみち</th></tr>
+<tr><td><code>eax</code></td><td>計算の答え、関数の戻り値</td></tr>
+<tr><td><code>ecx</code></td><td>2 項演算の相手</td></tr>
+<tr><td><code>edx</code></td><td>割り算の余り</td></tr>
+<tr><td><code>ebx</code></td><td>変数のアドレスを入れる</td></tr>
+<tr><td><code>esp</code></td><td>スタックのいちばん上</td></tr>
+<tr><td><code>ebp</code></td><td>いま動いている関数のフレーム（Vol10）</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">64 ビットの <code>rax</code> の下半分が <code>eax</code> だよ。32 ビットでは REX（<code>48</code> など）が要らないから、<code>mov eax, [ebx]</code> は <code>8B 03</code> の 2 バイトで書ける。</div></div>
+<h2>stdcall という約束</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">32 ビットの Windows の関数（API）は、<b>stdcall</b> という約束で呼ぶ。自作の道具も、自分の関数をこの約束で呼ぶことにしたよ。</div></div>
+<ul><li>引数は、右から順に <code>push</code> で積む。</li>
+<li><code>call</code> で呼ぶ。</li>
+<li>答えは <code>eax</code> に入って返ってくる。</li>
+<li>積んだ引数は、<b>呼ばれた側</b>が <code>ret 8</code> のように片付ける。</li>
+<li>名前は <code>_関数名@引数のバイト数</code>。<code>ExitProcess</code> は引数 1 つ（4 バイト）だから <code>_ExitProcess@4</code>。</li></ul>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>ret 8</code> は、パート2 のミニPascal でも使ったね！</div></div>
+<h2>小さな関数で確かめる</h2>
+<div class="cap">t3_func.abp（テストより）</div>
+<pre class="code">' Expect: 7
+' Phase3: Function Add
+Function Add(a As Long, b As Long) As Long
+    Add = a + b
+End Function
+
+Dim r As Long
+r = Add(3, 4)
+ExitProcess(r)</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">&gt; abc t3_func.abp t3_func.asm
+loaded bytes=151
+OK: t3_func.abp -&gt; t3_func.asm (791 bytes)
+&gt; abassembler t3_func.asm t3_func.obj
+OK: t3_func.asm -&gt; t3_func.obj
+text=94  data=4  relocs=5  syms=4  obj=339
+&gt; ablinker t3_func.obj t3_func.exe
+imports: 1  dlls: 1
+  kernel32.dll!ExitProcess
+entry: _main val=44 RVA=4140
+calloc out size=2560
+out alloc ok
+headers ok
+OK: t3_func.obj -&gt; t3_func.exe
+size=2560 sections=3
+&gt; t3_func.exe
+（終了コード 7）</pre>
+<div class="cap">t3_func.asm（_Add と _main）</div>
+<pre class="code">_Add:
+    push ebp
+    mov ebp, esp
+    sub esp, 4
+    mov ebx, ebp
+    add ebx, 8
+    mov eax, [ebx]
+    push eax
+    mov ebx, ebp
+    add ebx, 12
+    mov eax, [ebx]
+    pop ecx
+    add eax, ecx
+    mov ebx, ebp
+    add ebx, -4
+    mov [ebx], eax
+    mov ebx, ebp
+    add ebx, -4
+    mov eax, [ebx]
+    mov esp, ebp
+    pop ebp
+    ret 8
+
+_main:
+    push ebp
+    mov ebp, esp
+    sub esp, 0
+    mov eax, 4
+    push eax
+    mov eax, 3
+    push eax
+    call _Add
+    mov ebx, v_r
+    mov [ebx], eax
+    mov ebx, v_r
+    mov eax, [ebx]
+    push eax
+    call _ExitProcess@4</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Add(3, 4)</code> は、右の 4 から積んで、次に 3 を積んで、<code>call _Add</code>。<code>_Add</code> の中では、1 つめの引数 <code>a</code> が <code>[ebp+8]</code>、2 つめの <code>b</code> が <code>[ebp+12]</code> にある。答えを入れる場所（関数名の変数）は <code>[ebp-4]</code> だ。最後は <code>ret 8</code> で、2 つの引数を片付けて戻る。</div></div>
+<div class="cap">objdump で見た t3_func.exe の _Add</div>
+<pre class="code">00401000 &lt;.text&gt;:
+  401000:	55                   	push   ebp
+  401001:	8b ec                	mov    ebp,esp
+  401003:	83 ec 04             	sub    esp,0x4
+  401006:	8b dd                	mov    ebx,ebp
+  401008:	83 c3 08             	add    ebx,0x8
+  40100b:	8b 03                	mov    eax,DWORD PTR [ebx]
+  40100d:	50                   	push   eax
+  40100e:	8b dd                	mov    ebx,ebp
+  401010:	83 c3 0c             	add    ebx,0xc
+  401013:	8b 03                	mov    eax,DWORD PTR [ebx]
+  401015:	59                   	pop    ecx
+  401016:	01 c8                	add    eax,ecx
+  401018:	8b dd                	mov    ebx,ebp
+  40101a:	83 c3 fc             	add    ebx,0xfffffffc
+  40101d:	89 03                	mov    DWORD PTR [ebx],eax
+  40101f:	8b dd                	mov    ebx,ebp
+  401021:	83 c3 fc             	add    ebx,0xfffffffc
+  401024:	8b 03                	mov    eax,DWORD PTR [ebx]
+  401026:	8b e5                	mov    esp,ebp
+  401028:	5d                   	pop    ebp
+  401029:	c2 08 00             	ret    0x8
+  40102c:	55                   	push   ebp</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>mov ebx, ebp</code> / <code>add ebx, 8</code> / <code>mov eax, [ebx]</code> のように、いつも <code>ebx</code> にアドレスを作ってから読み書きする。<code>mov eax, [ebp+8]</code> と 1 命令で書けるところを 3 命令にしているのは、コンパイラーを簡単にするためなんだ。</div></div>
+<p class="note">終了コードは、プログラムの最後に ExitProcess に渡した数です。テストは、この終了コードで答えを確かめています。</p>
+
+<div class="nav"><span><a href="../step03/">&lt;&lt; Vol3. 4 つの道具</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step05/">Vol5. ablinker ― COFF から exe へ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

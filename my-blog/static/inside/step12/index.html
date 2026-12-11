@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol12. 変数とフレーム - ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 のしくみ講座</a></div>
+<p class="vol">Vol12</p>
+<h1>変数とフレーム</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">変数は、メモリのどこに置かれるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">2 種類ある。手続きの外で <code>Dim</code> した<b>グローバル変数</b>は <code>.data</code> に、手続きの中の<b>ローカル変数</b>と引数は、スタックの上の<b>フレーム</b>に置く。</div></div>
+<h2>グローバル変数</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol11 の IR に <code>OP_LEA_RAX_GLOB 1112</code> があったね。これは「<code>.data</code> の先頭から 1112 バイト目のアドレスを <code>rax</code> に」という命令だ。<code>x</code> の場所が 1112 番地、<code>y</code> が 1120 番地だった。それより前は、ヘッダー（<code>Include\default</code>）のグローバル変数が使っている。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">グローバル変数の場所は、Vol10 の「登録」の段で決める。<code>.data</code> は中身が全部 0 なので、exe のファイルには入れずに、大きさだけを書いておく（Windows が読み込むときに 0 で埋めてくれる）。</div></div>
+<h2>フレーム</h2>
+<div class="cap">loc.abp</div>
+<pre class="code">#console
+Function Sum3(a As Long, b As Long, c As Long) As Long
+    Dim t As Long
+    t = a + b
+    Sum3 = t + c
+End Function
+Print Sum3(1, 2, 3)</pre>
+<div class="cap">関数 Sum3 の IR と機械語</div>
+<pre class="cmd">&gt; actba64 loc.abp -dumpcode -X -o locx.exe
+[Function Sum3]
+ 2DA9:                                        OP_LABEL 725
+ 2DA9: 55 48 89 E5 48 81 EC 00 10 00 00 85 .. OP_ENTER 8272
+ 2DC8: 48 89 8D F8 FF FF FF                   OP_STORE_LOCAL_ECX -8
+ 2DCF: 48 89 95 F0 FF FF FF                   OP_STORE_LOCAL_EDX -16
+ 2DD6: 4C 89 85 E8 FF FF FF                   OP_STORE_LOCAL_R8 -24
+ 2DDD: B8 00 00 00 00                         OP_MOV_EAX_IMM 0
+ 2DE2: 48 89 85 E0 FF FF FF                   OP_STORE_LOCAL -32
+ 2DE9: B8 00 00 00 00                         OP_MOV_EAX_IMM 0
+ 2DEE: 48 89 85 D8 FF FF FF                   OP_STORE_LOCAL -40
+ 2DF5: 48 8B 85 F8 FF FF FF                   OP_LOAD_LOCAL -8
+ 2DFC: 50                                     OP_PUSH_RAX
+ 2DFD: 48 83 EC 08                            OP_SUB_RSP 8
+ 2E01: 48 8B 85 F0 FF FF FF                   OP_LOAD_LOCAL -16
+ 2E08: 48 83 C4 08                            OP_ADD_RSP 8
+ 2E0C: 59                                     OP_POP_RCX
+ 2E0D: 01 C8                                  OP_ADD_EAX_ECX
+ 2E0F: 48 89 85 D8 FF FF FF                   OP_STORE_LOCAL -40
+ 2E16: 48 8B 85 D8 FF FF FF                   OP_LOAD_LOCAL -40
+ 2E1D: 50                                     OP_PUSH_RAX
+ 2E1E: 48 83 EC 08                            OP_SUB_RSP 8
+ 2E22: 48 8B 85 E8 FF FF FF                   OP_LOAD_LOCAL -24
+ 2E29: 48 83 C4 08                            OP_ADD_RSP 8
+ 2E2D: 59                                     OP_POP_RCX
+ 2E2E: 01 C8                                  OP_ADD_EAX_ECX
+ 2E30: 48 89 85 E0 FF FF FF                   OP_STORE_LOCAL -32
+ 2E37:                                        OP_LABEL 3708
+ 2E37: 48 8B 85 E0 FF FF FF                   OP_LOAD_LOCAL -32
+ 2E3E: C9 C3                                  OP_LEAVE</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">関数の入口（<code>OP_ENTER</code>）で <code>push rbp</code> / <code>mov rbp, rsp</code> をして、<code>rbp</code> を基準にする。そこから下（マイナスの方向）に変数を並べる。</div></div>
+<div class="cap">Sum3 のフレーム</div>
+<pre class="api">[rbp+8]    戻る場所
+[rbp+0]    呼んだ側の rbp
+[rbp-8]    a      ← rcx から写す
+[rbp-16]   b      ← rdx から写す
+[rbp-24]   c      ← r8 から写す
+[rbp-32]   Sum3   ← 戻り値の変数
+[rbp-40]   t      ← Dim したローカル変数
+  ……       （New / Delete などの作業場所、8KB）
+[rsp]</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Windows の x64 では、はじめの 4 つの引数は <code>rcx</code>・<code>rdx</code>・<code>r8</code>・<code>r9</code> のレジスターで渡される。ActBa64 は、入口でそれをフレームに写しておく（<code>OP_STORE_LOCAL_ECX</code> など）。そのあとは、引数もふつうのローカル変数と同じに扱えるからね。</div></div>
+<div class="cap">AstLowerDecl.abp より（AstToIrCaptureParams の中）</div>
+<pre class="code">        ElseIf pi = 0 Then
+            IrEmit(list, OP_STORE_LOCAL_ECX, offs[pi], 0)
+        ElseIf pi = 1 Then
+            IrEmit(list, OP_STORE_LOCAL_EDX, offs[pi], 0)
+        ElseIf pi = 2 Then
+            IrEmit(list, OP_STORE_LOCAL_R8, offs[pi], 0)
+        ElseIf pi = 3 Then
+            IrEmit(list, OP_STORE_LOCAL_R9, offs[pi], 0)
+        Else
+            ' stack arg already at [rbp+0x30+(pi-4)*8]
+            ' LowAddSym が付けた precise root を実オフセットへ付け替える
+            LowRetargetFnPreciseRoot(offs[pi], ABI_STACK_ARG0 + (pi - 4) * ABI_SLOT)
+            offs[pi] = ABI_STACK_ARG0 + (pi - 4) * ABI_SLOT
+        End If</pre>
+<div class="cap">AstLowerSym.abp より（LowAddSym の中）</div>
+<pre class="code">    sz = nbytes
+    sz = TySlotAlign(sz)
+    ctx-&gt;frameUsed = ctx-&gt;frameUsed + sz
+    offs[i] = 0 - ctx-&gt;frameUsed</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">変数を 1 つ登録するたびに <code>frameUsed</code> を増やして、<code>rbp</code> からのマイナスのオフセットを決める。Long でも 8 バイトの枠を使っている（<code>TySlotAlign</code>）。64 ビットのレジスターでそのまま読み書きできるからだ。</div></div>
+<h2>戻り値の変数と 0 の初期化</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Sum3 = t + c</code> のように、関数の名前に代入すると戻り値になる。ActBa64 は、関数の名前と同じ名前のローカル変数（<code>[rbp-32]</code>）を用意しておいて、最後の <code>OP_LABEL</code> のあとで、それを <code>rax</code> に読んで返す。</div></div>
+<div class="cap">AstLowerDecl.abp より（AstToIrCaptureParams の中）</div>
+<pre class="code">    ' 非引数ローカル（戻り値スロット含む）を 0 初期化。
+    ' String のスロットにスタックのゴミが残ると、GC の precise マークがそれを読むため必須。
+    j = pi
+    While j &lt; ctx-&gt;symCount
+        LowEmitZeroSlot(list, offs[j], LowMoveTy(types[j], ctx-&gt;typeIdxs[j]))
+        j = j + 1
+    Wend</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">引数でないローカル変数は、入口で 0 にしておく。コメントにあるとおり、これは文字列の GC（Vol15）のためでもある。スタックに残っていたゴミを、文字列へのポインターとまちがえないようにね。</div></div>
+<h2>8KB の作業場所</h2>
+<div class="cap">AstLowerDecl.abp より</div>
+<pre class="code">Sub AstToIrEmitEnter(ctx As *LowerCtx, labFn As Long, namePtr As *Byte)
+    Dim frame As Long
+    frame = LowAlign16(ctx-&gt;frameUsed + &amp;H28 + &amp;H2000)
+    If frame &lt; &amp;H28 Then frame = &amp;H28
+    g_lowFnLab = labFn
+    IrEmit(ctx-&gt;list, OP_LABEL, labFn, 0)
+    IrEmit(ctx-&gt;list, OP_ENTER, frame, 0)
+    DbgFuncBegin(ctx-&gt;list, namePtr, labFn)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">フレームの大きさは、変数の分（<code>frameUsed</code>）に、<code>&amp;H28</code> と <code>&amp;H2000</code>（8KB）を足したものだ。<code>&amp;H2000</code> は、<code>New</code> や <code>Delete</code> で使う作業場所だよ。Sum3 は <code>sub rsp</code> が <code>&amp;H2050</code> バイトになる。</div></div>
+<div class="cap">objdump で見た Sum3 の入口</div>
+<pre class="cmd">   140002da9:	55                   	push   rbp
+   140002daa:	48 89 e5             	mov    rbp,rsp
+   140002dad:	48 81 ec 00 10 00 00 	sub    rsp,0x1000
+   140002db4:	85 04 24             	test   DWORD PTR [rsp],eax
+   140002db7:	48 81 ec 00 10 00 00 	sub    rsp,0x1000
+   140002dbe:	85 04 24             	test   DWORD PTR [rsp],eax
+   140002dc1:	48 81 ec 50 00 00 00 	sub    rsp,0x50</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>sub rsp, 0x1000</code> と <code>test</code> を何回もやってる……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Windows のスタックは、はじめは少しだけ用意されていて、<b>次のページ（4KB）にさわったときに広がる</b>しくみになっている。いきなり 8KB 先にさわると、そのしくみが働かずに落ちてしまう。だから、4KB ずつ <code>rsp</code> を下げて、そのたびにさわって（<code>test [rsp], eax</code>）広げていくんだ。</div></div>
+<div class="cap">Emitter.abp より</div>
+<pre class="code">Sub EmitProbe(cb As *CodeBuffer, frame As DWord)
+    Dim left As DWord
+    Dim page As DWord
+    left = frame
+    page = &amp;H1000
+    While left &gt; page
+        EmitProbeStep(cb, left, page)
+    Wend
+    If left &lt;&gt; 0 Then EmitSubRspImm(cb, left)
+End Sub
+
+' push rbp; mov rbp, rsp; sub rsp, frame（4KB 超はページを触ってから）
+Sub EmitEnter(cb As *CodeBuffer, frameSize As DWord)
+    EmitByte(cb, &amp;H55)
+    EmitByte(cb, &amp;H48)
+    EmitByte(cb, &amp;H89)
+    EmitByte(cb, &amp;HE5)
+    EmitProbe(cb, frameSize)
+End Sub</pre>
+
+<div class="nav"><span><a href="../step11/">&lt;&lt; Vol11. 中間表現（IR）とスタック マシン</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">Vol13. If とループ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

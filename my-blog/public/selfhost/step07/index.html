@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol7. abassembler ― ラベルと COFF - ActiveBasic セルフホスト講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActiveBasic セルフホスト講座</a></div>
+<p class="vol">Vol7</p>
+<h1>abassembler ― ラベルと COFF</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>jmp L3</code> の L3 がまだ出てきていないときは、どうするの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">パート1・2 と同じで、4 バイトの穴をあけておいて、あとで埋める。abassembler では、穴を 2 種類に分けているのがおもしろいところだよ。</div></div>
+<table class="t"><tr><th>飛び先</th><th>だれが埋める</th><th>例</th></tr>
+<tr><td>同じ .asm の中のラベル</td><td>アセンブラー（フィックスアップ）</td><td><code>jmp L1</code>、<code>jg L3</code></td></tr>
+<tr><td>ほかの名前（関数・API・変数）</td><td>リンカー（リロケーション）</td><td><code>call _Square</code>、<code>call _lstrlenA@4</code>、<code>mov ebx, v_i</code></td></tr></table>
+<div class="cap">abassembler.abp より</div>
+<pre class="code">Sub EmitJmpLabelLex(tok As Long)
+    Dim idx As Long
+    Dim rel As Long
+    If gCurSect &lt;&gt; SECT_TEXT Then
+        Print "jmp only in .text"
+        End
+    End If
+    idx = AddSymbolLex(tok)
+    EmitByte(&amp;HE9)
+    If gSymKind(idx) = 1 And gSymSection(idx) = SECT_TEXT Then
+        rel = gSymValue(idx) - (gCodeSize + 4)
+        EmitDword(rel)
+    Else
+        AddFixup(gCodeSize, idx)
+        EmitDword(0)
+    End If
+End Sub
+
+Sub EmitCallLex(tok As Long)
+    Dim idx As Long
+    If gCurSect &lt;&gt; SECT_TEXT Then
+        Print "call only in .text"
+        End
+    End If
+    idx = AddSymbolLex(tok)
+    EmitByte(&amp;HE8)
+    AddReloc(gCodeSize, idx, IMAGE_REL_I386_REL32)
+    EmitDword(0)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>jmp</code> は、ラベルがもう出てきていれば、その場で距離を計算して書く。まだなら <code>AddFixup</code> でメモしておく。<code>call</code> は、いつも <code>AddReloc</code> でリロケーションにして、リンカーにまかせる。</div></div>
+<div class="cap">abassembler.abp より</div>
+<pre class="code">Sub AddFixup(off As Long, symIndex As Long)
+    If gNFixups &gt;= MAX_FIXUPS Then
+        Print "too many fixups"
+        End
+    End If
+    gFixOff(gNFixups) = off
+    gFixSym(gNFixups) = symIndex
+    gNFixups = gNFixups + 1
+End Sub
+
+Sub ResolveFixups()
+    Dim i As Long
+    Dim idx As Long
+    Dim rel As Long
+    If gNFixups &lt;= 0 Then Exit Sub
+    For i = 0 To gNFixups - 1
+        idx = gFixSym(i)
+        If gSymKind(idx) &lt;&gt; 1 Or gSymSection(idx) &lt;&gt; SECT_TEXT Then
+            Print "undefined jump label: " + SymName$(idx)
+            End
+        End If
+        rel = gSymValue(idx) - (gFixOff(i) + 4)
+        PatchDword(gFixOff(i), rel)
+    Next
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ファイルを最後まで読んだら <code>ResolveFixups</code> で、メモしたジャンプの穴を全部埋める。それでも見つからないラベルは「undefined jump label」のエラーだ。</div></div>
+<h2>名前を早く探す</h2>
+<div class="cap">abassembler.abp より</div>
+<pre class="code">' オープンアドレス法（線形探査）。空き=0、格納値はシンボル index+1
+Const SYM_HASH_SIZE = 8192
+Const SYM_HASH_MASK = 8191</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">セルフホストのときは、abc の .asm だけで 5 万行以上、シンボルは 5000 近くになる。名前を 1 つずつ順に探していたら、とても遅い。だから、名前からハッシュ値を計算して、表の決まった場所から探すようにしたんだ。</div></div>
+<h2>COFF に書き出す</h2>
+<div class="cap">abassembler.abp より（BuildObj のはじめ）</div>
+<pre class="code">Function BuildObj(ByRef outSize As Long) As *Byte
+    Dim hdr As COFF_HEADER
+    Dim sect As SECTION_HEADER
+    Dim reloc As COFF_RELOCATION
+    Dim sym As COFF_SYMBOL
+    Dim p As *Byte
+    Dim nSect As Word
+    Dim sectHdrOff As DWord
+    Dim textRawOff As DWord
+    Dim textRelOff As DWord
+    Dim dataRawOff As DWord
+    Dim symOff As DWord
+    Dim strNeed As DWord
+    Dim i As Long
+    Dim namePtr As *Byte
+    Dim nb As *Byte
+    Dim sectName As String
+
+    nSect = 1
+    If gDataSize &gt; 0 Then
+        nSect = 2
+    End If
+
+    ' 文字列テーブル必要サイズを先に見積もる
+    strNeed = 4
+    If gNSyms &gt; 0 Then
+        For i = 0 To gNSyms - 1
+            If gSymNameLen(i) &gt; 8 Then
+                strNeed = strNeed + gSymNameLen(i) + 1
+            End If
+        Next
+    End If
+
+    ' レイアウト: header + sectHdrs + .text raw + .text relocs + [.data raw] + symbols + strtab
+    sectHdrOff = SIZEOF_COFF_HEADER
+    textRawOff = sectHdrOff + nSect * SIZEOF_SECTION_HEADER
+    textRelOff = textRawOff + gCodeSize
+    dataRawOff = textRelOff + gNRelocs * SIZEOF_COFF_RELOCATION
+    If gDataSize &gt; 0 Then
+        symOff = dataRawOff + gDataSize
+    Else
+        symOff = dataRawOff
+    End If
+    outSize = symOff + gNSyms * SIZEOF_COFF_SYMBOL + strNeed</pre>
+<div class="flow">
+<div>COFF ヘッダー（20 バイト）</div>
+<div>セクション ヘッダー（<code>.text</code>、<code>.data</code>）</div>
+<div><code>.text</code> の機械語</div>
+<div><code>.text</code> のリロケーション（10 バイトずつ）</div>
+<div><code>.data</code> のバイト</div>
+<div>シンボル表（18 バイトずつ）</div>
+<div>文字列表（8 文字より長い名前）</div>
+</div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">シンボルの名前は 8 バイトまでならシンボル表に直接入れて、それより長い名前は最後の文字列表に入れる。COFF の決まりだよ。</div></div>
+<div class="cap">objdump で見た t3_func.obj</div>
+<pre class="code">Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .text         0000005e  00000000  00000000  00000064  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, CODE
+  1 .data         00000004  00000000  00000000  000000f4  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+SYMBOL TABLE:
+[  0](sec  0)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x00000000 _ExitProcess@4
+[  1](sec  2)(fl 0x00)(ty    0)(scl   3) (nx 0) 0x00000000 v_r
+[  2](sec  1)(fl 0x00)(ty    0)(scl   2) (nx 0) 0x0000002c _main
+[  3](sec  1)(fl 0x00)(ty    0)(scl   3) (nx 0) 0x00000000 _Add
+
+
+RELOCATION RECORDS FOR [.text]:
+OFFSET   TYPE              VALUE
+0000003f DISP32            _Add
+00000044 dir32             v_r
+0000004b dir32             v_r
+00000053 DISP32            _ExitProcess@4
+0000005a DISP32            _ExitProcess@4</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">自分で作ったアセンブラーの .obj を、objdump がちゃんと読めてる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">決まりどおりに書けている証拠だね。リンカーを最初に作ったときは、NASM が作った .obj で試した。アセンブラーができたら、自分の .obj を自分のリンカーに渡せるようになったんだ。</div></div>
+
+<div class="nav"><span><a href="../step06/">&lt;&lt; Vol6. abassembler ― 1 行ずつ機械語に</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">Vol8. abc ― 1 行ずつコンパイルする &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

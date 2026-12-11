@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol7. 式の構文解析と定数の畳み込み - ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 のしくみ講座</a></div>
+<p class="vol">Vol7</p>
+<h1>式の構文解析と定数の畳み込み</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">式の読み方も、コンパイラ講座と同じ？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">考え方は同じ、再帰下降構文解析だ。弱い演算子の関数が、強い演算子の関数を呼ぶ。ただ、ActiveBasic の演算子は種類が多いから、段がたくさんある。<code>ParserExprPrec.abp</code> を、弱いほうから並べてみよう。</div></div>
+<table class="t"><tr><th>関数</th><th>演算子</th><th>メモ</th></tr>
+<tr><td><code>ParseXorExpr</code></td><td><code>Xor</code></td><td>いちばん弱い</td></tr>
+<tr><td><code>ParseOrExpr</code></td><td><code>Or</code></td><td></td></tr>
+<tr><td><code>ParseAndExpr</code></td><td><code>And</code></td><td></td></tr>
+<tr><td><code>ParseNotExpr</code></td><td><code>Not</code></td><td>前に付ける</td></tr>
+<tr><td><code>ParseRelExpr</code></td><td><code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code></td><td>1 つの式に 1 回だけ</td></tr>
+<tr><td><code>ParseShiftExpr</code></td><td><code>&lt;&lt; &gt;&gt;</code></td><td></td></tr>
+<tr><td><code>ParseAddExpr</code></td><td><code>+ - &amp;</code></td><td><code>&amp;</code> は文字列の連結</td></tr>
+<tr><td><code>ParseTerm</code></td><td><code>Mod</code></td><td><code>* / \</code> より弱い</td></tr>
+<tr><td><code>ParseMulExpr</code></td><td><code>* / \</code></td><td></td></tr>
+<tr><td><code>ParseUnary</code></td><td>前に付ける <code>-</code> と、後ろの <code>As 型</code></td><td></td></tr>
+<tr><td><code>ParsePower</code></td><td><code>^</code></td><td>右から結びつく。単項の <code>-</code> より強い</td></tr>
+<tr><td><code>ParseFactor</code></td><td>数、文字列、名前、呼び出し、<code>( )</code> など</td><td>いちばん強い</td></tr></table>
+<div class="cap">ParserExprPrec.abp より</div>
+<pre class="code">Function ParseAddExpr(p As *Parser) As Long
+    Dim ast As *Ast
+    Dim nodes As *AstNode
+    Dim left As Long
+    Dim right As Long
+    Dim n As Long
+    Dim op As Long
+
+    ParseAddExpr = -1
+    left = ParseTerm(p)
+    If left &lt; 0 Then Exit Function
+    ast = p-&gt;ast
+    Do
+        If ParseTokKind(p) = TK_PLUS Then
+            op = BOP_ADD
+        ElseIf ParseTokKind(p) = TK_MINUS Then
+            op = BOP_SUB
+        ElseIf ParseTokKind(p) = TK_AMP Then
+            op = BOP_CAT
+        Else
+            Exit Do
+        End If
+        p-&gt;pos = p-&gt;pos + 1
+        right = ParseTerm(p)
+        If right &lt; 0 Then Exit Function
+        n = AstAddNode(ast, AST_BINOP)
+        If n &lt; 0 Then Exit Function
+        nodes = ast-&gt;nodes
+        nodes[n].num = op
+        nodes[n].left = left
+        nodes[n].right = right
+        left = n
+    Loop
+    ParseAddExpr = left
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">左の項を読んで、<code>+</code> <code>-</code> <code>&amp;</code> が続くあいだ、右の項を読んで <code>AST_BINOP</code> の節を作る。節の <code>num</code> に演算子、<code>left</code> と <code>right</code> に左右の項を入れる。作った節を新しい「左」にするから、<code>a - b - c</code> は <code>(a - b) - c</code> になる。</div></div>
+<h2>ActiveBasic の順番</h2>
+<div class="cap">ParserExprPrec.abp より</div>
+<pre class="code">' Mod の段。AB4.24 と同じく * / \ より弱く、+ - より強い（10 Mod 3 * 2 = 10 Mod 6 = 4、20 \ 3 * 2 = 12）
+Function ParseTerm(p As *Parser) As Long
+    Dim ast As *Ast
+    Dim nodes As *AstNode
+    Dim left As Long
+    Dim right As Long
+    Dim n As Long
+    Dim kMod(KW_SHORT_LEN - 1) As Byte
+
+    ParseTerm = -1
+    left = ParseMulExpr(p)
+    If left &lt; 0 Then Exit Function
+    lstrcpy(VarPtr(kMod), "mod")
+    ast = p-&gt;ast
+    While ParseIdentIs(p, VarPtr(kMod)) &lt;&gt; 0
+        p-&gt;pos = p-&gt;pos + 1
+        right = ParseMulExpr(p)
+        If right &lt; 0 Then Exit Function
+        n = AstAddNode(ast, AST_BINOP)
+        If n &lt; 0 Then Exit Function
+        nodes = ast-&gt;nodes
+        nodes[n].num = BOP_MOD
+        nodes[n].left = left
+        nodes[n].right = right
+        left = n
+    Wend
+    ParseTerm = left
+End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Mod</code> が <code>*</code> より弱いの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic 4.24 がそうなっているからだ。実際に確かめてみよう。</div></div>
+<div class="cap">prec.abp</div>
+<pre class="code">#console
+Print 10 Mod 3 * 2
+Print 20 \ 3 * 2
+Print -2 ^ 2
+Print 1 + 2 * 3 = 7 And 5 &gt; 3</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">&gt; prec.exe
+4
+12
+-4
+-1</pre>
+<ul><li><code>10 Mod 3 * 2</code> は <code>10 Mod (3 * 2)</code> で 4。</li>
+<li><code>20 \ 3 * 2</code> は <code>(20 \ 3) * 2</code> で 12（<code>\</code> と <code>*</code> は同じ強さで左から）。</li>
+<li><code>-2 ^ 2</code> は <code>-(2 ^ 2)</code> で -4。</li>
+<li>比べた結果の「正しい」は -1。<code>7 = 7 And 5 &gt; 3</code> は <code>-1 And -1</code> で -1 だ。</li></ul>
+<div class="cap">ParserExprPrec.abp より</div>
+<pre class="code">' ^ は単項 - より高優先（-2^2 = -(2^2)）。右結合
+Function ParsePower(p As *Parser) As Long
+    Dim left As Long
+    left = ParseFactor(p)
+    ParsePower = left
+    If left &lt; 0 Or ParseTokKind(p) &lt;&gt; TK_CARET Then Exit Function
+    p-&gt;pos = p-&gt;pos + 1
+    ParsePower = ParseBinNode(p, BOP_POW, left, ParsePower(p))
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>^</code> は右から結びつけるために、右の項を読むときに自分（<code>ParsePower</code>）を呼び直している。<code>2 ^ 3 ^ 2</code> は <code>2 ^ (3 ^ 2)</code> だ。</div></div>
+<h2>定数の畳み込み</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">式を読み終わると、数だけでできている部分を、その場で計算して 1 つの数にしてしまう。</div></div>
+<div class="cap">ParserLitFold.abp より</div>
+<pre class="code">' ParserLitFold - 整数リテラルだけの -x・x + y・x - y・x * y を 64bit で畳む（-3000000000 は Int64 のリテラル）
+' 値は lo / hi の 32bit の組（Int64 の変数は使わない）。2147483648 .. 4294967295 は 32bit のリテラルのまま
+' （DWord のビット列）、-2147483648 .. -1 は木のまま（32bit の演算で正しい）、ほかは AST_NUM_EXTRA_I64
+
+' 式 n の中の畳める部分木を AST_NUM にする
+Sub ParseLitFold(ast As *Ast, n As Long)
+    Dim nodes As *AstNode, lo As Long, hi As Long
+    nodes = ast-&gt;nodes
+    If n &lt; 0 Then Exit Sub
+    If nodes[n].kind &lt;&gt; AST_UNARY And nodes[n].kind &lt;&gt; AST_BINOP Then Exit Sub
+    If LitEval(nodes, n, lo, hi) &lt;&gt; 0 Then LitSetNum(nodes, n, lo, hi)
+    If nodes[n].kind &lt;&gt; AST_NUM Then ParseLitFoldKids(ast, n)
+End Sub</pre>
+<div class="cap">fold.abp</div>
+<pre class="code">#console
+Dim x As Long, a As Long, b As Long
+a = 1 + 2 + x
+b = x + 1 + 2</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">&gt; actba64 fold.abp -dumpast -o fold.exe
+---- AST ----
+[line 2]
+  AST_DIM "x"
+  AST_DIM "a"
+  AST_DIM "b"
+[line 3]
+  AST_ASSIGN
+    L: AST_VAR "a"
+    R: AST_BINOP BOP_ADD
+      L: AST_NUM 3
+      R: AST_VAR "x"
+[line 4]
+  AST_ASSIGN
+    L: AST_VAR "b"
+    R: AST_BINOP BOP_ADD
+      L: AST_BINOP BOP_ADD
+        L: AST_VAR "x"
+        R: AST_NUM 1
+      R: AST_NUM 2</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>1 + 2 + x</code> は <code>3 + x</code> になったのに、<code>x + 1 + 2</code> は畳まれていない！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>x + 1 + 2</code> は <code>(x + 1) + 2</code> という形の木だからね。数だけでできた部分木が無い。ActBa64 の畳み込みは、木の形を変えずに「数だけの部分木」を見つけるだけなので、これは畳めないんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>prec.abp</code> の構文木も見てみよう。<code>10 Mod 3 * 2</code> の <code>3 * 2</code> は 6 に畳まれているけど、<code>Mod</code> は畳む対象ではない（<code>+ - *</code> と単項の <code>-</code> だけ）。</div></div>
+<div class="cap">実行したところ</div>
+<pre class="cmd">&gt; actba64 prec.abp -dumpast -o prec.exe
+---- AST ----
+[line 2]
+  AST_PRINT
+    R: AST_ARG
+      L: AST_BINOP BOP_MOD
+        L: AST_NUM 10
+        R: AST_NUM 6
+[line 3]</pre>
+<p class="note">畳み込みは 64 ビットで計算し、32 ビットに入らない値は Int64 の数（AST_NUM_EXTRA_I64）にします。</p>
+
+<div class="nav"><span><a href="../step06/">&lt;&lt; Vol6. 構文解析 ― 文を読む</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">Vol8. 構文木（AST）を見る &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

@@ -5,30 +5,30 @@
     <title>後ろから作る：リンカー → アセンブラ → コンパイラー - Day1 | Active Basic By Yoshi 2nd</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="ActiveBasicでActiveBasicを作るプロジェクトDay1。何もしないEXEを作るところから始め、NASMやGoLinkに頼らずツールチェーンをすべて自作することに。Geminiの助言で「後ろ（リンカー）から順に作る」方針を決め、COFF・リロケーション・PEフォーマットを整理した。">
-    <meta name="generator" content="Hugo 0.153.4">
+    <meta name="generator" content="Hugo 0.172.0">
     
       <meta name="robots" content="noindex, nofollow">
     
     <link rel="stylesheet" href="/css/retro.css">
     
     <link rel="canonical" href="http://localhost:1313/posts/actba64-day001-linker-first/"><meta property="og:url" content="http://localhost:1313/posts/actba64-day001-linker-first/">
-  <meta property="og:site_name" content="Active Basic By Yoshi 2nd">
-  <meta property="og:title" content="後ろから作る：リンカー → アセンブラ → コンパイラー - Day1">
-  <meta property="og:description" content="ActiveBasicでActiveBasicを作るプロジェクトDay1。何もしないEXEを作るところから始め、NASMやGoLinkに頼らずツールチェーンをすべて自作することに。Geminiの助言で「後ろ（リンカー）から順に作る」方針を決め、COFF・リロケーション・PEフォーマットを整理した。">
-  <meta property="og:locale" content="ja_jp">
-  <meta property="og:type" content="article">
-    <meta property="article:section" content="posts">
-    <meta property="article:published_time" content="2026-07-23T12:00:00+09:00">
-    <meta property="article:modified_time" content="2026-07-23T12:00:00+09:00">
+	<meta property="og:site_name" content="Active Basic By Yoshi 2nd">
+	<meta property="og:title" content="後ろから作る：リンカー → アセンブラ → コンパイラー - Day1">
+	<meta property="og:description" content="ActiveBasicでActiveBasicを作るプロジェクトDay1。何もしないEXEを作るところから始め、NASMやGoLinkに頼らずツールチェーンをすべて自作することに。Geminiの助言で「後ろ（リンカー）から順に作る」方針を決め、COFF・リロケーション・PEフォーマットを整理した。">
+	<meta property="og:locale" content="ja_jp">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-07-23T12:00:00+09:00">
+		<meta property="article:modified_time" content="2026-07-23T12:00:00+09:00">
 
-  <meta itemprop="name" content="後ろから作る：リンカー → アセンブラ → コンパイラー - Day1">
-  <meta itemprop="description" content="ActiveBasicでActiveBasicを作るプロジェクトDay1。何もしないEXEを作るところから始め、NASMやGoLinkに頼らずツールチェーンをすべて自作することに。Geminiの助言で「後ろ（リンカー）から順に作る」方針を決め、COFF・リロケーション・PEフォーマットを整理した。">
-  <meta itemprop="datePublished" content="2026-07-23T12:00:00+09:00">
-  <meta itemprop="dateModified" content="2026-07-23T12:00:00+09:00">
-  <meta itemprop="wordCount" content="677">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="後ろから作る：リンカー → アセンブラ → コンパイラー - Day1">
-  <meta name="twitter:description" content="ActiveBasicでActiveBasicを作るプロジェクトDay1。何もしないEXEを作るところから始め、NASMやGoLinkに頼らずツールチェーンをすべて自作することに。Geminiの助言で「後ろ（リンカー）から順に作る」方針を決め、COFF・リロケーション・PEフォーマットを整理した。">
+	<meta itemprop="name" content="後ろから作る：リンカー → アセンブラ → コンパイラー - Day1">
+	<meta itemprop="description" content="ActiveBasicでActiveBasicを作るプロジェクトDay1。何もしないEXEを作るところから始め、NASMやGoLinkに頼らずツールチェーンをすべて自作することに。Geminiの助言で「後ろ（リンカー）から順に作る」方針を決め、COFF・リロケーション・PEフォーマットを整理した。">
+	<meta itemprop="datePublished" content="2026-07-23T12:00:00+09:00">
+	<meta itemprop="dateModified" content="2026-07-23T12:00:00+09:00">
+	<meta itemprop="wordCount" content="677">
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="後ろから作る：リンカー → アセンブラ → コンパイラー - Day1">
+	<meta name="twitter:description" content="ActiveBasicでActiveBasicを作るプロジェクトDay1。何もしないEXEを作るところから始め、NASMやGoLinkに頼らずツールチェーンをすべて自作することに。Geminiの助言で「後ろ（リンカー）から順に作る」方針を決め、COFF・リロケーション・PEフォーマットを整理した。">
 
   </head>
   <body>
@@ -78,7 +78,7 @@
 <h2 id="何もしないで正常終了するプログラム">何もしないで正常終了するプログラム</h2>
 <p>何もしないコード（空コード）から、何もせずに正常終了する最小の EXE（PE ファイル）を生成するプログラムを作成するにはどうすればよいだろうか。まず、何もしないで正常に終了するプログラムをアセンブラで考えてみる。</p>
 <p><strong>sample.asm</strong></p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-nasm" data-lang="nasm"><span style="display:flex;"><span><span style="color:#66d9ef">global</span> _main
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-nasm" data-lang="nasm"><span style="display:flex;"><span><span style="color:#66d9ef">global</span> _main
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">extern</span> _ExitProcess@4
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">section</span> .text
@@ -86,7 +86,7 @@
 </span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">push</span> <span style="color:#ae81ff">0</span>                  <span style="color:#75715e">; 終了コード 0 (正常終了)</span>
 </span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">call</span> _ExitProcess@4     <span style="color:#75715e">; Windowsを正常終了するAPI</span>
 </span></span></code></pre></div><p>これが、出力すべき asm になる。ActiveBasic で作ったプログラムが上記の asm ファイルを吐き出せばよい。</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-vb" data-lang="vb"><span style="display:flex;"><span><span style="color:#75715e">&#39; =========================================================
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-vb" data-lang="vb"><span style="display:flex;"><span><span style="color:#75715e">&#39; =========================================================
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">&#39; ActiveBasic Self-Hosting Project - Phase 0
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">&#39; 「何もしないコードからEXEを作るコンパイラ」
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e">&#39; =========================================================
@@ -186,7 +186,7 @@
 <p>最後になるのがコンパイラーだ。ActiveBasic の文法（AST：抽象構文木）を解析して、アセンブリ言語を出力する司令塔。実は一番難易度が高い。最初からコンパイラーを完全なものにしようとすると挫折する。</p>
 <h2 id="自作ツールチェーンの全貌">自作ツールチェーンの全貌</h2>
 <p>今回はすべてのツールチェーンを ActiveBasic で自作する。データの流れは以下のようになる。</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[ ActiveBasic ソース (.ab) ]
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[ ActiveBasic ソース (.ab) ]
 </span></span><span style="display:flex;"><span>           │
 </span></span><span style="display:flex;"><span>           ▼  ＜ 1. ABコンパイラ (名称abc) ＞
 </span></span><span style="display:flex;"><span>[ x86 アセンブリテキスト (.asm) ]
@@ -212,7 +212,7 @@ ActiveBasic の構文解析を強化していき、自作アセンブラへテ�
 <p>coffdump をリンカーに成長させていく。coffdump で COFF ファイルの読み込みまで完了しているので、あとは PE ファイルを出力するだけだ。</p>
 <h3 id="リンカーの核心リロケーション">リンカーの核心：「リロケーション」</h3>
 <p>アセンブラが作った <code>.obj</code> の時点では、例えば <code>call _ExitProcess</code> の呼び出し先アドレスは <code>00 00 00 00</code>（ダミー）になっている。これを正しいアドレスに書き換える作業が <strong>リロケーション（Relocation）</strong> だ。</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>【.objの中身】
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>【.objの中身】
 </span></span><span style="display:flex;"><span>  E8 00 00 00 00   ; call 0x00000000 (アドレス未定)
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span>【リンカーの計算】
@@ -224,14 +224,14 @@ ActiveBasic の構文解析を強化していき、自作アセンブラへテ�
 </span></span><span style="display:flex;"><span>  E8 1B 10 00 00   ; call 0x0040201B (本物のアドレスに補正完了！)
 </span></span></code></pre></div><p><code>coff.abp</code> に定義を追加する。</p>
 <h4 id="-書き換え指定情報">③ 書き換え指定情報</h4>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-vb" data-lang="vb"><span style="display:flex;"><span><span style="color:#75715e">&#39; --- 3. COFF Relocation (書き換え指定情報) = 10バイト ---
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-vb" data-lang="vb"><span style="display:flex;"><span><span style="color:#75715e">&#39; --- 3. COFF Relocation (書き換え指定情報) = 10バイト ---
 </span></span></span><span style="display:flex;"><span>Type COFF_RELOCATION
 </span></span><span style="display:flex;"><span>    VirtualAddress   <span style="color:#f92672">As</span> DWord  <span style="color:#75715e">&#39; 補正対象のオフセット
 </span></span></span><span style="display:flex;"><span>    SymbolTableIndex <span style="color:#f92672">As</span> DWord  <span style="color:#75715e">&#39; どのシンボルを参照しているか
 </span></span></span><span style="display:flex;"><span>    RelType          <span style="color:#f92672">As</span> Word   <span style="color:#75715e">&#39; REL32(相対) か DIR32(絶対) か ※Typeは予約語のため別名
 </span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">End</span> Type
 </span></span></code></pre></div><h4 id="-シンボルテーブル">④ シンボルテーブル</h4>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-vb" data-lang="vb"><span style="display:flex;"><span><span style="color:#75715e">&#39; --- 4. COFF Symbol (シンボルテーブル 1エントリ = 18バイト) ---
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-vb" data-lang="vb"><span style="display:flex;"><span><span style="color:#75715e">&#39; --- 4. COFF Symbol (シンボルテーブル 1エントリ = 18バイト) ---
 </span></span></span><span style="display:flex;"><span>Type COFF_SYMBOL
 </span></span><span style="display:flex;"><span>    Name(7)            <span style="color:#f92672">As</span> <span style="color:#66d9ef">Byte</span>   <span style="color:#75715e">&#39; 短い名前 / 先頭4バイトが0なら文字列テーブル参照
 </span></span></span><span style="display:flex;"><span>    Value              <span style="color:#f92672">As</span> DWord
@@ -242,7 +242,7 @@ ActiveBasic の構文解析を強化していき、自作アセンブラへテ�
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">End</span> Type
 </span></span></code></pre></div><h3 id="pe-フォーマットexeの組み立て方">PE フォーマット（.exe）の組み立て方</h3>
 <p>リンカーは、補正が終わったマシン語（<code>.text</code>）の前に PE ヘッダーをガッチャンコして <code>.exe</code> を作る。<code>.exe</code> のバイナリ構造は以下の並びになる。</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>┌─────────────────────────────────────────┐
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>┌─────────────────────────────────────────┐
 </span></span><span style="display:flex;"><span>│ 1. DOS Header &amp; DOS Stub                │  &#39; &#34;MZ&#34; から始まる昔の名残 (64〜128バイト)
 </span></span><span style="display:flex;"><span>├─────────────────────────────────────────┤
 </span></span><span style="display:flex;"><span>│ 2. PE Signature (&#34;PE\0\0&#34;)              │  &#39; 4バイト

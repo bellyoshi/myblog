@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol9. abc ― 式を機械語に - ActiveBasic セルフホスト講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActiveBasic セルフホスト講座</a></div>
+<p class="vol">Vol9</p>
+<h1>abc ― 式を機械語に</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">式は構文木にするんだったね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>(a + b) * 2</code> のような式は、文字列を切るだけでは正しく計算できないからね。式だけは、トークンに分けて（<code>abcLexer</code>）、構文木にして（<code>abcParser</code>）、木からアセンブリを書く（<code>abcEmit</code>）。</div></div>
+<div class="cap">abcCompile.abp より</div>
+<pre class="code">' 算術式 → eax
+Function GenArith(expr As String) As Long
+    Dim ni As Long
+    Dim e As String
+    GenArith = 0
+    gParseCondMode = 0
+    e = StripTypeCast$(expr)
+    If LexExpr(e) = 0 Then Exit Function
+    ni = ParseExpr()
+    If ni &lt; 0 Then Exit Function
+    If TokPeek() &lt;&gt; TK_EOF Then
+        Print "junk after expression: " + expr
+        Exit Function
+    End If
+    GenArith = EmitExpr(ni)
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">文を処理する関数は、式のところだけ <code>GenArith(式の文字列)</code> を呼ぶ。答えは <code>eax</code> に入るアセンブリになるよ。</div></div>
+<h2>構文木</h2>
+<div class="cap">abcParser.abp より（節の種類と演算子）</div>
+<pre class="code">Const NK_NUM = 1
+Const NK_IDENT = 2
+Const NK_STR = 3
+Const NK_BIN = 4
+Const NK_UNARY = 5
+Const NK_CALL = 6
+Const NK_INDEX = 7
+Const NK_MEMBER = 8
+Const NK_VARPTR = 9
+Const NK_SIZEOF = 10
+Const NK_CMP = 11
+Const NK_LOGOR = 12
+Const NK_LOGAND = 13
+Const NK_ARG = 14
+Const NK_ADDRESSOF = 15
+
+Const OP_ADD = 1
+Const OP_SUB = 2
+Const OP_MUL = 3
+Const OP_DIV = 4
+Const OP_MOD = 5
+Const OP_AND = 6
+Const OP_OR = 7
+Const OP_XOR = 8
+Const OP_NEG = 9
+Const OP_EQ = 10
+Const OP_NE = 11
+Const OP_LT = 12
+Const OP_GT = 13
+Const OP_LE = 14
+Const OP_GE = 15
+Const OP_DOT = 16
+Const OP_ARROW = 17</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">節は <code>gAst</code> という配列に入れていく。1 つの節に、種類（<code>Kind</code>）・演算子（<code>Op</code>）・子（<code>A</code>〜<code>D</code>）・数（<code>IVal</code>）・名前（<code>SIdx</code>）を持たせているよ。</div></div>
+<div class="cap">abcParser.abp より</div>
+<pre class="code">Function ParseAdd() As Long
+    Dim left As Long
+    Dim right As Long
+    Dim ni As Long
+    Dim k As Long
+    left = ParseMul()
+    If left &lt; 0 Then
+        ParseAdd = -1
+        Exit Function
+    End If
+    k = TokPeek()
+    While k = TK_PLUS Or k = TK_MINUS
+        k = TokTake()
+        right = ParseMul()
+        If right &lt; 0 Then
+            ParseAdd = -1
+            Exit Function
+        End If
+        ni = AstNew(NK_BIN)
+        If ni &lt; 0 Then
+            ParseAdd = -1
+            Exit Function
+        End If
+        If k = TK_PLUS Then
+            gAst[ni].Op = OP_ADD
+        Else
+            gAst[ni].Op = OP_SUB
+        End If
+        gAst[ni].A = left
+        gAst[ni].B = right
+        left = ni
+        k = TokPeek()
+    Wend
+    ParseAdd = left
+End Function</pre>
+<table class="t"><tr><th>関数</th><th>演算子</th></tr>
+<tr><td><code>ParseLogOr</code></td><td><code>OrElse</code> 相当</td></tr>
+<tr><td><code>ParseLogAnd</code></td><td><code>AndAlso</code> 相当</td></tr>
+<tr><td><code>ParseCmp</code></td><td><code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code></td></tr>
+<tr><td><code>ParseBitOr</code> <code>ParseBitXor</code> <code>ParseBitAnd</code></td><td><code>Or</code> <code>Xor</code> <code>And</code></td></tr>
+<tr><td><code>ParseAdd</code></td><td><code>+ -</code></td></tr>
+<tr><td><code>ParseMul</code></td><td><code>* / \ Mod</code></td></tr>
+<tr><td><code>ParseUnary</code></td><td>前に付ける <code>-</code></td></tr>
+<tr><td><code>ParsePostfix</code></td><td>数・名前・文字列・呼び出し <code>f(x)</code>・配列 <code>a(i)</code>・メンバー <code>p.x</code></td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">パート1・2 と同じ、再帰下降構文解析だね。弱い演算子の関数が、強い演算子の関数を呼ぶ形になっている。</div></div>
+<h2>木からアセンブリへ</h2>
+<div class="cap">abcEmit.abp より（EmitExpr の 2 項演算のところ）</div>
+<pre class="code">    If kind = NK_BIN Then
+        If op = OP_ADD And (AstIsString(gAst[ni].A) &lt;&gt; 0 Or AstIsString(gAst[ni].B) &lt;&gt; 0) Then
+            EnsureStringRt()
+            If EmitExpr(gAst[ni].B) = 0 Then Exit Function
+            EmitAsm("push eax")
+            If EmitExpr(gAst[ni].A) = 0 Then Exit Function
+            EmitAsm("push eax")
+            EmitAsm("call _rt_Cat")
+            EmitExpr = 1
+            Exit Function
+        End If
+        If op = OP_SUB Or op = OP_DIV Or op = OP_MOD Then
+            If EmitExpr(gAst[ni].A) = 0 Then Exit Function
+            EmitAsm("push eax")
+            If EmitExpr(gAst[ni].B) = 0 Then Exit Function
+            EmitAsm("mov ecx, eax")
+            EmitAsm("pop eax")
+            If op = OP_SUB Then
+                EmitAsm("sub eax, ecx")
+            ElseIf op = OP_DIV Then
+                EmitAsm("xor edx, edx")
+                EmitAsm("div ecx")
+            Else
+                EmitAsm("xor edx, edx")
+                EmitAsm("div ecx")
+                EmitAsm("mov eax, edx")
+            End If
+            EmitExpr = 1
+            Exit Function
+        End If
+        If EmitExpr(gAst[ni].A) = 0 Then Exit Function
+        EmitAsm("push eax")
+        If EmitExpr(gAst[ni].B) = 0 Then Exit Function
+        EmitAsm("pop ecx")
+        If op = OP_ADD Then
+            EmitAsm("add eax, ecx")
+        ElseIf op = OP_MUL Then
+            EmitAsm("imul eax, ecx")
+        ElseIf op = OP_AND Then
+            EmitAsm("and eax, ecx")
+        ElseIf op = OP_OR Then
+            EmitAsm("or eax, ecx")
+        ElseIf op = OP_XOR Then
+            EmitAsm("xor eax, ecx")
+        Else
+            Print "unknown bin op"
+            Exit Function
+        End If
+        EmitExpr = 1
+        Exit Function
+    End If</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">左を計算して <code>push eax</code>、右を計算して <code>pop ecx</code>、<code>add eax, ecx</code>。パート1・2 と同じスタックの使い方だ。引き算と割り算は、左右の順番が大事だから、左を積んで右を <code>ecx</code> に移す順にしている。文字列の <code>+</code> は、<code>_rt_Cat</code> を呼ぶよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">割り算が <code>idiv</code> じゃなくて <code>div</code> になってる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">よく見たね。<code>div</code> は符号なしの割り算だから、マイナスの数を割ると答えがおかしくなる。自分をコンパイルするのに必要な割り算は、どれもプラスの数だったから、これで足りたんだ。必要なところから作るのが、この道具の作り方なんだよ。</div></div>
+<h2>自分の名前は答えの場所</h2>
+<div class="cap">abcEmit.abp より（EmitExpr の NK_IDENT のところ）</div>
+<pre class="code">        ' Function 内で自分の名前を参照 → 戻り値スロット
+        If gInProc &lt;&gt; 0 And gProcIsFunc &lt;&gt; 0 Then
+            If StrEqCI(name, gProcName) &lt;&gt; 0 Then
+                EmitAsm("mov ebx, ebp")
+                EmitAsmImm("add ebx, ", gRetOff)
+                EmitAsmLoadEbx()
+                EmitExpr = 1
+                Exit Function
+            End If
+        End If
+        ci = FindConst(name)
+        If ci &gt;= 0 Then
+            EmitAsmImm("mov eax, ", gConstVal(ci))
+            EmitExpr = 1
+            Exit Function
+        End If
+        idx = FindVar(name)
+        If idx &gt;= 0 Then
+            If gVarCount(idx) &gt; 1 Then
+                ' 配列名単体 → 先頭アドレス
+                EmitAddrVar(idx)
+                EmitAsm("mov eax, ebx")
+            ElseIf gVarTypeIdx(idx) &gt;= 0 And gVarIsPtr(idx) = 0 Then
+                ' UDT（Type 変数）→ ByRef 相当でアドレスを渡す
+                ' （値ロードは eax に載らない / CreateProcess 等の WinAPI 向け）
+                EmitAddrVar(idx)
+                EmitAsm("mov eax, ebx")
+            Else
+                EmitLoadVar(idx)
+            End If
+        End If</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Function の中で、自分の名前を <code>( )</code> なしで書くと、答えを入れておく場所（<code>[ebp-4]</code>）を読む。ActiveBasic と同じ決まりだね。<code>( )</code> を付ければ呼び出し（再帰）になる。</div></div>
+
+<div class="nav"><span><a href="../step08/">&lt;&lt; Vol8. abc ― 1 行ずつコンパイルする</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step10/">Vol10. abc ― Sub と Function &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

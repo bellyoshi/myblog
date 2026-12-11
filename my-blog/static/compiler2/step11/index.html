@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol11. 配列とレコードの型 - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol11</p>
+<h1>配列とレコードの型</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">最後は配列とレコードだね。ActBa64 の配列と <code>Type</code> みたいなもの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。Pascal の配列は、添字の範囲を自分で決められるのが特長だよ。<code>array[1..10]</code> なら 1 から 10、<code>array['a'..'z']</code> なら文字で数える。レコードは、ActBa64 の <code>Type</code> と同じで、いくつかの値をまとめたものだ。</div></div>
+<div class="cap">shapes.pas</div>
+<pre class="code">program Shapes;
+const
+  n = 3;
+type
+  point = record
+    x, y: integer
+  end;
+  polygon = record
+    count: integer;
+    pts: array[1..10] of point
+  end;
+  board = array[0..2, 0..2] of char;
+var
+  poly: polygon;
+  b: board;
+  freq: array['a'..'z'] of integer;
+  seen: array[char] of boolean;
+  i: integer;
+begin
+  poly.count := n;
+  for i := 1 to n do
+  begin
+    poly.pts[i].x := i;
+    poly.pts[i].y := i * i
+  end;
+  b[1, 1] := 'X';
+  b[0][2] := b[1, 1];
+  freq['p'] := freq['p'] + 1;
+  seen['?'] := true
+end.</pre>
+<pre class="api">型         = 型の名前 | 配列型 | レコード型 .
+配列型     = "array" "[" 添字 { "," 添字 } "]" "of" 型 .
+添字       = 定数 ".." 定数 | "char" | "boolean" .
+レコード型 = "record" フィールド { ";" フィールド } [ ";" ] "end" .
+変数       = 名前 { "[" 式 { "," 式 } "]" | "." 名前 } .</pre>
+<h2>型を読む</h2>
+<div class="cap">parse.abp より</div>
+<pre class="code">' ===== 型 =====
+Function ParseType() As Long
+	Dim s As Long, t As Long
+	If Accept("array") Then
+		Expect("[")
+		ParseType = ParseArrayRest()
+	ElseIf Accept("record") Then
+		ParseType = ParseRecordRest()
+	ElseIf tkKind[pos] = TK_ID Then
+		s = Lookup(tkText[pos])
+		If s = 0 Then Fail(tkText[pos] + " が宣言されていません")
+		If symKind[s] &lt;&gt; S_TYPE Then Fail(tkText[pos] + " は型ではありません")
+		pos = pos + 1
+		ParseType = symType[s]
+	Else
+		Fail("型がありません")
+	End If
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">型は、型の名前か、<code>array</code> か、<code>record</code> のどれか。型の名前なら、記号表で探して、その型の番号を返すよ。</div></div>
+<h3>配列</h3>
+<div class="cap">parse.abp より</div>
+<pre class="code">' array[ のあと。array[1..3, 1..4] of T は array[1..3] of array[1..4] of T にする
+Function ParseArrayRest() As Long
+	Dim lo[10] As Int64, hi[10] As Int64, it[10] As Long, n As Long, i As Long, t As Long, elem As Long, s As Long
+	' 添字の範囲を , で区切って読む
+	Do
+		n = n + 1
+		If n &gt; 10 Then Fail("配列の次元が多すぎます")
+		s = 0
+		If tkKind[pos] = TK_ID Then s = Lookup(tkText[pos])
+		If s &lt;&gt; 0 And symKind[s] = S_TYPE Then
+			' array[char] や array[boolean] は、その型の値ぜんぶが添字
+			pos = pos + 1
+			it[n] = symType[s]
+			lo[n] = 0
+			If it[n] = T_CHAR Then
+				hi[n] = 255
+			ElseIf it[n] = T_BOOL Then
+				hi[n] = 1
+			Else
+				Fail("添字に使える型は char と boolean です（integer は 1..10 のように範囲を書きます）")
+			End If
+		Else
+			ParseConstant()
+			lo[n] = cvVal : it[n] = cvType
+			Expect("..")
+			ParseConstant()
+			hi[n] = cvVal
+			If it[n] &lt;&gt; cvType Or (cvType &lt;&gt; T_INT And cvType &lt;&gt; T_CHAR And cvType &lt;&gt; T_BOOL) Then Fail("添字の範囲は integer・char・boolean の定数です")
+			If lo[n] &gt; hi[n] Then Fail("添字の範囲が逆です")
+			If hi[n] - lo[n] &gt;= 100000000 Then Fail("配列が大きすぎます")
+		End If
+	Loop While Accept(",")
+	Expect("]")
+	Expect("of")
+	elem = ParseType()
+	' 内側（最後の範囲）から型を作っていく
+	For i = n To 1 Step -1
+		If (hi[i] - lo[i] + 1) * tySize[elem] &gt; 100000000 Then Fail("配列が大きすぎます")
+		t = NewType(K_ARRAY, (hi[i] - lo[i] + 1) * tySize[elem])
+		tyLo[t] = lo[i] : tyHi[t] = hi[i] : tyIndex[t] = it[i] : tyElem[t] = elem
+		elem = t
+	Next
+	ParseArrayRest = elem
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>array[0..2, 0..2] of char</code> のような 2 次元の配列は、Pascal では「<code>array[0..2] of array[0..2] of char</code>」と同じ意味なんだ。だから、範囲を全部読んでから、内側（最後の範囲）から順に配列の型を作っていく。</div></div>
+<div class="flow">
+<div><code>array[0..2, 0..2] of char</code></div>
+<div>↓ 内側から作る　型 A = <code>array[0..2] of char</code>（3 × 8 = 24 バイト）</div>
+<div>↓　型 B = <code>array[0..2] of A</code>（3 × 24 = 72 バイト）</div>
+</div>
+<div class="cap">parse.abp より</div>
+<pre class="code">' 配列の添字の範囲を、ソースに書くような形にする
+Function RangeText(t As Long) As String
+	If tyIndex[t] = T_CHAR Then
+		If tyLo[t] = 0 And tyHi[t] = 255 Then
+			RangeText = "char"
+		Else
+			RangeText = "'" + Chr$(tyLo[t]) + "'..'" + Chr$(tyHi[t]) + "'"
+		End If
+	ElseIf tyIndex[t] = T_BOOL Then
+		RangeText = "boolean"
+	Else
+		RangeText = Str$(tyLo[t]) + ".." + Str$(tyHi[t])
+	End If
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>TypeName</code> で配列の型を書くときは、<code>RangeText</code> で添字の範囲を、ソースに書くような形に直しているよ。char の範囲は文字で書くんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>array[char]</code> のように型の名前を書くと、その型の値がぜんぶ添字になる。char なら 0〜255、boolean なら 0〜1 だよ。</div></div>
+<h3>レコード</h3>
+<div class="cap">parse.abp より</div>
+<pre class="code">' record のあと。フィールドを end まで読む
+Function ParseRecordRest() As Long
+	Dim t As Long, first As Long, last As Long, s As Long, f As Long, ft As Long, size As Long
+	Dim names[50] As String, cnt As Long, i As Long
+	t = NewType(K_RECORD, 0)
+	While Peek("end") = 0
+		cnt = 0
+		Do
+			cnt = cnt + 1
+			If cnt &gt; 50 Then Fail("名前が多すぎます")
+			names[cnt] = ExpectId()
+		Loop While Accept(",")
+		Expect(":")
+		ft = ParseType()
+		For i = 1 To cnt
+			' 同じレコードに同じ名前のフィールドがあってはいけない
+			f = first
+			While f &lt;&gt; 0
+				If symName[f] = names[i] Then Fail(names[i] + " は、もうフィールドにあります")
+				f = symNext[f]
+			Wend
+			symCount = symCount + 1
+			s = symCount
+			symName[s] = names[i] : symKind[s] = S_FIELD : symType[s] = ft
+			symLevel[s] = level : symOfs[s] = size : symNext[s] = 0 : symHidden[s] = 0
+			size = size + tySize[ft]
+			If first = 0 Then first = s Else symNext[last] = s
+			last = s
+		Next
+		If Accept(";") = 0 Then Exit While
+	Wend
+	Expect("end")
+	tyFields[t] = first
+	tySize[t] = size
+	ParseRecordRest = t
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">フィールドも記号表に入れるけど、種類を <code>S_FIELD</code> にして、ふつうの名前とは別にしておく（<code>Lookup</code> は <code>S_FIELD</code> を探さない）。同じレコードのフィールドは <code>symNext</code> でつないで、<code>tyFields</code> に先頭を入れておくよ。フィールドの場所（<code>symOfs</code>）は、レコードの先頭から何バイト目か。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>point</code> の <code>x</code> は 0 バイト目、<code>y</code> は 8 バイト目だね。</div></div>
+<h2>配列の要素とフィールド</h2>
+<div class="cap">parse.abp より</div>
+<pre class="code">' 変数 { [添字] | .フィールド }
+Function ParseDesignator() As Long
+	Dim nd As Long, s As Long, t As Long, idx As Long, n2 As Long, f As Long, name As String, at As Long
+	s = Lookup(tkText[pos])
+	nd = NewNode(N_VAR)
+	ndSym[nd] = s
+	ndType[nd] = symType[s]
+	pos = pos + 1
+	Do
+		If Peek("[") Then
+			at = pos
+			pos = pos + 1
+			Do
+				t = ndType[nd]
+				If tyKind[t] &lt;&gt; K_ARRAY Then Fail("配列ではないものに [ ] は付けられません")
+				idx = ParseExpr()
+				If ndType[idx] &lt;&gt; tyIndex[t] Then FailAt(idx, "添字の型が合いません（" + TypeName(tyIndex[t]) + " を使います）")
+				n2 = NewNode(N_INDEX)
+				ndLine[n2] = tkLine[at]
+				ndCol[n2] = tkCol[at]
+				ndA[n2] = nd
+				ndB[n2] = idx
+				ndType[n2] = tyElem[t]
+				nd = n2
+			Loop While Accept(",")
+			Expect("]")
+		ElseIf Accept(".") Then
+			t = ndType[nd]
+			If tyKind[t] &lt;&gt; K_RECORD Then Fail("レコードではないものに . は付けられません")
+			name = ExpectId()
+			f = tyFields[t]
+			While f &lt;&gt; 0 And symName[f] &lt;&gt; name
+				f = symNext[f]
+			Wend
+			If f = 0 Then
+				pos = pos - 1
+				Fail(name + " というフィールドはありません")
+			End If
+			n2 = NewNode(N_FIELD)
+			ndA[n2] = nd
+			ndSym[n2] = f
+			ndType[n2] = symType[f]
+			nd = n2
+		Else
+			Exit Do
+		End If
+	Loop
+	ParseDesignator = nd
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">変数の名前のあとに <code>[ ]</code> か <code>.</code> が続くあいだ、節を 1 つずつ上に積んでいく。<code>poly.pts[i].x</code> なら、こうなるよ。</div></div>
+<div class="flow">
+<div><code>poly</code>（polygon）</div>
+<div>↓ <code>.pts</code>　<code>N_FIELD</code>（array[1..10] of point）</div>
+<div>↓ <code>[i]</code>　<code>N_INDEX</code>（point）</div>
+<div>↓ <code>.x</code>　<code>N_FIELD</code>（integer）</div>
+</div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">節を積むたびに型が変わっていくね。<code>[ ]</code> を付けられるのは配列だけ、<code>.</code> を付けられるのはレコードだけ。添字の型も、配列の宣言と合っているかを調べるよ。<code>a[i, j]</code> は <code>a[i][j]</code> と同じ意味になるように、<code>,</code> のときも同じ <code>N_INDEX</code> を積むんだ。</div></div>
+<h2>動かしてみよう</h2>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? shapes.pas
+== 記号表 ==
+0 段 定数 n = 3
+0 段 型 point = record x: integer（+0）; y: integer（+8）; end（16 バイト）
+0 段 型 polygon = record count: integer（+0）; pts: array[1..10] of point（+8）; end（168 バイト）
+0 段 型 board = array[0..2] of array[0..2] of char（72 バイト）
+0 段 変数 poly: polygon（グローバル +32）
+0 段 変数 b: board（グローバル +200）
+0 段 変数 freq: array['a'..'z'] of integer（グローバル +272）
+0 段 変数 seen: array[char] of boolean（グローバル +480）
+0 段 変数 i: integer（グローバル +2528）
+グローバル変数 2504 バイト
+== program shapes の本体 ==
+begin … end
+  :=
+    .count    : integer
+      poly    : polygon
+    3
+  for（to）
+    i    : integer
+    1
+    3
+  do
+    begin … end
+      :=
+        .x    : integer
+          [ ]    : point
+            .pts    : array[1..10] of point
+              poly    : polygon
+            i    : integer
+        i    : integer
+      :=
+        .y    : integer
+          [ ]    : point
+            .pts    : array[1..10] of point
+              poly    : polygon
+            i    : integer
+        *    : integer
+          i    : integer
+          i    : integer
+  :=
+    [ ]    : char
+      [ ]    : array[0..2] of char
+        b    : board
+        1
+      1
+    'X'
+  :=
+    [ ]    : char
+      [ ]    : array[0..2] of char
+        b    : board
+        0
+      2
+    [ ]    : char
+      [ ]    : array[0..2] of char
+        b    : board
+        1
+      1
+  :=
+    [ ]    : integer
+      freq    : array['a'..'z'] of integer
+      'p'
+    +    : integer
+      [ ]    : integer
+        freq    : array['a'..'z'] of integer
+        'p'
+      1
+  :=
+    [ ]    : boolean
+      seen    : array[char] of boolean
+      '?'
+    true</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>poly</code> は 168 バイト。<code>count</code> の 8 バイトと、<code>point</code> 10 個の 160 バイトだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>seen</code> は <code>array[char] of boolean</code> だから、256 × 8 = 2048 バイトもある。グローバル変数は、ぜんぶで 2504 バイトだね。</div></div>
+<h2>エラー</h2>
+<div class="cap">arrerr1.pas</div>
+<pre class="code">program E;
+var a: array[1..5] of integer;
+    n: integer;
+begin
+  n[1] := 0
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? arrerr1.pas
+エラー（5 行 5 文字目）: 配列ではないものに [ ] は付けられません</pre>
+<div class="cap">arrerr2.pas</div>
+<pre class="code">program E;
+type point = record x, y: integer end;
+var p: point;
+begin
+  p.z := 0
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? arrerr2.pas
+エラー（5 行 5 文字目）: z というフィールドはありません</pre>
+<div class="cap">arrerr3.pas</div>
+<pre class="code">program E;
+var a: array[10..1] of integer;
+begin
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? arrerr3.pas
+エラー（2 行 19 文字目）: 添字の範囲が逆です</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">これで、ミニPascal のプログラムを読んで、まちがいを見つけて、構文木と記号表にするところまでできた。次からは、いよいよ機械語を作るよ。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>point</code> に <code>z: integer</code> を足すと、<code>polygon</code> の大きさがどう変わるか考えてから確かめましょう。</li>
+<li><code>b[0][2]</code> と <code>b[0, 2]</code> が同じ構文木になることを確かめましょう。</li>
+<li><code>array[boolean] of integer</code> を宣言して、<code>a[1 &gt; 0]</code> のように使ってみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step11_parse.zip">step11_parse.zip</a>（parse.abp、shapes.pas、arrerr1.pas〜arrerr3.pas）</p>
+
+<div class="nav"><span><a href="../step10/">&lt;&lt; Vol10. 型と型検査</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step12/">Vol12. 小さなアセンブラー &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

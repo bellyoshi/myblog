@@ -5,30 +5,30 @@
     <title>スプレッドシート作成の試みとビューワー実装 - Day22 | Active Basic By Yoshi 2nd</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="Lazarusチャレンジ22日目。今回はスプレッドシートの手作り実装に挑戦しましたが、Cursorの利用制限により断念。結果としてxlsxファイルを読み込めるビューワーを作成しました。fpspreadsheetライブラリの使用方法などをまとめています。">
-    <meta name="generator" content="Hugo 0.153.4">
+    <meta name="generator" content="Hugo 0.172.0">
     
       <meta name="robots" content="noindex, nofollow">
     
     <link rel="stylesheet" href="/css/retro.css">
     
     <link rel="canonical" href="http://localhost:1313/posts/lazarus-day022-spreadsheet-viewer/"><meta property="og:url" content="http://localhost:1313/posts/lazarus-day022-spreadsheet-viewer/">
-  <meta property="og:site_name" content="Active Basic By Yoshi 2nd">
-  <meta property="og:title" content="スプレッドシート作成の試みとビューワー実装 - Day22">
-  <meta property="og:description" content="Lazarusチャレンジ22日目。今回はスプレッドシートの手作り実装に挑戦しましたが、Cursorの利用制限により断念。結果としてxlsxファイルを読み込めるビューワーを作成しました。fpspreadsheetライブラリの使用方法などをまとめています。">
-  <meta property="og:locale" content="ja_jp">
-  <meta property="og:type" content="article">
-    <meta property="article:section" content="posts">
-    <meta property="article:published_time" content="2026-01-22T16:30:00+09:00">
-    <meta property="article:modified_time" content="2026-01-22T16:30:00+09:00">
+	<meta property="og:site_name" content="Active Basic By Yoshi 2nd">
+	<meta property="og:title" content="スプレッドシート作成の試みとビューワー実装 - Day22">
+	<meta property="og:description" content="Lazarusチャレンジ22日目。今回はスプレッドシートの手作り実装に挑戦しましたが、Cursorの利用制限により断念。結果としてxlsxファイルを読み込めるビューワーを作成しました。fpspreadsheetライブラリの使用方法などをまとめています。">
+	<meta property="og:locale" content="ja_jp">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-01-22T16:30:00+09:00">
+		<meta property="article:modified_time" content="2026-01-22T16:30:00+09:00">
 
-  <meta itemprop="name" content="スプレッドシート作成の試みとビューワー実装 - Day22">
-  <meta itemprop="description" content="Lazarusチャレンジ22日目。今回はスプレッドシートの手作り実装に挑戦しましたが、Cursorの利用制限により断念。結果としてxlsxファイルを読み込めるビューワーを作成しました。fpspreadsheetライブラリの使用方法などをまとめています。">
-  <meta itemprop="datePublished" content="2026-01-22T16:30:00+09:00">
-  <meta itemprop="dateModified" content="2026-01-22T16:30:00+09:00">
-  <meta itemprop="wordCount" content="176">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="スプレッドシート作成の試みとビューワー実装 - Day22">
-  <meta name="twitter:description" content="Lazarusチャレンジ22日目。今回はスプレッドシートの手作り実装に挑戦しましたが、Cursorの利用制限により断念。結果としてxlsxファイルを読み込めるビューワーを作成しました。fpspreadsheetライブラリの使用方法などをまとめています。">
+	<meta itemprop="name" content="スプレッドシート作成の試みとビューワー実装 - Day22">
+	<meta itemprop="description" content="Lazarusチャレンジ22日目。今回はスプレッドシートの手作り実装に挑戦しましたが、Cursorの利用制限により断念。結果としてxlsxファイルを読み込めるビューワーを作成しました。fpspreadsheetライブラリの使用方法などをまとめています。">
+	<meta itemprop="datePublished" content="2026-01-22T16:30:00+09:00">
+	<meta itemprop="dateModified" content="2026-01-22T16:30:00+09:00">
+	<meta itemprop="wordCount" content="176">
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="スプレッドシート作成の試みとビューワー実装 - Day22">
+	<meta name="twitter:description" content="Lazarusチャレンジ22日目。今回はスプレッドシートの手作り実装に挑戦しましたが、Cursorの利用制限により断念。結果としてxlsxファイルを読み込めるビューワーを作成しました。fpspreadsheetライブラリの使用方法などをまとめています。">
 
   </head>
   <body>

@@ -5,30 +5,30 @@
     <title>Pas2JSでオートシェイプ風ホワイトボードを作成 - Day33 | Active Basic By Yoshi 2nd</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="Lazarusチャレンジ33日目。Pas2JSでCanvas上の図形をオブジェクトとして管理するホワイトボードを作成しました。TShape継承で矩形・円・線を扱い、ツールパレットと色パレットでドラッグ描画・ドラッグ移動ができます。">
-    <meta name="generator" content="Hugo 0.153.4">
+    <meta name="generator" content="Hugo 0.172.0">
     
       <meta name="robots" content="noindex, nofollow">
     
     <link rel="stylesheet" href="/css/retro.css">
     
     <link rel="canonical" href="http://localhost:1313/posts/lazarus-day033-pas2js-whiteboard/"><meta property="og:url" content="http://localhost:1313/posts/lazarus-day033-pas2js-whiteboard/">
-  <meta property="og:site_name" content="Active Basic By Yoshi 2nd">
-  <meta property="og:title" content="Pas2JSでオートシェイプ風ホワイトボードを作成 - Day33">
-  <meta property="og:description" content="Lazarusチャレンジ33日目。Pas2JSでCanvas上の図形をオブジェクトとして管理するホワイトボードを作成しました。TShape継承で矩形・円・線を扱い、ツールパレットと色パレットでドラッグ描画・ドラッグ移動ができます。">
-  <meta property="og:locale" content="ja_jp">
-  <meta property="og:type" content="article">
-    <meta property="article:section" content="posts">
-    <meta property="article:published_time" content="2026-02-02T21:00:00+09:00">
-    <meta property="article:modified_time" content="2026-02-02T21:00:00+09:00">
+	<meta property="og:site_name" content="Active Basic By Yoshi 2nd">
+	<meta property="og:title" content="Pas2JSでオートシェイプ風ホワイトボードを作成 - Day33">
+	<meta property="og:description" content="Lazarusチャレンジ33日目。Pas2JSでCanvas上の図形をオブジェクトとして管理するホワイトボードを作成しました。TShape継承で矩形・円・線を扱い、ツールパレットと色パレットでドラッグ描画・ドラッグ移動ができます。">
+	<meta property="og:locale" content="ja_jp">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-02-02T21:00:00+09:00">
+		<meta property="article:modified_time" content="2026-02-02T21:00:00+09:00">
 
-  <meta itemprop="name" content="Pas2JSでオートシェイプ風ホワイトボードを作成 - Day33">
-  <meta itemprop="description" content="Lazarusチャレンジ33日目。Pas2JSでCanvas上の図形をオブジェクトとして管理するホワイトボードを作成しました。TShape継承で矩形・円・線を扱い、ツールパレットと色パレットでドラッグ描画・ドラッグ移動ができます。">
-  <meta itemprop="datePublished" content="2026-02-02T21:00:00+09:00">
-  <meta itemprop="dateModified" content="2026-02-02T21:00:00+09:00">
-  <meta itemprop="wordCount" content="394">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Pas2JSでオートシェイプ風ホワイトボードを作成 - Day33">
-  <meta name="twitter:description" content="Lazarusチャレンジ33日目。Pas2JSでCanvas上の図形をオブジェクトとして管理するホワイトボードを作成しました。TShape継承で矩形・円・線を扱い、ツールパレットと色パレットでドラッグ描画・ドラッグ移動ができます。">
+	<meta itemprop="name" content="Pas2JSでオートシェイプ風ホワイトボードを作成 - Day33">
+	<meta itemprop="description" content="Lazarusチャレンジ33日目。Pas2JSでCanvas上の図形をオブジェクトとして管理するホワイトボードを作成しました。TShape継承で矩形・円・線を扱い、ツールパレットと色パレットでドラッグ描画・ドラッグ移動ができます。">
+	<meta itemprop="datePublished" content="2026-02-02T21:00:00+09:00">
+	<meta itemprop="dateModified" content="2026-02-02T21:00:00+09:00">
+	<meta itemprop="wordCount" content="394">
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="Pas2JSでオートシェイプ風ホワイトボードを作成 - Day33">
+	<meta name="twitter:description" content="Lazarusチャレンジ33日目。Pas2JSでCanvas上の図形をオブジェクトとして管理するホワイトボードを作成しました。TShape継承で矩形・円・線を扱い、ツールパレットと色パレットでドラッグ描画・ドラッグ移動ができます。">
 
   </head>
   <body>
@@ -478,7 +478,7 @@ end;
 </ul>
 <h3 id="6-起動タイミング">6. 起動タイミング</h3>
 <p>pas2js でコンパイルしたスクリプトは、DOM が準備できてから実行します。HTML で <code>DOMContentLoaded</code> の後に <code>rtl.run()</code> を呼びます。</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-html" data-lang="html"><span style="display:flex;"><span>&lt;<span style="color:#f92672">script</span> <span style="color:#a6e22e">src</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;whiteboard.js&#34;</span>&gt;&lt;/<span style="color:#f92672">script</span>&gt;
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-html" data-lang="html"><span style="display:flex;"><span>&lt;<span style="color:#f92672">script</span> <span style="color:#a6e22e">src</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;whiteboard.js&#34;</span>&gt;&lt;/<span style="color:#f92672">script</span>&gt;
 </span></span><span style="display:flex;"><span>&lt;<span style="color:#f92672">script</span>&gt;
 </span></span><span style="display:flex;"><span>  window.<span style="color:#a6e22e">addEventListener</span>(<span style="color:#e6db74">&#39;DOMContentLoaded&#39;</span>, <span style="color:#66d9ef">function</span>() {
 </span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> (<span style="color:#66d9ef">typeof</span> <span style="color:#a6e22e">rtl</span> <span style="color:#f92672">!==</span> <span style="color:#e6db74">&#39;undefined&#39;</span>) {
@@ -506,7 +506,7 @@ end;
 </ul>
 <h2 id="コンパイル方法">コンパイル方法</h2>
 <p>pas2js が入っている環境で、ブラウザ向けにコンパイルします。</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>pas2js whiteboard.pas -Tbrowser <span style="color:#e6db74">&#34;-Jirtl.js&#34;</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>pas2js whiteboard.pas -Tbrowser <span style="color:#e6db74">&#34;-Jirtl.js&#34;</span>
 </span></span></code></pre></div><p><code>whiteboard.js</code> が生成されます。<code>index.html</code> では <code>rtl.js</code>（ランタイム）を先に読み込み、その後に <code>whiteboard.js</code> を読み込むか、<code>-Jirtl.js</code> でランタイムを同梱している場合は <code>whiteboard.js</code> のみで構いません。実際のプロジェクトに合わせてスクリプトの読み込み順を調整してください。</p>
 <h2 id="実行結果">実行結果</h2>
 <p><img src="/images/LazarusDay033.png" alt="Pas2JSオートシェイプ"></p>

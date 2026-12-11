@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol1. セルフホストってなに？ - ActiveBasic セルフホスト講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActiveBasic セルフホスト講座</a></div>
+<p class="vol">Vol1</p>
+<h1>セルフホストってなに？</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">バク、ActBa64 って ActBa64 自身で書かれてるんだよね。それって、最初はどうやってコンパイルしたの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">いいところに目を付けたね。自分で自分をコンパイルできるコンパイラーを、<b>セルフホスト</b>（自己ホスト）なコンパイラーっていうんだ。今回は、作者さんが ActiveBasic でコンパイラーを作って、セルフホストまでたどり着いた話をしよう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">でも、コンパイラーをコンパイルするには、コンパイラーが要るよね。卵が先か、にわとりが先か……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう、そこがおもしろいところ。答えは「最初の 1 回だけ、別のコンパイラーを借りる」だよ。</div></div>
+<h2>3 つの段階</h2>
+<div class="flow">
+<div>stage0　ActiveBasic 4.20（この講座では ActBa64）で、自作のツールをコンパイルする（借りたコンパイラー）</div>
+<div>↓ stage1　stage0 のツールで、自分たちのソースをコンパイルする（自分で作った初めての版）</div>
+<div>↓ stage2　stage1 のツールで、もう一度自分たちのソースをコンパイルする</div>
+<div>↓ stage1 と stage2 がバイト単位で同じなら、セルフホストできた！</div>
+</div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">どうして 2 回もコンパイルするの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">stage1 は「借りたコンパイラーが作ったコンパイラー」がコンパイルしたもの。stage2 は「自分で作ったコンパイラー」がコンパイルしたもの。同じソースから同じ exe ができれば、自分で作ったコンパイラーが、借りたコンパイラーと同じ仕事をちゃんとできた、という証明になるんだ。</div></div>
+<h2>ゴール</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">作者さんが最初に決めたゴールは、仕様書（<code>abc-spec.md</code>）にこう書いてある。</div></div>
+<div class="cap">仕様書より（要約）</div>
+<pre class="api">abpc abpc.pj  →  abpc.exe
+
+既存の ActiveBasic IDE なしで、プロジェクトファイルから自分自身を再ビルドできること。</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>abpc</code> はビルドの司令塔。<code>abc</code>（コンパイラー）・<code>abassembler</code>（アセンブラー）・<code>ablinker</code>（リンカー）を呼んで exe を作る。この 4 つが、自分たち 4 つをビルドできればゴールだ。</div></div>
+<h2>先に結果を見ておこう</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">この講座を書くにあたって、リポジトリの 32 ビット版（<code>actba32</code> フォルダー）を使って、stage1 と stage2 を実際に作ってくらべてみたよ。</div></div>
+<table class="t"><tr><th>ツール</th><th>stage1（バイト）</th><th>stage2（バイト）</th><th>中身</th></tr>
+<tr><td><code>abc.exe</code></td><td>310,272</td><td>310,272</td><td>同じ</td></tr>
+<tr><td><code>abassembler.exe</code></td><td>1,068,032</td><td>1,068,032</td><td>同じ</td></tr>
+<tr><td><code>ablinker.exe</code></td><td>35,328</td><td>35,328</td><td>同じ</td></tr>
+<tr><td><code>abpc.exe</code></td><td>30,208</td><td>30,208</td><td>同じ</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">4 つとも、ぴったり同じ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">自分で作ったコンパイラーが、自分をコンパイルして、また同じ自分ができた。これがセルフホストだよ。</div></div>
+<h2>この講座で見ていくこと</h2>
+<table class="t"><tr><th>編</th><th>回</th><th>内容</th></tr>
+<tr><td>はじめに</td><td>Vol1・2</td><td>セルフホストとは。1 週間の開発の記録</td></tr>
+<tr><td>道具編</td><td>Vol3〜12</td><td>4 つの道具のしくみ。x86 32 ビットの機械語、COFF、PE、コンパイラーの作り</td></tr>
+<tr><td>セルフホスト編</td><td>Vol13〜15</td><td>自分をコンパイルできるようになるまでの段取りと、壁と、ビルドの実際</td></tr>
+<tr><td>おわりに</td><td>Vol16</td><td>そして 64 ビットの ActBa64 へ</td></tr></table>
+<p class="note">この講座のソースは、GitHub の Actba64-prototype リポジトリ（https://github.com/bellyoshi/Actba64-prototype）の actba32 フォルダーのものです。「実行したところ」は、そのソースから作ったツールを実際に動かした出力です（パスは短くしてあります）。</p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">パート1・2 の<a href="../../compiler/">コンパイラ講座</a>では、コンパイラーを ActBa64 で作って、exe を直接書き出した。今回の道具はちがって、アセンブリのテキストを出して、アセンブラーとリンカーで exe にする。本物のコンパイラーに近い作り方なんだ。</div></div>
+
+<div class="nav"><span></span><span><a href="../">目次へ戻る</a></span><span><a href="../step02/">Vol2. 1 週間の記録 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

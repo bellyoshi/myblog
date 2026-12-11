@@ -5,30 +5,30 @@
     <title>Pas2JSでつくる「お買い物リスト」プログレッシブWebアプリ (PWA) - Day43 | Active Basic By Yoshi 2nd</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="Lazarusチャレンジ43日目。LocalStorageを使ってオフラインでも動くチェックリストをPas2JSで作成。TStringListのような感覚でデータを管理し、ブラウザを閉じても消えない実用性がポイント。GeminiでHTML/CSS/PASを取得し、rtl.run()を自分で挿入、Cursorでコンパイル完了。">
-    <meta name="generator" content="Hugo 0.153.4">
+    <meta name="generator" content="Hugo 0.172.0">
     
       <meta name="robots" content="noindex, nofollow">
     
     <link rel="stylesheet" href="/css/retro.css">
     
     <link rel="canonical" href="http://localhost:1313/posts/lazarus-day043-pas2js-shopping-list/"><meta property="og:url" content="http://localhost:1313/posts/lazarus-day043-pas2js-shopping-list/">
-  <meta property="og:site_name" content="Active Basic By Yoshi 2nd">
-  <meta property="og:title" content="Pas2JSでつくる「お買い物リスト」プログレッシブWebアプリ (PWA) - Day43">
-  <meta property="og:description" content="Lazarusチャレンジ43日目。LocalStorageを使ってオフラインでも動くチェックリストをPas2JSで作成。TStringListのような感覚でデータを管理し、ブラウザを閉じても消えない実用性がポイント。GeminiでHTML/CSS/PASを取得し、rtl.run()を自分で挿入、Cursorでコンパイル完了。">
-  <meta property="og:locale" content="ja_jp">
-  <meta property="og:type" content="article">
-    <meta property="article:section" content="posts">
-    <meta property="article:published_time" content="2026-02-12T16:00:00+09:00">
-    <meta property="article:modified_time" content="2026-02-12T16:00:00+09:00">
+	<meta property="og:site_name" content="Active Basic By Yoshi 2nd">
+	<meta property="og:title" content="Pas2JSでつくる「お買い物リスト」プログレッシブWebアプリ (PWA) - Day43">
+	<meta property="og:description" content="Lazarusチャレンジ43日目。LocalStorageを使ってオフラインでも動くチェックリストをPas2JSで作成。TStringListのような感覚でデータを管理し、ブラウザを閉じても消えない実用性がポイント。GeminiでHTML/CSS/PASを取得し、rtl.run()を自分で挿入、Cursorでコンパイル完了。">
+	<meta property="og:locale" content="ja_jp">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-02-12T16:00:00+09:00">
+		<meta property="article:modified_time" content="2026-02-12T16:00:00+09:00">
 
-  <meta itemprop="name" content="Pas2JSでつくる「お買い物リスト」プログレッシブWebアプリ (PWA) - Day43">
-  <meta itemprop="description" content="Lazarusチャレンジ43日目。LocalStorageを使ってオフラインでも動くチェックリストをPas2JSで作成。TStringListのような感覚でデータを管理し、ブラウザを閉じても消えない実用性がポイント。GeminiでHTML/CSS/PASを取得し、rtl.run()を自分で挿入、Cursorでコンパイル完了。">
-  <meta itemprop="datePublished" content="2026-02-12T16:00:00+09:00">
-  <meta itemprop="dateModified" content="2026-02-12T16:00:00+09:00">
-  <meta itemprop="wordCount" content="188">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Pas2JSでつくる「お買い物リスト」プログレッシブWebアプリ (PWA) - Day43">
-  <meta name="twitter:description" content="Lazarusチャレンジ43日目。LocalStorageを使ってオフラインでも動くチェックリストをPas2JSで作成。TStringListのような感覚でデータを管理し、ブラウザを閉じても消えない実用性がポイント。GeminiでHTML/CSS/PASを取得し、rtl.run()を自分で挿入、Cursorでコンパイル完了。">
+	<meta itemprop="name" content="Pas2JSでつくる「お買い物リスト」プログレッシブWebアプリ (PWA) - Day43">
+	<meta itemprop="description" content="Lazarusチャレンジ43日目。LocalStorageを使ってオフラインでも動くチェックリストをPas2JSで作成。TStringListのような感覚でデータを管理し、ブラウザを閉じても消えない実用性がポイント。GeminiでHTML/CSS/PASを取得し、rtl.run()を自分で挿入、Cursorでコンパイル完了。">
+	<meta itemprop="datePublished" content="2026-02-12T16:00:00+09:00">
+	<meta itemprop="dateModified" content="2026-02-12T16:00:00+09:00">
+	<meta itemprop="wordCount" content="188">
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="Pas2JSでつくる「お買い物リスト」プログレッシブWebアプリ (PWA) - Day43">
+	<meta name="twitter:description" content="Lazarusチャレンジ43日目。LocalStorageを使ってオフラインでも動くチェックリストをPas2JSで作成。TStringListのような感覚でデータを管理し、ブラウザを閉じても消えない実用性がポイント。GeminiでHTML/CSS/PASを取得し、rtl.run()を自分で挿入、Cursorでコンパイル完了。">
 
   </head>
   <body>
@@ -415,30 +415,30 @@
 <li><strong>シンプルな PWA 的体験</strong>: 追加・削除・全削除ができ、再読み込みやブラウザ再起動後もリストが復元される</li>
 </ul>
 <table>
-  <thead>
-      <tr>
-          <th>機能</th>
-          <th>説明</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td>アイテム追加</td>
-          <td>入力欄に文字を入れて「追加」でリストに追加</td>
-      </tr>
-      <tr>
-          <td>個別削除</td>
-          <td>各項目の「×」でその行だけ削除</td>
-      </tr>
-      <tr>
-          <td>全削除</td>
-          <td>「全削除」で確認ダイアログのあとリストを空に</td>
-      </tr>
-      <tr>
-          <td>永続化</td>
-          <td>LocalStorage のキー <code>pas2js_shopping_data</code> に CommaText で保存</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th>機能</th>
+					<th>説明</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>アイテム追加</td>
+					<td>入力欄に文字を入れて「追加」でリストに追加</td>
+			</tr>
+			<tr>
+					<td>個別削除</td>
+					<td>各項目の「×」でその行だけ削除</td>
+			</tr>
+			<tr>
+					<td>全削除</td>
+					<td>「全削除」で確認ダイアログのあとリストを空に</td>
+			</tr>
+			<tr>
+					<td>永続化</td>
+					<td>LocalStorage のキー <code>pas2js_shopping_data</code> に CommaText で保存</td>
+			</tr>
+	</tbody>
 </table>
 <h2 id="gemini-でやったこと">Gemini でやったこと</h2>
 <p><strong>Gemini</strong> に次のようなプロンプトを出して、設計とベースコードを取得しました。</p>
@@ -455,7 +455,7 @@
 <li><strong>再描画</strong>: <code>RenderList</code> で <code>ItemListUI.innerHTML</code> を空にしてから、<code>DataList</code> の内容で <code>&lt;li&gt;</code> を生成し直す</li>
 </ul>
 <h2 id="コンパイル方法pas2js">コンパイル方法（Pas2JS）</h2>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>pas2js .<span style="color:#ae81ff">\s</span>hopping.pas -Tbrowser <span style="color:#e6db74">&#34;-Jirtl.js&#34;</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>pas2js .<span style="color:#ae81ff">\s</span>hopping.pas -Tbrowser <span style="color:#e6db74">&#34;-Jirtl.js&#34;</span>
 </span></span></code></pre></div><p><code>static/apps/day043/</code> など、<code>shopping.pas</code> があるディレクトリで実行します。生成された <code>shopping.js</code> を <code>index.html</code> で読み込み、<strong><code>&lt;script&gt;rtl.run();&lt;/script&gt;</code></strong> でプログラムを開始します。</p>
 <h2 id="動かない">動かない</h2>
 <p>HTML に <strong><code>&lt;script&gt;rtl.run();&lt;/script&gt;</code></strong> を追加します。geminiの生成したhtmlはこれが抜けています。</p>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol17. for と case - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol17</p>
+<h1>for と case</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">for は、while で書けるよね。<code>i := 1; while i &lt;= 3 do begin … i := i + 1 end</code> みたいに。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ほとんどそうだね。でも、ちがうところが 1 つある。<code>for i := 1 to n do</code> の <code>n</code> は、最初に 1 回だけ計算する決まりなんだ。ループの中で <code>n</code> を変えても、回数は変わらない。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、終わりの値をどこかにとっておかないといけないね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう。終わりの値は、ループのあいだスタックの上（<code>[rsp]</code>）に置いておくことにした。ループの中の文は、<code>push</code> と <code>pop</code> の数が同じだから、文が終わればスタックは元にもどる。だから、いつでも <code>[rsp]</code> で読めるんだ。</div></div>
+<h2>for</h2>
+<div class="cap">mpc.abp より</div>
+<pre class="code">' for i := 始め to 終わり do 文
+Sub GenFor(nd As Long)
+	Dim s As Long, top As Long, done As Long
+	s = ndSym[ndA[nd]]
+	top = NewLabel() : done = NewLabel()
+	GenExpr(ndB[nd])                         ' 始め
+	GenExpr(ndC[nd])                         ' 終わり
+	AsmPop(RCX)
+	AsmPop(RDX)
+	AsmPush(RCX)                             ' 終わりの値は、ループのあいだ [rsp] に置いておく
+	GenVarAddr(s)
+	AsmStore(RAX, 0, RDX)                    ' i := 始め
+	PlaceLabel(top)
+	GenVarAddr(s)
+	AsmLoad(RAX, RAX, 0)
+	AsmLoad(RCX, RSP, 0)
+	AsmOp("cmp", RAX, RCX)
+	If ndOp[nd] = "to" Then
+		AsmJcc(CC_G, done)                   ' i &gt; 終わり なら出る
+	Else
+		AsmJcc(CC_L, done)                   ' i &lt; 終わり なら出る
+	End If
+	GenStmt(ndD[nd])
+	GenVarAddr(s)
+	AsmLoad(RCX, RAX, 0)
+	If ndOp[nd] = "to" Then
+		AsmOpI("add", RCX, 1)
+	Else
+		AsmOpI("sub", RCX, 1)
+	End If
+	AsmStore(RAX, 0, RCX)
+	AsmJmp(top)
+	PlaceLabel(done)
+	AsmOpI("add", RSP, 8)                    ' 終わりの値を捨てる
+End Sub</pre>
+<div class="flow">
+<div>始めの値と終わりの値を計算する。終わりの値を <code>[rsp]</code> に置き、変数に始めの値を入れる</div>
+<div>↓ 「はじめ」: 変数と <code>[rsp]</code> をくらべ、to なら <code>&gt;</code>、downto なら <code>&lt;</code> で「おわり」へ</div>
+<div>↓ 文</div>
+<div>↓ 変数を 1 増やす（downto なら 1 減らす）、「はじめ」へ</div>
+<div>↓ 「おわり」: <code>add rsp, 8</code> で終わりの値を捨てる</div>
+</div>
+<div class="cap">forloop.pas</div>
+<pre class="code">program ForLoop;
+var
+  i, s: integer;
+begin
+  s := 0;
+  for i := 1 to 3 do
+    s := s + i;
+  writeln(s)
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? forloop.pas
+forloop.exe を作りました（機械語とデータ 1856 バイト、変数 48 バイト）
+&gt; forloop.exe
+6</pre>
+<div class="cap">forloop.exe の本体（writeln の前まで）</div>
+<pre class="code">0054: 48 C7 C0 00 00 00 00    mov rax, 0
+005B: 50                      push rax
+005C: 48 8D 83 28 00 00 00    lea rax, [rbx+40]
+0063: 50                      push rax
+0064: 59                      pop rcx
+0065: 58                      pop rax
+0066: 48 89 81 00 00 00 00    mov qword [rcx+0], rax
+006D: 48 C7 C0 01 00 00 00    mov rax, 1
+0074: 50                      push rax
+0075: 48 C7 C0 03 00 00 00    mov rax, 3
+007C: 50                      push rax
+007D: 59                      pop rcx
+007E: 5A                      pop rdx
+007F: 51                      push rcx
+0080: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+0087: 48 89 90 00 00 00 00    mov qword [rax+0], rdx
+008E: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+0095: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+009C: 48 8B 8C 24 00 00 00 00 mov rcx, qword [rsp+0]
+00A4: 48 39 C8                cmp rax, rcx
+00A7: 0F 8F 56 00 00 00       jg 0103
+00AD: 48 8D 83 28 00 00 00    lea rax, [rbx+40]
+00B4: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+00BB: 50                      push rax
+00BC: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+00C3: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+00CA: 50                      push rax
+00CB: 59                      pop rcx
+00CC: 58                      pop rax
+00CD: 48 01 C8                add rax, rcx
+00D0: 50                      push rax
+00D1: 48 8D 83 28 00 00 00    lea rax, [rbx+40]
+00D8: 50                      push rax
+00D9: 59                      pop rcx
+00DA: 58                      pop rax
+00DB: 48 89 81 00 00 00 00    mov qword [rcx+0], rax
+00E2: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+00E9: 48 8B 88 00 00 00 00    mov rcx, qword [rax+0]
+00F0: 48 81 C1 01 00 00 00    add rcx, 1
+00F7: 48 89 88 00 00 00 00    mov qword [rax+0], rcx
+00FE: E9 8B FF FF FF          jmp 008E
+0103: 48 81 C4 08 00 00 00    add rsp, 8
+010A: 48 8D 83 28 00 00 00    lea rax, [rbx+40]
+0111: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+0118: 50                      push rax
+0119: 48 C7 C2 00 00 00 00    mov rdx, 0
+0120: 59                      pop rcx</pre>
+<h3>九九の表</h3>
+<div class="cap">kuku.pas</div>
+<pre class="code">program Kuku;
+{ 九九の表 }
+var
+  i, j: integer;
+  c: char;
+begin
+  for i := 1 to 9 do
+  begin
+    for j := 1 to 9 do
+      write(i * j:3);
+    writeln
+  end;
+  for c := 'z' downto 'u' do
+    write(c);
+  writeln
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? kuku.pas
+kuku.exe を作りました（機械語とデータ 2048 バイト、変数 56 バイト）
+&gt; kuku.exe
+  1  2  3  4  5  6  7  8  9
+  2  4  6  8 10 12 14 16 18
+  3  6  9 12 15 18 21 24 27
+  4  8 12 16 20 24 28 32 36
+  5 10 15 20 25 30 35 40 45
+  6 12 18 24 30 36 42 48 54
+  7 14 21 28 35 42 49 56 63
+  8 16 24 32 40 48 56 64 72
+  9 18 27 36 45 54 63 72 81
+zyxwvu</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">for の中に for があっても、内側の for が自分の終わりの値をさらに上に積むから、ちゃんと動く。char の変数でも数えられるよ。</div></div>
+<h2>case</h2>
+<div class="cap">mpc.abp より</div>
+<pre class="code">' case: ラベルと 1 つずつ比べて、合った枝へ飛ぶ
+Sub GenCase(nd As Long)
+	Dim arm As Long, lab As Long, armCount As Long, i As Long, skip As Long
+	Dim armLabel[1000] As Long, elseLabel As Long, done As Long
+	elseLabel = NewLabel() : done = NewLabel()
+	GenExpr(ndA[nd])
+	AsmPop(RAX)
+	arm = ndB[nd]
+	While arm &lt;&gt; 0
+		armCount = armCount + 1
+		If armCount &gt; 1000 Then Fail("case の枝が多すぎます")
+		armLabel[armCount] = NewLabel()
+		lab = ndA[arm]
+		While lab &lt;&gt; 0
+			If ndKind[lab] = N_RANGE Then
+				skip = NewLabel()
+				AsmOpI64("cmp", RAX, ndVal[ndA[lab]])
+				AsmJcc(CC_L, skip)
+				AsmOpI64("cmp", RAX, ndVal[ndB[lab]])
+				AsmJcc(CC_LE, armLabel[armCount])
+				PlaceLabel(skip)
+			Else
+				AsmOpI64("cmp", RAX, ndVal[lab])
+				AsmJcc(CC_E, armLabel[armCount])
+			End If
+			lab = ndNext[lab]
+		Wend
+		arm = ndNext[arm]
+	Wend
+	AsmJmp(elseLabel)
+	' 枝の本体
+	arm = ndB[nd]
+	For i = 1 To armCount
+		PlaceLabel(armLabel[i])
+		GenStmt(ndB[arm])
+		AsmJmp(done)
+		arm = ndNext[arm]
+	Next
+	PlaceLabel(elseLabel)
+	GenList(ndC[nd])
+	PlaceLabel(done)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">選ぶ値を rax に入れておいて、ラベルと 1 つずつ <code>cmp</code> する。合ったら、その枝の文へ飛ぶ。<code>2..9</code> のような範囲なら、<code>2</code> より小さくなく、<code>9</code> 以下なら飛ぶ。どれにも合わなければ else の文へ。枝の文が終わったら、case のおわりへ飛ぶよ。</div></div>
+<div class="cap">casedemo.pas</div>
+<pre class="code">program CaseDemo;
+var
+  n: integer;
+begin
+  n := 5;
+  case n of
+    1: writeln('one');
+    2..9: writeln('few')
+  else
+    writeln('many')
+  end
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? casedemo.pas
+casedemo.exe を作りました（機械語とデータ 1840 バイト、変数 40 バイト）
+&gt; casedemo.exe
+few</pre>
+<div class="cap">casedemo.exe の本体</div>
+<pre class="code">0054: 48 C7 C0 05 00 00 00    mov rax, 5
+005B: 50                      push rax
+005C: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+0063: 50                      push rax
+0064: 59                      pop rcx
+0065: 58                      pop rax
+0066: 48 89 81 00 00 00 00    mov qword [rcx+0], rax
+006D: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+0074: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+007B: 50                      push rax
+007C: 58                      pop rax
+007D: 48 81 F8 01 00 00 00    cmp rax, 1
+0084: 0F 84 1F 00 00 00       je 00A9
+008A: 48 81 F8 02 00 00 00    cmp rax, 2
+0091: 0F 8C 0D 00 00 00       jl 00A4
+0097: 48 81 F8 09 00 00 00    cmp rax, 9
+009E: 0F 8E 29 00 00 00       jle 00CD
+00A4: E9 48 00 00 00          jmp 00F1
+00A9: 49 C7 C0 00 00 00 00    mov r8, 0
+00B0: 48 8D 0D D7 04 00 00    lea rcx, [058E]（'one'）
+00B7: 48 C7 C2 03 00 00 00    mov rdx, 3
+00BE: E8 C6 00 00 00          call 0189（rt_wstr）
+00C3: E8 AF 01 00 00          call 0277（rt_wln）
+00C8: E9 43 00 00 00          jmp 0110
+00CD: 49 C7 C0 00 00 00 00    mov r8, 0
+00D4: 48 8D 0D B6 04 00 00    lea rcx, [0591]（'few'）
+00DB: 48 C7 C2 03 00 00 00    mov rdx, 3
+00E2: E8 A2 00 00 00          call 0189（rt_wstr）
+00E7: E8 8B 01 00 00          call 0277（rt_wln）
+00EC: E9 1F 00 00 00          jmp 0110
+00F1: 49 C7 C0 00 00 00 00    mov r8, 0
+00F8: 48 8D 0D 95 04 00 00    lea rcx, [0594]（'many'）
+00FF: 48 C7 C2 04 00 00 00    mov rdx, 4
+0106: E8 7E 00 00 00          call 0189（rt_wstr）
+010B: E8 67 01 00 00          call 0277（rt_wln）
+0110: 48 C7 C1 00 00 00 00    mov rcx, 0</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">比べるのが先に全部並んで、そのあとに枝の文が並んでいるんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">ラベルがたくさんあると、1 つずつ比べるのは遅い。本物のコンパイラーは、ラベルが 0, 1, 2, … と並んでいるときは、飛び先の表を作って 1 回で飛ぶこともあるよ。</div></div>
+<h3>成績</h3>
+<div class="cap">grade.pas</div>
+<pre class="code">program Grade;
+var
+  i, score: integer;
+begin
+  for i := 0 to 10 do
+  begin
+    score := i * 10;
+    write(score:4, ' ');
+    case score div 10 of
+      10, 9: writeln('A');
+      7..8: writeln('B');
+      5, 6: writeln('C')
+    else
+      writeln('もう少し')
+    end
+  end
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? grade.pas
+grade.exe を作りました（機械語とデータ 2128 バイト、変数 48 バイト）
+&gt; grade.exe
+   0 もう少し
+  10 もう少し
+  20 もう少し
+  30 もう少し
+  40 もう少し
+  50 C
+  60 C
+  70 B
+  80 B
+  90 A
+ 100 A</pre>
+<p class="note">ISO の Pascal では、どのラベルにも合わず else も無いときは実行時エラーですが、ミニPascal は Free Pascal と同じく、何もせずに先へ進みます。</p>
+<h2>やってみよう</h2>
+<ul><li><code>for i := 1 to n do</code> の中で <code>n</code> を変えても、回る回数が変わらないことを確かめましょう。</li>
+<li><code>grade.pas</code> の case に <code>0..4: writeln('D');</code> を足してみましょう。</li>
+<li><code>kuku.pas</code> を、<code>for</code> を使わずに <code>while</code> で書きなおしてみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step17_mpc.zip">step17_mpc.zip</a>（mpc.abp、forloop.pas、kuku.pas、casedemo.pas、grade.pas）</p>
+
+<div class="nav"><span><a href="../step16/">&lt;&lt; Vol16. if・while・repeat</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step18/">Vol18. 手続きと関数を呼ぶ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

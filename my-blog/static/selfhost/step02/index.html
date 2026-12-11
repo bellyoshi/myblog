@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol2. 1 週間の記録 - ActiveBasic セルフホスト講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActiveBasic セルフホスト講座</a></div>
+<p class="vol">Vol2</p>
+<h1>1 週間の記録</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">セルフホストまで、どれくらいかかったの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">リポジトリの記録を見ると、最初のコミットから「self build complete!」まで、5 日間なんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">5 日！？</div></div>
+<table class="t"><tr><th>日付</th><th>できごと</th><th>フォルダー</th></tr>
+<tr><td>7 月 22 日</td><td>「ActiveBasic で ActiveBasic を作る」と決める（<a href="/posts/actba64-day000-start/">開発記 Day0</a>）</td><td></td></tr>
+<tr><td>7 月 23 日</td><td>後ろから作ると決める（<a href="/posts/actba64-day001-linker-first/">Day1</a>）。coffdump を作り（<a href="/posts/actba64-day002-coffdump/">Day2</a>）、リンカー・アセンブラー・小さなコンパイラーの試作</td><td><code>prototype1</code></td></tr>
+<tr><td>7 月 24〜25 日</td><td><code>abc</code> <code>abassembler</code> <code>ablinker</code> <code>abpc</code> の 4 つがそろい、<code>MessageBox</code> のプログラムが exe になる</td><td><code>prototype2</code></td></tr>
+<tr><td>7 月 26〜27 日</td><td>仕様書（<code>abc-spec.md</code>）を書き、Phase 1〜10 を順に進める</td><td><code>prototype3</code></td></tr>
+<tr><td>7 月 27 日 21:21</td><td>コミット「<b>self build complete!</b>」</td><td><code>prototype3</code></td></tr>
+<tr><td>7 月 28 日〜8 月 1 日</td><td>ソースを分けて整理。stage0 / stage1 / stage2 のビルドの台本（<code>selfbuild.ps1</code>）と、回帰テストを用意</td><td><code>actba32</code></td></tr>
+<tr><td>8 月 2 日〜</td><td>64 ビット版を、AST と中間表現を使う作りで書き直し始める</td><td><code>actba64</code></td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">作者さんは、Gemini や Cursor といった AI と相談しながら作った。最初に Gemini が教えてくれたのが、「後ろ（リンカー）から順に作る」という作戦だったんだ。</div></div>
+<h2>後ろから作る</h2>
+<div class="flow">
+<div>ActiveBasic のソース（.abp）</div>
+<div>↓ ③ abc（コンパイラー）　最後に作る</div>
+<div>アセンブリ（.asm）</div>
+<div>↓ ② abassembler（アセンブラー）　2 番目に作る</div>
+<div>オブジェクト（.obj、COFF 形式）</div>
+<div>↓ ① ablinker（リンカー）　最初に作る</div>
+<div>実行ファイル（.exe、PE 形式）</div>
+</div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ふつうは、コンパイラーから作りそうだけど……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">コンパイラーから作ると、できるのは .asm のテキストだけ。動くかどうか確かめられない。後ろから作れば、作ったものがすぐ exe になって、動くのを見られる。機能をしぼれば、リンカーやアセンブラーのほうが作るのもやさしいんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">最初はリンカーの練習に、.obj の中身を表示する coffdump を作った。そこからリンカーに育てて、NASM が出した .obj を exe にできるようにした。次にアセンブラーを作って NASM の代わりにし、最後にコンパイラーを作った、という順番だよ。</div></div>
+<h2>プロトタイプの移り変わり</h2>
+<table class="t"><tr><th>フォルダー</th><th>中身</th></tr>
+<tr><td><code>prototype1</code></td><td>リンカーの試作（<code>ab6linker</code>）、coffdump、最初の <code>abc</code> <code>abassembler</code> <code>abpc</code></td></tr>
+<tr><td><code>prototype2</code></td><td>4 つの道具がそろう。<code>hello.abp</code>（MessageBox）を exe に</td></tr>
+<tr><td><code>prototype3</code></td><td>仕様書どおりに Phase 1〜10。セルフホストを達成</td></tr>
+<tr><td><code>prototype4</code></td><td><code>prototype3</code> の続き</td></tr>
+<tr><td><code>actba32</code></td><td>整理した 32 ビット版。この講座で使うソース</td></tr>
+<tr><td><code>actba64</code></td><td>64 ビット版の始まり。今の ActBa64 の元</td></tr></table>
+<div class="cap">最初のサンプル（hello.abp）</div>
+<pre class="code">MessageBox(NULL, "This is message ", "Yoshihiro App", MB_OK)
+MessageBox(NULL, "This is seccond message ", "Yoshihiro App", MB_OK)</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">最初に exe になったのは、この 2 行だった。<code>MessageBox</code> の引数を右から積んで、<code>call</code> するだけ。ここから 5 日で、自分をコンパイルできるところまで育てたんだ。</div></div>
+
+<div class="nav"><span><a href="../step01/">&lt;&lt; Vol1. セルフホストってなに？</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step03/">Vol3. 4 つの道具 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

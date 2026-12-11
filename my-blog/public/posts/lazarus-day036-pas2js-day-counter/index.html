@@ -5,30 +5,30 @@
     <title>Pas2JSで経過日数カウンター（何日目か表示）を作る - Day36 | Active Basic By Yoshi 2nd</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="Lazarusチャレンジ36日目。2月になってチャレンジ何日目かわからなくなったので、開始日を選ぶと「今日は○日目」と表示する経過日数カウンターをPas2JSで作成。StrToDateのpas2js仕様（第2引数はTFormatSettings）に合わせてYYYY-MM-DDを手動パースする修正をCursorで行いました。">
-    <meta name="generator" content="Hugo 0.153.4">
+    <meta name="generator" content="Hugo 0.172.0">
     
       <meta name="robots" content="noindex, nofollow">
     
     <link rel="stylesheet" href="/css/retro.css">
     
     <link rel="canonical" href="http://localhost:1313/posts/lazarus-day036-pas2js-day-counter/"><meta property="og:url" content="http://localhost:1313/posts/lazarus-day036-pas2js-day-counter/">
-  <meta property="og:site_name" content="Active Basic By Yoshi 2nd">
-  <meta property="og:title" content="Pas2JSで経過日数カウンター（何日目か表示）を作る - Day36">
-  <meta property="og:description" content="Lazarusチャレンジ36日目。2月になってチャレンジ何日目かわからなくなったので、開始日を選ぶと「今日は○日目」と表示する経過日数カウンターをPas2JSで作成。StrToDateのpas2js仕様（第2引数はTFormatSettings）に合わせてYYYY-MM-DDを手動パースする修正をCursorで行いました。">
-  <meta property="og:locale" content="ja_jp">
-  <meta property="og:type" content="article">
-    <meta property="article:section" content="posts">
-    <meta property="article:published_time" content="2026-02-06T17:00:00+09:00">
-    <meta property="article:modified_time" content="2026-02-06T17:00:00+09:00">
+	<meta property="og:site_name" content="Active Basic By Yoshi 2nd">
+	<meta property="og:title" content="Pas2JSで経過日数カウンター（何日目か表示）を作る - Day36">
+	<meta property="og:description" content="Lazarusチャレンジ36日目。2月になってチャレンジ何日目かわからなくなったので、開始日を選ぶと「今日は○日目」と表示する経過日数カウンターをPas2JSで作成。StrToDateのpas2js仕様（第2引数はTFormatSettings）に合わせてYYYY-MM-DDを手動パースする修正をCursorで行いました。">
+	<meta property="og:locale" content="ja_jp">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-02-06T17:00:00+09:00">
+		<meta property="article:modified_time" content="2026-02-06T17:00:00+09:00">
 
-  <meta itemprop="name" content="Pas2JSで経過日数カウンター（何日目か表示）を作る - Day36">
-  <meta itemprop="description" content="Lazarusチャレンジ36日目。2月になってチャレンジ何日目かわからなくなったので、開始日を選ぶと「今日は○日目」と表示する経過日数カウンターをPas2JSで作成。StrToDateのpas2js仕様（第2引数はTFormatSettings）に合わせてYYYY-MM-DDを手動パースする修正をCursorで行いました。">
-  <meta itemprop="datePublished" content="2026-02-06T17:00:00+09:00">
-  <meta itemprop="dateModified" content="2026-02-06T17:00:00+09:00">
-  <meta itemprop="wordCount" content="122">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Pas2JSで経過日数カウンター（何日目か表示）を作る - Day36">
-  <meta name="twitter:description" content="Lazarusチャレンジ36日目。2月になってチャレンジ何日目かわからなくなったので、開始日を選ぶと「今日は○日目」と表示する経過日数カウンターをPas2JSで作成。StrToDateのpas2js仕様（第2引数はTFormatSettings）に合わせてYYYY-MM-DDを手動パースする修正をCursorで行いました。">
+	<meta itemprop="name" content="Pas2JSで経過日数カウンター（何日目か表示）を作る - Day36">
+	<meta itemprop="description" content="Lazarusチャレンジ36日目。2月になってチャレンジ何日目かわからなくなったので、開始日を選ぶと「今日は○日目」と表示する経過日数カウンターをPas2JSで作成。StrToDateのpas2js仕様（第2引数はTFormatSettings）に合わせてYYYY-MM-DDを手動パースする修正をCursorで行いました。">
+	<meta itemprop="datePublished" content="2026-02-06T17:00:00+09:00">
+	<meta itemprop="dateModified" content="2026-02-06T17:00:00+09:00">
+	<meta itemprop="wordCount" content="122">
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="Pas2JSで経過日数カウンター（何日目か表示）を作る - Day36">
+	<meta name="twitter:description" content="Lazarusチャレンジ36日目。2月になってチャレンジ何日目かわからなくなったので、開始日を選ぶと「今日は○日目」と表示する経過日数カウンターをPas2JSで作成。StrToDateのpas2js仕様（第2引数はTFormatSettings）に合わせてYYYY-MM-DDを手動パースする修正をCursorで行いました。">
 
   </head>
   <body>
@@ -435,7 +435,7 @@ StartDate := EncodeDate(y, m, d);
 </code></pre><p><code>ScanDateTime</code>（dateutils）も pas2js では第2引数に <code>TFormatSettings</code> を要求するため、固定フォーマットの場合は手動パースで十分です。</p>
 <h2 id="コンパイル方法">コンパイル方法</h2>
 <p>pas2js が入っている環境で、ブラウザ向けにコンパイルします。</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>pas2js .<span style="color:#ae81ff">\p</span>roject1.pas -Tbrowser <span style="color:#e6db74">&#34;-Jirtl.js&#34;</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>pas2js .<span style="color:#ae81ff">\p</span>roject1.pas -Tbrowser <span style="color:#e6db74">&#34;-Jirtl.js&#34;</span>
 </span></span></code></pre></div><p><code>-Jirtl.js</code> は RTL 込みの JS を出力するオプションで、<strong>ダブルクォートで囲む</strong>必要があります。同じディレクトリに <code>project1.js</code> が生成されるので、<code>index.html</code> からそのスクリプトを読み込み、<code>rtl.run()</code> で実行すればブラウザで動作確認できます。</p>
 <h2 id="実行結果">実行結果</h2>
 <p>開始日（例: チャレンジ開始日や今年の1月1日）を選ぶと、「今日は開始日から <strong>○日目</strong>」と表示されます。日付入力の変更で即座に再計算されます。不正な日付の場合は <code>--</code> と表示されます。</p>

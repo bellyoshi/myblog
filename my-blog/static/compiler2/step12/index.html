@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol12. 小さなアセンブラー - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol12</p>
+<h1>小さなアセンブラー</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">いよいよ機械語だ！　パート1 みたいに <code>Emit1(&amp;H48) : Emit1(&amp;H8B) …</code> って書いていくの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ミニPascal は、ミニBASIC よりずっと多くの機械語を書く。1 バイトずつ書いていたら、まちがえても気付けないよね。だから最初に、命令を 1 つ書く関数をそろえておこう。命令の名前とレジスターを渡すと、機械語のバイトを書いてくれる。これを<b>アセンブラー</b>っていうんだ。</div></div>
+<div class="cap">使い方</div>
+<pre class="code">AsmLoad(RAX, RBX, 32)     ' mov rax, [rbx+32]  → 48 8B 83 20 00 00 00
+AsmPush(RAX)              ' push rax          → 50
+AsmOp("add", RAX, RCX)    ' add rax, rcx      → 48 01 C8</pre>
+<h2>x64 の命令の形</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">x64 の命令は、だいたいこんな部品でできているよ。</div></div>
+<table class="t"><tr><th>部品</th><th>バイト数</th><th>中身</th></tr>
+<tr><td>REX</td><td>0 か 1</td><td><code>4x</code>。64 ビットで計算する印（W）や、r8〜r15 を使う印（R・B）</td></tr>
+<tr><td>オペコード</td><td>1〜2</td><td>命令の種類。<code>89</code> = mov（レジスターからメモリへ）、<code>8B</code> = mov（メモリからレジスターへ）など</td></tr>
+<tr><td>ModRM</td><td>0 か 1</td><td>何と何を使うか。mod（2 ビット）・reg（3 ビット）・rm（3 ビット）</td></tr>
+<tr><td>SIB</td><td>0 か 1</td><td>rsp を使うときなどに要る</td></tr>
+<tr><td>ずれ（disp）</td><td>0・1・4</td><td><code>[rbx+32]</code> の 32</td></tr>
+<tr><td>即値（imm）</td><td>0・1・4・8</td><td><code>mov rax, 42</code> の 42</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>mov rax, [rbx+32]</code> を分解してみよう。</div></div>
+<table class="t"><tr><th>バイト</th><th>意味</th></tr>
+<tr><td><code>48</code></td><td>REX。<code>0100 1000</code> の W=1 で「64 ビットで」</td></tr>
+<tr><td><code>8B</code></td><td>mov レジスター ← メモリ</td></tr>
+<tr><td><code>83</code></td><td>ModRM。<code>10 000 011</code>。mod=10（4 バイトのずれ付き）、reg=000（rax）、rm=011（rbx）</td></tr>
+<tr><td><code>20 00 00 00</code></td><td>ずれ 32（小さい桁から並べる）</td></tr></table>
+<h3>レジスターの番号</h3>
+<table class="t"><tr><th>番号</th><th>レジスター</th><th>番号</th><th>レジスター</th></tr>
+<tr><td>0</td><td>rax</td><td>8</td><td>r8</td></tr>
+<tr><td>1</td><td>rcx</td><td>9</td><td>r9</td></tr>
+<tr><td>2</td><td>rdx</td><td>10</td><td>r10</td></tr>
+<tr><td>3</td><td>rbx</td><td>11</td><td>r11</td></tr>
+<tr><td>4</td><td>rsp</td><td></td><td></td></tr>
+<tr><td>5</td><td>rbp</td><td></td><td></td></tr>
+<tr><td>6</td><td>rsi</td><td></td><td></td></tr>
+<tr><td>7</td><td>rdi</td><td></td><td></td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ModRM には 3 ビットしか入らないから、8 以上のレジスターは、下の 3 ビットを ModRM に、残りの 1 ビットを REX に入れるんだ。</div></div>
+<div class="cap">mpc.abp より</div>
+<pre class="code">' ===== 小さなアセンブラー =====
+' レジスターの番号
+Const RAX = 0
+Const RCX = 1
+Const RDX = 2
+Const RBX = 3
+Const RSP = 4
+Const RBP = 5
+Const RSI = 6
+Const RDI = 7
+Const R8 = 8
+Const R9 = 9
+Const R10 = 10
+Const R11 = 11
+' 条件の番号（jcc と setcc で使う）
+Const CC_B = 2      ' 符号なしで &lt;
+Const CC_AE = 3     ' 符号なしで &gt;=
+Const CC_E = 4      ' =
+Const CC_NE = 5     ' &lt;&gt;
+Const CC_BE = 6     ' 符号なしで &lt;=
+Const CC_A = 7      ' 符号なしで &gt;
+Const CC_S = 8      ' マイナス
+Const CC_NS = 9     ' マイナスでない
+Const CC_L = 12     ' &lt;
+Const CC_GE = 13    ' &gt;=
+Const CC_LE = 14    ' &lt;=
+Const CC_G = 15     ' &gt;</pre>
+<h2>部品を書く関数</h2>
+<div class="cap">mpc.abp より</div>
+<pre class="code">' ----- 命令の形 -----
+' REX.W: 64 ビットで計算する印。r8〜r15 を使うときは、その印も入れる
+Sub EmitRexW(reg As Long, rm As Long)
+	Emit1(&amp;H48 Or ((reg &gt;&gt; 3) &lt;&lt; 2) Or (rm &gt;&gt; 3))
+End Sub
+
+' レジスターどうし（mod=11）
+Sub EmitModRR(reg As Long, rm As Long)
+	Emit1(&amp;HC0 Or ((reg And 7) &lt;&lt; 3) Or (rm And 7))
+End Sub
+
+' [base + disp32]（mod=10）。rsp を base にするときは SIB が 1 バイト要る
+Sub EmitModMem(reg As Long, base As Long, disp As Long)
+	Emit1(&amp;H80 Or ((reg And 7) &lt;&lt; 3) Or (base And 7))
+	If (base And 7) = RSP Then Emit1(&amp;H24)
+	Emit4(disp)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>EmitModMem</code> は <code>[base+disp]</code> の形。ずれはいつも 4 バイトにしている。1 バイトで済むときもあるけど、いつも同じ形のほうが簡単だからね。rsp を使うときだけは、ModRM のあとに SIB（<code>24</code>）が要るんだ。</div></div>
+<h2>命令</h2>
+<div class="cap">mpc.abp より</div>
+<pre class="code">' ----- 命令 -----
+Sub AsmMovRR(dst As Long, src As Long)         ' mov dst, src
+	EmitRexW(src, dst) : Emit1(&amp;H89) : EmitModRR(src, dst)
+End Sub
+
+Sub AsmMovRI(r As Long, v As Int64)            ' mov r, 数
+	If v &gt;= -2147483648 And v &lt;= 2147483647 Then
+		EmitRexW(0, r) : Emit1(&amp;HC7) : EmitModRR(0, r) : Emit4(v)
+	Else
+		EmitRexW(0, r) : Emit1(&amp;HB8 + (r And 7)) : Emit8(v)
+	End If
+End Sub
+
+Sub AsmLoad(r As Long, base As Long, disp As Long)    ' mov r, [base+disp]
+	EmitRexW(r, base) : Emit1(&amp;H8B) : EmitModMem(r, base, disp)
+End Sub
+
+Sub AsmStore(base As Long, disp As Long, r As Long)   ' mov [base+disp], r
+	EmitRexW(r, base) : Emit1(&amp;H89) : EmitModMem(r, base, disp)
+End Sub
+
+Sub AsmLea(r As Long, base As Long, disp As Long)     ' lea r, [base+disp]
+	EmitRexW(r, base) : Emit1(&amp;H8D) : EmitModMem(r, base, disp)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>mov rax, 42</code> は、数が 32 ビットに入るなら <code>48 C7 C0 + 4 バイト</code> の 7 バイト、入らなければ <code>48 B8 + 8 バイト</code> の 10 バイトにする。<code>lea</code> は「アドレスの計算だけして、メモリは読まない」命令。変数のアドレスを作るのに使うよ。</div></div>
+<div class="cap">mpc.abp より</div>
+<pre class="code">Sub AsmPush(r As Long)
+	If r &gt;= 8 Then Emit1(&amp;H41)
+	Emit1(&amp;H50 + (r And 7))
+End Sub
+
+' 足し算などの仲間。op は "add" "sub" "and" "or" "xor" "cmp" "test"
+Sub AsmOp(op As String, dst As Long, src As Long)
+	EmitRexW(src, dst)
+	Select Case op
+		Case "add" : Emit1(&amp;H01)
+		Case "or" : Emit1(&amp;H09)
+		Case "and" : Emit1(&amp;H21)
+		Case "sub" : Emit1(&amp;H29)
+		Case "xor" : Emit1(&amp;H31)
+		Case "cmp" : Emit1(&amp;H39)
+		Case "test" : Emit1(&amp;H85)
+	End Select
+	EmitModRR(src, dst)
+End Sub
+
+' 相手が数のとき
+Sub AsmOpI(op As String, r As Long, v As Long)
+	Dim ext As Long
+	Select Case op
+		Case "add" : ext = 0
+		Case "or" : ext = 1
+		Case "and" : ext = 4
+		Case "sub" : ext = 5
+		Case "xor" : ext = 6
+		Case "cmp" : ext = 7
+	End Select
+	EmitRexW(0, r) : Emit1(&amp;H81) : EmitModRR(ext, r) : Emit4(v)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say"><code>add</code> <code>sub</code> <code>and</code> <code>or</code> <code>xor</code> <code>cmp</code> は、オペコードがちがうだけで形が同じ。だから 1 つの関数にまとめたよ。相手が数のときは、どれも <code>81</code> で、ModRM の reg のところで種類を区別するんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ほかにも、かけ算・割り算・比べた結果を 0 か 1 にする命令などがあるよ。全部で 30 個くらいだ。</div></div>
+<div class="cap">mpc.abp より</div>
+<pre class="code">' 条件が成り立てば rax = 1、でなければ 0
+Sub AsmSetccRax(cc As Long)
+	Emit1(&amp;H0F) : Emit1(&amp;H90 + cc) : Emit1(&amp;HC0)   ' setcc al
+	Emit1(&amp;H48) : Emit1(&amp;H0F) : Emit1(&amp;HB6) : Emit1(&amp;HC0)   ' movzx rax, al
+End Sub
+
+Sub AsmIdiv(r As Long)                         ' rdx:rax ÷ r → 商 rax、余り rdx
+	EmitRexW(0, r) : Emit1(&amp;HF7) : EmitModRR(7, r)
+End Sub</pre>
+<h2>ラベル</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">パート1 では、ジャンプの飛び先を、あとで <code>Patch4</code> で書き直していたよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">今回は、それを<b>ラベル</b>という形にまとめた。ラベルは「あとで決まる場所」の番号だよ。</div></div>
+<div class="cap">mpc.abp より</div>
+<pre class="code">' ----- ラベル -----
+' ラベルは「あとで決まる場所」。飛ぶ命令は 4 バイトの穴をあけておき、最後に埋める
+Const MAX_LABEL = 50000
+Dim lbAddr[MAX_LABEL] As Long, lbCount As Long
+Dim fxAt[MAX_LABEL * 2] As Long, fxLabel[MAX_LABEL * 2] As Long, fxCount As Long
+
+Function NewLabel() As Long
+	lbCount = lbCount + 1
+	If lbCount &gt; MAX_LABEL Then Fail("ラベルが多すぎます")
+	lbAddr[lbCount] = -1
+	NewLabel = lbCount
+End Function
+
+Sub PlaceLabel(lb As Long)
+	lbAddr[lb] = cp
+End Sub
+
+' 「lb までの距離」を書く 4 バイト。距離は、この 4 バイトのすぐ後ろから数える
+Sub EmitRel32(lb As Long)
+	fxCount = fxCount + 1
+	fxAt[fxCount] = cp
+	fxLabel[fxCount] = lb
+	Emit4(0)
+End Sub
+
+Sub ResolveLabels()
+	Dim i As Long, at As Long
+	For i = 1 To fxCount
+		at = fxAt[i]
+		Patch4(at, lbAddr[fxLabel[i]] - (at + 4))
+	Next
+End Sub</pre>
+<ol><li><code>NewLabel()</code> でラベルを 1 つもらう。場所はまだ決まっていない。</li>
+<li>ジャンプを書くときは <code>EmitRel32(ラベル)</code> で 4 バイトの穴をあけて、「ここにラベルまでの距離が入る」とメモしておく（<code>fxAt</code> と <code>fxLabel</code>）。</li>
+<li>その場所まで機械語を書いたら <code>PlaceLabel(ラベル)</code> で場所を決める。前に置いても、後ろに置いてもいい。</li>
+<li>ぜんぶ書き終わったら <code>ResolveLabels()</code> で、メモした穴を全部埋める。</li></ol>
+<div class="cap">mpc.abp より</div>
+<pre class="code">Sub AsmJmp(lb As Long)
+	Emit1(&amp;HE9) : EmitRel32(lb)
+End Sub
+
+Sub AsmJcc(cc As Long, lb As Long)
+	Emit1(&amp;H0F) : Emit1(&amp;H80 + cc) : EmitRel32(lb)
+End Sub
+
+Sub AsmCall(lb As Long)
+	Emit1(&amp;HE8) : EmitRel32(lb)
+End Sub</pre>
+<table class="t"><tr><th>番号</th><th>条件</th><th>番号</th><th>条件</th></tr>
+<tr><td><code>CC_E</code>（4）</td><td>=</td><td><code>CC_NE</code>（5）</td><td>&lt;&gt;</td></tr>
+<tr><td><code>CC_L</code>（12）</td><td>&lt;（符号あり）</td><td><code>CC_GE</code>（13）</td><td>&gt;=（符号あり）</td></tr>
+<tr><td><code>CC_LE</code>（14）</td><td>&lt;=（符号あり）</td><td><code>CC_G</code>（15）</td><td>&gt;（符号あり）</td></tr>
+<tr><td><code>CC_B</code>（2）</td><td>&lt;（符号なし）</td><td><code>CC_AE</code>（3）</td><td>&gt;=（符号なし）</td></tr>
+<tr><td><code>CC_S</code>（8）</td><td>マイナス</td><td><code>CC_NS</code>（9）</td><td>マイナスでない</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">条件ジャンプ（<code>0F 8x</code>）と、条件で 0 か 1 にする命令（<code>0F 9x</code>）は、下の 4 ビットが同じ条件の番号なんだ。だから同じ定数が使えるよ。</div></div>
+<h2>試してみよう</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">アセンブラーだけを取り出して、命令を書いて表示するプログラムを作ったよ。</div></div>
+<div class="cap">asmtest.abp より</div>
+<pre class="code">Dim top As Long, done As Long
+code = calloc(4096)
+AsmMovRI(RAX, 42) : Show("mov rax, 42")
+AsmMovRI(RCX, -1) : Show("mov rcx, -1")
+AsmMovRI(RAX, 10000000000) : Show("mov rax, 10000000000")
+AsmMovRR(RCX, RAX) : Show("mov rcx, rax")
+AsmMovRR(R8, RDX) : Show("mov r8, rdx")
+AsmPush(RAX) : Show("push rax")
+AsmPop(R9) : Show("pop r9")
+AsmOp("add", RAX, RCX) : Show("add rax, rcx")
+AsmOp("cmp", RAX, RCX) : Show("cmp rax, rcx")
+AsmOpI("sub", RSP, 40) : Show("sub rsp, 40")
+AsmImul(RAX, RCX) : Show("imul rax, rcx")
+AsmLoad(RAX, RBX, 32) : Show("mov rax, [rbx+32]")
+AsmStore(RBP, -8, RAX) : Show("mov [rbp-8], rax")
+AsmLea(R9, RSP, 40) : Show("lea r9, [rsp+40]")
+AsmSetccRax(CC_L) : Show("setl al / movzx rax, al")
+' ラベルを使ったジャンプ
+top = NewLabel() : done = NewLabel()
+PlaceLabel(top)
+AsmJcc(CC_E, done) : Show("je done")
+AsmJmp(top) : Show("jmp top")
+PlaceLabel(done)
+AsmRet(0) : Show("ret")
+ResolveLabels()
+Print "ラベルを埋めたあと:"</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">48 C7 C0 2A 00 00 00          mov rax, 42
+48 C7 C1 FF FF FF FF          mov rcx, -1
+48 B8 00 E4 0B 54 02 00 00 00 mov rax, 10000000000
+48 89 C1                      mov rcx, rax
+49 89 D0                      mov r8, rdx
+50                            push rax
+41 59                         pop r9
+48 01 C8                      add rax, rcx
+48 39 C8                      cmp rax, rcx
+48 81 EC 28 00 00 00          sub rsp, 40
+48 0F AF C1                   imul rax, rcx
+48 8B 83 20 00 00 00          mov rax, [rbx+32]
+48 89 85 F8 FF FF FF          mov [rbp-8], rax
+4C 8D 8C 24 28 00 00 00       lea r9, [rsp+40]
+0F 9C C0 48 0F B6 C0          setl al / movzx rax, al
+0F 84 00 00 00 00             je done
+E9 00 00 00 00                jmp top
+C3                            ret
+ラベルを埋めたあと:
+0F 84 05 00 00 00 E9 F5 FF FF FF C3 </pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ラベルを埋める前は <code>0F 84 00 00 00 00</code> だったのが、埋めたあとは <code>0F 84 05 00 00 00</code> になってる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say"><code>je done</code> の次の命令（<code>jmp top</code> の 5 バイト）を飛びこえるから 5。<code>jmp top</code> は、自分の後ろから 11 バイト戻るから、-11 を 4 バイトで書いた <code>F5 FF FF FF</code> だよ。</div></div>
+<p class="note">機械語のバイトは、Intel のマニュアルや、パート1・機械語講座の表で確かめられます。この表示は、逆アセンブラー（objdump）で読んだ結果とも同じになっています。</p>
+<h2>やってみよう</h2>
+<ul><li><code>AsmLoad(R8, RSP, 16)</code> は、どんなバイトになるか考えてから、<code>asmtest.abp</code> に足して確かめましょう。</li>
+<li><code>AsmMovRI(RAX, 2147483648)</code> は何バイトになるでしょう。</li>
+<li><code>PlaceLabel(done)</code> を <code>AsmJmp(top)</code> の前に動かすと、<code>je done</code> のバイトはどう変わるでしょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step12_asm.zip">step12_asm.zip</a>（asmtest.abp）</p>
+
+<div class="nav"><span><a href="../step11/">&lt;&lt; Vol11. 配列とレコードの型</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">Vol13. exe の骨組み &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

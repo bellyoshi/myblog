@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol8. 構文木（AST）を見る - ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 のしくみ講座</a></div>
+<p class="vol">Vol8</p>
+<h1>構文木（AST）を見る</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">構文木って、ActBa64 の中ではどう持っているの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">節（ノード）の大きな配列だよ。<code>Ast.abp</code> を見てみよう。</div></div>
+<div class="cap">Ast.abp より</div>
+<pre class="code">Type AstNode
+    kind As Long
+    left As Long
+    right As Long
+    extra As Long
+    nxt As Long
+    strId As Long
+    num As Long
+    srcLine As Long
+End Type
+
+Type AstNode
+    kind As Long
+    left As Long
+    right As Long
+    extra As Long
+    nxt As Long
+    strId As Long
+    num As Long
+    srcLine As Long
+End Type</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">節は全部同じ形で、8 つの <code>Long</code> を持つ。子の節は、ポインターではなく<b>配列の番号</b>で指す。<code>-1</code> なら「無し」。名前や文字列は、節の番号と同じ位置の別の表（<code>strs</code>）に入れる。</div></div>
+<table class="t"><tr><th>メンバー</th><th>よくある使い方</th></tr>
+<tr><td><code>kind</code></td><td>節の種類（<code>AST_IF</code>、<code>AST_BINOP</code> など）</td></tr>
+<tr><td><code>left</code> <code>right</code></td><td>子の節</td></tr>
+<tr><td><code>extra</code></td><td>3 つめの子、または補足の値</td></tr>
+<tr><td><code>nxt</code></td><td>次の文（文の並びは、この鎖でつなぐ）</td></tr>
+<tr><td><code>strId</code></td><td>名前・文字列の番号（またはもう 1 つの子）</td></tr>
+<tr><td><code>num</code></td><td>数の値、演算子の種類、引数の数など</td></tr>
+<tr><td><code>srcLine</code></td><td>その文が始まる行</td></tr></table>
+<div class="cap">Ast.abp より</div>
+<pre class="code">Function AstAddNode(a As *Ast, kind As Long) As Long
+    Dim nodes As *AstNode
+    Dim i As Long
+    Dim newCap As Long
+    Dim p As *Byte
+    AstAddNode = -1
+    If a-&gt;count &gt;= a-&gt;capacity Then
+        newCap = a-&gt;capacity * 2
+        If newCap &lt;= a-&gt;capacity Then
+            a-&gt;err = 1
+            Exit Function
+        End If
+        p = MemGrow(a-&gt;nodes As BytePtr, BytesN(a-&gt;capacity, SizeOf(AstNode)), BytesN(newCap, SizeOf(AstNode)))
+        If p = NULL Then
+            a-&gt;err = 1
+            Exit Function
+        End If
+        a-&gt;nodes = p As *AstNode
+        p = MemGrow(a-&gt;strs, BytesN(a-&gt;capacity, AST_STR_LEN), BytesN(newCap, AST_STR_LEN))
+        If p = NULL Then
+            a-&gt;err = 1
+            Exit Function
+        End If
+        a-&gt;strs = p
+        a-&gt;capacity = newCap
+    End If
+    nodes = a-&gt;nodes
+    i = a-&gt;count
+    nodes[i].kind = kind
+    nodes[i].left = -1
+    nodes[i].right = -1
+    nodes[i].extra = -1
+    nodes[i].nxt = -1
+    nodes[i].strId = -1
+    nodes[i].num = 0
+    nodes[i].srcLine = 0
+    AstAddNode = i
+    a-&gt;count = i + 1
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">節を足すときは、配列の後ろに 1 つ追加して、その番号を返す。いっぱいになったら、倍の大きさに広げる（<code>MemGrow</code>）。ActBa64 は、トークン・節・IR のどれも、この「番号で指す、のびる配列」で持っている。</div></div>
+<h2>種類</h2>
+<div class="cap">Ast.abp より（一部）</div>
+<pre class="code">Const AST_NONE = 0
+Const AST_PROGRAM = 1
+Const AST_PRINT = 2
+Const AST_STRING = 3
+Const AST_EXIT = 4
+Const AST_END = 5
+Const AST_DIM = 6
+Const AST_ASSIGN = 7
+Const AST_VAR = 8
+Const AST_NUM = 9
+Const AST_BINOP = 10
+Const AST_IF = 11
+Const AST_WHILE = 12
+Const AST_FOR = 13
+Const AST_FUNC = 14</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">節の種類は 50 あまり。<code>AST_FUNC</code> の <code>num</code> は、下の 8 ビットが仮引数の数で、上のビットに「Sub か」「Export か」「戻り値が Int64 か」などの印を入れている。1 つの <code>Long</code> を、ビットに分けて使い回しているんだ。</div></div>
+<h2>観察してみよう</h2>
+<div class="cap">ctrl.abp</div>
+<pre class="code">#console
+Function Square(n As Long) As Long
+    Square = n * n
+End Function
+
+Dim i As Long
+For i = 1 To 3
+    If i Mod 2 = 1 Then
+        Print Square(i)
+    Else
+        Print "even"
+    End If
+Next</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">&gt; actba64 ctrl.abp -dumpast -o ctrl.exe
+---- AST ----
+[line 2]
+  AST_FUNC "Square" params=1
+    params: AST_VAR "n"
+    body: AST_ASSIGN
+      L: AST_VAR "Square"
+      R: AST_BINOP BOP_MUL
+        L: AST_VAR "n"
+        R: AST_VAR "n"
+[line 6]
+  AST_DIM "i"
+[line 7]
+  AST_FOR
+    var: AST_VAR "i"
+    from: AST_NUM 1
+    to: AST_NUM 3
+    step: AST_NUM 1
+    body: AST_IF
+      cond: AST_BINOP BOP_EQ
+        L: AST_BINOP BOP_MOD
+          L: AST_VAR "i"
+          R: AST_NUM 2
+        R: AST_NUM 1
+      then: AST_PRINT
+        R: AST_ARG
+          L: AST_CALL "Square" args=1
+            L: AST_ARG
+              L: AST_VAR "i"
+      else: AST_PRINT
+        R: AST_ARG
+          L: AST_STRING "even"</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">観察用の表示では、子の節を <code>L:</code>（left）や <code>R:</code>（right）、<code>cond:</code> や <code>body:</code> のように、役目の名前を付けて表示している。</div></div>
+<ul><li><code>Function Square</code> は <code>AST_FUNC</code>。仮引数の並び（<code>params</code>）と本体（<code>body</code>）を持つ。</li>
+<li><code>Square = n * n</code> は <code>AST_ASSIGN</code>。関数の名前への代入が、戻り値になる（Vol12）。</li>
+<li><code>For</code> の <code>Step</code> を書かなかったので、構文解析が <code>AST_NUM 1</code> を足している。</li>
+<li><code>If</code> の <code>cond</code>・<code>then</code>・<code>else</code> に、それぞれ式や文の並びがぶら下がっている。</li></ul>
+<h2>For の節</h2>
+<div class="cap">ParserProc.abp より</div>
+<pre class="code">Sub ParseForFill(nodes As *AstNode, nFor As Long, nVar As Long, fromE As Long, toE As Long, stepE As Long, body As Long)
+    nodes[nFor].left = nVar
+    nodes[nFor].right = fromE
+    nodes[nFor].extra = toE
+    nodes[nFor].num = body
+    nodes[nFor].strId = stepE
+End Sub</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>body</code> を <code>num</code> に、<code>step</code> を <code>strId</code> に入れてる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">子が 5 つも要るのに、節には <code>left</code>・<code>right</code>・<code>extra</code> しか子の欄がない。そこで、<code>For</code> の節では、<code>num</code> と <code>strId</code> も子の番号として使っているんだ。節の形を 1 つにそろえたぶん、種類ごとに「どの欄に何を入れるか」の約束がある。下ろす段階（Vol10〜）は、その約束どおりに読む。</div></div>
+<p class="note">観察用の表示は、AST_FOR・AST_IF・AST_FUNC・AST_WHILE の約束に合わせて子を表示しています。ほかの種類は left と right だけを表示しています。</p>
+
+<div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. 式の構文解析と定数の畳み込み</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. 型の表 ― Type と Class &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

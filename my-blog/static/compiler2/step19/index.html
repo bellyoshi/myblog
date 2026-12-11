@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol19. var 引数 - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol19</p>
+<h1>var 引数</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>var</code> が付いた引数は、呼んだ側の変数をそのまま書きかえられるんだよね。どうやってるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">種明かしは簡単。値のかわりに、変数の<b>アドレス</b>を渡すんだ。ActBa64 の <code>ByRef</code> と同じだよ。</div></div>
+<div class="cap">varparam.pas</div>
+<pre class="code">program VarParam;
+var
+  a, b: integer;
+  nums: array[1..3] of integer;
+
+procedure Swap(var x, y: integer);
+var t: integer;
+begin
+  t := x;
+  x := y;
+  y := t
+end;
+
+procedure NoSwap(x, y: integer);
+var t: integer;
+begin
+  t := x;
+  x := y;
+  y := t
+end;
+
+begin
+  a := 1;
+  b := 2;
+  NoSwap(a, b);
+  writeln('NoSwap: ', a, ' ', b);
+  Swap(a, b);
+  writeln('Swap:   ', a, ' ', b);
+  nums[1] := 10;
+  nums[2] := 20;
+  nums[3] := 30;
+  Swap(nums[1], nums[3]);
+  writeln(nums[1], ' ', nums[2], ' ', nums[3])
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? varparam.pas
+varparam.exe を作りました（機械語とデータ 2976 バイト、変数 72 バイト）
+&gt; varparam.exe
+NoSwap: 1 2
+Swap:   2 1
+30 20 10</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>NoSwap</code> では入れかわらないけど、<code>Swap</code> では入れかわってる。配列の要素も入れかえられた！</div></div>
+<h2>アドレスを渡す</h2>
+<div class="cap">mpc.abp より（GenCall の中）</div>
+<pre class="code">	While a &lt;&gt; 0
+		If symKind[prm] = S_VARPARAM Then
+			GenAddr(a)                           ' var 引数は、アドレスを渡す
+		Else
+			GenExpr(a)                           ' ふつうの引数は、値を渡す
+		End If
+		a = ndNext[a]
+		prm = symNext[prm]
+	Wend</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">引数が <code>var</code> なら <code>GenAddr</code>（アドレスを積む）、ふつうの引数なら <code>GenExpr</code>（値を積む）。ちがうのは、ここだけなんだ。<code>GenAddr</code> は配列の要素やレコードのフィールドのアドレスも作れるから、<code>Swap(nums[1], nums[3])</code> もそのまま動くよ。</div></div>
+<h2>アドレスから読み書きする</h2>
+<div class="cap">mpc.abp より（GenVarAddr の後半）</div>
+<pre class="code">	If symKind[s] = S_VARPARAM Then
+		AsmLoad(RAX, base, symOfs[s])    ' var 引数には、アドレスが入っている
+	Else
+		AsmLea(RAX, base, symOfs[s])
+	End If</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">ふつうの変数は <code>lea</code>（場所そのもの）、var 引数は <code>mov</code>（場所に入っているアドレス）。どちらも「変数のアドレスを rax に入れる」ことになるから、そのあとの読み書きは同じ機械語でいいんだ。</div></div>
+<table class="t"><tr><th></th><th>ふつうの引数 x</th><th>var 引数 x</th></tr>
+<tr><td><code>[rbp+32]</code> に入っているもの</td><td>x の値</td><td>呼んだ側の変数のアドレス</td></tr>
+<tr><td>x のアドレス</td><td><code>lea rax, [rbp+32]</code></td><td><code>mov rax, [rbp+32]</code></td></tr>
+<tr><td>x を読む</td><td><code>mov rax, [rax]</code></td><td><code>mov rax, [rax]</code></td></tr></table>
+<div class="cap">varparam.exe の Swap</div>
+<pre class="code">      swap:
+0484: 55                      push rbp
+0485: 48 89 E5                mov rbp, rsp
+0488: 48 81 EC 10 00 00 00    sub rsp, 16
+048F: 48 89 E7                mov rdi, rsp
+0492: 48 C7 C1 10 00 00 00    mov rcx, 16
+0499: 48 31 C0                xor rax, rax
+049C: F3 AA                   rep stosb
+049E: 48 8B 85 20 00 00 00    mov rax, qword [rbp+32]
+04A5: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+04AC: 50                      push rax
+04AD: 48 8D 85 F8 FF FF FF    lea rax, [rbp-8]
+04B4: 50                      push rax
+04B5: 59                      pop rcx
+04B6: 58                      pop rax
+04B7: 48 89 81 00 00 00 00    mov qword [rcx+0], rax
+04BE: 48 8B 85 18 00 00 00    mov rax, qword [rbp+24]
+04C5: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+04CC: 50                      push rax
+04CD: 48 8B 85 20 00 00 00    mov rax, qword [rbp+32]
+04D4: 50                      push rax
+04D5: 59                      pop rcx
+04D6: 58                      pop rax
+04D7: 48 89 81 00 00 00 00    mov qword [rcx+0], rax
+04DE: 48 8D 85 F8 FF FF FF    lea rax, [rbp-8]
+04E5: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+04EC: 50                      push rax
+04ED: 48 8B 85 18 00 00 00    mov rax, qword [rbp+24]
+04F4: 50                      push rax
+04F5: 59                      pop rcx
+04F6: 58                      pop rax
+04F7: 48 89 81 00 00 00 00    mov qword [rcx+0], rax
+04FE: 48 89 EC                mov rsp, rbp
+0501: 5D                      pop rbp
+0502: C2 18 00                ret 24</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>t := x</code> は、<code>mov rax, [rbp+32]</code> で x のアドレスを取り出して、<code>mov rax, [rax]</code> でそこを読んでいる。<code>x := y</code> も同じように、y のアドレスから読んで、x のアドレスへ書いているね。</div></div>
+<h2>呼ぶ側</h2>
+<div class="cap">varparam.exe の Swap(a, b)</div>
+<pre class="code">011D: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+0124: 50                      push rax
+0125: 48 8D 83 28 00 00 00    lea rax, [rbx+40]
+012C: 50                      push rax
+012D: 48 C7 C0 00 00 00 00    mov rax, 0
+0134: 50                      push rax
+0135: E8 4A 03 00 00          call 0484（swap）</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>a</code> と <code>b</code> のアドレスを <code>lea</code> で作って、そのまま積んでいる。<code>NoSwap(a, b)</code> のほうは、<code>mov rax, [rax]</code> で値を読んでから積んでいるよ。</div></div>
+<h2>配列とレコードは var で</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol8 で、配列とレコードは値の引数にできない決まりにしたね。値の引数にすると、呼ぶたびに配列をまるごとスタックにコピーしないといけない。アドレスなら 8 バイトで済むんだ。</div></div>
+<p class="note">本物の Pascal では配列も値で渡せます（コピーされます）。大きな配列を書きかえないで渡したいときは、Free Pascal などでは <code>const</code> 引数も使えます。</p>
+<h2>やってみよう</h2>
+<ul><li><code>procedure Inc2(var n: integer);</code> を作って、<code>n</code> を 2 増やしてみましょう。</li>
+<li><code>Swap(a, 1)</code> と書くと、どんなエラーになるでしょう（Vol8）。</li>
+<li><code>NoSwap</code> の機械語を見て、<code>Swap</code> とのちがいを探しましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step19_mpc.zip">step19_mpc.zip</a>（mpc.abp、varparam.pas）</p>
+
+<div class="nav"><span><a href="../step18/">&lt;&lt; Vol18. 手続きと関数を呼ぶ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step20/">Vol20. 入れ子の手続きと静的リンク &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

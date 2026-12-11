@@ -1,0 +1,21 @@
+#console
+' スタックのずれを再現する（ActBa64 Ver0.2.9）
+' x64 の決まりでは、call する直前の rsp は 16 の倍数。
+' だから呼ばれた側から見た rsp は、16 で割ると 8 余るはず。
+
+' 呼ばれた側の rsp を返す機械語:  mov rax, rsp / ret
+Dim code As *Byte, probe As *Function() As Int64
+code = VirtualAlloc(0, 4096, MEM_COMMIT Or MEM_RESERVE, PAGE_EXECUTE_READWRITE)
+code[0] = &H48 : code[1] = &H89 : code[2] = &HE0 : code[3] = &HC3
+probe = code As VoidPtr
+
+Function M(r As Int64) As String
+	M = Str$(r And 15)
+End Function
+
+Dim s As String, r As Int64
+s = M(probe()) : Print "1. s = M(probe())             → " + s + "（8 なら正しい）"
+s = M(probe()) + "a" : Print "2. s = M(probe()) + ""a""      → " + s
+s = "a" + M(probe()) : Print "3. s = ""a"" + M(probe())      → " + s
+s = "a" + "b" + M(probe()) : Print "4. s = ""a"" + ""b"" + M(probe()) → " + s
+r = probe() : s = "a" + M(r) : Print "5. 先に r = probe() で受ける  → " + s

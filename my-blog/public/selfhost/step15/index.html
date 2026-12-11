@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol15. stage0 → stage1 → stage2 - ActiveBasic セルフホスト講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActiveBasic セルフホスト講座</a></div>
+<p class="vol">Vol15</p>
+<h1>stage0 → stage1 → stage2</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">「自分をコンパイルできた」って、どうやって確かめるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">3 世代のツールを作って、くらべるんだ。</div></div>
+<table class="t"><tr><th>世代</th><th>だれが作ったか</th></tr>
+<tr><td><b>stage0</b></td><td>借りたコンパイラーでビルドした abc たち（作者さんは ActiveBasic 4.20、この講座では ActBa64）</td></tr>
+<tr><td><b>stage1</b></td><td>stage0 の abpc（と abc・abassembler・ablinker）でビルドした abc たち</td></tr>
+<tr><td><b>stage2</b></td><td>stage1 の abpc でビルドした abc たち</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">stage0 と stage1 は、作ったコンパイラーがちがうから、中身がちがって当然だ。でも stage1 と stage2 は、どちらも<b>同じソースを、同じ動きをするはずのコンパイラーで</b>コンパイルしている。だから、正しくセルフホストできていれば、stage1 と stage2 は 1 バイトもちがわないはずなんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ちがっていたら？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">stage1 のどこかが、stage0 とちがう動きをしている、つまりコンパイラーのバグがあるってこと。stage1 = stage2 は、セルフホストの合格の印なんだ。</div></div>
+<h2>台本 selfbuild.ps1</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>actba32</code> には、この手順をまとめた PowerShell の台本がある。</div></div>
+<div class="cap">selfbuild.ps1 より（最後のところ）</div>
+<pre class="code">Assert-Stage0
+Invoke-StageBuild -driverStage "stage0" -outStage "stage1"
+
+if (-not $Stage1Only) {
+    Invoke-StageBuild -driverStage "stage1" -outStage "stage2"
+    if (-not $SkipCompare) {
+        $diff = Compare-Stages "stage1" "stage2"
+        # 不一致でもビルド自体は成功。比較結果だけ伝える。
+        if ($diff -ne 0) {
+            Write-Host ""
+            Write-Host "selfbuild done (binaries differ)."
+            exit 0
+        }
+    }
+}
+
+Write-Host ""
+Write-Host "selfbuild done."
+exit 0</pre>
+<div class="cap">selfbuild.ps1 より（くらべるところ）</div>
+<pre class="code">        $ha = (Get-FileHash -Algorithm SHA256 -LiteralPath $pa).Hash
+        $hb = (Get-FileHash -Algorithm SHA256 -LiteralPath $pb).Hash
+        $sa = (Get-Item -LiteralPath $pa).Length
+        $sb = (Get-Item -LiteralPath $pb).Length
+        if ($ha -eq $hb) {
+            Write-Host ("MATCH {0} ({1} bytes)" -f $t.Exe, $sa)
+        } else {</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">各世代で、4 つの .pj を順にビルドする。最後に、stage1 と stage2 の exe の SHA256 を 1 つずつくらべて、全部同じなら <code>PASS</code> だ。</div></div>
+<h2>やってみた</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">この講座のソース（Vol14 で直したもの）で、実際にやってみたよ。stage0 は ActBa64 の 32 ビット出力で作った。</div></div>
+<div class="cap">stage0 を作って、台本を動かす</div>
+<pre class="cmd">&gt; actba64 abc.pj -actba32 -o bin\stage0\abc.exe
+&gt; actba64 abassembler.pj -actba32 -o bin\stage0\abassembler.exe
+&gt; actba64 ablinker.pj -actba32 -o bin\stage0\ablinker.exe
+&gt; actba64 abpc.pj -actba32 -o bin\stage0\abpc.exe
+&gt; .\selfbuild.ps1</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">台本は、stage0 の abpc に stage1 を、stage1 の abpc に stage2 を作らせる。下は、stage1 の abpc が stage2 の abpc を作ったときの出力だ。</div></div>
+<div class="cap">stage1 の abpc で stage2 の abpc を作ったところ</div>
+<pre class="cmd">&gt; bin\stage1\abpc abpc.pj -o bin\stage2\abpc.exe
+project: abpc.pj
+  sources: 7
+    StrCompat.abp
+    abpc.abp
+    CharUtils.abp
+    Utils.abp
+    Common.abp
+    FileIO.abp
+    StringBuffer.abp
+  output: bin\stage2\abpc.exe
+abpc: abpc_combined.abp -&gt; bin\stage2\abpc.exe
+&gt;&gt; .\bin\stage1\abc.exe abpc_combined.abp abpc_combined.asm
+loaded bytes=48989
+OK: abpc_combined.abp -&gt; abpc_combined.asm (185328 bytes)
+&gt;&gt; .\bin\stage1\abassembler.exe abpc_combined.asm abpc_combined.obj
+OK: abpc_combined.asm -&gt; abpc_combined.obj
+text=25379  data=2385  relocs=797  syms=818  obj=52502
+&gt;&gt; .\bin\stage1\ablinker.exe abpc_combined.obj bin\stage2\abpc.exe
+imports: 20  dlls: 1
+  kernel32.dll!lstrcmpA
+  kernel32.dll!GetCommandLineA
+  kernel32.dll!lstrlenA
+  kernel32.dll!lstrcpyA
+  kernel32.dll!GetFileAttributesA
+  kernel32.dll!CreateFileA
+  kernel32.dll!GetFileSize
+  kernel32.dll!CloseHandle
+  kernel32.dll!ReadFile
+  kernel32.dll!WriteFile
+  kernel32.dll!ExitProcess
+  kernel32.dll!GetModuleFileNameA
+  kernel32.dll!CreateProcessA
+  kernel32.dll!WaitForSingleObject
+  kernel32.dll!DeleteFileA
+  kernel32.dll!GetProcessHeap
+  kernel32.dll!HeapAlloc
+  kernel32.dll!lstrcatA
+  kernel32.dll!GetStdHandle
+  kernel32.dll!HeapFree
+entry: _main val=24340 RVA=28436
+calloc out size=30208
+out alloc ok
+headers ok
+OK: abpc_combined.obj -&gt; bin\stage2\abpc.exe
+size=30208 sections=3
+OK: abpc_combined.abp -&gt; bin\stage2\abpc.exe</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">abpc が、stage1 の abc・abassembler・ablinker を順に呼んで、stage2 の abpc.exe ができた。48,989 バイトのソース（1,694 行）が、185,328 バイトのアセンブリになって、30,208 バイトの exe になっている。</div></div>
+<table class="t"><tr><th>exe</th><th>stage0（参考）</th><th>stage1</th><th>stage2</th><th>SHA256（先頭）</th><th>結果</th></tr>
+<tr><td>abc.exe</td><td>420,864</td><td>310,272</td><td>310,272</td><td><code>2a1abe17b64033db</code></td><td>MATCH</td></tr>
+<tr><td>abassembler.exe</td><td>267,776</td><td>1,068,032</td><td>1,068,032</td><td><code>a60e63938bafa036</code></td><td>MATCH</td></tr>
+<tr><td>ablinker.exe</td><td>240,128</td><td>35,328</td><td>35,328</td><td><code>5858e9f7384b76d3</code></td><td>MATCH</td></tr>
+<tr><td>abpc.exe</td><td>238,080</td><td>30,208</td><td>30,208</td><td><code>db74a33d14c14f54</code></td><td>MATCH</td></tr></table>
+<p class="note">stage0 は ActBa64 Ver0.2.9 で作ったものです。ActBa64 のバージョンがちがうと stage0 の大きさは変わりますが、stage1 と stage2 は同じになるはずです。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">4 つとも MATCH だ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">stage1 と stage2 が、1 バイトもちがわずに一致した。abc は自分自身を正しくコンパイルできている、ということだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">abassembler.exe だけ、1MB もあるね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">いいところに気が付いたね。abassembler は、ラベルや記号を入れておく大きな配列をグローバル変数で持っている。abc は、初期値のないグローバル変数も .data に 0 で書き出すから、その分 exe が大きくなるんだ。.bss（中身のない節）を使えば小さくできるけど、セルフホストには関係ないから、あとまわしにしたんだね。</div></div>
+<h2>数字で見るセルフホスト</h2>
+<table class="t"><tr><th>道具</th><th>.pj のソース</th><th>結合した .abp</th><th>.asm</th><th>.obj</th></tr>
+<tr><td>abc</td><td>8,016 行</td><td>241,094 バイト</td><td>1,063,939 バイト（58,793 行）</td><td>465,771 バイト</td></tr>
+<tr><td>abassembler</td><td>3,442 行</td><td>97,743 バイト</td><td>391,594 バイト（23,091 行）</td><td>1,109,837 バイト</td></tr>
+<tr><td>ablinker</td><td>1,778 行</td><td>56,378 バイト</td><td>211,792 バイト（12,287 行）</td><td>62,543 バイト</td></tr>
+<tr><td>abpc</td><td>1,665 行</td><td>48,989 バイト</td><td>185,328 バイト（10,833 行）</td><td>52,502 バイト</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">abc を作るときは、100 万バイトをこえるアセンブリを、自作のアセンブラーが読んで、自作のリンカーが exe にする。テストの小さなプログラムとは、けたちがいの大きさだよ。</div></div>
+<h2>stage0 について</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">ActBa64 で作った stage0 の abpc は、道具を呼ぶ <code>CreateProcess</code> のところで落ちることがあった。だから stage0 → stage1 だけは、abpc にソースをつなげてもらったあと、abc・abassembler・ablinker を 1 つずつ手で呼んだ。stage1 から先の abpc は、自分で作った abpc だから、最後まで自分で道具を呼べるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">借りたコンパイラーに少しくらい弱点があっても、stage1 さえ正しくできれば、あとは自分の力で進める。それもセルフホストのいいところだね。</div></div>
+
+<div class="nav"><span><a href="../step14/">&lt;&lt; Vol14. 2 つのコンパイラーで動くコードを書く</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step16/">Vol16. そして 64 ビットへ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

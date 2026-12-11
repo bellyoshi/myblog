@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol8. abc ― 1 行ずつコンパイルする - ActiveBasic セルフホスト講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActiveBasic セルフホスト講座</a></div>
+<p class="vol">Vol8</p>
+<h1>abc ― 1 行ずつコンパイルする</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">いよいよコンパイラーの abc だ。パート2 のミニPascal みたいに、プログラム全体を構文木にするの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">abc はちがうんだ。BASIC は 1 行に 1 つの文だから、<b>1 行ずつ</b>読んで、その行の最初の言葉で何の文かを決めて、すぐアセンブリを書き出す。式だけは構文木にするよ（Vol9）。</div></div>
+<div class="cap">abcCompile.abp より（CompileBuffer の中。行の最初の言葉で分ける）</div>
+<pre class="code">            If StartsWithCI(lineStr, "#console") &lt;&gt; 0 Or StartsWithCI(lineStr, "#strict") &lt;&gt; 0 Then
+                ' ignore
+            ElseIf gInType &lt;&gt; 0 Then
+                If StrEqCI(lineStr, "end type") &lt;&gt; 0 Then
+                    If CompileTypeEnd() = 0 Then
+                        Print "error: at line " + Trim$(Str$(gSrcLine)) + ": " + lineStr
+                        Exit Function
+                    End If
+                ElseIf CompileTypeField(lineStr) = 0 Then
+                    Print "error: at line " + Trim$(Str$(gSrcLine)) + ": " + lineStr
+                    Exit Function
+                End If
+                tField = tField + (AbcTick() - tMark)
+            ElseIf StartsWithCI(lineStr, "typedef ") &lt;&gt; 0 Then
+                If CompileTypeDef(lineStr) = 0 Then
+                    Print "error: at line " + Trim$(Str$(gSrcLine)) + ": " + lineStr
+                    Exit Function
+                End If
+                tTd = tTd + (AbcTick() - tMark)
+            ElseIf StartsWithCI(lineStr, "type ") &lt;&gt; 0 Then
+                If CompileTypeStart(lineStr) = 0 Then
+                    Print "error: at line " + Trim$(Str$(gSrcLine)) + ": " + lineStr
+                    Exit Function
+                End If
+                tTd = tTd + (AbcTick() - tMark)
+            ElseIf StartsWithCI(lineStr, "const ") &lt;&gt; 0 Then
+                If CompileConst(lineStr) = 0 Then
+                    Print "error: at line " + Trim$(Str$(gSrcLine)) + ": " + lineStr
+                    Exit Function
+                End If
+                tConst = tConst + (AbcTick() - tMark)
+            ElseIf StrEqCI(lineStr, "end select") &lt;&gt; 0 Then
+                If CompileEndSelect() = 0 Then
+                    Print "error: at line " + Trim$(Str$(gSrcLine)) + ": " + lineStr
+                    Exit Function
+                End If
+                tOther = tOther + (AbcTick() - tMark)
+            ElseIf StrEqCI(lineStr, "end") &lt;&gt; 0 Then
+                ……</pre>
+<table class="t"><tr><th>行のはじめ</th><th>呼ぶ関数</th></tr>
+<tr><td><code>Type</code> <code>TypeDef</code> <code>Const</code></td><td><code>CompileTypeStart</code> <code>CompileTypeDef</code> <code>CompileConst</code></td></tr>
+<tr><td><code>Dim</code></td><td><code>CompileDim</code></td></tr>
+<tr><td><code>If</code> <code>ElseIf</code> <code>Else</code> <code>End If</code></td><td><code>CompileIfThen</code> など</td></tr>
+<tr><td><code>While</code> <code>Wend</code> <code>Do</code> <code>Loop</code> <code>For</code> <code>Next</code></td><td><code>CompileWhile</code> など</td></tr>
+<tr><td><code>Select Case</code> <code>Case</code> <code>End Select</code></td><td><code>CompileSelectCase</code> など</td></tr>
+<tr><td><code>Sub</code> <code>Function</code> <code>End Sub</code> <code>End Function</code></td><td><code>CompileProcHeader</code> <code>CompileEndProc</code></td></tr>
+<tr><td><code>Print</code> <code>Input</code></td><td><code>CompilePrint</code> <code>CompileInput</code></td></tr>
+<tr><td><code>=</code> を含む</td><td><code>CompileAssign</code>（代入）</td></tr>
+<tr><td><code>(</code> を含む</td><td><code>CompileCallStmt</code>（呼び出し）</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>a = 1 : b = 2</code> のように <code>:</code> で区切った文も、行を <code>:</code> で分けてから 1 つずつ同じように処理する（<code>FindStmtColon</code>）。ただし、文字列やかっこの中の <code>:</code> は区切りではないから、そこは数えないようにしているよ。</div></div>
+<h2>For を例に</h2>
+<div class="cap">abcCompile.abp より</div>
+<pre class="code">Function CompileFor(lineStr As String) As Long
+    Dim rest As String
+    Dim pos As Long
+    Dim posTo As Long
+    Dim posStep As Long
+    Dim varName As String
+    Dim exprFrom As String
+    Dim exprTo As String
+    Dim exprStep As String
+    Dim idx As Long
+    Dim labTop As String
+    Dim labCont As String
+    Dim labEnd As String
+
+    CompileFor = 0
+    rest = Trim$(Mid$(lineStr, 4, Len(lineStr) - 3))
+    pos = FindOp1(rest, "=")
+    If pos = 0 Then
+        Print "For needs ="
+        Exit Function
+    End If
+    varName = Trim$(Left$(rest, pos - 1))
+    rest = Trim$(Mid$(rest, pos + 1, Len(rest) - pos))
+    posTo = InStr(1, Lower$(rest), " to ")
+    If posTo = 0 Then
+        Print "For needs To"
+        Exit Function
+    End If
+    exprFrom = Trim$(Left$(rest, posTo - 1))
+    rest = Trim$(Mid$(rest, posTo + 4, Len(rest) - posTo - 3))
+    posStep = InStr(1, Lower$(rest), " step ")
+    If posStep &gt; 0 Then
+        exprTo = Trim$(Left$(rest, posStep - 1))
+        exprStep = Trim$(Mid$(rest, posStep + 6, Len(rest) - posStep - 5))
+    Else
+        exprTo = rest
+        exprStep = "1"
+    End If
+
+    idx = FindVar(varName)
+    If idx &lt; 0 Then
+        Print "For variable undeclared: " + varName
+        Exit Function
+    End If
+    If GenArith(exprFrom) = 0 Then Exit Function
+    EmitStoreVar(idx)
+
+    If gLoopSp &gt;= MAX_LOOP Then
+        Print "loop nesting too deep"
+        Exit Function
+    End If
+    labTop = NewLabel$()
+    labCont = NewLabel$()
+    labEnd = NewLabel$()
+    gLoopTop(gLoopSp) = labTop
+    gLoopCont(gLoopSp) = labCont
+    gLoopEnd(gLoopSp) = labEnd
+    gLoopKind(gLoopSp) = 3
+    gForVar(gLoopSp) = varName
+    gForStep(gLoopSp) = exprStep
+    gLoopSp = gLoopSp + 1
+
+    EmitLabel(labTop)
+    ' If var &gt; to Then exit (Step&gt;0 前提)
+    EmitLoadVar(idx)
+    EmitAsm("push eax")
+    If GenArith(exprTo) = 0 Then Exit Function
+    EmitAsm("pop ecx")
+    EmitAsm("cmp ecx, eax")
+    EmitAsm("jg " + labEnd)
+    CompileFor = 1
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>For i = 1 To 5</code> の行を読むと、<code>=</code> と <code> To </code> と <code> Step </code> の場所で文字列を切って、始め・終わり・増やす数を取り出す。そして、始めの値を変数に入れて、ラベル <code>L1</code> を置き、「変数が終わりより大きければ <code>L3</code> へ」というアセンブリを書く。<code>Next</code> の行で、変数を増やして <code>L1</code> へ戻る行と、<code>L3</code> のラベルを書くんだ。</div></div>
+<div class="cap">abcCompile.abp より</div>
+<pre class="code">Function CompileNext() As Long
+    Dim sp As Long
+    Dim idx As Long
+    Dim varName As String
+    Dim exprStep As String
+    CompileNext = 0
+    If gLoopSp &lt;= 0 Then
+        Print "Next without For"
+        Exit Function
+    End If
+    If gLoopKind(gLoopSp - 1) &lt;&gt; 3 Then
+        Print "Next without For"
+        Exit Function
+    End If
+    sp = gLoopSp - 1
+    varName = gForVar(sp)
+    exprStep = gForStep(sp)
+    idx = FindVar(varName)
+    If idx &lt; 0 Then
+        Print "Next: bad variable"
+        Exit Function
+    End If
+    EmitLabel(gLoopCont(sp))
+    EmitLoadVar(idx)
+    EmitAsm("push eax")
+    If GenArith(exprStep) = 0 Then Exit Function
+    EmitAsm("pop ecx")
+    EmitAsm("add eax, ecx")
+    EmitStoreVar(idx)
+    EmitAsm2("jmp ", gLoopTop(sp))
+    EmitLabel(gLoopEnd(sp))
+    gLoopSp = sp
+    CompileNext = 1
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>For</code> から <code>Next</code> までのあいだ、ラベルの名前は <code>gLoopTop</code> などの配列に積んでおく。だから、For の中に For があっても、<code>Next</code> は正しい組を取り出せるよ。Step はプラスの数だけ考えている（<code>jg</code> で終わりを調べている）ことにも注目してね。</div></div>
+<h2>.asm を組み立てる</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">アセンブリは、書く場所ごとに 4 つの StringBuffer（文字列をためておく入れもの）に分けてためておいて、最後につなげて 1 つの .asm にする。</div></div>
+<table class="t"><tr><th>StringBuffer</th><th>中身</th></tr>
+<tr><td><code>gSbData</code></td><td><code>section .data</code> に入れる変数と文字列</td></tr>
+<tr><td><code>gSbProc</code></td><td><code>Sub</code> と <code>Function</code> の機械語</td></tr>
+<tr><td><code>gSbRt</code></td><td>実行時ライブラリー（<code>_rt_Cat</code> など。使うときだけ）</td></tr>
+<tr><td><code>gSbText</code></td><td>いちばん外の文。最後に <code>_main:</code> のあとに入れる</td></tr></table>
+<div class="cap">abcCompile.abp より（CompileBuffer の終わり）</div>
+<pre class="code">    ' プログラムの終わりには、いつも ExitProcess(0) を置く。
+    ' （gEmittedExit は Sub の中の End や、途中の End でも立つため、それを見て省くと
+    '   最後の行のあと _main から落ちることがある）
+    EmitAsm("push 0")
+    EmitCallName("ExitProcess")
+    gEmittedExit = 1
+
+    SbAppendStr(VarPtr(gSbOut), "bits 32")
+    SbAppendCRLF(VarPtr(gSbOut))
+    SbAppendCRLF(VarPtr(gSbOut))
+    SbAppendStr(VarPtr(gSbOut), "; generated by abc (Phase5)")
+    ……</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ここで、プログラムの終わりに、いつも <code>ExitProcess(0)</code> を足している。<code>_main</code> の最後の文のあとに、この 2 行がないと、CPU はそのまま次のバイトに進んで落ちてしまう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">元のソースでは、<code>End</code> の文がもう <code>ExitProcess</code> を書いていたら、二重に書かないように省いていた。でも、その印 <code>gEmittedExit</code> は Sub の中の <code>End</code> でも立つので、最後の <code>ExitProcess</code> が抜けることがあった。この講座のソースでは、いつも書くように直してある（Vol14）。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">1 行ずつ、文字列を切ったりつなげたりしてアセンブリにするんだね。思ったより素朴！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">素朴だけど、それで自分自身の 8000 行がコンパイルできた。最初から完ぺきな作りを目指さずに、動くものを少しずつ大きくしていったのが、5 日でセルフホストできた理由だよ。</div></div>
+
+<div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. abassembler ― ラベルと COFF</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. abc ― 式を機械語に &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

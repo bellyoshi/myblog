@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol3. 入口 ― コマンドラインから CompileInput まで - ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 のしくみ講座</a></div>
+<p class="vol">Vol3</p>
+<h1>入口 ― コマンドラインから CompileInput まで</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">actba64.exe を動かすと、最初にどこが動くの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>actba64.pj</code> の最初のソース、<code>actba64.abp</code> だ。いちばん下に <code>Main()</code> と書いてあって、そこから始まる。</div></div>
+<div class="cap">actba64.abp より</div>
+<pre class="code">Sub Main()
+    Dim outName[MAX_PATH] As Byte
+    Dim srcName[MAX_PATH] As Byte
+    Dim arg[MAX_PATH] As Byte
+    Dim ok As Long
+    Dim i As Long
+    Dim haveOut As Long
+    Dim haveSrc As Long
+
+    haveOut = 0
+    haveSrc = 0
+    outName[0] = 0
+    srcName[0] = 0
+    TySetTarget32(0)
+    LangInit()
+
+    i = 1
+    While GetCmd(i, arg) &lt;&gt; 0
+        If IsOptO(arg) Then
+            If GetCmd(i + 1, outName) = 0 Then
+                Print "error: " + Tr$(1171, "-o requires an output path")
+                ExitProcess(1)
+            End If
+            haveOut = 1
+            i = i + 2
+        ElseIf IsOptActba32(arg) Then
+            TySetTarget32(1)
+            i = i + 1
+        ElseIf IsOptLinux(arg) Then
+            TySetLinux(1)
+            i = i + 1
+        ElseIf IsOptDeadStrip(arg) Then
+            TySetDeadStrip(1)
+            i = i + 1
+        ElseIf IsOptDebugBuild(arg) Then
+            TySetDebugBuild(1)
+            i = i + 1
+        ElseIf IsOptN88(arg) Then
+            CompSetN88(1)
+            i = i + 1
+        ElseIf IsOptAB2(arg) Then
+            CompSetAB2(1)
+            i = i + 1
+        Else
+            If haveSrc &lt;&gt; 0 Then
+                Print "error: " + Tr$(1172, "unexpected argument")
+                USAGE()
+            End If
+            lstrcpy(VarPtr(srcName), arg)
+            haveSrc = 1
+            i = i + 1
+        End If
+    Wend
+
+    If haveSrc = 0 Then
+        USAGE()
+    End If
+    If haveOut = 0 Then
+        haveOut = PpResolvePjOut(VarPtr(srcName), VarPtr(outName))
+    End If
+    If haveOut = 0 Then
+        USAGE()
+    End If
+
+    ok = CompileInput(srcName, outName)
+    If ok = 0 Then
+        ExitProcess(1)
+    End If
+End Sub
+
+Main()
+End</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">コマンドラインを 1 つずつ見て、<code>-o</code> なら出力のパス、<code>-actba32</code> なら 32 ビット、<code>-linux</code> なら Linux……と、印を立てていく。オプションでないものは、ソースのファイル名だ。</div></div>
+<div class="cap">actba64.abp より</div>
+<pre class="code">' -actba32 / /actba32
+' 戻り値 true : 成り立つ  false : 成り立たない
+Function IsOptActba32(buf As *Byte) As boolean
+    If ByteStrEqCI("-actba32", buf) Then
+        IsOptActba32 = true
+    ElseIf ByteStrEqCI("/actba32", buf) Then
+        IsOptActba32 = true
+    Else
+        IsOptActba32 = false
+    End If
+End Function</pre>
+<div class="cap">何も付けずに動かしたところ（USAGE）</div>
+<pre class="cmd">&gt; actba64
+actba64 - ActiveBasic subset compiler
+usage: actba64 &lt;src.abp|.pj&gt; [-actba32] [-linux] [-X] [-debug] [-pN88] [-pAB2] -o &lt;out&gt;
+  -linux write a static x86-64 Linux ELF
+  -X     drop procedures that are never called (always on with -linux)
+  -debug define _DEBUG; without -o, write .pj #OUTPUT_DEBUG
+  -pN88 read the source as N88-BASIC (line numbers optional)
+  -pAB2 read the source as ActiveBasic 2.62
+  -o optional if .pj has #OUTPUT_RELEASE</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>ByteStrEqCI</code> は、大文字・小文字を区別せずにくらべる関数。<code>-actba32</code> でも <code>/actba32</code> でもよいように作ってある。ActiveBasic 4.20 の流儀だね。</div></div>
+<h2>どこへ出すか</h2>
+<table class="t"><tr><th>オプション</th><th>印</th><th>意味</th></tr>
+<tr><td>（なし）</td><td>—</td><td>64 ビットの Windows の exe（PE32+）</td></tr>
+<tr><td><code>-actba32</code></td><td><code>TySetTarget32(1)</code></td><td>32 ビットの Windows の exe（PE32）</td></tr>
+<tr><td><code>-linux</code></td><td><code>TySetLinux(1)</code></td><td>x86-64 Linux の実行ファイル（ELF）</td></tr>
+<tr><td><code>-X</code></td><td><code>TySetDeadStrip(1)</code></td><td>呼ばれない関数を消す</td></tr>
+<tr><td><code>-debug</code></td><td><code>TySetDebugBuild(1)</code></td><td><code>_DEBUG</code> を定義し、デバッグ情報（.abdbg）も書く</td></tr>
+<tr><td><code>-pN88</code> / <code>-pAB2</code></td><td><code>CompSetN88</code> / <code>CompSetAB2</code></td><td>N88-BASIC / ActiveBasic 2.62 のソースとして読む</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">「どこへ出すか」は、<code>Ty</code> で始まる関数でグローバルな印にしておいて、あとの段階が <code>TyIs32()</code> や <code>TyIsLinux()</code> で調べる。構文解析や下ろす段階は、ほとんど出力先を気にしない。気にするのは、機械語と exe を作る最後の段階だけだ。</div></div>
+<h2>.abp か .pj か</h2>
+<div class="cap">Compiler.abp より</div>
+<pre class="code">Function CompileInput(srcPath As *Byte, outPath As *Byte) As Long
+    If TyIsLinux() &lt;&gt; 0 And TyIs32() &lt;&gt; 0 Then
+        Print "error: " + Tr$(1094, "-linux cannot be combined with -actba32")
+        CompileInput = 0
+        Exit Function
+    End If
+    If Not PpPathEndsWithPj(srcPath) Then CompAB2PickN88(srcPath)
+    If CompIsN88() &lt;&gt; 0 And Not PpPathEndsWithPj(srcPath) Then
+        CompileInput = CompileFileN88(srcPath, outPath)
+    ElseIf PpPathEndsWithPj(srcPath) Then
+        CompileInput = CompilePj(srcPath, outPath)
+    Else
+        CompileInput = CompileFile(srcPath, outPath)
+    End If
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">入力が <code>.pj</code>（プロジェクト）なら <code>CompilePj</code>、<code>.abp</code> なら <code>CompileFile</code> へ進む。どちらも最後は <code>CompileSource</code> に 1 本のソースを渡す。次の回で、その 1 本のソースができるまでを見よう。</div></div>
+<h2>メッセージの訳</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Main</code> の中に <code>Tr$(1171, "-o requires an output path")</code> という書き方があったね。これはメッセージを翻訳するしくみだ。</div></div>
+<div class="cap">actba64.abp より</div>
+<pre class="code">' exe と同じ場所の actba_lang_ja.csv を読む。無ければ何もしない（英語のまま）。CP932 で保存した CSV も UTF-8 にして読む
+Sub LangInit()
+    Dim path(PP_ONCE_PATH - 1) As Byte
+    Dim buf As *Byte
+    Dim sz As Long
+    If Not PpToolDir(VarPtr(path)) Then Exit Sub
+    lstrcat(VarPtr(path), LANG_FILE)
+    buf = LoadText(VarPtr(path), sz)
+    If buf &lt;&gt; NULL Then LangLoadText(buf)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">exe の隣に <code>actba_lang_ja.csv</code> があれば、番号で日本語のメッセージを引く。無ければ英語のまま。だから、エラーメッセージは日本語でも英語でも出せるんだ。</div></div>
+<div class="cap">errs.abp</div>
+<pre class="code">#console
+Dim a As Long
+a = b + 1
+Print c
+Foo(1)</pre>
+<div class="cap">日本語のメッセージ</div>
+<pre class="cmd">&gt; actba64 errs.abp -o errs.exe
+error: errs.abp(5): API / 関数 'Foo' が見つかりません
+error: errs.abp(3): "b" 無効な識別子です。
+error: errs.abp(4): "c" 無効な識別子です。
+error: エラー 2 件</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">エラーは <code>ファイル(行): メッセージ</code> の形で、1 回のコンパイルで複数出る。<code>Diag.abp</code> が、エラーを 4096 個までためておいて、最後にまとめて表示するんだ。</div></div>
+<p class="note">この例では 3 つのエラーが表示されていますが、最後の行は「エラー 2 件」になっています。<code>Foo</code> が見つからないエラーは、ほかとちがう道（<code>LowPrintErr</code>）で表示されているため、数に入っていないようです。</p>
+
+<div class="nav"><span><a href="../step02/">&lt;&lt; Vol2. 自分で自分をコンパイルする</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step04/">Vol4. 前処理 ― 1 本のソースにまとめる &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

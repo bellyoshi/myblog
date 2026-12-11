@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol9. 記号表とスコープ - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol9</p>
+<h1>記号表とスコープ</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ミニBASIC の変数は <code>a</code>〜<code>z</code> だったから、<code>x</code> は 23 番目、ってすぐ分かったよね。でも名前が自由だと、どうやって場所を決めるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">名前を見つけるたびに、その名前が何なのかを書いておく表を作るんだ。これを<b>記号表</b>（シンボル テーブル）っていうよ。</div></div>
+<h2>記号表</h2>
+<div class="cap">parse.abp より</div>
+<pre class="code">' ===== 記号表（名前の表） =====
+Const S_CONST = 1
+Const S_TYPE = 2
+Const S_VAR = 3        ' 変数（値の引数もこれ）
+Const S_VARPARAM = 4   ' var 引数（中身はアドレス）
+Const S_PROC = 5
+Const S_FUNC = 6
+Const S_FIELD = 7      ' レコードのフィールド
+Const S_STDPROC = 8    ' write writeln read readln
+Const S_STDFUNC = 9    ' ord chr odd abs sqr succ pred
+Const MAX_SYM = 5000
+Dim symName[MAX_SYM] As String, symKind[MAX_SYM] As Long, symType[MAX_SYM] As Long
+Dim symLevel[MAX_SYM] As Long   ' 何段目の手続きの中で決めたか（0 = いちばん外）
+Dim symOfs[MAX_SYM] As Long     ' 変数の場所
+Dim symVal[MAX_SYM] As Int64    ' 定数の値
+Dim symStr[MAX_SYM] As String   ' 文字列の定数
+Dim symNext[MAX_SYM] As Long    ' 引数・フィールドを順につなぐ
+Dim symParams[MAX_SYM] As Long, symNParams[MAX_SYM] As Long   ' 手続きの引数
+Dim symResult[MAX_SYM] As Long  ' 関数の答えを入れておく変数
+Dim symBody[MAX_SYM] As Long    ' 手続きの本体（構文木）
+Dim symFrame[MAX_SYM] As Long   ' 手続きのローカル変数の大きさ
+Dim symLabel[MAX_SYM] As Long   ' 手続きの機械語の場所（ラベル）
+Dim symHidden[MAX_SYM] As Long  ' スコープを出て見えなくなった
+Dim symCount As Long</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 つの名前に 1 行。何の名前か（<code>symKind</code>）、型（<code>symType</code>）、どの段で宣言したか（<code>symLevel</code>）、変数なら場所（<code>symOfs</code>）……と、いろいろ覚えておくよ。</div></div>
+<div class="cap">parse.abp より</div>
+<pre class="code">Function NewSym(name As String, kind As Long, t As Long) As Long
+	Dim s As Long
+	' 同じ段に、同じ名前があってはいけない
+	For s = scopeTop[level] To symCount
+		If symName[s] = name And symHidden[s] = 0 And symKind[s] &lt;&gt; S_FIELD Then
+			If declTok &gt; 0 Then pos = declTok
+			Fail(name + " は、もう宣言されています")
+		End If
+	Next
+	symCount = symCount + 1
+	If symCount &gt; MAX_SYM Then Fail("名前が多すぎます")
+	s = symCount
+	symName[s] = name
+	symKind[s] = kind
+	symType[s] = t
+	symLevel[s] = level
+	symOfs[s] = 0 : symVal[s] = 0 : symStr[s] = "" : symNext[s] = 0
+	symParams[s] = 0 : symNParams[s] = 0 : symResult[s] = 0
+	symBody[s] = 0 : symFrame[s] = 0 : symLabel[s] = 0 : symHidden[s] = 0
+	NewSym = s
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">登録するときは、同じ段に同じ名前がないかを調べる。<code>var x: integer; x: char;</code> のように 2 回宣言したらエラーだ。宣言を読むときは、型まで読んでから登録するので、そのとき <code>pos</code> はもう名前の先にある。だから、呼ぶ側が名前のトークンの番号を <code>declTok</code> に入れておいて、エラーはその場所で知らせるよ。</div></div>
+<h2>スコープ</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Pascal では、手続きの中で宣言した名前は、その手続きの中でしか使えない。名前が使える範囲を<b>スコープ</b>っていうんだ。手続きの中にまた手続きを書けるから、スコープは何段にも重なるよ。</div></div>
+<div class="flow">
+<div>0 段: <code>x</code> <code>y</code>（integer）、<code>Outer</code>、<code>Other</code></div>
+<div>　1 段（Outer の中）: <code>x</code>（char）、<code>Inner</code></div>
+<div>　　2 段（Inner の中）: <code>y</code>（boolean）、<code>z</code></div>
+<div>　1 段（Other の中）: 名前なし</div>
+</div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Inner</code> の中で <code>x</code> と書いたら、どっちの <code>x</code>？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say"><b>内側から外側へ</b>探して、最初に見つかったものを使う。<code>Inner</code> には <code>x</code> が無いから、1 つ外の <code>Outer</code> を見て、char の <code>x</code> が見つかる。グローバルの <code>x</code> は、<code>Outer</code> の <code>x</code> に「かくされて」いるんだ。</div></div>
+<div class="cap">parse.abp より</div>
+<pre class="code">' 名前を、内側の段から外側へ向かって探す
+Function Lookup(name As String) As Long
+	Dim s As Long
+	For s = symCount To 1 Step -1
+		If symName[s] = name And symHidden[s] = 0 And symKind[s] &lt;&gt; S_FIELD Then
+			Lookup = s
+			Exit Function
+		End If
+	Next
+	Lookup = 0
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">記号表は、宣言した順に下へ足していく。だから、表の<b>下から上へ</b>探せば、内側の名前から先に見つかるんだ。</div></div>
+<h3>段に入る・段を出る</h3>
+<div class="cap">parse.abp より</div>
+<pre class="code">Sub OpenScope()
+	level = level + 1
+	scopeTop[level] = symCount + 1
+	frameSize[level] = 0
+End Sub
+
+' スコープを出る。その段の名前を見えなくする（構文木からは使うので、消さない）
+Sub CloseScope()
+	Dim s As Long
+	For s = scopeTop[level] To symCount
+		symHidden[s] = 1
+	Next
+	level = level - 1
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">手続きを読み終わったら、その中の名前は外からは見えなくなる。ふつうは表から消すんだけど、ここでは消さずに「見えない」印（<code>symHidden</code>）を付けるだけにしているよ。構文木は記号表の番号で名前を指しているから、消してしまうと、あとで機械語にするときに困るんだ。</div></div>
+<h2>はじめからある名前</h2>
+<div class="cap">parse.abp より</div>
+<pre class="code">Sub InitSymbols()
+	Dim s As Long
+	tyCount = 0
+	NewType(K_INT, 8)
+	NewType(K_BOOL, 8)
+	NewType(K_CHAR, 8)
+	NewType(K_STR, 0)
+	symCount = 0
+	level = 0
+	scopeTop[0] = 1
+	globalSize = 0
+	NewSym("integer", S_TYPE, T_INT)
+	NewSym("boolean", S_TYPE, T_BOOL)
+	NewSym("char", S_TYPE, T_CHAR)
+	s = NewSym("false", S_CONST, T_BOOL) : symVal[s] = 0
+	s = NewSym("true", S_CONST, T_BOOL) : symVal[s] = 1
+	s = NewSym("maxint", S_CONST, T_INT) : symVal[s] = 9223372036854775807
+	NewSym("write", S_STDPROC, 0)
+	NewSym("writeln", S_STDPROC, 0)
+	NewSym("read", S_STDPROC, 0)
+	NewSym("readln", S_STDPROC, 0)
+	NewSym("ord", S_STDFUNC, 0)
+	NewSym("chr", S_STDFUNC, 0)
+	NewSym("odd", S_STDFUNC, 0)
+	NewSym("abs", S_STDFUNC, 0)
+	NewSym("sqr", S_STDFUNC, 0)
+	NewSym("succ", S_STDFUNC, 0)
+	NewSym("pred", S_STDFUNC, 0)
+	' ここまでを「標準の名前」の段にして、プログラムの名前は 0 段目に置く
+	scopeTop[0] = symCount + 1
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>integer</code> や <code>true</code> や <code>writeln</code> は、プログラムを読み始める前に記号表に入れておく。最後に <code>scopeTop[0]</code> をその下にずらしているのがポイントだよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ずらすと、どうなるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">同じ段に同じ名前があるかを調べるのは <code>scopeTop[level]</code> から下だけだから、はじめからある名前と同じ名前を、プログラムで宣言しなおせるんだ。Pascal では、<code>integer</code> も予約語じゃなくて、ふつうの名前なんだよ。</div></div>
+<h2>変数の場所</h2>
+<div class="cap">parse.abp より</div>
+<pre class="code">' 変数の場所を決める。グローバルは 0 から上へ、ローカルは rbp から下へ
+Sub AllocVar(s As Long)
+	Dim size As Long
+	size = tySize[symType[s]]
+	If symKind[s] = S_VARPARAM Then size = 8
+	If level = 0 Then
+		symOfs[s] = GLOBAL_BASE + globalSize
+		globalSize = globalSize + size
+	Else
+		frameSize[level] = frameSize[level] + size
+		symOfs[s] = -frameSize[level]
+	End If
+End Sub</pre>
+<table class="t"><tr><th>どこの変数</th><th>場所</th><th>例</th></tr>
+<tr><td>グローバル（0 段）</td><td>グローバル領域の先頭から。先頭の 32 バイトは実行時ライブラリーが使う</td><td>グローバル +32、+40 …</td></tr>
+<tr><td>手続きのローカル変数</td><td><code>rbp</code> から下へ</td><td><code>rbp-8</code>、<code>rbp-16</code> …</td></tr>
+<tr><td>手続きの引数</td><td><code>rbp</code> から上へ（<code>ParseProcDecl</code> で決める）</td><td><code>rbp+24</code>、<code>rbp+32</code> …</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>rbp</code> は、手続きを動かしているときの「自分の場所」を指すレジスターだよ。どうしてこう並ぶのかは、Vol18 で機械語にするときに説明するね。今は、名前ごとに場所が 1 つ決まる、ということだけ分かれば OK。</div></div>
+<h2>動かしてみよう</h2>
+<div class="cap">scope.pas</div>
+<pre class="code">program Scope;
+var
+  x, y: integer;
+
+procedure Outer;
+var
+  x: char;          { グローバルの x をかくす }
+
+  procedure Inner(y: boolean);
+  var z: integer;
+  begin
+    x := 'a';       { Outer の x }
+    z := 1
+  end;
+
+begin
+  Inner(true)
+end;
+
+procedure Other;
+begin
+  x := 5            { グローバルの x }
+end;
+
+begin
+  Outer;
+  Other;
+  y := x
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? scope.pas
+== 記号表 ==
+0 段 変数 x: integer（グローバル +32）
+0 段 変数 y: integer（グローバル +40）
+0 段 手続き outer（引数 0 個、ローカル 8 バイト）
+  1 段 変数 x: char（rbp-8）
+  1 段 手続き inner（引数 1 個、ローカル 8 バイト）
+    2 段 変数 y: boolean（rbp+24）
+    2 段 変数 z: integer（rbp-8）
+0 段 手続き other（引数 0 個、ローカル 0 バイト）
+グローバル変数 16 バイト
+== outer の本体 ==
+begin … end
+  inner( )
+    true
+== inner の本体 ==
+begin … end
+  :=
+    x    : char
+    'a'
+  :=
+    z    : integer
+    1
+== other の本体 ==
+begin … end
+  :=
+    x    : integer
+    5
+== program scope の本体 ==
+begin … end
+  outer( )
+  other( )
+  :=
+    y    : integer
+    x    : integer</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>inner</code> の中の <code>x</code> は char、<code>other</code> の中の <code>x</code> は integer になってる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">構文木の <code>x</code> は、名前じゃなくて記号表の番号を持っている。だから、どの <code>x</code> なのかは、ここでもう決まっているんだ。</div></div>
+<h2>エラー</h2>
+<div class="cap">scopeerr1.pas</div>
+<pre class="code">program E;
+procedure P;
+var z: integer;
+begin
+  z := 1
+end;
+begin
+  z := 2
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? scopeerr1.pas
+エラー（8 行 3 文字目）: z が宣言されていません</pre>
+<div class="cap">scopeerr2.pas</div>
+<pre class="code">program E;
+var count: integer;
+    Count: char;
+begin
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? scopeerr2.pas
+エラー（3 行 5 文字目）: count は、もう宣言されています</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">2 つめは、大文字と小文字を区別しないから、<code>count</code> と <code>Count</code> は同じ名前なんだ。字句解析で小文字にそろえておいたおかげで、記号表では何もしなくていい。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>scope.pas</code> の <code>Other</code> の中に <code>var x: boolean;</code> を足すと、<code>x := 5</code> がどうなるか考えてから確かめましょう。</li>
+<li><code>var integer: char;</code> と宣言して、そのあと <code>var n: integer;</code> と書くと、どうなるでしょう。</li>
+<li><code>Inner</code> の中から <code>Other</code> を呼べるでしょうか（<code>Other</code> は <code>Outer</code> よりあとで宣言しています）。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step09_parse.zip">step09_parse.zip</a>（parse.abp、scope.pas、scopeerr1.pas、scopeerr2.pas）</p>
+
+<div class="nav"><span><a href="../step08/">&lt;&lt; Vol8. 手続きと関数を読む</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step10/">Vol10. 型と型検査 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

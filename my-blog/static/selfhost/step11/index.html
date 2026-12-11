@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol11. abc ― 文字列と実行時ライブラリー - ActiveBasic セルフホスト講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActiveBasic セルフホスト講座</a></div>
+<p class="vol">Vol11</p>
+<h1>abc ― 文字列と実行時ライブラリー</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">コンパイラーのソースは、文字列だらけだよね。<code>Mid$</code> とか <code>Left$</code> とか。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。自分をコンパイルするには、文字列がちゃんと使えないといけない。abc の文字列は、いちばん簡単な形にしたよ。</div></div>
+<ul><li>String の変数には、文字の並びのアドレス（4 バイト）を入れる。</li>
+<li>文字の並びの最後は 0（C 言語と同じ NUL 終端）。</li>
+<li>連結や <code>Mid$</code> のたびに、新しくメモリを借りて（<code>HeapAlloc</code>）、そこに作る。</li>
+<li>借りたメモリは返さない。</li></ul>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">返さないの！？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">コンパイラーは、ソースを 1 回読んで、.asm を書いたら終わるプログラムだからね。プログラムが終われば、Windows がまとめて片付けてくれる。セルフホストを先に達成するために、むずかしいところはあとまわしにしたんだ。</div></div>
+<h2>実行時ライブラリー</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">文字列の関数は、abc が .asm の中にアセンブリで書き出す。文字列を使ったときだけ、最初の 1 回で書き出すよ（<code>EnsureStringRt</code>）。</div></div>
+<div class="cap">abcAsm.abp より（EnsureStringRt の中の _rt_Cat）</div>
+<pre class="code">    RtLine("_rt_Cat:")
+    RtLine("    push ebp")
+    RtLine("    mov ebp, esp")
+    RtLine("    push ebx")
+    RtLine("    push esi")
+    RtLine("    push edi")
+    RtLine("    mov ebx, ebp")
+    RtLine("    add ebx, 8")
+    RtLine("    mov edi, " + Chr$(CH_LBRACK) + "ebx" + Chr$(CH_RBRACK))
+    RtLine("    cmp edi, 0")
+    RtLine("    jne rt_cat_a_ok")
+    RtLine("    push str_empty")
+    RtLine("    pop edi")
+    RtLine("rt_cat_a_ok:")
+    RtLine("    add ebx, 4")
+    RtLine("    mov esi, " + Chr$(CH_LBRACK) + "ebx" + Chr$(CH_RBRACK))
+    RtLine("    cmp esi, 0")
+    RtLine("    jne rt_cat_b_ok")
+    RtLine("    push str_empty")
+    RtLine("    pop esi")
+    RtLine("rt_cat_b_ok:")
+    RtLine("    push edi")
+    RtLine("    call _lstrlenA@4")
+    RtLine("    mov ebx, eax")
+    RtLine("    push esi")
+    RtLine("    call _lstrlenA@4")
+    RtLine("    add eax, ebx")
+    RtLine("    add eax, 1")
+    RtLine("    mov ebx, eax")
+    RtLine("    push eax")
+    RtLine("    call _GetProcessHeap@0")
+    RtLine("    push ebx")
+    RtLine("    push 0")
+    RtLine("    push eax")
+    RtLine("    call _HeapAlloc@12")
+    RtLine("    mov ebx, eax")
+    RtLine("    push edi")
+    RtLine("    push ebx")
+    RtLine("    call _lstrcpyA@8")
+    RtLine("    push esi")
+    RtLine("    push ebx")
+    RtLine("    call _lstrcatA@8")
+    RtLine("    mov eax, ebx")
+    RtLine("    pop edi")
+    RtLine("    pop esi")
+    RtLine("    pop ebx")
+    RtLine("    mov esp, ebp")
+    RtLine("    pop ebp")
+    RtLine("    ret 8")</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>_rt_Cat</code> は、2 つの文字列の長さを <code>lstrlenA</code> で調べて、足した長さ ＋ 1 バイトを <code>HeapAlloc</code> で借りて、<code>lstrcpyA</code> と <code>lstrcatA</code> でつなげる。Windows の関数をうまく使っているね。</div></div>
+<table class="t"><tr><th>関数</th><th>すること</th></tr>
+<tr><td><code>_rt_Len</code> <code>_rt_Asc</code> <code>_rt_Chr</code></td><td><code>Len</code> <code>Asc</code> <code>Chr$</code></td></tr>
+<tr><td><code>_rt_Cat</code></td><td><code>+</code> で連結</td></tr>
+<tr><td><code>_rt_Left</code> <code>_rt_Mid</code></td><td><code>Left$</code> <code>Mid$</code>（<code>Right$</code> は <code>Mid$</code> で作る）</td></tr>
+<tr><td><code>_rt_Str</code> <code>_rt_Hex</code> <code>_rt_Val</code></td><td>数と文字列の変換</td></tr>
+<tr><td><code>_rt_Print</code> <code>_rt_Input</code></td><td><code>Print</code> と <code>Input</code>（<code>WriteFile</code> と <code>ReadFile</code>）</td></tr></table>
+<h2>文字列の定数</h2>
+<div class="cap">abcAsm.abp より</div>
+<pre class="code">Function AddStringLit$(s As String) As String
+    Dim t As String
+    Dim label As String
+    Dim lit As String
+    Dim n As Long
+    Dim i As Long
+    Dim p As *Byte
+    t = Trim$(s)
+    label = "str_" + Trim$(Str$(gStrCount))
+    n = Len(t) - 2
+    If n &lt;= 0 Then
+        lit = ""
+    Else
+        lit = Mid$(t, 2, n)
+    End If
+    ' " や \ を含むと db "..." が壊れるので常に数値バイト列で出す
+    ' outLine の String 連結は O(m^2) になるため gSbData へ直接追記
+    SbAppendStr(VarPtr(gSbData), "    ")
+    SbAppendStr(VarPtr(gSbData), label)
+    SbAppendStr(VarPtr(gSbData), " db ")
+    If Len(lit) = 0 Then
+        SbAppendByte(VarPtr(gSbData), CH_0)
+    Else
+        p = StrPtr(lit)
+        i = 0
+        While i &lt; Len(lit)
+            If i &gt; 0 Then SbAppendStr(VarPtr(gSbData), ", ")
+            SbAppendDec(VarPtr(gSbData), p[i] And 255)
+            i = i + 1
+        Wend
+        SbAppendStr(VarPtr(gSbData), ", 0")
+    End If
+    SbAppendCRLF(VarPtr(gSbData))
+    gStrCount = gStrCount + 1
+    AddStringLit$ = label
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>"ab"</code> は、<code>str_0 db 97, 98, 0</code> のように、いつも数のバイト列で書き出す。<code>db "ab"</code> と書けば短いけど、文字列の中に <code>"</code> や <code>\</code> があるとアセンブラーが読みまちがえるからね。</div></div>
+<h2>動かしてみよう</h2>
+<div class="cap">t5_cat.abp（テストより）</div>
+<pre class="code">' Expect: 4
+#console
+Dim s As String
+s = "ab" + "cd"
+ExitProcess(Len(s))
+End</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">&gt; abc t5_cat.abp t5_cat.asm
+loaded bytes=77
+OK: t5_cat.abp -&gt; t5_cat.asm (9047 bytes)
+&gt; abassembler t5_cat.asm t5_cat.obj
+OK: t5_cat.asm -&gt; t5_cat.obj
+text=1278  data=13  relocs=43  syms=63  obj=3579
+&gt; ablinker t5_cat.obj t5_cat.exe
+imports: 9  dlls: 1
+  kernel32.dll!lstrlenA
+  kernel32.dll!GetProcessHeap
+  kernel32.dll!HeapAlloc
+  kernel32.dll!lstrcpyA
+  kernel32.dll!lstrcatA
+  kernel32.dll!GetStdHandle
+  kernel32.dll!WriteFile
+  kernel32.dll!ReadFile
+  kernel32.dll!ExitProcess
+entry: _main val=1200 RVA=5296
+calloc out size=3584
+out alloc ok
+headers ok
+OK: t5_cat.obj -&gt; t5_cat.exe
+size=3584 sections=3
+&gt; t5_cat.exe
+（終了コード 4）</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>"ab" + "cd"</code> で <code>"abcd"</code>、<code>Len</code> は 4。終了コードで答えを確かめている。</div></div>
+<h2>配列・Type・ポインター</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ほかにも、自分をコンパイルするのに必要な、こんな機能がそろっているよ。</div></div>
+<table class="t"><tr><th>機能</th><th>例</th><th>しくみ</th></tr>
+<tr><td>配列</td><td><code>Dim a(9) As Long</code>、<code>a(i)</code></td><td>先頭のアドレス ＋ 添字 × 大きさ（<code>EmitScaleAddBase</code>）</td></tr>
+<tr><td>ポインター</td><td><code>Dim p As *Byte</code>、<code>p[i]</code></td><td>変数に入っているアドレス ＋ 添字 × 大きさ</td></tr>
+<tr><td>Type</td><td><code>Type COFF_HEADER … End Type</code>、<code>hdr.Machine</code></td><td>フィールドの場所を足す（<code>EmitMemberAddr</code>）</td></tr>
+<tr><td><code>VarPtr</code> <code>StrPtr</code> <code>SizeOf</code></td><td><code>VarPtr(x)</code></td><td>アドレスや大きさを、そのまま eax に</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">リンカーやアセンブラーは、COFF や PE のヘッダーを Type で読み書きする。だから、Type とポインターは、セルフホストに欠かせない機能だったんだ。</div></div>
+
+<div class="nav"><span><a href="../step10/">&lt;&lt; Vol10. abc ― Sub と Function</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step12/">Vol12. abpc ― プロジェクトを 1 つにまとめる &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

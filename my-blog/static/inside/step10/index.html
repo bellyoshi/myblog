@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol10. 下ろす ― AstToIr の全体 - ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 のしくみ講座</a></div>
+<p class="vol">Vol10</p>
+<h1>下ろす ― AstToIr の全体</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">構文木ができたら、次は「下ろす」だね。下ろすってどういう意味？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">構文木のような「人に近い」表現を、機械語のような「機械に近い」表現へ、1 段下げることを、英語で lowering（下ろす）と言うんだ。ActBa64 では、構文木を中間表現（IR）に変える段階のことだよ。ファイルの名前は <code>AstLower*</code>。全体の 4 割をしめる、いちばん大きな部分だ。</div></div>
+<div class="cap">AstLowerDriver.abp より</div>
+<pre class="code">' 戻り値 true : 正常終了  false : エラーあり
+Function AstToIr(ast As *Ast, list As *IrList, ByRef subsystemOut As Long) As boolean
+    Dim ctx As LowerCtx
+    Dim nodes As *AstNode
+    Dim prog As Long
+    Dim labMain As Long
+
+    AstToIr = false
+    subsystemOut = IMAGE_SUBSYSTEM_WINDOWS_CUI
+    If ast-&gt;root &lt; 0 Then Exit Function
+    nodes = ast-&gt;nodes
+    prog = ast-&gt;root
+    If nodes[prog].kind &lt;&gt; AST_PROGRAM Then Exit Function
+
+    If Not AstToIrAlloc() Then
+        LowFreeAstBufs()
+        Exit Function
+    End If
+    AstToIrInitCtx(VarPtr(ctx), list, ast)
+
+    ' #USEWINDOW による GUI サブシステム切り替えは CompileSource 側で行う
+    If Not AstToIrBindMod(VarPtr(ctx), prog, list) Then
+        LowFreeAstBufs()
+        Exit Function
+    End If
+
+    labMain = LowNewLabel(VarPtr(ctx))
+    If Not LowEmitEntry(list, labMain) Then
+        LowFreeAstBufs()
+        Exit Function
+    End If
+
+    If Not AstToIrEmitFuncs(VarPtr(ctx), prog) Then
+        LowFreeAstBufs()
+        Exit Function
+    End If
+    If AstToIrEmitTail(VarPtr(ctx), prog, labMain) = 0 Or UnResolve(VarPtr(ctx)) &lt;&gt; 0 Then
+        LowFreeAstBufs()
+        Exit Function
+    End If
+    AstToIrEmitRt(VarPtr(ctx))
+    ' 手続きの中で足した大域（Const の値など）も .data に入るようにする
+    If list-&gt;globSize &lt; g_globDataSize Then list-&gt;globSize = g_globDataSize
+    If TyIsLinux() &lt;&gt; 0 Then
+        LxLowerDone(VarPtr(ctx))
+    ElseIf TyIsDeadStrip() &lt;&gt; 0 Then
+        LxPrune(list, VarPtr(g_expLabs(0)), g_expCount)
+    End If
+
+    DbgAddGlobals(VarPtr(ctx))
+    LowFreeAstBufs()
+    g_globNames = NULL
+    g_globOffs = NULL
+    g_globTypes = NULL
+    g_globTypeIdxs = NULL
+    g_globCount = 0
+    g_globDataSize = 0
+    AstToIr = true
+End Function</pre>
+<h2>5 つの段</h2>
+<table class="t"><tr><th>段</th><th>関数</th><th>すること</th></tr>
+<tr><td>1. 登録</td><td><code>AstToIrBindMod</code></td><td><code>Declare</code>、<code>Const</code>、<code>Function</code>/<code>Sub</code> の名前、モジュールの <code>Dim</code>（グローバル変数）を表に登録する</td></tr>
+<tr><td>2. 入口</td><td><code>LowEmitEntry</code></td><td>IR の先頭に「本体へ飛ぶ」<code>OP_JMP</code> を置く</td></tr>
+<tr><td>3. 手続き</td><td><code>AstToIrEmitFuncs</code></td><td><code>Function</code> と <code>Sub</code> を 1 つずつ IR にする（ヘッダーの分も、自分の分も）</td></tr>
+<tr><td>4. 本体</td><td><code>AstToIrEmitTail</code></td><td>手続きの外の文（モジュールの本体）を IR にする</td></tr>
+<tr><td>5. 実行時ルーチン</td><td><code>AstToIrEmitRt</code></td><td>文字列の連結や <code>Print</code> などの下請けを IR で足す</td></tr></table>
+<div class="cap">AstLowerDriver.abp より</div>
+<pre class="code">Function AstToIrBindMod(ctx As *LowerCtx, prog As Long, list As *IrList) As boolean
+    Dim nodes As *AstNode
+    Dim ast As *Ast
+    AstToIrBindMod = false
+    ast = ctx-&gt;ast
+    nodes = ast-&gt;nodes
+    If Not AstToIrRegDecls(ctx, prog) Then Exit Function
+    If Not AstToIrRegConsts(ctx, prog) Then Exit Function
+    If Not AstToIrRegFuncs(ctx, prog) Then Exit Function
+    If Not LowInjectStrGcStubs(ctx) Then Exit Function
+    ' module-level Dim -&gt; globals (before any function emit; nested Dims in main too)
+    If Not LowCollectDimsInList(ctx, nodes[prog].left, 1) Then Exit Function
+    LnReserveDepth()
+    LowVtReserve(ast-&gt;types)
+    LowCollectPreciseGlobRoots()
+    g_gcBaseOff = g_globDataSize
+    g_globDataSize = g_globDataSize + GC_REGION_SIZE
+    list-&gt;globSize = g_globDataSize
+    AstToIrBindMod = true
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">最初に名前を全部登録しておくから、手続きを定義する前の行で呼んでもかまわない。<code>Dim</code> のグローバル変数も、ここで <code>.data</code> の中の場所（オフセット）を決めてしまう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">IR の並びは、こうなる。</div></div>
+<div class="cap">IR の並び</div>
+<pre class="api">OP_JMP 本体            ← 入口
+（Include の手続き）
+（ユーザーの手続き）
+（スタートアップ）
+本体:                    ← モジュールの文
+（実行時ルーチン）</pre>
+<div class="cap">exe の .text の先頭</div>
+<pre class="cmd">$ objdump -d hello_x.exe （先頭だけ）
+0000000140001000 &lt;.text&gt;:
+   140001000:	e9 42 1d 00 00       	jmp    0x140002d47
+   140001005:	55                   	push   rbp</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">exe の機械語も、本当に <code>jmp</code> から始まっている。Windows は .text の先頭から実行を始めるので、まず本体へ飛ぶんだね。</div></div>
+<h2>下ろすときの道具箱</h2>
+<div class="cap">AstLower.abp より</div>
+<pre class="code">Type LowerCtx
+    list As *IrList
+    ast As *Ast
+    symCount As Long
+    nextLab As Long
+    err As Long
+    names As *Byte
+    offs As *Long
+    types As *Long
+    typeIdxs As *Long
+    byRefs As *Long
+    frameUsed As Long
+    inFunc As Long
+    funcNames As *Byte
+    funcLabs As *Long
+    funcByRefs As *Long
+    funcCount As Long
+    constNames As *Byte
+    constVals As *Long
+    constCount As Long
+    constStrNames As *Byte
+    constStrVals As *Byte
+    constStrCount As Long
+    declNames As *Byte
+    declApiNames As *Byte
+    declDllNames As *Byte
+    declByRefs As *Long
+    declCount As Long
+End Type</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>LowerCtx</code> が、下ろすあいだの「今の状態」だ。今の手続きの変数の表（<code>names</code>・<code>offs</code>・<code>types</code>……）、手続きの表、定数の表、<code>Declare</code> の表、そして次に使うラベルの番号（<code>nextLab</code>）を持つ。</div></div>
+<div class="cap">AstLowerConst.abp より</div>
+<pre class="code">Function LowNewLabel(ctx As *LowerCtx) As Long
+    Dim id As Long
+    id = ctx-&gt;nextLab
+    ctx-&gt;nextLab = id + 1
+    LowNewLabel = id
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ラベルは、ただの通し番号。IR の段階では「どこに置かれるか」は決めない。番号だけで <code>OP_LABEL 12</code> や <code>OP_JMP 12</code> と書いておいて、機械語にするときに場所を決める（Vol17）。</div></div>
+<h2>文を 1 つずつ</h2>
+<div class="cap">AstLowerDim.abp より</div>
+<pre class="code">Function LowStmtList(ctx As *LowerCtx, idx As Long) As Long
+    Dim nodes As *AstNode
+    Dim ast As *Ast
+    Dim cur As Long
+    Dim savedErr As Long
+    Dim anyFail As Long
+    Dim savedLine As Long
+
+    LowStmtList = 0
+    ast = ctx-&gt;ast
+    nodes = ast-&gt;nodes
+    cur = idx
+    anyFail = 0
+    savedLine = g_irSrcLine
+    While cur &gt;= 0
+        g_irSrcLine = nodes[cur].srcLine
+        DbgLine(ctx-&gt;list, g_irSrcLine, DBG_LN_STMT)
+        savedErr = ctx-&gt;err
+        ctx-&gt;err = 0
+        If LowStmt(ctx, cur) = 0 Then
+            anyFail = 1
+        End If
+        If ctx-&gt;err &lt;&gt; 0 Then anyFail = 1
+        If savedErr &lt;&gt; 0 Then ctx-&gt;err = 1
+        cur = nodes[cur].nxt
+    Wend
+    g_irSrcLine = savedLine
+    DbgLine(ctx-&gt;list, savedLine, DBG_LN_TAIL)
+    If anyFail &lt;&gt; 0 Then
+        ctx-&gt;err = 1
+        Exit Function
+    End If
+    LowStmtList = 1
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">文の並び（<code>nxt</code> の鎖）を前から順に <code>LowStmt</code> へ渡す。<code>g_irSrcLine</code> に今の文の行を入れておくのは、エラーの行を出すためと、<code>-debug</code> のデバッグ情報（どの機械語がどの行か）のためだ。観察用の actba64 も、これを使って「IR が何行目のものか」を表示している。</div></div>
+<div class="cap">AstLowerStmt.abp より（先頭）</div>
+<pre class="code">Function LowStmt(ctx As *LowerCtx, idx As Long) As Long
+    Dim nodes As *AstNode
+    Dim ast As *Ast
+    Dim kind As Long
+
+    ' 薄いディスパッチ: 巨大フレームの LowStmtDispatch を入れ子にしない
+    LowStmt = 0
+    If idx &lt; 0 Then
+        LowStmt = 1
+        Exit Function
+    End If
+    ast = ctx-&gt;ast
+    nodes = ast-&gt;nodes
+    kind = nodes[idx].kind
+    If LnIsJump(kind) &lt;&gt; 0 Then
+        LowStmt = LnEmit(ctx, idx)
+        Exit Function
+    End If
+    If kind = AST_IF Then
+        LowStmt = LowStmtIf(ctx, idx)
+        Exit Function
+    End If
+    If kind = AST_CALL Then
+    ……</pre>
+<h2>呼ばれない手続きのエラー（もう一度）</h2>
+<div class="cap">AstLowerUnused.abp より（先頭のコメント）</div>
+<pre class="code">' AstLowerUnused - 呼ばれない Function / Sub の中の誤りは報告しない（ActiveBasic 4 と同じ）
+' ActiveBasic は使われない手続きをコンパイルしないので、未定義の名前などがあっても通る。
+' 手続きの本体で失敗したら、そこまでの IR と出力を捨てて空の本体で作り直し、失敗を覚えておく。
+' 呼び出し（LowFindFunc）を辺として覚え、本体（main / Startup）と Export から
+' たどれる失敗だけをエラーにする。たどれない失敗の診断は捨てる。</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol6 で、構文エラーのある手続きを保留にする話をしたね。下ろす段階にも同じしくみがある。「名前が見つからない」のような、下ろすときに分かるエラーも、その手続きが呼ばれていなければ捨てる。呼び出しの関係を覚えておいて、本体からたどれるかを最後に調べる（<code>UnResolve</code>）んだ。</div></div>
+
+<div class="nav"><span><a href="../step09/">&lt;&lt; Vol9. 型の表 ― Type と Class</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">Vol11. 中間表現（IR）とスタック マシン &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

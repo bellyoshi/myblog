@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol22. レコード - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol22</p>
+<h1>レコード</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">レコードのフィールドも、アドレスを計算するんだよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">配列より簡単だよ。フィールドの場所は、コンパイルするときにもう決まっているからね（Vol11 の <code>symOfs</code>）。</div></div>
+<pre class="api">p.y のアドレス = p のアドレス + y の場所（point なら 8）</pre>
+<div class="cap">mpc.abp より（GenAddr の中）</div>
+<pre class="code">		Case N_FIELD
+			GenAddr(ndA[nd])
+			AsmPop(RAX)
+			AsmOpI("add", RAX, symOfs[ndSym[nd]])
+			AsmPush(RAX)</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say"><code>GenAddr</code> で左のアドレスを計算して、フィールドの場所を足すだけ。配列の要素のフィールド <code>pts[i].y</code> も、レコードの中の配列 <code>s.score[k]</code> も、<code>GenAddr</code> が順に積み重ねてくれる。</div></div>
+<div class="cap">field.pas</div>
+<pre class="code">program Field;
+type
+  point = record
+    x, y: integer
+  end;
+var
+  pts: array[1..3] of point;
+  i: integer;
+begin
+  i := 2;
+  pts[i].y := 5;
+  writeln(pts[2].y)
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? field.pas
+field.exe を作りました（機械語とデータ 1872 バイト、変数 88 バイト）
+&gt; field.exe
+5</pre>
+<div class="cap">field.exe の pts[i].y := 5</div>
+<pre class="code">006D: 48 C7 C0 05 00 00 00    mov rax, 5
+0074: 50                      push rax
+0075: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+007C: 50                      push rax
+007D: 48 8D 83 50 00 00 00    lea rax, [rbx+80]
+0084: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+008B: 50                      push rax
+008C: 59                      pop rcx
+008D: 48 81 E9 01 00 00 00    sub rcx, 1
+0094: 48 81 F9 03 00 00 00    cmp rcx, 3
+009B: 0F 82 13 00 00 00       jb 00B4
+00A1: 48 C7 C1 01 00 00 00    mov rcx, 1
+00A8: 48 C7 C2 0B 00 00 00    mov rdx, 11
+00AF: E8 08 04 00 00          call 04BC（rt_error）
+00B4: 48 69 C9 10 00 00 00    imul rcx, rcx, 16
+00BB: 58                      pop rax
+00BC: 48 01 C8                add rax, rcx
+00BF: 50                      push rax
+00C0: 58                      pop rax
+00C1: 48 81 C0 08 00 00 00    add rax, 8
+00C8: 50                      push rax
+00C9: 59                      pop rcx
+00CA: 58                      pop rax
+00CB: 48 89 81 00 00 00 00    mov qword [rcx+0], rax</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>pts[i]</code> のアドレスを計算したあと、<code>add rax, 8</code> で <code>y</code> の場所にしている。<code>point</code> は 16 バイトだから、要素の大きさは <code>imul rcx, rcx, 16</code> だね。</div></div>
+<h2>レコードを使ったプログラム</h2>
+<div class="cap">students.pas</div>
+<pre class="code">program Students;
+const
+  n = 4;
+type
+  student = record
+    id: integer;
+    grade: char;
+    score: array[1..3] of integer
+  end;
+  classroom = array[1..n] of student;
+var
+  c: classroom;
+  best: student;
+  i, total, top: integer;
+
+procedure Fill(var s: student; id, a, b, d: integer);
+begin
+  s.id := id;
+  s.score[1] := a;
+  s.score[2] := b;
+  s.score[3] := d
+end;
+
+function SumOf(var s: student): integer;
+var k, t: integer;
+begin
+  t := 0;
+  for k := 1 to 3 do t := t + s.score[k];
+  SumOf := t
+end;
+
+begin
+  Fill(c[1], 101, 80, 72, 95);
+  Fill(c[2], 102, 60, 88, 70);
+  Fill(c[3], 103, 99, 91, 85);
+  Fill(c[4], 104, 45, 66, 58);
+  top := 0;
+  for i := 1 to n do
+  begin
+    total := SumOf(c[i]);
+    case total div 30 of
+      9, 10: c[i].grade := 'A';
+      7, 8: c[i].grade := 'B'
+    else
+      c[i].grade := 'C'
+    end;
+    writeln(c[i].id:4, total:5, ' ', c[i].grade);
+    if total &gt; top then
+    begin
+      top := total;
+      best := c[i]
+    end
+  end;
+  writeln('いちばん: ', best.id, '（', top, ' 点）')
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? students.pas
+students.exe を作りました（機械語とデータ 4064 バイト、変数 256 バイト）
+&gt; students.exe
+ 101  247 B
+ 102  218 B
+ 103  275 A
+ 104  169 C
+いちばん: 103（275 点）</pre>
+<table class="t"><tr><th>書いたもの</th><th>すること</th></tr>
+<tr><td><code>Fill(c[1], …)</code></td><td><code>c[1]</code> のアドレスを var 引数で渡す</td></tr>
+<tr><td><code>s.score[1] := a</code></td><td>var 引数 <code>s</code> のアドレス ＋ 16（score の場所）＋ 0</td></tr>
+<tr><td><code>c[i].grade := 'A'</code></td><td><code>c[i]</code> のアドレス ＋ 8（grade の場所）</td></tr>
+<tr><td><code>best := c[i]</code></td><td><code>rep movsb</code> で 40 バイトまるごとコピー</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>student</code> は、id の 8 バイト、grade の 8 バイト、score の 24 バイトで 40 バイトだね。</div></div>
+<p class="note">本物の Pascal には、<code>with c[i] do grade := 'A'</code> のように、レコードの名前を省いて書ける <code>with</code> 文もあります。ミニPascal には入れていません。</p>
+<h2>やってみよう</h2>
+<ul><li><code>student</code> に <code>name: array[1..8] of char</code> を足してみましょう。大きさはどう変わるでしょう。</li>
+<li><code>best := c[i]</code> のかわりに、いちばんの生徒の番号 <code>bestIndex</code> を覚えておく形に書きかえてみましょう。</li>
+<li><code>point</code> のレコードを 2 つ受け取って、距離の 2 乗を返す関数を作ってみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step22_mpc.zip">step22_mpc.zip</a>（mpc.abp、field.pas、students.pas）</p>
+
+<div class="nav"><span><a href="../step21/">&lt;&lt; Vol21. 配列と範囲チェック</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step23/">Vol23. read と readln &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

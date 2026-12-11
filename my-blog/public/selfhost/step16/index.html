@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol16. そして 64 ビットへ - ActiveBasic セルフホスト講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActiveBasic セルフホスト講座</a></div>
+<p class="vol">Vol16</p>
+<h1>そして 64 ビットへ</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">32 ビットでセルフホストできた。次は？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">8 月 2 日から、<code>actba64</code> フォルダーで 64 ビット版を作り始めた。今の ActBa64 の始まりだよ。</div></div>
+<h2>作りを変えた</h2>
+<table class="t"><tr><th></th><th>32 ビット版（actba32）</th><th>64 ビット版（actba64）</th></tr>
+<tr><td>出力</td><td>32 ビットの PE</td><td>64 ビットの PE32+</td></tr>
+<tr><td>しくみ</td><td>1 行ずつ .asm のテキストに</td><td>字句解析 → AST → 中間表現（IR）→ 機械語</td></tr>
+<tr><td>道具</td><td>abc・abassembler・ablinker・abpc の 4 つ</td><td>actba64 1 つ（機械語も exe も自分で書く）</td></tr>
+<tr><td>関数の呼び方</td><td>stdcall（引数はスタック）</td><td>x64 の呼び出し規約（引数はレジスター）</td></tr>
+<tr><td>ソース</td><td>abc は 13 ファイルで 7,987 行</td><td>15 ファイルで 8,765 行</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">32 ビット版は、とにかく早く自分をコンパイルできるように、素朴な作りにした。64 ビット版は、そのあとでじっくり、パート1・2 のコンパイラーのように、構文木と中間表現を使う作りに書き直したんだ。</div></div>
+<div class="cap">actba64 の ToyCompiler.abp より（先頭のコメント）</div>
+<pre class="code">' ===================================================
+'  Compiler - source -&gt; Lexer -&gt; AST -&gt; IR -&gt; PE
+' ===================================================</pre>
+<h2>32 ビットの abc で、64 ビットのコンパイラーを作る</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">64 ビットのコンパイラーは、最初はだれがコンパイルするの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ここで 32 ビット版が活躍する。actba64 のソースも、<b>32 ビットの abc でコンパイルできる書き方</b>で書かれているんだ。<code>actba64</code> フォルダーの台本 <code>build.ps1</code> を見てみよう。</div></div>
+<div class="cap">actba64\build.ps1 より（先頭のコメント）</div>
+<pre class="code"># build.ps1 - actba64 ブートストラップ
+#
+#   stage0: actba32\bin\stage2 をコピー（32bit abpc 等）
+#   stage0 -&gt; stage1: abpc で actba64.exe をビルド
+#   stage1 -&gt; stage2: stage1 の actba64 で自己コンパイル
+#   stage2 -&gt; stage3: stage2 の actba64 で再コンパイル
+#   stage2 vs stage3: バイナリ一致を確認（自己ホスト固定点）</pre>
+<div class="flow">
+<div>stage0　actba32 の stage2（32 ビットの abpc たち）</div>
+<div>↓ abpc actba64.pj</div>
+<div>stage1　actba64.exe（32 ビットの exe。64 ビットの exe を作る）</div>
+<div>↓ actba64 actba64.pj</div>
+<div>stage2　actba64.exe（64 ビットの exe）</div>
+<div>↓ actba64 actba64.pj</div>
+<div>stage3　actba64.exe（64 ビットの exe）</div>
+</div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">32 ビットの道具で、「64 ビットの exe を作る 32 ビットのコンパイラー」（stage1）を作る。それで自分をコンパイルすると、64 ビットのコンパイラー（stage2）ができる。もう一度コンパイルした stage3 と stage2 が一致すれば、64 ビットでもセルフホストできたことになる。</div></div>
+<h2>やってみた</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">これも、実際にやってみたよ。stage0 には、Vol15 で作った 32 ビット版の stage2 を使った。actba64 のソースは、リポジトリのままだ。</div></div>
+<table class="t"><tr><th>世代</th><th>作ったもの</th><th>大きさ</th><th>SHA256（先頭）</th></tr>
+<tr><td>stage1</td><td>32 ビットの abpc</td><td>178,688 バイト（PE32）</td><td><code>41e1f7932e464dd8</code></td></tr>
+<tr><td>stage2</td><td>stage1 の actba64</td><td>205,824 バイト（PE32+）</td><td><code>46ea854a36453fd4</code></td></tr>
+<tr><td>stage3</td><td>stage2 の actba64</td><td>205,824 バイト（PE32+）</td><td><code>46ea854a36453fd4</code></td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">stage2 と stage3 が一致してる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">64 ビットのコンパイラーも、自分自身を正しくコンパイルできた。stage1 のとき、abc は 27 万バイトのソースから 121 万バイトのアセンブリを書き出している。32 ビットのツールが、64 ビットへの橋わたしをしたんだ。</div></div>
+<div class="cap">stage3 の actba64 で hello.abp をコンパイルしたところ</div>
+<pre class="cmd">&gt; actba64 h.exe hello.abp
+&gt; h.exe
+Hello abp</pre>
+<h2>この講座のまとめ</h2>
+<ul><li>セルフホストとは、コンパイラーが自分自身のソースをコンパイルできること。</li>
+<li>後ろ（リンカー → アセンブラー → コンパイラー）から作ると、作ったものをすぐ動かして確かめられる。</li>
+<li>abc は 1 行ずつアセンブリにする素朴な作り。式だけ構文木にする。</li>
+<li>Phase 0〜10 の階段を作って、1 段ずつ上った。最後の壁は、自分のソースそのもの。</li>
+<li>2 つのコンパイラーで動くように、両方の弱点を避けて書いた。</li>
+<li>stage1 と stage2 が 1 バイトもちがわなければ、セルフホストの合格。</li>
+<li>32 ビット版が、64 ビット版を生み出す土台になった。</li></ul>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">最初は MessageBox を出すだけの 2 行だったのに、5 日で自分をコンパイルして、そのあと 64 ビットまで行ったんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">うん。完ぺきを目指さず、動くものを毎日少しずつ大きくしていく。それが、この 1 週間のいちばんの教えだと思うよ。きみも、パート1・2 のコンパイラーを、自分をコンパイルできるまで育ててみたらどうかな？</div></div>
+<p>この講座で使った 32 ビット版のソース（Vol14 で直したもの）は、目次のページからダウンロードできます。元のソースは <a href="https://github.com/bellyoshi/Actba64-prototype">Actba64-prototype</a> の <code>actba32</code> フォルダー、64 ビット版の始まりは <code>actba64</code> フォルダーです。</p>
+
+<div class="nav"><span><a href="../step15/">&lt;&lt; Vol15. stage0 → stage1 → stage2</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
+<div class="foot">
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

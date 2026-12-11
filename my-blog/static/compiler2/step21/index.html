@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol21. 配列と範囲チェック - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol21</p>
+<h1>配列と範囲チェック</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">配列の要素のアドレスは、どうやって計算するの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">配列は、要素が順に並んでいるだけだよ。<code>a: array[lo..hi] of T</code> の <code>a[i]</code> は、こう計算できる。</div></div>
+<pre class="api">a[i] のアドレス = a のアドレス + (i - lo) × T の大きさ</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>array[1..10] of integer</code> の <code>a[3]</code> なら、<code>a</code> の先頭から (3 - 1) × 8 = 16 バイト目だね。</div></div>
+<h2>範囲チェック</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">Pascal は、添字が範囲の外なら、実行時エラーにする決まりなんだ。C 言語のように、ほかの変数をこっそり書きかえてしまうことはないよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>i &lt; lo</code> か <code>i &gt; hi</code> を、2 回くらべるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">1 回で済む方法があるんだ。<code>i - lo</code> を計算すると、範囲の中なら 0 から（個数 - 1）。範囲より小さいとマイナスになる。マイナスの数を<b>符号なし</b>の数として見ると、とても大きな数になるよね。だから、<code>i - lo</code> を符号なしで「個数より小さいか」くらべるだけで、両方いっぺんに調べられるんだ。</div></div>
+<table class="t"><tr><th>i（array[1..10]）</th><th>i - 1</th><th>符号なしで見ると</th><th>&lt; 10 か</th></tr>
+<tr><td>3</td><td>2</td><td>2</td><td>はい</td></tr>
+<tr><td>11</td><td>10</td><td>10</td><td>いいえ</td></tr>
+<tr><td>0</td><td>-1</td><td>18446744073709551615</td><td>いいえ</td></tr></table>
+<div class="cap">mpc.abp より（GenAddr の中）</div>
+<pre class="code">		Case N_INDEX
+			t = ndType[ndA[nd]]
+			GenAddr(ndA[nd])
+			GenExpr(ndB[nd])
+			AsmPop(RCX)                          ' 添字
+			AsmOpI64("sub", RCX, tyLo[t])        ' 下限を引いて 0 からにする
+			AsmOpI("cmp", RCX, tyHi[t] - tyLo[t] + 1)
+			GenCheck(CC_B, ERR_INDEX, ndLine[nd]) ' 符号なしで &lt; 個数なら、範囲の中
+			AsmImulI(RCX, tySize[tyElem[t]])
+			AsmPop(RAX)
+			AsmOp("add", RAX, RCX)
+			AsmPush(RAX)</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>CC_B</code> は「符号なしで小さい」（<code>jb</code>）。成り立たなければ <code>rt_error</code> で「配列の添字が範囲の外です」になる。範囲の中なら、要素の大きさをかけて、配列のアドレスに足すよ。</div></div>
+<div class="cap">idx.pas</div>
+<pre class="code">program Idx;
+var
+  a: array[1..10] of integer;
+  i, x: integer;
+begin
+  i := 3;
+  a[3] := 42;
+  x := a[i];
+  writeln(x)
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? idx.pas
+idx.exe を作りました（機械語とデータ 1888 バイト、変数 128 バイト）
+&gt; idx.exe
+42</pre>
+<div class="cap">idx.exe の x := a[i]（a[3] := 42 のあとから writeln の前まで）</div>
+<pre class="code">00C2: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+00C9: 50                      push rax
+00CA: 48 8D 83 70 00 00 00    lea rax, [rbx+112]
+00D1: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+00D8: 50                      push rax
+00D9: 59                      pop rcx
+00DA: 48 81 E9 01 00 00 00    sub rcx, 1
+00E1: 48 81 F9 0A 00 00 00    cmp rcx, 10
+00E8: 0F 82 13 00 00 00       jb 0101
+00EE: 48 C7 C1 01 00 00 00    mov rcx, 1
+00F5: 48 C7 C2 08 00 00 00    mov rdx, 8
+00FC: E8 C9 03 00 00          call 04CA（rt_error）
+0101: 48 69 C9 08 00 00 00    imul rcx, rcx, 8
+0108: 58                      pop rax
+0109: 48 01 C8                add rax, rcx
+010C: 50                      push rax
+010D: 58                      pop rax
+010E: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+0115: 50                      push rax
+0116: 48 8D 83 78 00 00 00    lea rax, [rbx+120]
+011D: 50                      push rax
+011E: 59                      pop rcx
+011F: 58                      pop rax
+0120: 48 89 81 00 00 00 00    mov qword [rcx+0], rax
+0127: 48 8D 83 78 00 00 00    lea rax, [rbx+120]
+012E: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+0135: 50                      push rax
+0136: 48 C7 C2 00 00 00 00    mov rdx, 0
+013D: 59                      pop rcx</pre>
+<h2>2 次元の配列</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>m[i, j]</code> は <code>m[i][j]</code> と同じ。<code>m[i]</code> のアドレスを計算して、それを配列として <code>[j]</code> のアドレスを計算する。<code>GenAddr</code> が自分を呼ぶ形になっているから、何次元でも同じように動くよ。</div></div>
+<pre class="api">m: array[0..2, 0..2] of integer
+m[i] の大きさ = 3 × 8 = 24 バイト
+m[i, j] のアドレス = m のアドレス + i × 24 + j × 8</pre>
+<h2>まるごとコピー</h2>
+<div class="cap">mpc.abp より（GenStmt の中）</div>
+<pre class="code">				' 配列・レコードは、まるごと写す
+				GenAddr(ndB[nd])
+				GenAddr(ndA[nd])
+				AsmPop(RDI)
+				AsmPop(RSI)
+				AsmMovRI(RCX, tySize[t])
+				AsmRepMovsb()</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>b := a</code> のように、配列やレコードどうしの代入は、まるごとコピーする。<code>rep movsb</code> は、rsi の場所から rdi の場所へ、rcx バイト写す命令だよ。</div></div>
+<h2>動かしてみよう</h2>
+<div class="cap">arrays.pas</div>
+<pre class="code">program Arrays;
+const
+  n = 5;
+type
+  vec = array[1..n] of integer;
+var
+  a, b: vec;
+  m: array[0..2, 0..2] of integer;
+  i, j: integer;
+
+function Sum(var v: vec): integer;
+var k, s: integer;
+begin
+  s := 0;
+  for k := 1 to n do s := s + v[k];
+  Sum := s
+end;
+
+begin
+  for i := 1 to n do a[i] := i * i;
+  b := a;                 { まるごとコピー }
+  a[1] := 100;
+  for i := 1 to n do write(a[i]:4);
+  writeln('  合計', Sum(a):5);
+  for i := 1 to n do write(b[i]:4);
+  writeln('  合計', Sum(b):5);
+  for i := 0 to 2 do
+    for j := 0 to 2 do
+      m[i, j] := i * 3 + j;
+  writeln(m[2, 1], ' ', m[1][2]);
+  i := n + 1;
+  writeln(a[i])
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? arrays.pas
+arrays.exe を作りました（機械語とデータ 3728 バイト、変数 200 バイト）
+&gt; arrays.exe
+ 100   4   9  16  25  合計  154
+   1   4   9  16  25  合計   55
+7 5
+
+実行時エラー（32 行目）: 配列の添字が範囲の外です</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>b := a</code> のあとで <code>a[1]</code> を変えても、<code>b[1]</code> は 1 のまま。コピーしたからだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">最後の <code>a[6]</code> は範囲の外だから、32 行目でエラーになった。<code>Sum</code> には <code>var</code> で配列を渡しているから、配列のアドレスだけが渡っているよ。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>array[-5..5] of integer</code> を作って、マイナスの添字も使えることを確かめましょう。</li>
+<li><code>m[3, 0]</code> と書くと、どの行でエラーになるでしょう。</li>
+<li>範囲チェックを消すと（<code>GenCheck</code> の行を消すと）、<code>a[6] := 0</code> で何が起きるか考えてみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step21_mpc.zip">step21_mpc.zip</a>（mpc.abp、idx.pas、arrays.pas）</p>
+
+<div class="nav"><span><a href="../step20/">&lt;&lt; Vol20. 入れ子の手続きと静的リンク</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step22/">Vol22. レコード &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

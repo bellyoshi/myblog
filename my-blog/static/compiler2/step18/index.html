@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol18. 手続きと関数を呼ぶ - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol18</p>
+<h1>手続きと関数を呼ぶ</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">手続きと関数を機械語にするんだね。<code>call</code> と <code>ret</code> を使えばいいの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>call</code> で呼んで、<code>ret</code> で戻る。そこは同じだよ。むずかしいのは、引数とローカル変数をどこに置くかなんだ。再帰があるから、呼ばれるたびに新しい置き場が要るよね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Fact(5)</code> の中で <code>Fact(4)</code> を呼んだら、<code>n</code> が 2 つ要るってことか。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう。だから、手続きが呼ばれるたびに、スタックに自分用の場所を作る。これを<b>スタック フレーム</b>っていうんだ。</div></div>
+<h2>呼び方の約束</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ミニPascal の手続きどうしは、Windows の約束ではなく、自分で決めた約束で呼ぶことにしたよ。スタック マシンだから、引数もスタックに積んで渡すのがいちばん簡単なんだ。</div></div>
+<ol><li>呼ぶ側は、引数を左から順に <code>push</code> する。</li>
+<li>最後に<b>静的リンク</b>を <code>push</code> する（Vol20 で使う。今は 0 を積むと思っておいていい）。</li>
+<li><code>call</code> する。</li>
+<li>呼ばれた側は <code>push rbp</code> → <code>mov rbp, rsp</code> で、自分の rbp を決める。</li>
+<li>ローカル変数の分だけ <code>sub rsp</code> して、0 で埋める。</li>
+<li>本体を動かす。関数なら、答えを rax に入れる。</li>
+<li><code>mov rsp, rbp</code> → <code>pop rbp</code> → <code>ret 8 ×（引数の数 + 1）</code> で、積んだ引数と静的リンクを片付けて戻る。</li></ol>
+<div class="cap">引数が 2 つ、ローカル変数が 2 つの手続きのフレーム</div>
+<pre class="api">大きいアドレス
+  [rbp+32]  1 つめの引数      ← 呼ぶ側が積んだ
+  [rbp+24]  2 つめの引数（最後の引数）
+  [rbp+16]  静的リンク
+  [rbp+8]   戻る場所          ← call が積んだ
+  [rbp+0]   呼んだ側の rbp     ← push rbp
+  [rbp-8]   ローカル変数 1
+  [rbp-16]  ローカル変数 2     ← rsp
+小さいアドレス</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol8 で <code>parse.abp</code> が「<code>rbp+24</code>」「<code>rbp-8</code>」と表示していたのは、この場所だったんだ。rbp を基準にすれば、<code>push</code> や <code>pop</code> で rsp が動いても、引数とローカル変数の場所は変わらないよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>ret 24</code> みたいに、<code>ret</code> のあとに数が書けるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>ret n</code> は、戻ったあとに rsp を n バイト進める命令だよ。呼ばれた側が引数を片付けるから、呼ぶ側は何もしなくていい。</div></div>
+<h2>呼ぶ側</h2>
+<div class="cap">mpc.abp より</div>
+<pre class="code">' 手続き・関数を呼ぶ。引数を左から積み、静的リンクを積んで call
+Sub GenCall(p As Long, args As Long)
+	Dim prm As Long, a As Long, i As Long
+	prm = symParams[p]
+	a = args
+	While a &lt;&gt; 0
+		If symKind[prm] = S_VARPARAM Then
+			GenAddr(a)                           ' var 引数は、アドレスを渡す
+		Else
+			GenExpr(a)                           ' ふつうの引数は、値を渡す
+		End If
+		a = ndNext[a]
+		prm = symNext[prm]
+	Wend
+	' 静的リンク: 呼ぶ手続きを宣言した段のフレーム
+	If symLevel[p] = 0 Then
+		AsmMovRI(RAX, 0)
+		AsmPush(RAX)
+	ElseIf symLevel[p] = curLevel Then
+		AsmPush(RBP)
+	Else
+		GenFrameOf(symLevel[p])
+		AsmPush(RAX)
+	End If
+	AsmCall(symLabel[p])
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">関数なら、戻ってきたら rax に答えが入っている。式の中なら、それを <code>push</code> すればいい（<code>GenExpr</code> の <code>N_CALL</code>）。</div></div>
+<h2>呼ばれる側</h2>
+<div class="cap">mpc.abp より</div>
+<pre class="code">' 手続き・関数 1 つ分の機械語
+Sub GenProc(p As Long)
+	Dim frame As Long
+	PlaceLabel(symLabel[p])
+	curLevel = symLevel[p] + 1
+	AsmPush(RBP)
+	AsmMovRR(RBP, RSP)
+	frame = (symFrame[p] + 15) And Not 15
+	If frame &gt; 0 Then
+		AsmOpI("sub", RSP, frame)
+		AsmMovRR(RDI, RSP)                   ' ローカル変数を 0 にしておく
+		AsmMovRI(RCX, frame)
+		AsmOp("xor", RAX, RAX)
+		AsmRepStosb()
+	End If
+	GenStmt(symBody[p])
+	If symKind[p] = S_FUNC Then AsmLoad(RAX, RBP, symOfs[symResult[p]])
+	AsmMovRR(RSP, RBP)
+	AsmPop(RBP)
+	AsmRet(8 * (symNParams[p] + 1))          ' 引数と静的リンクを片付けて戻る
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>curLevel</code> は、いま機械語にしている手続きの段。手続きの中の変数は、<code>GenVarAddr</code> で「段が同じなら rbp から」の場所になるよ。</div></div>
+<div class="cap">mpc.abp より</div>
+<pre class="code">' 変数 s のアドレスを rax に入れる
+Sub GenVarAddr(s As Long)
+	Dim base As Long
+	If symLevel[s] = 0 Then
+		AsmLea(RAX, RBX, symOfs[s])      ' グローバル: rbx から
+		Exit Sub
+	End If
+	If symLevel[s] = curLevel Then
+		base = RBP                       ' 自分のローカル変数・引数
+	Else
+		GenFrameOf(symLevel[s])          ' 外側の手続きの変数
+		base = RAX
+	End If
+	If symKind[s] = S_VARPARAM Then
+		AsmLoad(RAX, base, symOfs[s])    ' var 引数には、アドレスが入っている
+	Else
+		AsmLea(RAX, base, symOfs[s])
+	End If
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ローカル変数を 0 で埋めるのに、<code>rep stosb</code> を使っている。rdi の場所から rcx バイトを al で埋める命令だよ。Pascal の決まりでは、ローカル変数のはじめの値は決まっていないけど、毎回同じ動きになるほうが、まちがいを見つけやすいからね。</div></div>
+<h2>機械語を見てみよう</h2>
+<div class="cap">call.pas</div>
+<pre class="code">program Call;
+function Twice(n: integer): integer;
+begin
+  Twice := n * 2
+end;
+begin
+  writeln(Twice(21))
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? call.pas
+call.exe を作りました（機械語とデータ 1776 バイト、変数 32 バイト）
+&gt; call.exe
+42</pre>
+<div class="cap">call.exe の本体と Twice</div>
+<pre class="code">0054: 48 C7 C0 15 00 00 00    mov rax, 21
+005B: 50                      push rax
+005C: 48 C7 C0 00 00 00 00    mov rax, 0
+0063: 50                      push rax
+0064: E8 20 00 00 00          call 0089（twice）
+0069: 50                      push rax
+006A: 48 C7 C2 00 00 00 00    mov rdx, 0
+0071: 59                      pop rcx
+0072: E8 FF 00 00 00          call 0176（rt_wint）
+0077: E8 BE 01 00 00          call 023A（rt_wln）
+007C: 48 C7 C1 00 00 00 00    mov rcx, 0
+0083: FF 15 E7 05 00 00       call qword [0670]（ExitProcess）
+      twice:
+0089: 55                      push rbp
+008A: 48 89 E5                mov rbp, rsp
+008D: 48 81 EC 10 00 00 00    sub rsp, 16
+0094: 48 89 E7                mov rdi, rsp
+0097: 48 C7 C1 10 00 00 00    mov rcx, 16
+009E: 48 31 C0                xor rax, rax
+00A1: F3 AA                   rep stosb
+00A3: 48 8D 85 18 00 00 00    lea rax, [rbp+24]
+00AA: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+00B1: 50                      push rax
+00B2: 48 C7 C0 02 00 00 00    mov rax, 2
+00B9: 50                      push rax
+00BA: 59                      pop rcx
+00BB: 58                      pop rax
+00BC: 48 0F AF C1             imul rax, rcx
+00C0: 50                      push rax
+00C1: 48 8D 85 F8 FF FF FF    lea rax, [rbp-8]
+00C8: 50                      push rax
+00C9: 59                      pop rcx
+00CA: 58                      pop rax
+00CB: 48 89 81 00 00 00 00    mov qword [rcx+0], rax
+00D2: 48 8B 85 F8 FF FF FF    mov rax, qword [rbp-8]
+00D9: 48 89 EC                mov rsp, rbp
+00DC: 5D                      pop rbp
+00DD: C2 10 00                ret 16</pre>
+<table class="t"><tr><th>場所</th><th>意味</th></tr>
+<tr><td><code>push rax</code>（21）</td><td>引数 n</td></tr>
+<tr><td><code>mov rax, 0</code> → <code>push rax</code></td><td>静的リンク（いちばん外の手続きなので 0）</td></tr>
+<tr><td><code>call</code>（twice）</td><td>Twice を呼ぶ</td></tr>
+<tr><td><code>push rbp</code> → <code>mov rbp, rsp</code> → <code>sub rsp, 16</code></td><td>Twice のフレームを作る。ローカルは答えの 8 バイトだけど、16 の倍数にそろえる</td></tr>
+<tr><td><code>rep stosb</code></td><td>ローカル変数を 0 で埋める</td></tr>
+<tr><td><code>lea rax, [rbp+24]</code></td><td>引数 n の場所</td></tr>
+<tr><td><code>lea rax, [rbp-8]</code></td><td>答え（<code>(twice の答え)</code>）の場所</td></tr>
+<tr><td><code>mov rax, [rbp-8]</code></td><td>答えを rax に</td></tr>
+<tr><td><code>ret 16</code></td><td>引数 1 つと静的リンクの 16 バイトを片付けて戻る</td></tr></table>
+<h2>再帰</h2>
+<div class="cap">recur.pas</div>
+<pre class="code">program Recur;
+var
+  i: integer;
+
+function Fact(n: integer): integer;
+begin
+  if n &lt;= 1 then
+    Fact := 1
+  else
+    Fact := n * Fact(n - 1)
+end;
+
+function Fib(n: integer): integer;
+begin
+  if n &lt; 2 then
+    Fib := n
+  else
+    Fib := Fib(n - 1) + Fib(n - 2)
+end;
+
+procedure Stars(n: integer);
+begin
+  if n &gt; 0 then
+  begin
+    write('*');
+    Stars(n - 1)
+  end
+  else
+    writeln
+end;
+
+begin
+  for i := 1 to 10 do
+    writeln(i:3, Fact(i):10, Fib(i):5);
+  writeln('20! = ', Fact(20));
+  writeln('Fib(30) = ', Fib(30));
+  Stars(12)
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? recur.pas
+recur.exe を作りました（機械語とデータ 2592 バイト、変数 40 バイト）
+&gt; recur.exe
+  1         1    1
+  2         2    1
+  3         6    2
+  4        24    3
+  5       120    5
+  6       720    8
+  7      5040   13
+  8     40320   21
+  9    362880   34
+ 10   3628800   55
+20! = 2432902008176640000
+Fib(30) = 832040
+************</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>Fib(30)</code> は、関数を 100 万回以上呼んでるはずなのに、すぐ答えが出た！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">呼ばれるたびにフレームを作って、戻るときに片付ける。だから、何回呼んでも、何段深く呼んでも、同じ機械語で動くんだ。スタックは 16 MB 用意しているから、かなり深い再帰でもだいじょうぶだよ。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>Fact(21)</code> を計算すると、どうなるでしょう（64 ビットに入らない大きさです）。</li>
+<li><code>Stars</code> を、<code>n</code> 個の星を書いてから改行する手続きに書きなおしてみましょう。</li>
+<li>引数が 3 つある関数を作って、<code>ret</code> のあとの数がいくつになるか確かめましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step18_mpc.zip">step18_mpc.zip</a>（mpc.abp、call.pas、recur.pas）</p>
+
+<div class="nav"><span><a href="../step17/">&lt;&lt; Vol17. for と case</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step19/">Vol19. var 引数 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

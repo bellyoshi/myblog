@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol25. まとめ - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol25</p>
+<h1>まとめ</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">ミニPascal のコンパイラー、完成したね！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">おつかれさま！　最後に、作ってきたものをふりかえってみよう。</div></div>
+<h2>作ったもの</h2>
+<table class="t"><tr><th>部分</th><th>中身</th><th>行数</th><th>回</th></tr>
+<tr><td>字句解析</td><td><code>Tokenize</code>。名前・数・文字列・記号・コメント</td><td>170</td><td>Vol3・4</td></tr>
+<tr><td>記号表と型</td><td><code>NewSym</code> <code>Lookup</code> <code>NewType</code>。スコープと変数の場所</td><td>191</td><td>Vol9〜11</td></tr>
+<tr><td>構文解析（宣言）</td><td><code>ParseProgram</code> <code>ParseBlock</code> <code>ParseType</code> <code>ParseProcDecl</code></td><td>387</td><td>Vol5・8・11</td></tr>
+<tr><td>構文解析（式）</td><td><code>ParseExpr</code> から <code>ParseFactor</code>、型を調べる</td><td>265</td><td>Vol6・10</td></tr>
+<tr><td>構文解析（文）</td><td><code>ParseStatement</code> <code>ParseFor</code> <code>ParseCase</code> <code>ParseWrite</code></td><td>214</td><td>Vol7・8</td></tr>
+<tr><td>アセンブラー</td><td><code>AsmLoad</code> <code>AsmOp</code> とラベル</td><td>254</td><td>Vol12</td></tr>
+<tr><td>実行時ライブラリー</td><td><code>rt_write</code> から <code>rt_error</code> まで</td><td>344</td><td>Vol14・23</td></tr>
+<tr><td>コード生成</td><td><code>GenExpr</code> <code>GenStmt</code> <code>GenCall</code> <code>GenProc</code></td><td>441</td><td>Vol15〜22</td></tr>
+<tr><td>PE</td><td>インポート表と <code>WriteExe</code></td><td>122</td><td>Vol13</td></tr>
+<tr><td>本体</td><td></td><td>39</td><td>Vol13</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">あわせて 2439 行。パート1 のミニBASIC のおよそ 4 倍だね。</div></div>
+<div class="flow">
+<div>ソース <code>x := a + b * 2</code></div>
+<div>↓ 字句解析　<code>[x] [:=] [a] [+] [b] [*] [2]</code></div>
+<div>↓ 構文解析　構文木を作る。名前は記号表で探し、型を調べる</div>
+<div>↓ コード生成　木をたどって、アセンブラーで機械語を書く</div>
+<div>↓ 実行時ライブラリー・文字列・インポート表をつなげる</div>
+<div>↓ ラベルを埋めて、PE ファイルにする</div>
+</div>
+<h2>本物の Pascal とのちがい</h2>
+<table class="t"><tr><th>ミニPascal</th><th>本物の Pascal（Free Pascal など）</th></tr>
+<tr><td>integer だけ（64 ビット）</td><td><code>real</code>（小数）、いろいろな大きさの整数</td></tr>
+<tr><td>文字列は <code>write</code> と <code>const</code> だけ</td><td><code>string</code> 型。足したり、長さを調べたり</td></tr>
+<tr><td>配列とレコード</td><td>集合（<code>set</code>）、列挙型、ポインター、ファイル</td></tr>
+<tr><td>宣言した順にしか呼べない</td><td><code>forward</code> で、あとで宣言する手続きも呼べる</td></tr>
+<tr><td>いつも push と pop</td><td>レジスターを使って、むだな命令を減らす</td></tr></table>
+<h2>もっと速く（最適化）</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol15 の <code>x := a + b * 2</code> は、68 バイトの機械語になっていた。人が書けば、こうなるね。</div></div>
+<div class="cap">手で書いた機械語の例（このコンパイラーが作るものではありません）</div>
+<pre class="code">mov rax, [rbx+40]     ; b
+imul rax, rax, 2      ; b * 2
+add rax, [rbx+32]     ; + a
+mov [rbx+48], rax     ; x に入れる</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">コンパイラーにこういう機械語を作らせる工夫を<b>最適化</b>っていうんだ。たとえば、こんなことができるよ。</div></div>
+<ul><li>変数を読むとき、<code>lea</code> と <code>mov [rax]</code> の 2 つではなく、<code>mov rax, [rbx+40]</code> の 1 つにする。</li>
+<li><code>push rax</code> のすぐあとの <code>pop rcx</code> を、<code>mov rcx, rax</code> にする（のぞき穴最適化）。</li>
+<li><code>2 * 3</code> のように定数どうしの計算は、コンパイルのときに 6 にしておく（定数のたたみこみ）。</li>
+<li>比べた結果を 0 か 1 にしてから <code>test</code> するのをやめて、<code>cmp</code> のあとすぐ <code>jge</code> などで飛ぶ。</li>
+<li>計算の途中の値を、スタックではなくレジスターに置く（レジスター割り当て）。</li></ul>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">どれも、構文木を見れば、できそうな気がする！</div></div>
+<h2>ここから先へ</h2>
+<ul><li><code>break</code> や <code>exit</code>（ループや手続きを途中でぬける）を足す。ジャンプ先のラベルを覚えておけば作れる。</li>
+<li><code>string</code> 型を足す（文字の配列と長さを持つレコードのようなもの）。</li>
+<li><code>forward</code> を足して、たがいに呼び合う手続きを書けるようにする。</li>
+<li><code>real</code> を足す（x64 の xmm レジスターと、小数を 10 進にする実行時ライブラリーが要る）。</li>
+<li>上の最適化を 1 つ選んで、機械語がどれだけ小さく速くなるか、くらべてみる。</li>
+<li><code>set of char</code> を足す（256 ビットのビットの並びで表せる）。</li></ul>
+<h2>コンパイラーでコンパイラーを</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ヴィルトさんは、Pascal のコンパイラーを Pascal で書いたんだよね。ミニPascal でも、ミニPascal のコンパイラーは書ける？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">今のミニPascal には、文字列もファイルも無いから、まだむずかしい。でも、文字の配列で文字列を作って、<code>read</code> でソースを読んで、<code>write</code> で機械語のバイトを書き出せるようにすれば……できるはずだよ。ActBa64 が ActBa64 自身で書かれているようにね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">いつか、わたしのミニPascal で、ミニPascal のコンパイラーを動かしてみる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">楽しみにしてるよ。コンパイラーのしくみが分かると、どんな言語で書いても、そのプログラムが CPU の上でどう動くのかが見えてくる。パート1 とパート2、おつかれさまでした！</div></div>
+<p class="dl">サンプル プロジェクト: <a href="step25_mpc.zip">step25_mpc.zip</a>（mpc.abp、lex.abp、parse.abp、asmtest.abp）</p>
+
+<div class="nav"><span><a href="../step24/">&lt;&lt; Vol24. ミニPascal で書いてみる</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

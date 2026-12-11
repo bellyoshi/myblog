@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a></div>
+<h1>ActBa64 のしくみ講座 ― actba64.exe の中を歩く</h1>
+<p>ActBa64 のコンパイラー actba64.exe は、211 個のファイル、5 万 1760 行の ActiveBasic のソースでできていて、ActBa64 自身でコンパイルされています。この講座では、そのソースを読みながら、ソースが前処理・字句解析・構文解析・中間表現（IR）・機械語を通って exe になるまでを、1 段ずつたどります。中の様子は、トークン・構文木・IR・機械語を表示するように少しだけ書き足した「観察用の actba64」で、実際に見ていきます。</p>
+<div class="cast">
+<figure><img src="../basic/img/akutoba_one.jpg" alt="あくとばちゃん"><figcaption><b>あくとばちゃん</b>　コンパイラーを 2 つ作り、セルフホストの話も聞いた。次は、ふだん使っている actba64.exe の中が知りたい。</figcaption></figure>
+<figure><img src="../basic/img/baku_one.jpg" alt="バクとビット"><figcaption><b>バク</b>　BASIC を一瞬で機械語にする、機械仕掛けのハチ。actba64.exe の中のことなら、何でも知っている。</figcaption></figure>
+</div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">バク、ActBa64 って、どんなしくみで動いているの？</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">ソースから exe まで、中を順番に歩いてみよう。5 万行あるけど、1 つずつ見れば、コンパイラ講座で作ったものと同じ考え方でできているんだ。</div></div>
+<div class="toc">
+<div><h2>はじめに</h2><ol class="menu" start="1">
+<li><a href="step01/">ActBa64 の地図</a></li>
+<li><a href="step02/">自分で自分をコンパイルする</a></li>
+</ol></div>
+<div><h2>前処理と構文解析編</h2><ol class="menu" start="3">
+<li><a href="step03/">入口 ― コマンドラインから CompileInput まで</a></li>
+<li><a href="step04/">前処理 ― 1 本のソースにまとめる</a></li>
+<li><a href="step05/">字句解析 ― 文字をトークンに</a></li>
+<li><a href="step06/">構文解析 ― 文を読む</a></li>
+<li><a href="step07/">式の構文解析と定数の畳み込み</a></li>
+<li><a href="step08/">構文木（AST）を見る</a></li>
+<li><a href="step09/">型の表 ― Type と Class</a></li>
+</ol></div>
+<div><h2>中間表現編</h2><ol class="menu" start="10">
+<li><a href="step10/">下ろす ― AstToIr の全体</a></li>
+<li><a href="step11/">中間表現（IR）とスタック マシン</a></li>
+<li><a href="step12/">変数とフレーム</a></li>
+<li><a href="step13/">If とループ</a></li>
+<li><a href="step14/">関数の呼び出しと Win64 の約束</a></li>
+<li><a href="step15/">文字列と GC</a></li>
+<li><a href="step16/">クラスと vtable</a></li>
+</ol></div>
+<div><h2>機械語編</h2><ol class="menu" start="17">
+<li><a href="step17/">IR から x64 の機械語へ</a></li>
+<li><a href="step18/">exe を書く ― インポートと PE</a></li>
+<li><a href="step19/">32 ビットと Linux</a></li>
+</ol></div>
+<div><h2>おわりに</h2><ol class="menu" start="20">
+<li><a href="step20/">まとめ ― 5 万行の歩き方</a></li>
+</ol></div>
+</div>
+<h2>この講座について</h2>
+<ul><li><a href="../compiler/">コンパイラ講座</a>、<a href="../compiler2/">パート2</a>、<a href="../selfhost/">セルフホスト講座</a>を読んでいると分かりやすいですが、必要なことはもう一度説明しています。</li>
+<li>ソースは ActBa64 のリポジトリの <code>src\actba64</code> から引用しています。配布されている actba64.exe は、このソースをコンパイルしたものとバイト単位で同じでした（Vol2）。</li>
+<li>「実行したところ」は実際の出力です。観察用の actba64 は、ソースを Linux 用にコンパイルし、表示の仕掛けを足したもので、Linux の上で動かしました。できた exe は Wine で動かしています。観察用に足したファイルは <a href="step02/obs.zip">obs.zip</a> にあります。</li></ul>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../js/copy.js"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol1. Pascal ってどんな言語？ - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol1</p>
+<h1>Pascal ってどんな言語？</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">パート1 で、ミニBASIC のコンパイラーを作ったよね。自分で作った exe が動いたときは感動したなあ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">おかえり、あくとばちゃん。パート2 では、もっと「本物の言語」らしいものを作ってみよう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">本物の言語？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say"><b>Pascal</b>（パスカル）だよ。変数に型があって、手続きや関数があって、配列やレコードも使える。ミニBASIC では a〜z の変数しかなかったけど、今度は名前も型も自由だ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">それって、ActBa64 みたいなコンパイラーと同じことをするってこと？　むずかしそう……</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">やることは増えるけど、パート1 と同じ「読む → 木にする → 機械語にする → exe にする」の流れは変わらないよ。1 回ずつ、ゆっくり進もう。</div></div>
+<h2>Pascal という言語</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Pascal は、スイスのニクラウス・ヴィルトさんが 1970 年に発表した言語なんだ。プログラミングを教えるために、きちんと読みやすく作られているよ。</div></div>
+<ul><li>名前は、計算機を作った数学者ブレーズ・パスカルから取っている。</li>
+<li>変数はかならず <code>var</code> で宣言して、型を決める。型がちがうと、コンパイルのときにエラーになる。</li>
+<li><code>begin</code> ～ <code>end</code> でまとまりを作る。</li>
+<li>1980 年代には Turbo Pascal、そのあと Delphi が広く使われた。今も Free Pascal と Lazarus で書ける。</li>
+<li>ヴィルトさんは、Pascal のコンパイラーを Pascal で書いた。コンパイラーの教科書（PL/0 という小さな言語のコンパイラー）も書いている。</li></ul>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">このサイトの Lazarus チャレンジも、Pascal だったよね！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう。Lazarus で書いている Object Pascal のご先祖さまが、今回作る Pascal なんだ。</div></div>
+<h2>完成品を先に見てみよう</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">この講座で作るコンパイラー <code>mpc.abp</code> を、先に動かしてみよう。ミニPascal のプログラムを読んで、exe を作るんだ。</div></div>
+<div class="cap">hello.pas</div>
+<pre class="code">program Hello;
+{ はじめての ミニPascal }
+var
+  i: integer;
+
+procedure Greet(n: integer);
+begin
+  writeln('こんにちは、ミニPascal！ ', n, ' 回目')
+end;
+
+begin
+  for i := 1 to 3 do
+    Greet(i)
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? hello.pas
+hello.exe を作りました（機械語とデータ 1904 バイト、変数 40 バイト）
+&gt; hello.exe
+こんにちは、ミニPascal！ 1 回目
+こんにちは、ミニPascal！ 2 回目
+こんにちは、ミニPascal！ 3 回目</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">Pascal から exe ができた！　日本語も出てる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">作った exe は、パート1 と同じで ActBa64 が無くても動く。今回は Windows の画面を UTF-8 にしてから書くので、日本語もそのまま出せるよ。</div></div>
+<h2>ミニBASIC と ミニPascal</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">パート1 のミニBASIC とくらべてみよう。</div></div>
+<table class="t"><tr><th></th><th>ミニBASIC（パート1）</th><th>ミニPascal（パート2）</th></tr>
+<tr><td>変数</td><td><code>a</code>〜<code>z</code> の 26 個。宣言しない</td><td>名前は自由。<code>var x: integer;</code> と宣言する</td></tr>
+<tr><td>型</td><td>整数だけ</td><td><code>integer</code>・<code>boolean</code>・<code>char</code>、配列、レコード</td></tr>
+<tr><td>代入</td><td><code>x = 1</code></td><td><code>x := 1</code>（<code>=</code> は比べるときだけ）</td></tr>
+<tr><td>まとまり</td><td><code>If</code> ～ <code>End If</code>、<code>While</code> ～ <code>Wend</code></td><td><code>begin</code> ～ <code>end</code></td></tr>
+<tr><td>くりかえし</td><td><code>While</code></td><td><code>while</code>・<code>repeat</code>・<code>for</code></td></tr>
+<tr><td>分かれ道</td><td><code>If</code></td><td><code>if</code>・<code>case</code></td></tr>
+<tr><td>サブルーチン</td><td>無し</td><td><code>procedure</code>・<code>function</code>。引数、ローカル変数、再帰、入れ子</td></tr>
+<tr><td>表示</td><td><code>Print 式</code></td><td><code>write</code>・<code>writeln</code>。文字列、桁数の指定</td></tr>
+<tr><td>入力</td><td>無し</td><td><code>read</code>・<code>readln</code></td></tr>
+<tr><td>エラー</td><td>行番号だけ</td><td>行と文字の位置。型のまちがいも見つける</td></tr>
+<tr><td>コンパイラー</td><td>約 650 行</td><td>約 2400 行</td></tr></table>
+<h2>この講座の流れ</h2>
+<div class="flow">
+<div>はじめに（Vol1・2）　ミニPascal の文法を決める</div>
+<div>↓ 字句解析編（Vol3・4）　ソースをトークンに分ける　→ <code>lex.abp</code></div>
+<div>↓ 構文解析編（Vol5〜8）　トークンを読んで構文木にする　→ <code>parse.abp</code></div>
+<div>↓ 意味解析編（Vol9〜11）　名前の表を作り、型を調べる　→ <code>parse.abp</code></div>
+<div>↓ 機械語の土台編（Vol12〜14）　アセンブラー、exe の骨組み、write の機械語　→ <code>mpc.abp</code></div>
+<div>↓ コード生成編（Vol15〜23）　式・文・手続き・配列・レコード・入力を機械語にする　→ <code>mpc.abp</code></div>
+<div>↓ 完成編（Vol24・25）　いろいろなプログラムを動かす</div>
+</div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">プログラムは 3 本作るよ。トークンを表示する <code>lex.abp</code>、構文木と名前の表を表示する <code>parse.abp</code>、そして exe を作るコンパイラー <code>mpc.abp</code>。あとのプログラムは、前のプログラムをそのまま中に入れて、続きを書き足していくんだ。</div></div>
+<table class="t"><tr><th>プログラム</th><th>中身</th><th>使う回</th></tr>
+<tr><td><code>lex.abp</code></td><td>字句解析器</td><td>Vol3・4</td></tr>
+<tr><td><code>parse.abp</code></td><td>字句解析器 ＋ 構文解析器 ＋ 記号表と型 ＋ 表示</td><td>Vol5〜11</td></tr>
+<tr><td><code>mpc.abp</code></td><td>字句解析器 ＋ 構文解析器 ＋ 記号表と型 ＋ アセンブラー ＋ 実行時ライブラリー ＋ コード生成 ＋ PE</td><td>Vol12〜25</td></tr></table>
+<p class="note">この講座の機械語は、x64（64 ビット）の Windows 用です。コンパイラー自身は ActBa64 Ver0.2.9 でコンパイルして動かし、「実行したところ」はその出力をそのまま載せています。</p>
+<h2>やってみよう</h2>
+<ul><li><code>hello.pas</code> の <code>3</code> を変えて、あいさつの回数を変えてみましょう。</li>
+<li><code>writeln</code> の文字を変えてみましょう。<code>'It''s'</code> のように、文字列の中の <code>'</code> は 2 つ重ねて書きます。</li>
+<li>わざと <code>:=</code> を <code>=</code> にして、コンパイラーがどんなエラーを出すか見てみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step01_hello.zip">step01_hello.zip</a>（hello.pas、mpc.abp（完成したコンパイラー））</p>
+
+<div class="nav"><span></span><span><a href="../">目次へ戻る</a></span><span><a href="../step02/">Vol2. ミニPascal の文法 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>
