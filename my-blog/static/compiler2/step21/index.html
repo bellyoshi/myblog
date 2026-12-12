@@ -13,13 +13,13 @@
 <h1>配列と範囲チェック</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">配列の要素のアドレスは、どうやって計算するの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">配列は、要素が順に並んでいるだけだよ。<code>a: array[lo..hi] of T</code> の <code>a[i]</code> は、こう計算できる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">配列は、要素が順に並んでいるだけだよ。<code>a: array[lo..hi] of T</code> の <code>a[i]</code> は、こう計算できる。</div></div>
 <pre class="api">a[i] のアドレス = a のアドレス + (i - lo) × T の大きさ</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>array[1..10] of integer</code> の <code>a[3]</code> なら、<code>a</code> の先頭から (3 - 1) × 8 = 16 バイト目だね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>array[1..10] of integer</code> の <code>a[3]</code> なら、<code>a</code> の先頭から (3 - 1) × 8 = 16 バイト目だね。</div></div>
 <h2>範囲チェック</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">Pascal は、添字が範囲の外なら、実行時エラーにする決まりなんだ。C 言語のように、ほかの変数をこっそり書きかえてしまうことはないよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">Pascal は、添字が範囲の外なら、実行時エラーにする決まりなんだ。C 言語のように、ほかの変数をこっそり書きかえてしまうことはないよ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>i &lt; lo</code> か <code>i &gt; hi</code> を、2 回くらべるの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">1 回で済む方法があるんだ。<code>i - lo</code> を計算すると、範囲の中なら 0 から（個数 - 1）。範囲より小さいとマイナスになる。マイナスの数を<b>符号なし</b>の数として見ると、とても大きな数になるよね。だから、<code>i - lo</code> を符号なしで「個数より小さいか」くらべるだけで、両方いっぺんに調べられるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">1 回で済む方法があるんだ。<code>i - lo</code> を計算すると、範囲の中なら 0 から（個数 - 1）。範囲より小さいとマイナスになる。マイナスの数を<b>符号なし</b>の数として見ると、とても大きな数になるよね。だから、<code>i - lo</code> を符号なしで「個数より小さいか」くらべるだけで、両方いっぺんに調べられるんだ。</div></div>
 <table class="t"><tr><th>i（array[1..10]）</th><th>i - 1</th><th>符号なしで見ると</th><th>&lt; 10 か</th></tr>
 <tr><td>3</td><td>2</td><td>2</td><td>はい</td></tr>
 <tr><td>11</td><td>10</td><td>10</td><td>いいえ</td></tr>
@@ -37,7 +37,7 @@
 			AsmPop(RAX)
 			AsmOp("add", RAX, RCX)
 			AsmPush(RAX)</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>CC_B</code> は「符号なしで小さい」（<code>jb</code>）。成り立たなければ <code>rt_error</code> で「配列の添字が範囲の外です」になる。範囲の中なら、要素の大きさをかけて、配列のアドレスに足すよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>CC_B</code> は「符号なしで小さい」（<code>jb</code>）。成り立たなければ <code>rt_error</code> で「配列の添字が範囲の外です」になる。範囲の中なら、要素の大きさをかけて、配列のアドレスに足すよ。</div></div>
 <div class="cap">idx.pas</div>
 <pre class="code">program Idx;
 var
@@ -85,7 +85,7 @@ idx.exe を作りました（機械語とデータ 1888 バイト、変数 128 �
 0136: 48 C7 C2 00 00 00 00    mov rdx, 0
 013D: 59                      pop rcx</pre>
 <h2>2 次元の配列</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>m[i, j]</code> は <code>m[i][j]</code> と同じ。<code>m[i]</code> のアドレスを計算して、それを配列として <code>[j]</code> のアドレスを計算する。<code>GenAddr</code> が自分を呼ぶ形になっているから、何次元でも同じように動くよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>m[i, j]</code> は <code>m[i][j]</code> と同じ。<code>m[i]</code> のアドレスを計算して、それを配列として <code>[j]</code> のアドレスを計算する。<code>GenAddr</code> が自分を呼ぶ形になっているから、何次元でも同じように動くよ。</div></div>
 <pre class="api">m: array[0..2, 0..2] of integer
 m[i] の大きさ = 3 × 8 = 24 バイト
 m[i, j] のアドレス = m のアドレス + i × 24 + j × 8</pre>
@@ -98,7 +98,7 @@ m[i, j] のアドレス = m のアドレス + i × 24 + j × 8</pre>
 				AsmPop(RSI)
 				AsmMovRI(RCX, tySize[t])
 				AsmRepMovsb()</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>b := a</code> のように、配列やレコードどうしの代入は、まるごとコピーする。<code>rep movsb</code> は、rsi の場所から rdi の場所へ、rcx バイト写す命令だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>b := a</code> のように、配列やレコードどうしの代入は、まるごとコピーする。<code>rep movsb</code> は、rsi の場所から rdi の場所へ、rcx バイト写す命令だよ。</div></div>
 <h2>動かしてみよう</h2>
 <div class="cap">arrays.pas</div>
 <pre class="code">program Arrays;
@@ -144,7 +144,7 @@ arrays.exe を作りました（機械語とデータ 3728 バイト、変数 20
 
 実行時エラー（32 行目）: 配列の添字が範囲の外です</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>b := a</code> のあとで <code>a[1]</code> を変えても、<code>b[1]</code> は 1 のまま。コピーしたからだね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">最後の <code>a[6]</code> は範囲の外だから、32 行目でエラーになった。<code>Sum</code> には <code>var</code> で配列を渡しているから、配列のアドレスだけが渡っているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">最後の <code>a[6]</code> は範囲の外だから、32 行目でエラーになった。<code>Sum</code> には <code>var</code> で配列を渡しているから、配列のアドレスだけが渡っているよ。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>array[-5..5] of integer</code> を作って、マイナスの添字も使えることを確かめましょう。</li>
 <li><code>m[3, 0]</code> と書くと、どの行でエラーになるでしょう。</li>
@@ -153,7 +153,7 @@ arrays.exe を作りました（機械語とデータ 3728 バイト、変数 20
 
 <div class="nav"><span><a href="../step20/">&lt;&lt; Vol20. 入れ子の手続きと静的リンク</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step22/">Vol22. レコード &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

@@ -13,7 +13,7 @@
 <h1>var 引数</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>var</code> が付いた引数は、呼んだ側の変数をそのまま書きかえられるんだよね。どうやってるの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">種明かしは簡単。値のかわりに、変数の<b>アドレス</b>を渡すんだ。ActBa64 の <code>ByRef</code> と同じだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">種明かしは簡単。値のかわりに、変数の<b>アドレス</b>を渡すんだ。ActBa64 の <code>ByRef</code> と同じだよ。</div></div>
 <div class="cap">varparam.pas</div>
 <pre class="code">program VarParam;
 var
@@ -68,7 +68,7 @@ Swap:   2 1
 		a = ndNext[a]
 		prm = symNext[prm]
 	Wend</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">引数が <code>var</code> なら <code>GenAddr</code>（アドレスを積む）、ふつうの引数なら <code>GenExpr</code>（値を積む）。ちがうのは、ここだけなんだ。<code>GenAddr</code> は配列の要素やレコードのフィールドのアドレスも作れるから、<code>Swap(nums[1], nums[3])</code> もそのまま動くよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">引数が <code>var</code> なら <code>GenAddr</code>（アドレスを積む）、ふつうの引数なら <code>GenExpr</code>（値を積む）。ちがうのは、ここだけなんだ。<code>GenAddr</code> は配列の要素やレコードのフィールドのアドレスも作れるから、<code>Swap(nums[1], nums[3])</code> もそのまま動くよ。</div></div>
 <h2>アドレスから読み書きする</h2>
 <div class="cap">mpc.abp より（GenVarAddr の後半）</div>
 <pre class="code">	If symKind[s] = S_VARPARAM Then
@@ -76,7 +76,7 @@ Swap:   2 1
 	Else
 		AsmLea(RAX, base, symOfs[s])
 	End If</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">ふつうの変数は <code>lea</code>（場所そのもの）、var 引数は <code>mov</code>（場所に入っているアドレス）。どちらも「変数のアドレスを rax に入れる」ことになるから、そのあとの読み書きは同じ機械語でいいんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">ふつうの変数は <code>lea</code>（場所そのもの）、var 引数は <code>mov</code>（場所に入っているアドレス）。どちらも「変数のアドレスを rax に入れる」ことになるから、そのあとの読み書きは同じ機械語でいいんだ。</div></div>
 <table class="t"><tr><th></th><th>ふつうの引数 x</th><th>var 引数 x</th></tr>
 <tr><td><code>[rbp+32]</code> に入っているもの</td><td>x の値</td><td>呼んだ側の変数のアドレス</td></tr>
 <tr><td>x のアドレス</td><td><code>lea rax, [rbp+32]</code></td><td><code>mov rax, [rbp+32]</code></td></tr>
@@ -117,7 +117,7 @@ Swap:   2 1
 04FE: 48 89 EC                mov rsp, rbp
 0501: 5D                      pop rbp
 0502: C2 18 00                ret 24</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>t := x</code> は、<code>mov rax, [rbp+32]</code> で x のアドレスを取り出して、<code>mov rax, [rax]</code> でそこを読んでいる。<code>x := y</code> も同じように、y のアドレスから読んで、x のアドレスへ書いているね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>t := x</code> は、<code>mov rax, [rbp+32]</code> で x のアドレスを取り出して、<code>mov rax, [rax]</code> でそこを読んでいる。<code>x := y</code> も同じように、y のアドレスから読んで、x のアドレスへ書いているね。</div></div>
 <h2>呼ぶ側</h2>
 <div class="cap">varparam.exe の Swap(a, b)</div>
 <pre class="code">011D: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
@@ -127,9 +127,9 @@ Swap:   2 1
 012D: 48 C7 C0 00 00 00 00    mov rax, 0
 0134: 50                      push rax
 0135: E8 4A 03 00 00          call 0484（swap）</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>a</code> と <code>b</code> のアドレスを <code>lea</code> で作って、そのまま積んでいる。<code>NoSwap(a, b)</code> のほうは、<code>mov rax, [rax]</code> で値を読んでから積んでいるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>a</code> と <code>b</code> のアドレスを <code>lea</code> で作って、そのまま積んでいる。<code>NoSwap(a, b)</code> のほうは、<code>mov rax, [rax]</code> で値を読んでから積んでいるよ。</div></div>
 <h2>配列とレコードは var で</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol8 で、配列とレコードは値の引数にできない決まりにしたね。値の引数にすると、呼ぶたびに配列をまるごとスタックにコピーしないといけない。アドレスなら 8 バイトで済むんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Vol8 で、配列とレコードは値の引数にできない決まりにしたね。値の引数にすると、呼ぶたびに配列をまるごとスタックにコピーしないといけない。アドレスなら 8 バイトで済むんだ。</div></div>
 <p class="note">本物の Pascal では配列も値で渡せます（コピーされます）。大きな配列を書きかえないで渡したいときは、Free Pascal などでは <code>const</code> 引数も使えます。</p>
 <h2>やってみよう</h2>
 <ul><li><code>procedure Inc2(var n: integer);</code> を作って、<code>n</code> を 2 増やしてみましょう。</li>
@@ -139,7 +139,7 @@ Swap:   2 1
 
 <div class="nav"><span><a href="../step18/">&lt;&lt; Vol18. 手続きと関数を呼ぶ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step20/">Vol20. 入れ子の手続きと静的リンク &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

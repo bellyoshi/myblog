@@ -13,7 +13,7 @@
 <h1>文を読む</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">次は文だね。Pascal の文は、<code>begin</code> と <code>end</code> でまとめるんだっけ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。いくつかの文を <code>begin</code> ～ <code>end</code> でくくると、全体で 1 つの文（<b>複合文</b>）になる。<code>if</code> や <code>while</code> の中には文が 1 つしか書けないから、たくさん書きたいときは複合文にするんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。いくつかの文を <code>begin</code> ～ <code>end</code> でくくると、全体で 1 つの文（<b>複合文</b>）になる。<code>if</code> や <code>while</code> の中には文が 1 つしか書けないから、たくさん書きたいときは複合文にするんだ。</div></div>
 <pre class="api">複合文   = "begin" 文 { ";" 文 } "end" .
 文       = [ 代入文 | 手続き呼び出し | 複合文 | if文 | while文
            | repeat文 | for文 | case文 | write文 | read文 ] .
@@ -37,7 +37,7 @@ Function ParseStmtList() As Long
 	Wend
 	ParseStmtList = first
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">文を 1 つ読んで、<code>;</code> があるあいだ、次の文を読む。<code>;</code> は区切りだから、最後の文のあとには無くていい。もし <code>;</code> があったら、その次に「空の文」があると考えるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">文を 1 つ読んで、<code>;</code> があるあいだ、次の文を読む。<code>;</code> は区切りだから、最後の文のあとには無くていい。もし <code>;</code> があったら、その次に「空の文」があると考えるんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">だから <code>x := 1; end</code> でもエラーにならないんだね。</div></div>
 <h2>1 つの文</h2>
 <div class="cap">parse.abp より</div>
@@ -117,7 +117,7 @@ End Function</pre>
 	End If
 	ParseStatement = nd
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">最初のトークンで、どの文かが決まる。予約語なら、その文。名前なら記号表で探して、変数なら代入、手続きなら呼び出し、<code>writeln</code> などなら書く文だ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">最初のトークンで、どの文かが決まる。予約語なら、その文。名前なら記号表で探して、変数なら代入、手続きなら呼び出し、<code>writeln</code> などなら書く文だ。</div></div>
 <table class="t"><tr><th>最初のトークン</th><th>文</th></tr>
 <tr><td><code>begin</code></td><td>複合文（<code>N_COMPOUND</code>）</td></tr>
 <tr><td><code>if</code> <code>while</code> <code>repeat</code> <code>for</code> <code>case</code></td><td>それぞれの文</td></tr>
@@ -126,7 +126,7 @@ End Function</pre>
 <tr><td>手続きの名前</td><td>手続き呼び出し（<code>N_PCALL</code>）</td></tr>
 <tr><td><code>write</code> <code>writeln</code> <code>read</code> <code>readln</code></td><td>書く文・読む文（Vol8）</td></tr>
 <tr><td><code>;</code> <code>end</code> <code>until</code> <code>else</code></td><td>空の文（<code>N_EMPTY</code>）</td></tr></table>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>then</code> のあとなどで文を読むときは、<code>InnerStatement</code> を通しているね。前の回の <code>InnerFactor</code> と同じで、ActBa64 で自分を呼ぶための工夫だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say"><code>then</code> のあとなどで文を読むときは、<code>InnerStatement</code> を通しているね。前の回の <code>InnerFactor</code> と同じで、ActBa64 で自分を呼ぶための工夫だよ。</div></div>
 <div class="cap">parse.abp より</div>
 <pre class="code">' 文の中の文（then の後ろなど）を読む。
 ' ActBa64 では、引数のない関数の中で自分の名前を書くと「答えの変数」の意味になるので、
@@ -135,9 +135,9 @@ Function InnerStatement() As Long
 	InnerStatement = ParseStatement()
 End Function</pre>
 <h3>ぶらさがり else</h3>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say"><code>if a then if b then x else y</code> の <code>else</code> は、どちらの <code>if</code> のものだと思う？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say"><code>if a then if b then x else y</code> の <code>else</code> は、どちらの <code>if</code> のものだと思う？</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">うーん……外側？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Pascal の決まりでは、いちばん近い <code>if</code>、つまり内側の <code>if</code> のものなんだ。<code>ParseStatement</code> は、内側の <code>if</code> を読むときに <code>else</code> を見つけたら、すぐに自分のものにする。だから、何もしなくても決まりどおりになるよ。外側の <code>if</code> に付けたいときは、内側を <code>begin</code> ～ <code>end</code> でくくるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Pascal の決まりでは、いちばん近い <code>if</code>、つまり内側の <code>if</code> のものなんだ。<code>ParseStatement</code> は、内側の <code>if</code> を読むときに <code>else</code> を見つけたら、すぐに自分のものにする。だから、何もしなくても決まりどおりになるよ。外側の <code>if</code> に付けたいときは、内側を <code>begin</code> ～ <code>end</code> でくくるんだ。</div></div>
 <h2>for と case</h2>
 <div class="cap">parse.abp より</div>
 <pre class="code">' for 変数 := 式 to|downto 式 do 文
@@ -165,7 +165,7 @@ Function ParseFor() As Long
 	ndD[nd] = ParseStatement()
 	ParseFor = nd
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>for</code> で数える変数は、ふつうの変数で、integer・boolean・char のどれか。<code>to</code> か <code>downto</code> かは <code>ndOp</code> に覚えておくよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>for</code> で数える変数は、ふつうの変数で、integer・boolean・char のどれか。<code>to</code> か <code>downto</code> かは <code>ndOp</code> に覚えておくよ。</div></div>
 <div class="cap">parse.abp より</div>
 <pre class="code">' case 式 of ラベル: 文; … [else 文; …] end
 Function ParseCase() As Long
@@ -203,7 +203,7 @@ Function ParseCase() As Long
 	Expect("end")
 	ParseCase = nd
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>case</code> の枝は「ラベル: 文」。ラベルは定数で、<code>,</code> で区切っていくつも書けるし、<code>'a'..'z'</code> のように範囲も書ける。範囲を書けるのは Free Pascal と同じ決まりだよ。どのラベルにも合わないときのために、<code>else</code> も書ける。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>case</code> の枝は「ラベル: 文」。ラベルは定数で、<code>,</code> で区切っていくつも書けるし、<code>'a'..'z'</code> のように範囲も書ける。範囲を書けるのは Free Pascal と同じ決まりだよ。どのラベルにも合わないときのために、<code>else</code> も書ける。</div></div>
 <h2>動かしてみよう</h2>
 <div class="cap">stmt.pas</div>
 <pre class="code">program Stmt;
@@ -336,7 +336,7 @@ end.</pre>
 <div class="cap">実行したところ</div>
 <pre class="cmd">ミニPascal のファイル名? stmterr.pas
 エラー（5 行 3 文字目）: ; か end がありません</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>x := 1</code> のあとに <code>;</code> を忘れると、次の <code>x</code> を読んだところで「<code>;</code> か <code>end</code> がありません」になる。Pascal を書くと、いちばんよく見るエラーかもしれないね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>x := 1</code> のあとに <code>;</code> を忘れると、次の <code>x</code> を読んだところで「<code>;</code> か <code>end</code> がありません」になる。Pascal を書くと、いちばんよく見るエラーかもしれないね。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>stmt.pas</code> の内側の <code>if</code> を <code>begin</code> ～ <code>end</code> でくくって、<code>else</code> が外側の <code>if</code> に付くことを確かめましょう。</li>
 <li><code>case</code> に <code>5..9: writeln('大')</code> のような範囲の枝を足してみましょう。</li>
@@ -345,7 +345,7 @@ end.</pre>
 
 <div class="nav"><span><a href="../step06/">&lt;&lt; Vol6. 式と演算子の優先順位</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">Vol8. 手続きと関数を読む &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

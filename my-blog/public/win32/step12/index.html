@@ -33,7 +33,7 @@ End Sub</pre>
     If hFile = INVALID_HANDLE_VALUE Then Exit Function
     size = GetFileSize(hFile, 0)
     buf = ZeroString(size)
-    ReadFile(hFile, StrPtr(buf), size, done, ByVal 0)
+    ReadFile(hFile, StrPtr(buf), size, VarPtr(done), 0)
     CloseHandle(hFile)
     SetWindowText(EditHandle(), buf)
     LoadText = 1
@@ -50,7 +50,7 @@ Function SaveText(path As String) As Long
     buf = MakeStr(StrPtr(buf))
     hFile = CreateFile(path, GENERIC_WRITE, 0, ByVal 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0)
     If hFile = INVALID_HANDLE_VALUE Then Exit Function
-    WriteFile(hFile, StrPtr(buf), Len(buf), done, ByVal 0)
+    WriteFile(hFile, StrPtr(buf), Len(buf), VarPtr(done), 0)
     CloseHandle(hFile)
     SaveText = 1
 End Function</pre>

@@ -13,7 +13,7 @@
 <h1>if・while・repeat</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">次は if と while だね。パート1 でもやった、ジャンプを使うやつ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。今回はラベルがあるから、パート1 よりずっと読みやすく書けるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。今回はラベルがあるから、パート1 よりずっと読みやすく書けるよ。</div></div>
 <div class="cap">mpc.abp より</div>
 <pre class="code">' 条件の式を計算して、0（false）なら lb へ飛ぶ
 Sub GenJumpIfFalse(cond As Long, lb As Long)
@@ -22,7 +22,7 @@ Sub GenJumpIfFalse(cond As Long, lb As Long)
 	AsmOp("test", RAX, RAX)
 	AsmJcc(CC_E, lb)
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">条件の式を計算して、<code>pop rax</code> → <code>test rax, rax</code> → <code>je ラベル</code>。false（0）ならラベルへ飛ぶ。if も while も repeat も、この関数を使うよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">条件の式を計算して、<code>pop rax</code> → <code>test rax, rax</code> → <code>je ラベル</code>。false（0）ならラベルへ飛ぶ。if も while も repeat も、この関数を使うよ。</div></div>
 <h2>if</h2>
 <div class="cap">mpc.abp より（GenStmt の中）</div>
 <pre class="code">		Case N_IF
@@ -45,7 +45,7 @@ End Sub</pre>
 <div>↓ 「else」: else の文</div>
 <div>↓ 「おわり」</div>
 </div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">else が無いときは、false なら then の文を飛びこえるだけだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">else が無いときは、false なら then の文を飛びこえるだけだよ。</div></div>
 <h2>while と repeat</h2>
 <div class="cap">mpc.abp より（GenStmt の中）</div>
 <pre class="code">		Case N_WHILE
@@ -65,7 +65,7 @@ End Sub</pre>
 <tr><td>文</td><td>条件が false なら「はじめ」へ</td></tr>
 <tr><td>「はじめ」へ飛ぶ</td><td></td></tr>
 <tr><td>「おわり」</td><td></td></tr></table>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>while</code> は先に条件を調べるから、1 回も動かないことがある。<code>repeat</code> は文のあとに調べるから、かならず 1 回は動く。そして、<code>repeat</code> は条件が <b>true になったら</b>終わるんだ。<code>until</code> は「〜になるまで」という意味だからね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>while</code> は先に条件を調べるから、1 回も動かないことがある。<code>repeat</code> は文のあとに調べるから、かならず 1 回は動く。そして、<code>repeat</code> は条件が <b>true になったら</b>終わるんだ。<code>until</code> は「〜になるまで」という意味だからね。</div></div>
 <h2>機械語を見てみよう</h2>
 <div class="cap">jump.pas</div>
 <pre class="code">program Jump;
@@ -149,7 +149,7 @@ yes</pre>
 013A: E8 67 01 00 00          call 02A6（rt_wln）
 013F: 48 C7 C1 00 00 00 00    mov rcx, 0</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>jmp 006D</code> は、while の条件のところへ戻ってる。<code>je 00CE</code> は、条件が false のとき、while のあとへ飛んでるんだね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>i &lt; 3</code> は <code>setl</code> で 0 か 1 にしてから <code>test</code> しているね。比べてすぐ <code>jge</code> で飛べば短くなるけど、どんな条件の式でも同じ形で書けるほうを選んでいるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>i &lt; 3</code> は <code>setl</code> で 0 か 1 にしてから <code>test</code> しているね。比べてすぐ <code>jge</code> で飛べば短くなるけど、どんな条件の式でも同じ形で書けるほうを選んでいるんだ。</div></div>
 <h2>動かしてみよう</h2>
 <div class="cap">collatz.pas</div>
 <pre class="code">program Collatz;
@@ -204,7 +204,7 @@ digits.exe を作りました（機械語とデータ 1920 バイト、変数 48
 
 <div class="nav"><span><a href="../step15/">&lt;&lt; Vol15. 式と代入</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step17/">Vol17. for と case &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

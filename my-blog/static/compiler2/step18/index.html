@@ -13,11 +13,11 @@
 <h1>手続きと関数を呼ぶ</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">手続きと関数を機械語にするんだね。<code>call</code> と <code>ret</code> を使えばいいの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>call</code> で呼んで、<code>ret</code> で戻る。そこは同じだよ。むずかしいのは、引数とローカル変数をどこに置くかなんだ。再帰があるから、呼ばれるたびに新しい置き場が要るよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>call</code> で呼んで、<code>ret</code> で戻る。そこは同じだよ。むずかしいのは、引数とローカル変数をどこに置くかなんだ。再帰があるから、呼ばれるたびに新しい置き場が要るよね。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Fact(5)</code> の中で <code>Fact(4)</code> を呼んだら、<code>n</code> が 2 つ要るってことか。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう。だから、手続きが呼ばれるたびに、スタックに自分用の場所を作る。これを<b>スタック フレーム</b>っていうんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">そう。だから、手続きが呼ばれるたびに、スタックに自分用の場所を作る。これを<b>スタック フレーム</b>っていうんだ。</div></div>
 <h2>呼び方の約束</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ミニPascal の手続きどうしは、Windows の約束ではなく、自分で決めた約束で呼ぶことにしたよ。スタック マシンだから、引数もスタックに積んで渡すのがいちばん簡単なんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ミニPascal の手続きどうしは、Windows の約束ではなく、自分で決めた約束で呼ぶことにしたよ。スタック マシンだから、引数もスタックに積んで渡すのがいちばん簡単なんだ。</div></div>
 <ol><li>呼ぶ側は、引数を左から順に <code>push</code> する。</li>
 <li>最後に<b>静的リンク</b>を <code>push</code> する（Vol20 で使う。今は 0 を積むと思っておいていい）。</li>
 <li><code>call</code> する。</li>
@@ -35,9 +35,9 @@
   [rbp-8]   ローカル変数 1
   [rbp-16]  ローカル変数 2     ← rsp
 小さいアドレス</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol8 で <code>parse.abp</code> が「<code>rbp+24</code>」「<code>rbp-8</code>」と表示していたのは、この場所だったんだ。rbp を基準にすれば、<code>push</code> や <code>pop</code> で rsp が動いても、引数とローカル変数の場所は変わらないよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Vol8 で <code>parse.abp</code> が「<code>rbp+24</code>」「<code>rbp-8</code>」と表示していたのは、この場所だったんだ。rbp を基準にすれば、<code>push</code> や <code>pop</code> で rsp が動いても、引数とローカル変数の場所は変わらないよ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>ret 24</code> みたいに、<code>ret</code> のあとに数が書けるんだ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>ret n</code> は、戻ったあとに rsp を n バイト進める命令だよ。呼ばれた側が引数を片付けるから、呼ぶ側は何もしなくていい。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say"><code>ret n</code> は、戻ったあとに rsp を n バイト進める命令だよ。呼ばれた側が引数を片付けるから、呼ぶ側は何もしなくていい。</div></div>
 <h2>呼ぶ側</h2>
 <div class="cap">mpc.abp より</div>
 <pre class="code">' 手続き・関数を呼ぶ。引数を左から積み、静的リンクを積んで call
@@ -66,7 +66,7 @@ Sub GenCall(p As Long, args As Long)
 	End If
 	AsmCall(symLabel[p])
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">関数なら、戻ってきたら rax に答えが入っている。式の中なら、それを <code>push</code> すればいい（<code>GenExpr</code> の <code>N_CALL</code>）。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">関数なら、戻ってきたら rax に答えが入っている。式の中なら、それを <code>push</code> すればいい（<code>GenExpr</code> の <code>N_CALL</code>）。</div></div>
 <h2>呼ばれる側</h2>
 <div class="cap">mpc.abp より</div>
 <pre class="code">' 手続き・関数 1 つ分の機械語
@@ -90,7 +90,7 @@ Sub GenProc(p As Long)
 	AsmPop(RBP)
 	AsmRet(8 * (symNParams[p] + 1))          ' 引数と静的リンクを片付けて戻る
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>curLevel</code> は、いま機械語にしている手続きの段。手続きの中の変数は、<code>GenVarAddr</code> で「段が同じなら rbp から」の場所になるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>curLevel</code> は、いま機械語にしている手続きの段。手続きの中の変数は、<code>GenVarAddr</code> で「段が同じなら rbp から」の場所になるよ。</div></div>
 <div class="cap">mpc.abp より</div>
 <pre class="code">' 変数 s のアドレスを rax に入れる
 Sub GenVarAddr(s As Long)
@@ -111,7 +111,7 @@ Sub GenVarAddr(s As Long)
 		AsmLea(RAX, base, symOfs[s])
 	End If
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ローカル変数を 0 で埋めるのに、<code>rep stosb</code> を使っている。rdi の場所から rcx バイトを al で埋める命令だよ。Pascal の決まりでは、ローカル変数のはじめの値は決まっていないけど、毎回同じ動きになるほうが、まちがいを見つけやすいからね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ローカル変数を 0 で埋めるのに、<code>rep stosb</code> を使っている。rdi の場所から rcx バイトを al で埋める命令だよ。Pascal の決まりでは、ローカル変数のはじめの値は決まっていないけど、毎回同じ動きになるほうが、まちがいを見つけやすいからね。</div></div>
 <h2>機械語を見てみよう</h2>
 <div class="cap">call.pas</div>
 <pre class="code">program Call;
@@ -234,7 +234,7 @@ recur.exe を作りました（機械語とデータ 2592 バイト、変数 40 
 Fib(30) = 832040
 ************</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>Fib(30)</code> は、関数を 100 万回以上呼んでるはずなのに、すぐ答えが出た！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">呼ばれるたびにフレームを作って、戻るときに片付ける。だから、何回呼んでも、何段深く呼んでも、同じ機械語で動くんだ。スタックは 16 MB 用意しているから、かなり深い再帰でもだいじょうぶだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">呼ばれるたびにフレームを作って、戻るときに片付ける。だから、何回呼んでも、何段深く呼んでも、同じ機械語で動くんだ。スタックは 16 MB 用意しているから、かなり深い再帰でもだいじょうぶだよ。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>Fact(21)</code> を計算すると、どうなるでしょう（64 ビットに入らない大きさです）。</li>
 <li><code>Stars</code> を、<code>n</code> 個の星を書いてから改行する手続きに書きなおしてみましょう。</li>
@@ -243,7 +243,7 @@ Fib(30) = 832040
 
 <div class="nav"><span><a href="../step17/">&lt;&lt; Vol17. for と case</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step19/">Vol19. var 引数 &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

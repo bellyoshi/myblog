@@ -13,7 +13,7 @@
 <h1>式の構文解析と定数の畳み込み</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">式の読み方も、コンパイラ講座と同じ？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">考え方は同じ、再帰下降構文解析だ。弱い演算子の関数が、強い演算子の関数を呼ぶ。ただ、ActiveBasic の演算子は種類が多いから、段がたくさんある。<code>ParserExprPrec.abp</code> を、弱いほうから並べてみよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">考え方は同じ、再帰下降構文解析だ。弱い演算子の関数が、強い演算子の関数を呼ぶ。ただ、ActiveBasic の演算子は種類が多いから、段がたくさんある。<code>ParserExprPrec.abp</code> を、弱いほうから並べてみよう。</div></div>
 <table class="t"><tr><th>関数</th><th>演算子</th><th>メモ</th></tr>
 <tr><td><code>ParseXorExpr</code></td><td><code>Xor</code></td><td>いちばん弱い</td></tr>
 <tr><td><code>ParseOrExpr</code></td><td><code>Or</code></td><td></td></tr>
@@ -63,7 +63,7 @@
     Loop
     ParseAddExpr = left
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">左の項を読んで、<code>+</code> <code>-</code> <code>&amp;</code> が続くあいだ、右の項を読んで <code>AST_BINOP</code> の節を作る。節の <code>num</code> に演算子、<code>left</code> と <code>right</code> に左右の項を入れる。作った節を新しい「左」にするから、<code>a - b - c</code> は <code>(a - b) - c</code> になる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">左の項を読んで、<code>+</code> <code>-</code> <code>&amp;</code> が続くあいだ、右の項を読んで <code>AST_BINOP</code> の節を作る。節の <code>num</code> に演算子、<code>left</code> と <code>right</code> に左右の項を入れる。作った節を新しい「左」にするから、<code>a - b - c</code> は <code>(a - b) - c</code> になる。</div></div>
 <h2>ActiveBasic の順番</h2>
 <div class="cap">ParserExprPrec.abp より</div>
 <pre class="code">' Mod の段。AB4.24 と同じく * / \ より弱く、+ - より強い（10 Mod 3 * 2 = 10 Mod 6 = 4、20 \ 3 * 2 = 12）
@@ -95,7 +95,7 @@ Function ParseTerm(p As *Parser) As Long
     ParseTerm = left
 End Function</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Mod</code> が <code>*</code> より弱いの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic 4.24 がそうなっているからだ。実際に確かめてみよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActiveBasic 4.24 がそうなっているからだ。実際に確かめてみよう。</div></div>
 <div class="cap">prec.abp</div>
 <pre class="code">#console
 Print 10 Mod 3 * 2
@@ -122,9 +122,9 @@ Function ParsePower(p As *Parser) As Long
     p-&gt;pos = p-&gt;pos + 1
     ParsePower = ParseBinNode(p, BOP_POW, left, ParsePower(p))
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>^</code> は右から結びつけるために、右の項を読むときに自分（<code>ParsePower</code>）を呼び直している。<code>2 ^ 3 ^ 2</code> は <code>2 ^ (3 ^ 2)</code> だ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>^</code> は右から結びつけるために、右の項を読むときに自分（<code>ParsePower</code>）を呼び直している。<code>2 ^ 3 ^ 2</code> は <code>2 ^ (3 ^ 2)</code> だ。</div></div>
 <h2>定数の畳み込み</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">式を読み終わると、数だけでできている部分を、その場で計算して 1 つの数にしてしまう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">式を読み終わると、数だけでできている部分を、その場で計算して 1 つの数にしてしまう。</div></div>
 <div class="cap">ParserLitFold.abp より</div>
 <pre class="code">' ParserLitFold - 整数リテラルだけの -x・x + y・x - y・x * y を 64bit で畳む（-3000000000 は Int64 のリテラル）
 ' 値は lo / hi の 32bit の組（Int64 の変数は使わない）。2147483648 .. 4294967295 は 32bit のリテラルのまま
@@ -166,8 +166,8 @@ b = x + 1 + 2</pre>
         R: AST_NUM 1
       R: AST_NUM 2</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>1 + 2 + x</code> は <code>3 + x</code> になったのに、<code>x + 1 + 2</code> は畳まれていない！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>x + 1 + 2</code> は <code>(x + 1) + 2</code> という形の木だからね。数だけでできた部分木が無い。ActBa64 の畳み込みは、木の形を変えずに「数だけの部分木」を見つけるだけなので、これは畳めないんだ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>prec.abp</code> の構文木も見てみよう。<code>10 Mod 3 * 2</code> の <code>3 * 2</code> は 6 に畳まれているけど、<code>Mod</code> は畳む対象ではない（<code>+ - *</code> と単項の <code>-</code> だけ）。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>x + 1 + 2</code> は <code>(x + 1) + 2</code> という形の木だからね。数だけでできた部分木が無い。ActBa64 の畳み込みは、木の形を変えずに「数だけの部分木」を見つけるだけなので、これは畳めないんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>prec.abp</code> の構文木も見てみよう。<code>10 Mod 3 * 2</code> の <code>3 * 2</code> は 6 に畳まれているけど、<code>Mod</code> は畳む対象ではない（<code>+ - *</code> と単項の <code>-</code> だけ）。</div></div>
 <div class="cap">実行したところ</div>
 <pre class="cmd">&gt; actba64 prec.abp -dumpast -o prec.exe
 ---- AST ----
@@ -182,7 +182,7 @@ b = x + 1 + 2</pre>
 
 <div class="nav"><span><a href="../step06/">&lt;&lt; Vol6. 構文解析 ― 文を読む</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">Vol8. 構文木（AST）を見る &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

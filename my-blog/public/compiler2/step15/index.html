@@ -13,7 +13,7 @@
 <h1>式と代入</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">いよいよ Pascal の式を機械語にするんだね！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">やり方はパート1 と同じ「スタック マシン」だよ。式の値を計算したら、スタックに <code>push</code> する。2 項演算は、2 つ <code>pop</code> して計算して、答えを <code>push</code> する。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">やり方はパート1 と同じ「スタック マシン」だよ。式の値を計算したら、スタックに <code>push</code> する。2 項演算は、2 つ <code>pop</code> して計算して、答えを <code>push</code> する。</div></div>
 <table class="t"><tr><th>レジスター</th><th>この講座での使いみち</th></tr>
 <tr><td>rax</td><td>計算に使う（左の値、答え）</td></tr>
 <tr><td>rcx</td><td>計算に使う（右の値）</td></tr>
@@ -42,7 +42,7 @@ Sub GenVarAddr(s As Long)
 		AsmLea(RAX, base, symOfs[s])
 	End If
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">今回はグローバル変数だけを考えよう。グローバル変数は「rbx + 場所」にあるから、<code>lea rax, [rbx+場所]</code> でアドレスが rax に入る。下のほうのローカル変数や var 引数は、Vol18 と Vol19 で見るよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">今回はグローバル変数だけを考えよう。グローバル変数は「rbx + 場所」にあるから、<code>lea rax, [rbx+場所]</code> でアドレスが rax に入る。下のほうのローカル変数や var 引数は、Vol18 と Vol19 で見るよ。</div></div>
 <h2>式</h2>
 <div class="cap">mpc.abp より</div>
 <pre class="code">' 式の値をスタックに積む
@@ -130,7 +130,7 @@ End Sub</pre>
 <tr><td><code>and</code> <code>or</code></td><td><code>and rax, rcx</code>・<code>or rax, rcx</code></td></tr>
 <tr><td>比べる</td><td><code>cmp rax, rcx</code> → 条件で al を 0 か 1 に → <code>movzx rax, al</code></td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>not</code> が <code>xor rax, 1</code> なのはなぜ？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ミニPascal では、false を 0、true を 1 にしている。<code>xor 1</code> は、いちばん下のビットだけを反転させるから、0 と 1 が入れかわるんだ。パート1 のミニBASIC は、正しいときを -1 にしていたね。Pascal では <code>ord(true)</code> が 1 になる決まりだから、1 にしたよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ミニPascal では、false を 0、true を 1 にしている。<code>xor 1</code> は、いちばん下のビットだけを反転させるから、0 と 1 が入れかわるんだ。パート1 のミニBASIC は、正しいときを -1 にしていたね。Pascal では <code>ord(true)</code> が 1 になる決まりだから、1 にしたよ。</div></div>
 <div class="cap">mpc.abp より</div>
 <pre class="code">Function CondCode(op As String) As Long
 	Select Case op
@@ -154,7 +154,7 @@ Sub GenCheck(ccOk As Long, kind As Long, lno As Long)
 	AsmCall(rtError)
 	PlaceLabel(ok)
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>idiv</code> で 0 で割ると、CPU が例外を起こしてプログラムが止まってしまう。だから、割る前に <code>test rcx, rcx</code> で 0 か調べて、0 なら実行時エラーにするよ。条件が成り立てば先へ飛び、成り立たなければ、エラーの種類と行番号を入れて <code>rt_error</code> を呼ぶ。<code>GenCheck</code> は、配列の範囲を調べるとき（Vol21）にも使うんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>idiv</code> で 0 で割ると、CPU が例外を起こしてプログラムが止まってしまう。だから、割る前に <code>test rcx, rcx</code> で 0 か調べて、0 なら実行時エラーにするよ。条件が成り立てば先へ飛び、成り立たなければ、エラーの種類と行番号を入れて <code>rt_error</code> を呼ぶ。<code>GenCheck</code> は、配列の範囲を調べるとき（Vol21）にも使うんだ。</div></div>
 <h2>代入</h2>
 <div class="cap">mpc.abp より（GenStmt の中）</div>
 <pre class="code">		Case N_ASSIGN
@@ -165,7 +165,7 @@ End Sub</pre>
 				AsmPop(RCX)                      ' 入れる場所
 				AsmPop(RAX)                      ' 値
 				AsmStore(RCX, 0, RAX)</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">右の値を計算して積み、左のアドレスを計算して積む。そして、アドレスを rcx、値を rax に取り出して、<code>mov [rcx], rax</code> で書きこむよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">右の値を計算して積み、左のアドレスを計算して積む。そして、アドレスを rcx、値を rax に取り出して、<code>mov [rcx], rax</code> で書きこむよ。</div></div>
 <h2>機械語を見てみよう</h2>
 <div class="cap">mini.pas</div>
 <pre class="code">program Mini;
@@ -224,9 +224,9 @@ mini.exe を作りました（機械語とデータ 1792 バイト、変数 56 �
 00D9: 48 C7 C2 00 00 00 00    mov rdx, 0
 00E0: 59                      pop rcx</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>x := a + b * 2</code> は、<code>a</code> を積んで、<code>b</code> を積んで、<code>2</code> を積んで、かけて、足して……。木を下からたどった順番だ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう。左の子、右の子、自分の順に機械語にしていく。だから、木のかたちが、そのまま計算の順番になるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">そう。左の子、右の子、自分の順に機械語にしていく。だから、木のかたちが、そのまま計算の順番になるんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>push rax</code> のすぐあとに <code>pop rcx</code> があったり、ちょっと遠回りだね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">そうだね。本物のコンパイラーは、こういうところを短くする（最適化）。でもまずは、どんな式でも同じやり方で正しく計算できることが大事なんだ。Vol25 で、どう短くできるか考えよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">そうだね。本物のコンパイラーは、こういうところを短くする（最適化）。でもまずは、どんな式でも同じやり方で正しく計算できることが大事なんだ。Vol25 で、どう短くできるか考えよう。</div></div>
 <h2>動かしてみよう</h2>
 <div class="cap">calc.pas</div>
 <pre class="code">program Calc;
@@ -249,7 +249,7 @@ calc.exe を作りました（機械語とデータ 2240 バイト、変数 64 �
 88 2 TRUE
 
 実行時エラー（12 行目）: 0 で割りました</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>(17 + 5) * (17 - 5) div 3</code> は 88。最後の行は 0 で割っているから、実行時エラーになって、12 行目だと教えてくれる。エラーの前に改行しているのは、書きかけの行があっても、メッセージが見やすいようにするためだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>(17 + 5) * (17 - 5) div 3</code> は 88。最後の行は 0 で割っているから、実行時エラーになって、12 行目だと教えてくれる。エラーの前に改行しているのは、書きかけの行があっても、メッセージが見やすいようにするためだよ。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>x := a + b * 2</code> を <code>x := (a + b) * 2</code> にすると、機械語の順番がどう変わるか確かめましょう。</li>
 <li><code>ok := a &lt; b</code> の機械語を見て、<code>setl</code> が使われていることを確かめましょう。</li>
@@ -258,7 +258,7 @@ calc.exe を作りました（機械語とデータ 2240 バイト、変数 64 �
 
 <div class="nav"><span><a href="../step14/">&lt;&lt; Vol14. write と writeln</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step16/">Vol16. if・while・repeat &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

@@ -13,7 +13,7 @@
 <h1>abassembler ― 1 行ずつ機械語に</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">次はアセンブラー。<code>push eax</code> みたいなテキストを、機械語のバイトにするんだよね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。アセンブリは 1 行が 1 つの命令だから、1 行ずつ読んで、すぐ機械語にしていけばいい。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。アセンブリは 1 行が 1 つの命令だから、1 行ずつ読んで、すぐ機械語にしていけばいい。</div></div>
 <div class="cap">abassembler.abp より（はじめ）</div>
 <pre class="code">' abassembler - Phase1 最小アセンブラ
 ' 使い方: abassembler &lt;input.asm&gt; [output.obj]
@@ -56,7 +56,7 @@ Const TEXT_CHARACTERISTICS = &amp;H60500020
 ' INITIALIZED_DATA Or ALIGN_16 Or MEM_READ Or MEM_WRITE
 Const DATA_CHARACTERISTICS = &amp;HC0500040</pre>
 <h2>1 行を読む</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 行を、名前・数・<code>,</code>・<code>[</code>・<code>]</code>・<code>+</code>・レジスター・命令の名前などに分ける（<code>LexLine</code>）。それから、最初の言葉で何をするかを決めるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">1 行を、名前・数・<code>,</code>・<code>[</code>・<code>]</code>・<code>+</code>・レジスター・命令の名前などに分ける（<code>LexLine</code>）。それから、最初の言葉で何をするかを決めるよ。</div></div>
 <div class="cap">abassembler.abp より（AssembleLineBuf のはじめ）</div>
 <pre class="code">Sub AssembleLineBuf(p As *Byte, n As Long)
     Dim op As Long
@@ -205,7 +205,7 @@ Sub EmitPopReg(reg As Long)
     End If
     EmitByte(&amp;H58 + reg)
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">レジスターには 0〜7 の番号がある。<code>push</code> は <code>50</code> にレジスターの番号を足すだけ。<code>push ebx</code> なら 3 を足して <code>53</code> だ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">レジスターには 0〜7 の番号がある。<code>push</code> は <code>50</code> にレジスターの番号を足すだけ。<code>push ebx</code> なら 3 を足して <code>53</code> だ。</div></div>
 <table class="t"><tr><th>番号</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
 <tr><td>レジスター</td><td>eax</td><td>ecx</td><td>edx</td><td>ebx</td><td>esp</td><td>ebp</td><td>esi</td><td>edi</td></tr></table>
 <div class="cap">abassembler.abp より</div>
@@ -232,7 +232,7 @@ Sub EmitMovRegMemEbp(dst As Long, disp As Long)
     EmitByte(&amp;H8B)
     EmitModRM_Ebp(dst, disp)
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say"><code>mov ebx, ebp</code> は、<code>8B</code> のあとに ModRM <code>11 011 101</code> ＝ <code>DD</code>。Vol4 の逆アセンブルで見た <code>8B DD</code> だね。ずれが -128〜127 なら 1 バイト、それより大きければ 4 バイトで書くところも、本物のアセンブラーと同じだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say"><code>mov ebx, ebp</code> は、<code>8B</code> のあとに ModRM <code>11 011 101</code> ＝ <code>DD</code>。Vol4 の逆アセンブルで見た <code>8B DD</code> だね。ずれが -128〜127 なら 1 バイト、それより大きければ 4 バイトで書くところも、本物のアセンブラーと同じだよ。</div></div>
 <h2>アセンブラーの出力</h2>
 <div class="cap">実行したところ</div>
 <pre class="cmd">&gt; abassembler t3_func.asm t3_func.obj
@@ -240,14 +240,14 @@ OK: t3_func.asm -&gt; t3_func.obj
 text=94  data=4  relocs=5  syms=4  obj=339
 text: 55 8B EC 83 EC 04 8B DD 83 C3 08 8B 03 50 8B DD 83 C3 0C 8B 03 59 01 C8 8B DD 83 C3 FC 89 03 8B DD 83 C3 FC 8B 03 8B E5 5D C2 08 00 55 8B EC 83 EC 00 B8 04 00 00 00 50 B8 03 00 00 00 50 E8 00 ...
 data: 00 00 00 00</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>text:</code> が、できた機械語の先頭だよ。<code>55 8B EC 83 EC 04</code> は <code>push ebp</code> / <code>mov ebp, esp</code> / <code>sub esp, 4</code>。<code>_Add</code> の入口だね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>text:</code> が、できた機械語の先頭だよ。<code>55 8B EC 83 EC 04</code> は <code>push ebp</code> / <code>mov ebp, esp</code> / <code>sub esp, 4</code>。<code>_Add</code> の入口だね。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>t3_func.asm</code> の 1 行ずつを、上の <code>text:</code> のバイトと見くらべてみましょう。</li>
 <li><code>push 200</code> は何バイトになるでしょう（127 より大きい数です）。</li></ul>
 
 <div class="nav"><span><a href="../step05/">&lt;&lt; Vol5. ablinker ― COFF から exe へ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">Vol7. abassembler ― ラベルと COFF &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

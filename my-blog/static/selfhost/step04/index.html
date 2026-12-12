@@ -13,7 +13,7 @@
 <h1>32 ビットの機械語と呼び出しの約束</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 の講座では 64 ビットの機械語だったけど、今回は 32 ビットなんだね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic 4.20 が作るのは 32 ビットの exe だから、最初の自作の道具も 32 ビットにしたんだ。32 ビットの x86 は、命令の形が 64 ビットより少し簡単だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActiveBasic 4.20 が作るのは 32 ビットの exe だから、最初の自作の道具も 32 ビットにしたんだ。32 ビットの x86 は、命令の形が 64 ビットより少し簡単だよ。</div></div>
 <h2>レジスター</h2>
 <table class="t"><tr><th>レジスター</th><th>この道具での使いみち</th></tr>
 <tr><td><code>eax</code></td><td>計算の答え、関数の戻り値</td></tr>
@@ -22,9 +22,9 @@
 <tr><td><code>ebx</code></td><td>変数のアドレスを入れる</td></tr>
 <tr><td><code>esp</code></td><td>スタックのいちばん上</td></tr>
 <tr><td><code>ebp</code></td><td>いま動いている関数のフレーム（Vol10）</td></tr></table>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">64 ビットの <code>rax</code> の下半分が <code>eax</code> だよ。32 ビットでは REX（<code>48</code> など）が要らないから、<code>mov eax, [ebx]</code> は <code>8B 03</code> の 2 バイトで書ける。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">64 ビットの <code>rax</code> の下半分が <code>eax</code> だよ。32 ビットでは REX（<code>48</code> など）が要らないから、<code>mov eax, [ebx]</code> は <code>8B 03</code> の 2 バイトで書ける。</div></div>
 <h2>stdcall という約束</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">32 ビットの Windows の関数（API）は、<b>stdcall</b> という約束で呼ぶ。自作の道具も、自分の関数をこの約束で呼ぶことにしたよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">32 ビットの Windows の関数（API）は、<b>stdcall</b> という約束で呼ぶ。自作の道具も、自分の関数をこの約束で呼ぶことにしたよ。</div></div>
 <ul><li>引数は、右から順に <code>push</code> で積む。</li>
 <li><code>call</code> で呼ぶ。</li>
 <li>答えは <code>eax</code> に入って返ってくる。</li>
@@ -99,7 +99,7 @@ _main:
     mov eax, [ebx]
     push eax
     call _ExitProcess@4</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Add(3, 4)</code> は、右の 4 から積んで、次に 3 を積んで、<code>call _Add</code>。<code>_Add</code> の中では、1 つめの引数 <code>a</code> が <code>[ebp+8]</code>、2 つめの <code>b</code> が <code>[ebp+12]</code> にある。答えを入れる場所（関数名の変数）は <code>[ebp-4]</code> だ。最後は <code>ret 8</code> で、2 つの引数を片付けて戻る。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Add(3, 4)</code> は、右の 4 から積んで、次に 3 を積んで、<code>call _Add</code>。<code>_Add</code> の中では、1 つめの引数 <code>a</code> が <code>[ebp+8]</code>、2 つめの <code>b</code> が <code>[ebp+12]</code> にある。答えを入れる場所（関数名の変数）は <code>[ebp-4]</code> だ。最後は <code>ret 8</code> で、2 つの引数を片付けて戻る。</div></div>
 <div class="cap">objdump で見た t3_func.exe の _Add</div>
 <pre class="code">00401000 &lt;.text&gt;:
   401000:	55                   	push   ebp
@@ -124,12 +124,12 @@ _main:
   401028:	5d                   	pop    ebp
   401029:	c2 08 00             	ret    0x8
   40102c:	55                   	push   ebp</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>mov ebx, ebp</code> / <code>add ebx, 8</code> / <code>mov eax, [ebx]</code> のように、いつも <code>ebx</code> にアドレスを作ってから読み書きする。<code>mov eax, [ebp+8]</code> と 1 命令で書けるところを 3 命令にしているのは、コンパイラーを簡単にするためなんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say"><code>mov ebx, ebp</code> / <code>add ebx, 8</code> / <code>mov eax, [ebx]</code> のように、いつも <code>ebx</code> にアドレスを作ってから読み書きする。<code>mov eax, [ebp+8]</code> と 1 命令で書けるところを 3 命令にしているのは、コンパイラーを簡単にするためなんだ。</div></div>
 <p class="note">終了コードは、プログラムの最後に ExitProcess に渡した数です。テストは、この終了コードで答えを確かめています。</p>
 
 <div class="nav"><span><a href="../step03/">&lt;&lt; Vol3. 4 つの道具</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step05/">Vol5. ablinker ― COFF から exe へ &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

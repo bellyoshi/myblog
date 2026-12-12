@@ -13,9 +13,9 @@
 <h1>ミニPascal で書いてみる</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">コンパイラーが完成した！　何か大きなプログラムを書いてみたい！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">いいね。ミニPascal で書ける、ちょっと本格的なプログラムを 5 つ用意したよ。どれも、<code>mpc.abp</code> でコンパイルして、そのまま動くんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">いいね。ミニPascal で書ける、ちょっと本格的なプログラムを 5 つ用意したよ。どれも、<code>mpc.abp</code> でコンパイルして、そのまま動くんだ。</div></div>
 <h2>エラトステネスのふるい</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">2 から順に、素数の倍数を消していく。boolean の配列を使うよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">2 から順に、素数の倍数を消していく。boolean の配列を使うよ。</div></div>
 <div class="cap">sieve.pas</div>
 <pre class="code">program Sieve;
 { エラトステネスのふるいで、1000 までの素数を探す }
@@ -63,7 +63,7 @@ sieve.exe を作りました（機械語とデータ 2896 バイト、変数 804
 1000 までの素数は 168 個</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">変数 8048 バイトのほとんどは、<code>prime</code> の配列だね。</div></div>
 <h2>8 クイーン</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">チェスのクイーンを、たがいに取られないように 8 個置く。1 行ずつ置いて、だめなら戻る「バックトラック」を、再帰で書くよ。斜めに置けるかは、<code>r + c</code> と <code>r - c</code> が同じかどうかで分かる。添字がマイナスになる配列 <code>array[-7..7]</code> が活躍するね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">チェスのクイーンを、たがいに取られないように 8 個置く。1 行ずつ置いて、だめなら戻る「バックトラック」を、再帰で書くよ。斜めに置けるかは、<code>r + c</code> と <code>r - c</code> が同じかどうかで分かる。添字がマイナスになる配列 <code>array[-7..7]</code> が活躍するね。</div></div>
 <div class="cap">queens.pas</div>
 <pre class="code">program Queens;
 { 8 クイーン: たがいに取られないように 8 個のクイーンを置く }
@@ -125,7 +125,7 @@ queens.exe を作りました（機械語とデータ 3648 バイト、変数 40
  . . . Q . . . .
 答えは全部で 92 通り</pre>
 <h2>ハノイの塔</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">n 枚の円盤を動かすには、上の n-1 枚をよけて、いちばん下を動かして、n-1 枚を戻す。再帰で書くと、そのまま短くなるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">n 枚の円盤を動かすには、上の n-1 枚をよけて、いちばん下を動かして、n-1 枚を戻す。再帰で書くと、そのまま短くなるんだ。</div></div>
 <div class="cap">hanoi.pas</div>
 <pre class="code">program Hanoi;
 { ハノイの塔: 円盤を 1 枚ずつ動かして、A から C へ移す }
@@ -166,7 +166,7 @@ hanoi.exe を作りました（機械語とデータ 2512 バイト、変数 40 
 20 枚で 1048575 回</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">20 枚だと 1048575 回！　2 の 20 乗ひく 1 だ。</div></div>
 <h2>クイックソート</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">でたらめな数を作って、クイックソートで並べる。でたらめな数は、線形合同法という計算で作っているよ。配列は <code>var</code> 引数で渡して、範囲を分けながら再帰する。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">でたらめな数を作って、クイックソートで並べる。でたらめな数は、線形合同法という計算で作っているよ。配列は <code>var</code> 引数で渡して、範囲を分けながら再帰する。</div></div>
 <div class="cap">qsort.pas</div>
 <pre class="code">program QSort;
 { でたらめな数を 20 個作って、クイックソートで並べる }
@@ -226,7 +226,7 @@ qsort.exe を作りました（機械語とデータ 3840 バイト、変数 208
  920 958 587 582 544 655 784 325 277 558 520 168 544  46 639 794 250 614 362 428
   46 168 250 277 325 362 428 520 544 544 558 582 587 614 639 655 784 794 920 958</pre>
 <h2>ライフゲーム</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">マスのまわり 8 マスに生きているマスが 3 つあれば生まれ、2 つか 3 つなら生きのこる。2 次元の boolean 配列と、配列のまるごとコピー（<code>b := nb</code>）を使っているよ。まわりに 1 マスずつ、いつも空のマスを付けておくと、はしのマスも同じ式で数えられるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">マスのまわり 8 マスに生きているマスが 3 つあれば生まれ、2 つか 3 つなら生きのこる。2 次元の boolean 配列と、配列のまるごとコピー（<code>b := nb</code>）を使っているよ。まわりに 1 マスずつ、いつも空のマスを付けておくと、はしのマスも同じ式で数えられるんだ。</div></div>
 <div class="cap">life.pas</div>
 <pre class="code">program Life;
 { ライフゲーム: グライダーが動いていく }
@@ -305,7 +305,7 @@ life.exe を作りました（機械語とデータ 4432 バイト、変数 1160
 ............</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">グライダーが、4 世代で右下に 1 マス動いてる！</div></div>
 <h2>答え合わせ</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">この 5 つのプログラムは、Free Pascal でもコンパイルできる。integer を 64 ビットにして動かすと、どれも同じ結果になったよ。ミニPascal は小さいけれど、ちゃんと Pascal なんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">この 5 つのプログラムは、Free Pascal でもコンパイルできる。integer を 64 ビットにして動かすと、どれも同じ結果になったよ。ミニPascal は小さいけれど、ちゃんと Pascal なんだ。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>sieve.pas</code> の <code>n</code> を 100000 にして、素数がいくつあるか数えてみましょう。</li>
 <li><code>queens.pas</code> の <code>n</code> を 6 にしてみましょう（配列の範囲も直す必要があります）。</li>
@@ -315,7 +315,7 @@ life.exe を作りました（機械語とデータ 4432 バイト、変数 1160
 
 <div class="nav"><span><a href="../step23/">&lt;&lt; Vol23. read と readln</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step25/">Vol25. まとめ &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

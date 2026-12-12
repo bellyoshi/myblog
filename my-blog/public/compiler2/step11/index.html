@@ -13,7 +13,7 @@
 <h1>配列とレコードの型</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">最後は配列とレコードだね。ActBa64 の配列と <code>Type</code> みたいなもの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。Pascal の配列は、添字の範囲を自分で決められるのが特長だよ。<code>array[1..10]</code> なら 1 から 10、<code>array['a'..'z']</code> なら文字で数える。レコードは、ActBa64 の <code>Type</code> と同じで、いくつかの値をまとめたものだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。Pascal の配列は、添字の範囲を自分で決められるのが特長だよ。<code>array[1..10]</code> なら 1 から 10、<code>array['a'..'z']</code> なら文字で数える。レコードは、ActBa64 の <code>Type</code> と同じで、いくつかの値をまとめたものだ。</div></div>
 <div class="cap">shapes.pas</div>
 <pre class="code">program Shapes;
 const
@@ -70,7 +70,7 @@ Function ParseType() As Long
 		Fail("型がありません")
 	End If
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">型は、型の名前か、<code>array</code> か、<code>record</code> のどれか。型の名前なら、記号表で探して、その型の番号を返すよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">型は、型の名前か、<code>array</code> か、<code>record</code> のどれか。型の名前なら、記号表で探して、その型の番号を返すよ。</div></div>
 <h3>配列</h3>
 <div class="cap">parse.abp より</div>
 <pre class="code">' array[ のあと。array[1..3, 1..4] of T は array[1..3] of array[1..4] of T にする
@@ -117,7 +117,7 @@ Function ParseArrayRest() As Long
 	Next
 	ParseArrayRest = elem
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>array[0..2, 0..2] of char</code> のような 2 次元の配列は、Pascal では「<code>array[0..2] of array[0..2] of char</code>」と同じ意味なんだ。だから、範囲を全部読んでから、内側（最後の範囲）から順に配列の型を作っていく。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>array[0..2, 0..2] of char</code> のような 2 次元の配列は、Pascal では「<code>array[0..2] of array[0..2] of char</code>」と同じ意味なんだ。だから、範囲を全部読んでから、内側（最後の範囲）から順に配列の型を作っていく。</div></div>
 <div class="flow">
 <div><code>array[0..2, 0..2] of char</code></div>
 <div>↓ 内側から作る　型 A = <code>array[0..2] of char</code>（3 × 8 = 24 バイト）</div>
@@ -138,8 +138,8 @@ Function RangeText(t As Long) As String
 		RangeText = Str$(tyLo[t]) + ".." + Str$(tyHi[t])
 	End If
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>TypeName</code> で配列の型を書くときは、<code>RangeText</code> で添字の範囲を、ソースに書くような形に直しているよ。char の範囲は文字で書くんだ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>array[char]</code> のように型の名前を書くと、その型の値がぜんぶ添字になる。char なら 0〜255、boolean なら 0〜1 だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>TypeName</code> で配列の型を書くときは、<code>RangeText</code> で添字の範囲を、ソースに書くような形に直しているよ。char の範囲は文字で書くんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>array[char]</code> のように型の名前を書くと、その型の値がぜんぶ添字になる。char なら 0〜255、boolean なら 0〜1 だよ。</div></div>
 <h3>レコード</h3>
 <div class="cap">parse.abp より</div>
 <pre class="code">' record のあと。フィールドを end まで読む
@@ -178,7 +178,7 @@ Function ParseRecordRest() As Long
 	tySize[t] = size
 	ParseRecordRest = t
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">フィールドも記号表に入れるけど、種類を <code>S_FIELD</code> にして、ふつうの名前とは別にしておく（<code>Lookup</code> は <code>S_FIELD</code> を探さない）。同じレコードのフィールドは <code>symNext</code> でつないで、<code>tyFields</code> に先頭を入れておくよ。フィールドの場所（<code>symOfs</code>）は、レコードの先頭から何バイト目か。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">フィールドも記号表に入れるけど、種類を <code>S_FIELD</code> にして、ふつうの名前とは別にしておく（<code>Lookup</code> は <code>S_FIELD</code> を探さない）。同じレコードのフィールドは <code>symNext</code> でつないで、<code>tyFields</code> に先頭を入れておくよ。フィールドの場所（<code>symOfs</code>）は、レコードの先頭から何バイト目か。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>point</code> の <code>x</code> は 0 バイト目、<code>y</code> は 8 バイト目だね。</div></div>
 <h2>配列の要素とフィールド</h2>
 <div class="cap">parse.abp より</div>
@@ -231,14 +231,14 @@ Function ParseDesignator() As Long
 	Loop
 	ParseDesignator = nd
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">変数の名前のあとに <code>[ ]</code> か <code>.</code> が続くあいだ、節を 1 つずつ上に積んでいく。<code>poly.pts[i].x</code> なら、こうなるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">変数の名前のあとに <code>[ ]</code> か <code>.</code> が続くあいだ、節を 1 つずつ上に積んでいく。<code>poly.pts[i].x</code> なら、こうなるよ。</div></div>
 <div class="flow">
 <div><code>poly</code>（polygon）</div>
 <div>↓ <code>.pts</code>　<code>N_FIELD</code>（array[1..10] of point）</div>
 <div>↓ <code>[i]</code>　<code>N_INDEX</code>（point）</div>
 <div>↓ <code>.x</code>　<code>N_FIELD</code>（integer）</div>
 </div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">節を積むたびに型が変わっていくね。<code>[ ]</code> を付けられるのは配列だけ、<code>.</code> を付けられるのはレコードだけ。添字の型も、配列の宣言と合っているかを調べるよ。<code>a[i, j]</code> は <code>a[i][j]</code> と同じ意味になるように、<code>,</code> のときも同じ <code>N_INDEX</code> を積むんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">節を積むたびに型が変わっていくね。<code>[ ]</code> を付けられるのは配列だけ、<code>.</code> を付けられるのはレコードだけ。添字の型も、配列の宣言と合っているかを調べるよ。<code>a[i, j]</code> は <code>a[i][j]</code> と同じ意味になるように、<code>,</code> のときも同じ <code>N_INDEX</code> を積むんだ。</div></div>
 <h2>動かしてみよう</h2>
 <div class="cap">実行したところ</div>
 <pre class="cmd">ミニPascal のファイル名? shapes.pas
@@ -314,7 +314,7 @@ begin … end
       '?'
     true</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>poly</code> は 168 バイト。<code>count</code> の 8 バイトと、<code>point</code> 10 個の 160 バイトだ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>seen</code> は <code>array[char] of boolean</code> だから、256 × 8 = 2048 バイトもある。グローバル変数は、ぜんぶで 2504 バイトだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say"><code>seen</code> は <code>array[char] of boolean</code> だから、256 × 8 = 2048 バイトもある。グローバル変数は、ぜんぶで 2504 バイトだね。</div></div>
 <h2>エラー</h2>
 <div class="cap">arrerr1.pas</div>
 <pre class="code">program E;
@@ -344,7 +344,7 @@ end.</pre>
 <div class="cap">実行したところ</div>
 <pre class="cmd">ミニPascal のファイル名? arrerr3.pas
 エラー（2 行 19 文字目）: 添字の範囲が逆です</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">これで、ミニPascal のプログラムを読んで、まちがいを見つけて、構文木と記号表にするところまでできた。次からは、いよいよ機械語を作るよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バクスビー</span></div><div class="say">これで、ミニPascal のプログラムを読んで、まちがいを見つけて、構文木と記号表にするところまでできた。次からは、いよいよ機械語を作るよ。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>point</code> に <code>z: integer</code> を足すと、<code>polygon</code> の大きさがどう変わるか考えてから確かめましょう。</li>
 <li><code>b[0][2]</code> と <code>b[0, 2]</code> が同じ構文木になることを確かめましょう。</li>
@@ -353,7 +353,7 @@ end.</pre>
 
 <div class="nav"><span><a href="../step10/">&lt;&lt; Vol10. 型と型検査</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step12/">Vol12. 小さなアセンブラー &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

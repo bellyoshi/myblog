@@ -13,7 +13,7 @@
 <h1>exe を書く ― インポートと PE</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">機械語ができたら、あとは exe のファイルにするだけ？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。でも exe には、機械語のほかにも、Windows に渡す情報がいろいろ入っている。Hello World の exe（<code>-X</code> 付き）の中を見てみよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。でも exe には、機械語のほかにも、Windows に渡す情報がいろいろ入っている。Hello World の exe（<code>-X</code> 付き）の中を見てみよう。</div></div>
 <div class="cap">セクションの一覧</div>
 <pre class="cmd">$ objdump -h hello_x.exe
 Idx Name          Size      VMA               LMA               File off  Algn
@@ -36,7 +36,7 @@ Idx Name          Size      VMA               LMA               File off  Algn
 '  .data は大域変数で中身は全部 0。ファイルには持たず（BSS）、ローダーが 0 で埋める
 ' ===================================================</pre>
 <h2>API の表（インポート）</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol14 で、API は <code>call [rip + IAT の場所]</code> で呼ぶ、と言ったね。IAT（インポート アドレス テーブル）は、exe の中の「API のアドレスを入れる箱」の並びだ。Windows は exe を読み込むときに、その箱に本当のアドレスを書きこんでくれる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Vol14 で、API は <code>call [rip + IAT の場所]</code> で呼ぶ、と言ったね。IAT（インポート アドレス テーブル）は、exe の中の「API のアドレスを入れる箱」の並びだ。Windows は exe を読み込むときに、その箱に本当のアドレスを書きこんでくれる。</div></div>
 <div class="cap">hello_x.exe が使う API</div>
 <pre class="cmd">$ objdump -p hello_x.exe （インポートの部分）
 	DLL Name: kernel32.dll
@@ -92,7 +92,7 @@ Idx Name          Size      VMA               LMA               File off  Algn
         End If
     Next
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">機械語にする前に、<code>IrCollect</code> が IR をひととおり見て、<code>OP_CALL_API</code> に出てくる API の名前と、<code>OP_LEA_*_STR</code> の文字列を、<code>ImportBuilder</code> に集めておく。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">機械語にする前に、<code>IrCollect</code> が IR をひととおり見て、<code>OP_CALL_API</code> に出てくる API の名前と、<code>OP_LEA_*_STR</code> の文字列を、<code>ImportBuilder</code> に集めておく。</div></div>
 <div class="cap">ImportBuilderWrite.abp より</div>
 <pre class="code">Sub IbFinalize(builder As *ImportBuilder, baseRva As DWord, outBuf As *Byte, ByRef totalSize As DWord)
     Dim cur As DWord
@@ -112,7 +112,7 @@ End Sub</pre>
     IbWriteIdt(builder, idtOff, outBuf)
     IbWriteNamePool(builder, baseRva, outBuf)
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>IbFinalize</code> が <code>.idata</code> の中身を並べる。IAT、DLL ごとの表（IDT と ILT）、API の名前、DLL の名前、そして<b>文字列の定数</b>の順だ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>IbFinalize</code> が <code>.idata</code> の中身を並べる。IAT、DLL ごとの表（IDT と ILT）、API の名前、DLL の名前、そして<b>文字列の定数</b>の順だ。</div></div>
 <h2>文字列の定数も .idata に</h2>
 <div class="cap">"Hello World!" を指す命令と、.idata の中の文字列</div>
 <pre class="cmd"> 2EEB: 48 8D 05 BB 22 00 00                   OP_LEA_RAX_STR
@@ -120,7 +120,7 @@ End Sub</pre>
 .idata の中（ファイルの 0x31a9 バイト目から）:
   0C 00 00 00 48 65 6C 6C 6F 20 57 6F 72 6C 64 21 00
   (長さ 12)   H  e  l  l  o     W  o  r  l  d  !  (0)</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>lea rax, [rip+0x22BB]</code> の飛び先は、次の命令の場所 0x2EF2 に 0x22BB を足した 0x51AD。<code>.idata</code>（0x5000 から）の中の <code>Hello World!</code> の先頭になる。その直前の 4 バイトに、長さ 12 が入っている。Vol15 で見た「文字列の形」と同じだから、文字列の定数も、ふつうの String として <code>Len</code> や <code>Print</code> に渡せるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>lea rax, [rip+0x22BB]</code> の飛び先は、次の命令の場所 0x2EF2 に 0x22BB を足した 0x51AD。<code>.idata</code>（0x5000 から）の中の <code>Hello World!</code> の先頭になる。その直前の 4 バイトに、長さ 12 が入っている。Vol15 で見た「文字列の形」と同じだから、文字列の定数も、ふつうの String として <code>Len</code> や <code>Print</code> に渡せるんだ。</div></div>
 <h2>.pdata</h2>
 <div class="cap">PeUnwind.abp より（先頭のコメント）</div>
 <pre class="code">' PeUnwind - x64 の例外の巻き戻し情報（.pdata）。64bit の Windows PE だけ（-actba32 / -linux は出さない）
@@ -137,9 +137,9 @@ End Sub</pre>
 '   Version 1, SizeOfProlog 4, CountOfCodes 2, FrameRegister rbp(5), FrameOffset 0
 '   code 0: offset 4 UWOP_SET_FPREG(3)
 '   code 1: offset 1 UWOP_PUSH_NONVOL(0) rbp</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">64 ビットの Windows は、例外が起きたとき、関数ごとの「巻き戻し方」を <code>.pdata</code> で調べる。ActBa64 の関数は、どれも同じ形の入口（<code>push rbp</code> / <code>mov rbp, rsp</code> / <code>sub rsp, N</code>）で始まるので、巻き戻し方の情報を 1 つ作って、全部の関数で使い回している。<code>OP_ENTER</code> を機械語にするたびに <code>PeUwNoteFunc</code> で関数の始まりを覚えておくんだ（Vol17 の <code>CgTryEmitA1</code>）。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">64 ビットの Windows は、例外が起きたとき、関数ごとの「巻き戻し方」を <code>.pdata</code> で調べる。ActBa64 の関数は、どれも同じ形の入口（<code>push rbp</code> / <code>mov rbp, rsp</code> / <code>sub rsp, N</code>）で始まるので、巻き戻し方の情報を 1 つ作って、全部の関数で使い回している。<code>OP_ENTER</code> を機械語にするたびに <code>PeUwNoteFunc</code> で関数の始まりを覚えておくんだ（Vol17 の <code>CgTryEmitA1</code>）。</div></div>
 <h2>使わない関数を消す（-X）</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol4 で、Hello World が <code>-X</code> で小さくなるのを見たね。そのしくみがこれだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Vol4 で、Hello World が <code>-X</code> で小さくなるのを見たね。そのしくみがこれだ。</div></div>
 <div class="cap">LinuxPrune.abp より（先頭のコメント）</div>
 <pre class="code">' ===================================================
 '  LinuxPrune - -linux と -X で呼ばれない関数を消す（IR の到達解析）
@@ -151,7 +151,7 @@ End Sub</pre>
 '   根:   領域 0 と roots（DLL のエクスポート）
 '   届かない領域の命令は OP_NOP にする（コードも、API の取り込みも、文字列も出ない）
 ' ===================================================</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">IR を「<code>OP_LABEL</code> のすぐあとが <code>OP_ENTER</code>」のところで手続きに区切る。IR の先頭（<code>jmp main</code>）から、ジャンプや <code>call</code> でたどれる手続きに印を付けていって、印の付かなかった手続きの IR を全部 <code>OP_NOP</code>（何もしない）にする。IR が機械語の命令そのままに近いから、こういう「あとから全体を見て消す」ことも簡単にできるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">IR を「<code>OP_LABEL</code> のすぐあとが <code>OP_ENTER</code>」のところで手続きに区切る。IR の先頭（<code>jmp main</code>）から、ジャンプや <code>call</code> でたどれる手続きに印を付けていって、印の付かなかった手続きの IR を全部 <code>OP_NOP</code>（何もしない）にする。IR が機械語の命令そのままに近いから、こういう「あとから全体を見て消す」ことも簡単にできるんだ。</div></div>
 <div class="cap">-X の有り無し</div>
 <pre class="cmd">hello.exe      295,424 バイト
 hello_x.exe     13,312 バイト</pre>
@@ -159,7 +159,7 @@ hello_x.exe     13,312 バイト</pre>
 
 <div class="nav"><span><a href="../step17/">&lt;&lt; Vol17. IR から x64 の機械語へ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step19/">Vol19. 32 ビットと Linux &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

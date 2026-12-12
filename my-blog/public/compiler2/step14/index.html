@@ -13,7 +13,7 @@
 <h1>write と writeln</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>writeln</code> で数を出すのも、自分で機械語を書くんだよね。パート1 の Print みたいに。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。でも今度は、数だけじゃなくて、文字・文字列・TRUE と FALSE、それに桁数の指定もある。だから、よく使う機械語を<b>実行時ライブラリー</b>としてまとめておいて、Pascal のプログラムからは <code>call</code> で呼ぶことにしたよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。でも今度は、数だけじゃなくて、文字・文字列・TRUE と FALSE、それに桁数の指定もある。だから、よく使う機械語を<b>実行時ライブラリー</b>としてまとめておいて、Pascal のプログラムからは <code>call</code> で呼ぶことにしたよ。</div></div>
 <div class="cap">writes.pas</div>
 <pre class="code">program Writes;
 const
@@ -53,15 +53,15 @@ TRUE   FALSE
 <tr><td><code>rt_wint</code></td><td>rcx = 数、rdx = 桁数</td><td>10 進で書く</td></tr>
 <tr><td><code>rt_wbool</code></td><td>rcx = 0 か 1、rdx = 桁数</td><td><code>FALSE</code> か <code>TRUE</code></td></tr>
 <tr><td><code>rt_wln</code></td><td>なし</td><td>改行（13, 10）</td></tr></table>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">引数は rcx・rdx・r8 に入れて渡す。Windows の関数と同じ順番にしておくと、そのまま渡せて楽なんだ。実行時ライブラリーは rbx と rbp を変えない約束にしておく。rbx はグローバル変数、rbp は手続きの変数の場所を指しているからね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">引数は rcx・rdx・r8 に入れて渡す。Windows の関数と同じ順番にしておくと、そのまま渡せて楽なんだ。実行時ライブラリーは rbx と rbp を変えない約束にしておく。rbx はグローバル変数、rbp は手続きの変数の場所を指しているからね。</div></div>
 <h2>Windows の関数を呼ぶ約束</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">Windows の 64 ビットの関数を呼ぶときは、守らないといけない約束があるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">Windows の 64 ビットの関数を呼ぶときは、守らないといけない約束があるんだ。</div></div>
 <ul><li>引数は rcx・rdx・r8・r9。5 つめからは <code>[rsp+32]</code> <code>[rsp+40]</code> … に置く。</li>
 <li><code>call</code> するとき、rsp が 16 の倍数になっていること。</li>
 <li>呼ぶ前に、スタックに 32 バイトの空き（シャドー領域）をあけておくこと。</li>
 <li>呼ばれた関数は rax・rcx・rdx・r8〜r11 を変えてもいい。rbx・rbp・rsi・rdi・r12〜r15 は変えない。</li></ul>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">rsp が 16 の倍数って、むずかしくない？　Pascal のプログラムは、<code>push</code> と <code>pop</code> をたくさんするよね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう。だから、Windows の関数を呼ぶ実行時ライブラリーは、入ったところで rsp を自分で 16 の倍数にそろえるようにした。<code>and rsp, -16</code> は、rsp の下 4 ビットを 0 にする命令。元の rsp は rbp にとっておいて、出るときに戻すよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">そう。だから、Windows の関数を呼ぶ実行時ライブラリーは、入ったところで rsp を自分で 16 の倍数にそろえるようにした。<code>and rsp, -16</code> は、rsp の下 4 ビットを 0 にする命令。元の rsp は rbp にとっておいて、出るときに戻すよ。</div></div>
 <div class="cap">mpc.abp より</div>
 <pre class="code">' Windows の関数を呼ぶ前に、rsp を 16 の倍数にそろえて、引数の場所をあける
 Sub EnterAligned(size As Long)
@@ -89,7 +89,7 @@ End Sub</pre>
 	AsmStore(RSP, 32, RAX)               ' 第 5 引数: 0
 	AsmCallIndirect(impLabel[IMP_WRITEFILE])
 	LeaveRet()</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>WriteFile(ハンドル, 場所, バイト数, 書けた数を入れる所, 0)</code> を呼ぶ。5 つめの引数は <code>[rsp+32]</code> に置く。書けた数を入れる所は <code>[rsp+40]</code> を使っているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>WriteFile(ハンドル, 場所, バイト数, 書けた数を入れる所, 0)</code> を呼ぶ。5 つめの引数は <code>[rsp+32]</code> に置く。書けた数を入れる所は <code>[rsp+40]</code> を使っているよ。</div></div>
 <h3>rt_wint</h3>
 <div class="cap">mpc.abp より（GenRuntime の中）</div>
 <pre class="code">	' --- rt_wint(rcx = 数, rdx = 桁数): 10 進で書く
@@ -129,7 +129,7 @@ End Sub</pre>
 	AsmMovRR(RSP, RBP)
 	AsmPop(RBP)
 	AsmRet(0)</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">パート1 の Print と同じやり方だよ。10 で割った余りが、いちばん下の桁。それを <code>'0'</code> を足して文字にして、後ろから前へ並べる。マイナスなら、最初に符号を取って、最後に <code>-</code> を付ける。できた文字列を、桁数といっしょに <code>rt_wstr</code> に渡すんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">パート1 の Print と同じやり方だよ。10 で割った余りが、いちばん下の桁。それを <code>'0'</code> を足して文字にして、後ろから前へ並べる。マイナスなら、最初に符号を取って、最後に <code>-</code> を付ける。できた文字列を、桁数といっしょに <code>rt_wstr</code> に渡すんだ。</div></div>
 <div class="cap">mpc.abp より（GenRuntime の中）</div>
 <pre class="code">	' --- rt_wstr(rcx = 場所, rdx = バイト数, r8 = 桁数): 右によせて書く
 	PlaceLabel(rtWStr)
@@ -152,9 +152,9 @@ End Sub</pre>
 	AsmCall(rtWStr)
 	AsmPop(RCX)
 	AsmRet(0)</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>rt_wstr</code> は、桁数から文字列の長さを引いた数だけ空白を書いてから、文字列を書く。<code>rt_wchar</code> は、文字をスタックに積んで、そこを 1 バイトの文字列として <code>rt_wstr</code> に渡しているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>rt_wstr</code> は、桁数から文字列の長さを引いた数だけ空白を書いてから、文字列を書く。<code>rt_wchar</code> は、文字をスタックに積んで、そこを 1 バイトの文字列として <code>rt_wstr</code> に渡しているよ。</div></div>
 <h2>文字列</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>'Hi'</code> のような文字列は、機械語のうしろに、そのままバイトで入れておく。同じ文字列は 1 つにまとめるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>'Hi'</code> のような文字列は、機械語のうしろに、そのままバイトで入れておく。同じ文字列は 1 つにまとめるよ。</div></div>
 <div class="cap">mpc.abp より</div>
 <pre class="code">Function AddString(s As String) As Long
 	Dim i As Long
@@ -180,7 +180,7 @@ Sub EmitStrings()
 		Next
 	Next
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>AddString</code> は、文字列を置く場所のラベルを返す。機械語では <code>lea rcx, [rip+ラベル]</code> で、その場所を rcx に入れるんだ。ラベルを使うと、文字列をどこに置くかを、あとで決められる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>AddString</code> は、文字列を置く場所のラベルを返す。機械語では <code>lea rcx, [rip+ラベル]</code> で、その場所を rcx に入れるんだ。ラベルを使うと、文字列をどこに置くかを、あとで決められる。</div></div>
 <h2>write を機械語にする</h2>
 <div class="cap">mpc.abp より</div>
 <pre class="code">Sub GenWrite(nd As Long)
@@ -218,7 +218,7 @@ End Sub</pre>
 	Wend
 	If ndOp[nd] = "writeln" Then AsmCall(rtWLn)
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">型によって、呼ぶ実行時ライブラリーを変えるだけ。ここで、Vol10 で式に付けておいた型が役に立つんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">型によって、呼ぶ実行時ライブラリーを変えるだけ。ここで、Vol10 で式に付けておいた型が役に立つんだ。</div></div>
 <div class="cap">hi.pas</div>
 <pre class="code">program Hi;
 begin
@@ -245,7 +245,7 @@ Hi   42</pre>
 0085: E8 67 01 00 00          call 01F1（rt_wln）
 008A: 48 C7 C1 00 00 00 00    mov rcx, 0
 0091: FF 15 91 05 00 00       call qword [0628]（ExitProcess）</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>'Hi'</code> は、文字列の場所・長さ 2・桁数 0 で <code>rt_wstr</code> を呼ぶ。<code>42:5</code> は、<code>42</code> と <code>5</code> を計算してスタックに積み（Vol15）、rdx と rcx に取り出して <code>rt_wint</code> を呼ぶ。最後に <code>rt_wln</code> で改行だね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>'Hi'</code> は、文字列の場所・長さ 2・桁数 0 で <code>rt_wstr</code> を呼ぶ。<code>42:5</code> は、<code>42</code> と <code>5</code> を計算してスタックに積み（Vol15）、rdx と rcx に取り出して <code>rt_wint</code> を呼ぶ。最後に <code>rt_wln</code> で改行だね。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>writeln('abc':2)</code> のように、文字列より短い桁数を指定すると、どうなるでしょう。</li>
 <li><code>rt_wln</code> が書く改行を <code>Chr$(10)</code> だけにすると、どう変わるでしょう。</li>
@@ -254,7 +254,7 @@ Hi   42</pre>
 
 <div class="nav"><span><a href="../step13/">&lt;&lt; Vol13. exe の骨組み</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step15/">Vol15. 式と代入 &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

@@ -13,7 +13,7 @@
 <h1>read と readln</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">最後は入力だね。ミニBASIC には無かったけど、これがあると、ゲームも作れそう！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Pascal の入力は <code>read</code> と <code>readln</code> だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Pascal の入力は <code>read</code> と <code>readln</code> だよ。</div></div>
 <table class="t"><tr><th>書き方</th><th>すること</th></tr>
 <tr><td><code>read(x)</code></td><td>空白と改行を飛ばして、数を 1 つ読む（x が integer のとき）</td></tr>
 <tr><td><code>read(c)</code></td><td>1 文字読む（c が char のとき）</td></tr>
@@ -50,14 +50,14 @@
 	AsmMovRI(RAX, -1)
 	PlaceLabel(lb3)
 	LeaveRet()</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">いちばん下の道具は <code>rt_getc</code>。<code>ReadFile</code> で 1 バイト読んで rax に返す。読めなかったら（入力が終わったら）-1 だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">いちばん下の道具は <code>rt_getc</code>。<code>ReadFile</code> で 1 バイト読んで rax に返す。読めなかったら（入力が終わったら）-1 だよ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>[rbx+16]</code> の「読みもどした文字」って何？</div></div>
 <div class="cap">mpc.abp より（GenRuntime の中）</div>
 <pre class="code">	' --- rt_ungetc(rcx): 1 文字読みもどす
 	PlaceLabel(rtUngetc)
 	AsmStore(RBX, G_PEEK, RCX)
 	AsmRet(0)</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">数を読むとき、<code>123 456</code> の <code>123</code> を読み終わったと分かるのは、次の空白を読んだときなんだ。でも、その空白は次の <code>read</code> のためにとっておきたい。だから、読みすぎた 1 文字を <code>[rbx+16]</code> に「読みもどして」おく。次の <code>rt_getc</code> は、まずそこを見るんだ。-2 なら「何も無い」という印だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">数を読むとき、<code>123 456</code> の <code>123</code> を読み終わったと分かるのは、次の空白を読んだときなんだ。でも、その空白は次の <code>read</code> のためにとっておきたい。だから、読みすぎた 1 文字を <code>[rbx+16]</code> に「読みもどして」おく。次の <code>rt_getc</code> は、まずそこを見るんだ。-2 なら「何も無い」という印だよ。</div></div>
 <h2>数を読む</h2>
 <div class="cap">mpc.abp より（GenRuntime の中）</div>
 <pre class="code">	' --- rt_rint(rcx = 行番号): 数を読んで rax に
@@ -140,7 +140,7 @@
 	AsmJmp(lb1)
 	PlaceLabel(lb2)
 	AsmRet(0)</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Windows の改行は 13, 10 の 2 バイト。<code>rt_rchar</code> は 13 を飛ばすから、行の終わりでは 10 が読めるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Windows の改行は 13, 10 の 2 バイト。<code>rt_rchar</code> は 13 を飛ばすから、行の終わりでは 10 が読めるよ。</div></div>
 <h2>read を機械語にする</h2>
 <div class="cap">mpc.abp より（GenStmt の中）</div>
 <pre class="code">		Case N_READ
@@ -158,7 +158,7 @@
 				a = ndNext[a]
 			Wend
 			If ndOp[nd] = "readln" Then AsmCall(rtRLn)</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">変数のアドレスを積んでから読み、<code>pop rcx</code> → <code>mov [rcx], rax</code> で入れる。integer なら、エラーのときのために行番号も渡しているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">変数のアドレスを積んでから読み、<code>pop rcx</code> → <code>mov [rcx], rax</code> で入れる。integer なら、エラーのときのために行番号も渡しているよ。</div></div>
 <h2>動かしてみよう</h2>
 <div class="cap">sumup.pas</div>
 <pre class="code">program SumUp;
@@ -183,7 +183,7 @@ sumup.exe を作りました（機械語とデータ 1968 バイト、変数 48 
 3 5 8
 -2 0
 合計 14</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 行に数をいくつ書いても、何行に分けてもいい。<code>read</code> は空白と改行を区切りとして読むからね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">1 行に数をいくつ書いても、何行に分けてもいい。<code>read</code> は空白と改行を区切りとして読むからね。</div></div>
 <h3>readln と、聞きながら読む</h3>
 <div class="cap">stats.pas</div>
 <pre class="code">program Stats;
@@ -232,7 +232,7 @@ stats.exe を作りました（機械語とデータ 2816 バイト、変数 80 
 合計 318
 平均 63 あまり 3
 最大 100  最小 -3</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>write</code> で聞いて、改行しないまま <code>readln</code> で読む。<code>readln</code> は数を読んだあと行の残りを捨てるから、次の質問は新しい行から読めるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>write</code> で聞いて、改行しないまま <code>readln</code> で読む。<code>readln</code> は数を読んだあと行の残りを捨てるから、次の質問は新しい行から読めるよ。</div></div>
 <h3>数でないものを入れたら</h3>
 <div class="cap">実行したところ</div>
 <pre class="cmd">&gt; sumup.exe
@@ -241,7 +241,7 @@ abc
 
 実行時エラー（7 行目）: 数が読めません</pre>
 <h3>ファイルから読む</h3>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>read</code> は「標準入力」から読むから、<code>&lt;</code> でファイルを入力にすることもできるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>read</code> は「標準入力」から読むから、<code>&lt;</code> でファイルを入力にすることもできるよ。</div></div>
 <div class="cap">data.txt</div>
 <pre class="code">10 20 30
 40 0</pre>
@@ -257,7 +257,7 @@ abc
 
 <div class="nav"><span><a href="../step22/">&lt;&lt; Vol22. レコード</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step24/">Vol24. ミニPascal で書いてみる &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

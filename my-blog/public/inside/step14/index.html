@@ -13,7 +13,7 @@
 <h1>関数の呼び出しと Win64 の約束</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">関数を呼ぶところは、どうなっているの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">64 ビットの Windows には、呼び出しの約束（呼び出し規約）がある。ActBa64 は、自分で作った関数も、Windows の API も、同じこの約束で呼ぶ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">64 ビットの Windows には、呼び出しの約束（呼び出し規約）がある。ActBa64 は、自分で作った関数も、Windows の API も、同じこの約束で呼ぶ。</div></div>
 <ul><li>はじめの 4 つの引数は <code>rcx</code>・<code>rdx</code>・<code>r8</code>・<code>r9</code> に入れる。</li>
 <li>5 つめからは、スタックの <code>[rsp+32]</code>、<code>[rsp+40]</code> …… に置く。</li>
 <li>呼ぶ側は、スタックの先頭に 32 バイトの「ホーム領域」（シャドー領域）を空けておく。</li>
@@ -49,9 +49,9 @@ Print F(1, 2, 3, 4, 5)</pre>
   OP_MOV_RCX_RAX 0, 0
   OP_CALL_LAB 725, 0  &lt;F&gt;
   OP_ADD_RSP 48, 0</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">まず <code>sub rsp, 48</code> で、引数を置く場所を空ける。5 つの引数を、<b>左から順に計算して</b> <code>[rsp+0]</code>、<code>[rsp+8]</code> …… に置いていく。全部置き終わってから、はじめの 4 つを <code>r9</code>・<code>r8</code>・<code>rdx</code>・<code>rcx</code> に読み直して <code>call</code> する。5 つめは <code>[rsp+32]</code> に置いたままだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">まず <code>sub rsp, 48</code> で、引数を置く場所を空ける。5 つの引数を、<b>左から順に計算して</b> <code>[rsp+0]</code>、<code>[rsp+8]</code> …… に置いていく。全部置き終わってから、はじめの 4 つを <code>r9</code>・<code>r8</code>・<code>rdx</code>・<code>rcx</code> に読み直して <code>call</code> する。5 つめは <code>[rsp+32]</code> に置いたままだ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">いきなりレジスターに入れればいいのに、どうして一度スタックに置くの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">引数の式の中で、別の関数を呼ぶかもしれないからだ。たとえば <code>F(1, G(2))</code> だと、<code>1</code> を <code>rcx</code> に入れたあとで <code>G</code> を呼ぶと、<code>rcx</code> がこわされてしまう。全部の引数を計算し終わるまで、レジスターに入れるのを待つんだ。この置き場所が、ちょうど約束の「ホーム領域」と重なっている。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">引数の式の中で、別の関数を呼ぶかもしれないからだ。たとえば <code>F(1, G(2))</code> だと、<code>1</code> を <code>rcx</code> に入れたあとで <code>G</code> を呼ぶと、<code>rcx</code> がこわされてしまう。全部の引数を計算し終わるまで、レジスターに入れるのを待つんだ。この置き場所が、ちょうど約束の「ホーム領域」と重なっている。</div></div>
 <div class="cap">AstLowerArgEmit.abp より</div>
 <pre class="code">' 実引数を rsp+0.. のホーム領域へ格納（ByRef ビット / 仮引数型変換つき）
 ' 戻り値 true : 正常終了  false : エラーあり
@@ -87,7 +87,7 @@ End Function</pre>
   OP_LABEL 3708, 0
   OP_LOAD_LOCAL -48, 0
   OP_LEAVE 0, 0</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">呼ばれた側は、<code>rcx</code>・<code>rdx</code>・<code>r8</code>・<code>r9</code> をフレームに写す（Vol12）。5 つめの <code>e</code> は、呼ぶ側が <code>[rsp+32]</code> に置いたものが、<code>[rbp+48]</code> に見える。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">呼ばれた側は、<code>rcx</code>・<code>rdx</code>・<code>r8</code>・<code>r9</code> をフレームに写す（Vol12）。5 つめの <code>e</code> は、呼ぶ側が <code>[rsp+32]</code> に置いたものが、<code>[rbp+48]</code> に見える。</div></div>
 <div class="cap">5 つめの引数の場所</div>
 <pre class="api">呼ぶ側から見た位置      呼ばれた側から見た位置
                          [rbp+0]   呼んだ側の rbp（push rbp）
@@ -103,7 +103,7 @@ Const ABI_ALIGN = 16
 ' 第5引数以降の [rbp+…]（shadow の次）
 Const ABI_STACK_ARG0 = 48</pre>
 <h2>Windows の API を呼ぶ</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">API の呼び出しは <code>OP_CALL_API</code> だ。引数の渡し方は同じで、ちがうのは飛び先だけ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">API の呼び出しは <code>OP_CALL_API</code> だ。引数の渡し方は同じで、ちがうのは飛び先だけ。</div></div>
 <div class="cap">プログラムの最後（ExitProcess(0) を呼ぶところ）</div>
 <pre class="cmd">  OP_MOV_EAX_IMM 0, 0
   OP_SUB_RSP 32, 0
@@ -113,13 +113,13 @@ Const ABI_STACK_ARG0 = 48</pre>
   OP_CALL_API 2, 17449  "ExitProcess"
   OP_ADD_RSP 32, 0
   OP_LEAVE 0, 0</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>OP_CALL_API 2, …  "ExitProcess"</code> の <code>2</code> は DLL の番号（<code>IR_DLL_KERNEL32</code>）だ。機械語にするときに、<code>call [rip + IAT の場所]</code> という命令になる。IAT（インポート アドレス テーブル）は、Windows が exe を読み込むときに、API の本当のアドレスを書き込んでくれる表だよ（Vol18）。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>OP_CALL_API 2, …  "ExitProcess"</code> の <code>2</code> は DLL の番号（<code>IR_DLL_KERNEL32</code>）だ。機械語にするときに、<code>call [rip + IAT の場所]</code> という命令になる。IAT（インポート アドレス テーブル）は、Windows が exe を読み込むときに、API の本当のアドレスを書き込んでくれる表だよ（Vol18）。</div></div>
 <h2>32 ビットのとき</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>-actba32</code> では、約束がちがう。32 ビットの Windows の API は <b>stdcall</b> で、引数はスタックに右から積み、呼ばれた側が片付ける。ActBa64 は、引数の置き方を <code>TyIs32()</code> で切りかえている。同じ構文木から、出力先に合わせた IR を作るのが、「下ろす」段階の仕事だ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>-actba32</code> では、約束がちがう。32 ビットの Windows の API は <b>stdcall</b> で、引数はスタックに右から積み、呼ばれた側が片付ける。ActBa64 は、引数の置き方を <code>TyIs32()</code> で切りかえている。同じ構文木から、出力先に合わせた IR を作るのが、「下ろす」段階の仕事だ。</div></div>
 
 <div class="nav"><span><a href="../step13/">&lt;&lt; Vol13. If とループ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step15/">Vol15. 文字列と GC &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

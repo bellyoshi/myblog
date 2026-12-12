@@ -13,7 +13,7 @@
 <h1>abpc ― プロジェクトを 1 つにまとめる</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">abc も abassembler も ablinker も、ソースを 1 つしか受け取らないよね。でも abc のソースは 13 個のファイルに分かれてる。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そこで司令塔の <b>abpc</b> の出番だ。ActiveBasic のプロジェクト ファイル（.pj）を読んで、ソースを 1 つのファイルにつなげてから、3 つの道具を順に呼ぶんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そこで司令塔の <b>abpc</b> の出番だ。ActiveBasic のプロジェクト ファイル（.pj）を読んで、ソースを 1 つのファイルにつなげてから、3 つの道具を順に呼ぶんだ。</div></div>
 <div class="cap">abc.pj</div>
 <pre class="code">' ActiveBasic Project file.
 #VERSION=9
@@ -40,8 +40,8 @@ abcLexer.abp
 abcParser.abp
 abcEmit.abp
 abcCompile.abp</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>#SOURCE</code> の下に並んだファイルを、上から順につなげる。<code>#OUTPUT_RELEASE</code> は、できた exe を置く場所だ。ActiveBasic 4.20 の IDE で開くのと同じ .pj をそのまま読めるから、IDE でも abpc でも、同じプロジェクトをビルドできる。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>#ABC_SOURCE=StrCompat.abp</code> の行は、この講座のソースで足したものだ。abpc は、ここに書いたファイルを <code>#SOURCE</code> のファイルの<b>前に</b>つなげる。ActBa64 はこの行を読まないから、ActBa64 でビルドするときは使われない。なぜこんな行が要るのかは、Vol14 で説明するよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>#SOURCE</code> の下に並んだファイルを、上から順につなげる。<code>#OUTPUT_RELEASE</code> は、できた exe を置く場所だ。ActiveBasic 4.20 の IDE で開くのと同じ .pj をそのまま読めるから、IDE でも abpc でも、同じプロジェクトをビルドできる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>#ABC_SOURCE=StrCompat.abp</code> の行は、この講座のソースで足したものだ。abpc は、ここに書いたファイルを <code>#SOURCE</code> のファイルの<b>前に</b>つなげる。ActBa64 はこの行を読まないから、ActBa64 でビルドするときは使われない。なぜこんな行が要るのかは、Vol14 で説明するよ。</div></div>
 <div class="cap">abpc.abp より（ParseProject の中。.pj の 1 行を読むところ）</div>
 <pre class="code">                        ElseIf key = "#abc_source" Then
                             ' abc でビルドするときだけ使うソース（ActBa64 は読まない）
@@ -100,9 +100,9 @@ Function AppendSourceChunk(srcName As String) As Long
     If gExpandOk = 0 Then Exit Function
     AppendSourceChunk = 1
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">つなげるとき、<code>#include</code> も中身に置きかえる。同じファイルを 2 回入れないように、一度入れたファイルを覚えておくよ（<code>FindIncSeen</code>）。先頭には、<code>Include\default</code> の <code>WinTypes.sbp</code> などの、Windows の型と定数を入れておく。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">つなげるとき、<code>#include</code> も中身に置きかえる。同じファイルを 2 回入れないように、一度入れたファイルを覚えておくよ（<code>FindIncSeen</code>）。先頭には、<code>Include\default</code> の <code>WinTypes.sbp</code> などの、Windows の型と定数を入れておく。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ファイルを分けてコンパイルして、あとでリンクするんじゃないんだね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">仕様書にも「初期は結合を推奨」と書いてある。ファイルごとに .obj を作ってリンカーでつなぐほうが本格的だけど、そのためにはリンカーが .obj を何個も読めないといけない。まずは全部つなげて 1 回でコンパイルするほうが、早くセルフホストにたどり着けるからね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">仕様書にも「初期は結合を推奨」と書いてある。ファイルごとに .obj を作ってリンカーでつなぐほうが本格的だけど、そのためにはリンカーが .obj を何個も読めないといけない。まずは全部つなげて 1 回でコンパイルするほうが、早くセルフホストにたどり着けるからね。</div></div>
 <h2>道具を呼ぶ</h2>
 <div class="cap">abpc.abp より（BuildOne のはじめ）</div>
 <pre class="code">Function BuildOne(abpPath As String, exePath As String) As Long
@@ -166,9 +166,9 @@ End Function</pre>
     CloseHandle(pi.hThread)
     CloseHandle(pi.hProcess)
     RunTool = 1</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">道具は <code>CreateProcess</code> で起動して、<code>WaitForSingleObject</code> で終わるのを待つ。終わったら、できるはずのファイルができているかを調べて、次の道具へ進むんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">道具は <code>CreateProcess</code> で起動して、<code>WaitForSingleObject</code> で終わるのを待つ。終わったら、できるはずのファイルができているかを調べて、次の道具へ進むんだ。</div></div>
 <h2>動かしてみよう</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">2 つのソースに分かれたテスト（<code>t7.pj</code>）を、abpc でビルドしてみよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">2 つのソースに分かれたテスト（<code>t7.pj</code>）を、abpc でビルドしてみよう。</div></div>
 <div class="cap">t7.pj（#SOURCE のところ）</div>
 <pre class="code">#SOURCE
 t7_lib.abp
@@ -210,12 +210,12 @@ size=2560 sections=3
 OK: t7_combined.abp -&gt; t7.exe
 &gt; t7.exe
 （終了コード 50）</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Point</code> は 8 バイト、<code>MAGIC</code> は 42。足して 50 になった。<code>t7_main.abp</code> で、<code>t7_lib.abp</code> の Type と Const が使えているね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Point</code> は 8 バイト、<code>MAGIC</code> は 42。足して 50 になった。<code>t7_main.abp</code> で、<code>t7_lib.abp</code> の Type と Const が使えているね。</div></div>
 <p class="note">「&gt;&gt;」の行が、abpc が呼んだ道具のコマンドです。abpc は、自分と同じフォルダーにある abc.exe・abassembler.exe・ablinker.exe を呼びます。</p>
 
 <div class="nav"><span><a href="../step11/">&lt;&lt; Vol11. abc ― 文字列と実行時ライブラリー</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">Vol13. Phase 0〜10 ― 自分をコンパイルできるまで &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

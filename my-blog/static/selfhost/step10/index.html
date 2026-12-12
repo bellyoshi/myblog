@@ -13,7 +13,7 @@
 <h1>abc ― Sub と Function</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Sub と Function は、どうやって機械語にするの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol4 で見た stdcall の約束どおりだよ。呼ばれた側は <code>push ebp</code> / <code>mov ebp, esp</code> でフレームを作って、引数は <code>[ebp+8]</code> から、ローカル変数は <code>[ebp-4]</code> から下に置く。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Vol4 で見た stdcall の約束どおりだよ。呼ばれた側は <code>push ebp</code> / <code>mov ebp, esp</code> でフレームを作って、引数は <code>[ebp+8]</code> から、ローカル変数は <code>[ebp-4]</code> から下に置く。</div></div>
 <div class="cap">Function Add(a As Long, b As Long) のフレーム</div>
 <pre class="api">大きいアドレス
   [ebp+12]  2 つめの引数
@@ -78,7 +78,7 @@
     End If
 
     RegisterSig(name, byRefBits)</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Function Add(a As Long, b As Long) As Long</code> の行を読むと、引数を 1 つずつ <code>[ebp+8]</code>、<code>[ebp+12]</code> … の変数として登録する。Function なら、答えの場所を <code>[ebp-4]</code> にとっておく。<code>ByRef</code> の引数は、アドレスを受け取る印を付けておくよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Function Add(a As Long, b As Long) As Long</code> の行を読むと、引数を 1 つずつ <code>[ebp+8]</code>、<code>[ebp+12]</code> … の変数として登録する。Function なら、答えの場所を <code>[ebp-4]</code> にとっておく。<code>ByRef</code> の引数は、アドレスを受け取る印を付けておくよ。</div></div>
 <h2>End Function の行</h2>
 <div class="cap">abcCompile.abp より</div>
 <pre class="code">Function CompileEndProc() As Long
@@ -127,8 +127,8 @@
     CompileEndProc = 1
 End Function</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">入口の <code>push ebp</code> / <code>sub esp, …</code> を、End Function のところで書いてる！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">いいところに気が付いたね。ローカル変数がいくつあるかは、<code>Dim</code> を最後まで読まないと分からない。だから、本体の機械語をいったん <code>gSbTmp</code> によけておいて、<code>End Function</code> に来たときに、入口の命令・本体・出口の命令の順に並べ直しているんだ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">最後に、できた機械語を <code>_関数名:</code> のラベルを付けて <code>gSbProc</code> に移す。関数の外の文（<code>_main</code>）とは別のところにためておくから、Sub や Function をソースのどこに書いても大丈夫なんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">いいところに気が付いたね。ローカル変数がいくつあるかは、<code>Dim</code> を最後まで読まないと分からない。だから、本体の機械語をいったん <code>gSbTmp</code> によけておいて、<code>End Function</code> に来たときに、入口の命令・本体・出口の命令の順に並べ直しているんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">最後に、できた機械語を <code>_関数名:</code> のラベルを付けて <code>gSbProc</code> に移す。関数の外の文（<code>_main</code>）とは別のところにためておくから、Sub や Function をソースのどこに書いても大丈夫なんだ。</div></div>
 <h2>変数を読み書きする</h2>
 <div class="cap">abcAsm.abp より</div>
 <pre class="code">' ebx = 変数スロットのアドレス（ByRef 引数ならスタック上のポインタ自体の場所）
@@ -167,12 +167,12 @@ End Sub</pre>
 <tr><td>グローバル</td><td><code>mov ebx, v_名前</code>（.data のラベル。リンカーがアドレスを入れる）</td></tr>
 <tr><td>ローカル・引数</td><td><code>mov ebx, ebp</code> → <code>add ebx, ずれ</code></td></tr>
 <tr><td>ByRef 引数</td><td>上のあと <code>mov ebx, [ebx]</code>（中に入っているアドレスを読む）</td></tr></table>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">アドレスを <code>ebx</code> に作ってから、大きさに合わせて <code>mov eax, [ebx]</code>（4 バイト）・<code>movzx eax, [ebx]</code>（1 バイト）・<code>movzx eax, word [ebx]</code>（2 バイト）で読む。Byte と Word の変数も使えるようにしてあるんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">アドレスを <code>ebx</code> に作ってから、大きさに合わせて <code>mov eax, [ebx]</code>（4 バイト）・<code>movzx eax, [ebx]</code>（1 バイト）・<code>movzx eax, word [ebx]</code>（2 バイト）で読む。Byte と Word の変数も使えるようにしてあるんだね。</div></div>
 <p class="note">ActiveBasic は、Sub の中に Sub を書けません。abc も同じで、入れ子の Sub はエラーにしています。</p>
 
 <div class="nav"><span><a href="../step09/">&lt;&lt; Vol9. abc ― 式を機械語に</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">Vol11. abc ― 文字列と実行時ライブラリー &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

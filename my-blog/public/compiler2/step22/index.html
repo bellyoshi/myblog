@@ -13,7 +13,7 @@
 <h1>レコード</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">レコードのフィールドも、アドレスを計算するんだよね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">配列より簡単だよ。フィールドの場所は、コンパイルするときにもう決まっているからね（Vol11 の <code>symOfs</code>）。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">配列より簡単だよ。フィールドの場所は、コンパイルするときにもう決まっているからね（Vol11 の <code>symOfs</code>）。</div></div>
 <pre class="api">p.y のアドレス = p のアドレス + y の場所（point なら 8）</pre>
 <div class="cap">mpc.abp より（GenAddr の中）</div>
 <pre class="code">		Case N_FIELD
@@ -21,7 +21,7 @@
 			AsmPop(RAX)
 			AsmOpI("add", RAX, symOfs[ndSym[nd]])
 			AsmPush(RAX)</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say"><code>GenAddr</code> で左のアドレスを計算して、フィールドの場所を足すだけ。配列の要素のフィールド <code>pts[i].y</code> も、レコードの中の配列 <code>s.score[k]</code> も、<code>GenAddr</code> が順に積み重ねてくれる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say"><code>GenAddr</code> で左のアドレスを計算して、フィールドの場所を足すだけ。配列の要素のフィールド <code>pts[i].y</code> も、レコードの中の配列 <code>s.score[k]</code> も、<code>GenAddr</code> が順に積み重ねてくれる。</div></div>
 <div class="cap">field.pas</div>
 <pre class="code">program Field;
 type
@@ -66,7 +66,7 @@ field.exe を作りました（機械語とデータ 1872 バイト、変数 88 
 00C9: 59                      pop rcx
 00CA: 58                      pop rax
 00CB: 48 89 81 00 00 00 00    mov qword [rcx+0], rax</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>pts[i]</code> のアドレスを計算したあと、<code>add rax, 8</code> で <code>y</code> の場所にしている。<code>point</code> は 16 バイトだから、要素の大きさは <code>imul rcx, rcx, 16</code> だね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>pts[i]</code> のアドレスを計算したあと、<code>add rax, 8</code> で <code>y</code> の場所にしている。<code>point</code> は 16 バイトだから、要素の大きさは <code>imul rcx, rcx, 16</code> だね。</div></div>
 <h2>レコードを使ったプログラム</h2>
 <div class="cap">students.pas</div>
 <pre class="code">program Students;
@@ -148,7 +148,7 @@ students.exe を作りました（機械語とデータ 4064 バイト、変数 
 
 <div class="nav"><span><a href="../step21/">&lt;&lt; Vol21. 配列と範囲チェック</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step23/">Vol23. read と readln &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

@@ -13,7 +13,7 @@
 <h1>前処理 ― 1 本のソースにまとめる</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ソースを読み込んだら、すぐトークンに分けるの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">その前に「前処理」がある。<code>#ifdef</code> を片付けて、<code>#include</code> を中身に置きかえて、既定のヘッダーをつなげる。ソースを 1 本の長い文字列にするんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">その前に「前処理」がある。<code>#ifdef</code> を片付けて、<code>#include</code> を中身に置きかえて、既定のヘッダーをつなげる。ソースを 1 本の長い文字列にするんだ。</div></div>
 <div class="cap">Compiler.abp より</div>
 <pre class="code">Function CompileFile(srcPath As *Byte, outPath As *Byte) As Long
     Dim cond As *Byte
@@ -73,7 +73,7 @@ End Function</pre>
     If raw = 0 Then Exit Function
     LoadText = Enc_Normalize(raw, outSize)
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic 4.20 のソースは Shift-JIS（CP932）で書かれていることが多い。ActBa64 は、読み込んだところで UTF-8 にそろえる（<code>Enc_Normalize</code>）。だから中では、文字列はいつも UTF-8 だ。Windows の API に渡すところで UTF-16 に直すので、日本語が文字化けしないんだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActiveBasic 4.20 のソースは Shift-JIS（CP932）で書かれていることが多い。ActBa64 は、読み込んだところで UTF-8 にそろえる（<code>Enc_Normalize</code>）。だから中では、文字列はいつも UTF-8 だ。Windows の API に渡すところで UTF-16 に直すので、日本語が文字化けしないんだよ。</div></div>
 <h2>条件付きコンパイル</h2>
 <div class="cap">cond.abp</div>
 <pre class="code">#console
@@ -98,7 +98,7 @@ $ actba64 cond.abp -linux -o condl
 $ ./condl
 debug
 64bit</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>#ifdef</code> は、トークンに分ける前に、行ごとに残すか消すかを決める。<code>_WIN64</code> のように、コンパイラーがはじめから定義している名前もある。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>#ifdef</code> は、トークンに分ける前に、行ごとに残すか消すかを決める。<code>_WIN64</code> のように、コンパイラーがはじめから定義している名前もある。</div></div>
 <div class="cap">PreprocCond.abp より</div>
 <pre class="code">Sub PpCondSeedBuiltins()
     Dim w64(KW_LEN - 1) As Byte
@@ -121,7 +121,7 @@ End Sub</pre>
 <tr><td><code>_LINUX</code></td><td><code>-linux</code> のとき</td></tr>
 <tr><td><code>_DEBUG</code></td><td><code>-debug</code> のとき</td></tr></table>
 <h2>#include とファイルの目印</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>#include "x.sbp"</code> の行は、そのファイルの中身に置きかえる。ただ置きかえるだけだと、エラーがどのファイルの何行目か分からなくなる。そこで、ファイルの前後に<b>目印の行</b>をはさむんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>#include "x.sbp"</code> の行は、そのファイルの中身に置きかえる。ただ置きかえるだけだと、エラーがどのファイルの何行目か分からなくなる。そこで、ファイルの前後に<b>目印の行</b>をはさむんだ。</div></div>
 <div class="cap">PreprocInc.abp より</div>
 <pre class="code">' 戻り値 true : 正常終了  false : エラーあり
 Function PpEmitFileMark(dst As *Byte, ByRef dstLen As Long, dstCap As Long, path As *Byte) As boolean
@@ -138,9 +138,9 @@ Function PpEmitFileMark(dst As *Byte, ByRef dstLen As Long, dstCap As Long, path
     If Not PpAppend(dst, dstLen, dstCap, VarPtr(tail), PP_FILE_MARK_TAIL) Then Exit Function
     PpEmitFileMark = true
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>' ---- パス ----</code> と <code>' ---- end ----</code>。どちらも <code>'</code> で始まるから、ActiveBasic としてはただのコメントだ。エラーを表示するときは、この目印から「元のファイルと行」を計算し直す。セルフホスト講座の abpc とまったく同じ工夫だね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>' ---- パス ----</code> と <code>' ---- end ----</code>。どちらも <code>'</code> で始まるから、ActiveBasic としてはただのコメントだ。エラーを表示するときは、この目印から「元のファイルと行」を計算し直す。セルフホスト講座の abpc とまったく同じ工夫だね。</div></div>
 <h2>既定のヘッダー</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">観察用の actba64 に <code>-dumpsrc</code> を付けると、前処理が終わったソースをファイルに書き出す。2 行の Hello World で試してみよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">観察用の actba64 に <code>-dumpsrc</code> を付けると、前処理が終わったソースをファイルに書き出す。2 行の Hello World で試してみよう。</div></div>
 <div class="cap">hello.abp</div>
 <pre class="code">#console
 Print "Hello World!"</pre>
@@ -159,7 +159,7 @@ Print "Hello World!"</pre>
  17428 行目  ' ---- Include\console\Locate.abp ----
  17445 行目  ' ---- hello.abp ----</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">2 行のプログラムが、1 万 7 千行になってる！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう、全部で 17,448 行。自分のソースは、いちばん最後の 2 行だけだ。<code>Print</code> や文字列の関数、ファイルの読み書き、Windows の API の宣言など、ActiveBasic の「組み込み」の多くは、<code>Include\default</code> にある ActiveBasic のソースなんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう、全部で 17,448 行。自分のソースは、いちばん最後の 2 行だけだ。<code>Print</code> や文字列の関数、ファイルの読み書き、Windows の API の宣言など、ActiveBasic の「組み込み」の多くは、<code>Include\default</code> にある ActiveBasic のソースなんだ。</div></div>
 <div class="cap">PreprocPj.abp より</div>
 <pre class="code">Function PpPrependDefaults(src As *Byte) As *Byte
     Dim head As *Byte
@@ -186,22 +186,22 @@ End Function</pre>
 <tr><td><code>Include\linux\linux.idx</code></td><td><code>-linux</code> のとき</td></tr>
 <tr><td><code>Include\console\console.idx</code></td><td><code>#console</code> があるとき</td></tr>
 <tr><td>N88-BASIC や ActiveBasic 2.62 用のヘッダー</td><td><code>#N88BASIC</code>、<code>-pAB2</code> のとき</td></tr></table>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Include</code> のフォルダーは、exe と同じフォルダー、その親（3 階層まで）、今のフォルダーの順に探す。だから配布物は、<code>actba64.exe</code> の隣に <code>Include</code> を置いておけばいい。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Include</code> のフォルダーは、exe と同じフォルダー、その親（3 階層まで）、今のフォルダーの順に探す。だから配布物は、<code>actba64.exe</code> の隣に <code>Include</code> を置いておけばいい。</div></div>
 <h2>使わない関数はどうなる？</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 万 7 千行のヘッダーは、全部コンパイルされて exe に入る。Hello World の exe の大きさを見てみよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">1 万 7 千行のヘッダーは、全部コンパイルされて exe に入る。Hello World の exe の大きさを見てみよう。</div></div>
 <div class="cap">exe の大きさ</div>
 <pre class="cmd">&gt; actba64 hello.abp -o hello.exe
 &gt; actba64 hello.abp -X -o hello_x.exe
 
 hello.exe      295,424 バイト
 hello_x.exe     13,312 バイト</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>-X</code> を付けると、呼ばれない関数を消すので、ずっと小さくなる。どうやって消すかは、Vol18 で見よう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say"><code>-X</code> を付けると、呼ばれない関数を消すので、ずっと小さくなる。どうやって消すかは、Vol18 で見よう。</div></div>
 <h2>プロジェクト（.pj）のとき</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>.pj</code> のときは、<code>CombinePjSources</code> が <code>#SOURCE</code> に並んだファイルを順につなげる。ファイルごとに目印をはさむのも同じだ。そのあと、<code>.abp</code> と同じく <code>PpPrependDefaults</code> で既定のヘッダーを前につなげる。ActBa64 自身も、211 個のファイルを、こうして 1 本にしてからコンパイルしているんだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>.pj</code> のときは、<code>CombinePjSources</code> が <code>#SOURCE</code> に並んだファイルを順につなげる。ファイルごとに目印をはさむのも同じだ。そのあと、<code>.abp</code> と同じく <code>PpPrependDefaults</code> で既定のヘッダーを前につなげる。ActBa64 自身も、211 個のファイルを、こうして 1 本にしてからコンパイルしているんだよ。</div></div>
 
 <div class="nav"><span><a href="../step03/">&lt;&lt; Vol3. 入口 ― コマンドラインから CompileInput まで</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step05/">Vol5. 字句解析 ― 文字をトークンに &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

@@ -13,7 +13,7 @@
 <h1>If とループ</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">If や For は、IR だとどうなるの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ラベルとジャンプだよ。IR には <code>if</code> も <code>for</code> も無い。あるのは <code>OP_LABEL</code>（ここに名前を付ける）と、<code>OP_JMP</code>（無条件に飛ぶ）、<code>OP_JZ</code> <code>OP_JL</code> <code>OP_JG</code> など（条件で飛ぶ）だけだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ラベルとジャンプだよ。IR には <code>if</code> も <code>for</code> も無い。あるのは <code>OP_LABEL</code>（ここに名前を付ける）と、<code>OP_JMP</code>（無条件に飛ぶ）、<code>OP_JZ</code> <code>OP_JL</code> <code>OP_JG</code> など（条件で飛ぶ）だけだ。</div></div>
 <h2>If</h2>
 <div class="cap">AstLowerStmt.abp より</div>
 <pre class="code">Function LowStmtIf(ctx As *LowerCtx, idx As Long) As Long
@@ -50,7 +50,7 @@ End Function</pre>
 Else:
     （Else の文）
 終わり:</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">条件を計算して、成り立たなければ <code>Else</code> のラベルへ飛ぶ。<code>Then</code> の文のあとは、<code>Else</code> を飛びこして終わりへ。コンパイラ講座で作ったのと、まったく同じ形だね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">条件を計算して、成り立たなければ <code>Else</code> のラベルへ飛ぶ。<code>Then</code> の文のあとは、<code>Else</code> を飛びこして終わりへ。コンパイラ講座で作ったのと、まったく同じ形だね。</div></div>
 <h2>条件のジャンプ</h2>
 <div class="cap">AstLowerCond.abp より（先頭のコメント）</div>
 <pre class="code">' ===================================================
@@ -58,7 +58,7 @@ Else:
 '  And / Or / Not は値と同じビット演算（AB 4.24 と同じ）。
 '  式が真偽値（-1 / 0）だけでできているときは結果が同じなので短絡ジャンプにする
 ' ===================================================</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic の <code>And</code> と <code>Or</code> は、本当はビットの演算だ。だから <code>If a And b Then</code> は、<code>a</code> と <code>b</code> を両方計算して、ビットの <code>And</code> を取るのが正しい。でも、<code>a</code> も <code>b</code> も比べた結果（-1 か 0）なら、答えは同じなので、短絡（<code>a</code> が偽なら <code>b</code> を計算しない）のジャンプにしている。結果を変えない範囲で、速くしているんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActiveBasic の <code>And</code> と <code>Or</code> は、本当はビットの演算だ。だから <code>If a And b Then</code> は、<code>a</code> と <code>b</code> を両方計算して、ビットの <code>And</code> を取るのが正しい。でも、<code>a</code> も <code>b</code> も比べた結果（-1 か 0）なら、答えは同じなので、短絡（<code>a</code> が偽なら <code>b</code> を計算しない）のジャンプにしている。結果を変えない範囲で、速くしているんだ。</div></div>
 <h2>For</h2>
 <div class="cap">ctrl.abp</div>
 <pre class="code">#console
@@ -188,7 +188,7 @@ Next</pre>
   OP_CALL_API 2, 17452  "ExitProcess"
   OP_ADD_RSP 32, 0
   OP_LEAVE 0, 0</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>For i = 1 To 3</code> の IR を、上から読んでみよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>For i = 1 To 3</code> の IR を、上から読んでみよう。</div></div>
 <ol><li><code>i</code> に 1 を入れる。</li>
 <li><code>OP_LABEL 3709</code>：くりかえしの先頭。毎回、文字列の GC（<code>StrCollect</code>、Vol15）を呼んでいる。</li>
 <li><code>Step</code> の値（1）を調べて、マイナスなら <code>3711</code> へ。プラスなら「<code>i</code> &gt; 3 なら終わり（<code>3710</code>）へ」。</li>
@@ -216,7 +216,7 @@ Next</pre>
     IrEmit(ctx-&gt;list, OP_LABEL, labStepCont, 0)
 End Function</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Step 1</code> って書いてあるのに、わざわざ符号を調べるの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Step</code> は式でもいいから、一般には実行してみないと符号が分からない。ここでは、<code>Step</code> が数でも同じ IR を出している。最適化をあまりしないで、いつも同じ形のコードを出すのが、ActBa64 の作り方なんだ。そのかわり、まちがえにくい。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Step</code> は式でもいいから、一般には実行してみないと符号が分からない。ここでは、<code>Step</code> が数でも同じ IR を出している。最適化をあまりしないで、いつも同じ形のコードを出すのが、ActBa64 の作り方なんだ。そのかわり、まちがえにくい。</div></div>
 <h2>While と Exit</h2>
 <div class="cap">AstLowerStmtCtrl.abp より（LowStmtWhile の中）</div>
 <pre class="code">        labTop = LowNewLabel(ctx)
@@ -271,11 +271,11 @@ Function LowStmtWhile(ctx As *LowerCtx, idx As Long) As Long
         IrEmit(ctx-&gt;list, OP_LABEL, labEnd, 0)
         g_whileEndLab = saveWhile
         g_whileTopLab = saveWhileTop</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>While</code> の先頭と終わりのラベルを <code>g_whileTopLab</code> と <code>g_whileEndLab</code> に入れておくと、本体の中の <code>Exit While</code> は終わりへ、<code>Continue</code> は先頭へ飛ぶだけで済む。入れ子になったときのために、前の値を <code>saveWhile</code> に取っておいて、最後に戻している。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>While</code> の先頭と終わりのラベルを <code>g_whileTopLab</code> と <code>g_whileEndLab</code> に入れておくと、本体の中の <code>Exit While</code> は終わりへ、<code>Continue</code> は先頭へ飛ぶだけで済む。入れ子になったときのために、前の値を <code>saveWhile</code> に取っておいて、最後に戻している。</div></div>
 
 <div class="nav"><span><a href="../step12/">&lt;&lt; Vol12. 変数とフレーム</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step14/">Vol14. 関数の呼び出しと Win64 の約束 &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

@@ -13,7 +13,7 @@
 <h1>手続きと関数を読む</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">ミニBASIC に無かった、手続きと関数だ！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Pascal では、値を返さないサブルーチンを<b>手続き</b>（<code>procedure</code>）、値を返すものを<b>関数</b>（<code>function</code>）っていうんだ。BASIC の <code>Sub</code> と <code>Function</code> と同じだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Pascal では、値を返さないサブルーチンを<b>手続き</b>（<code>procedure</code>）、値を返すものを<b>関数</b>（<code>function</code>）っていうんだ。BASIC の <code>Sub</code> と <code>Function</code> と同じだね。</div></div>
 <div class="cap">proc.pas</div>
 <pre class="code">program Proc;
 var
@@ -46,7 +46,7 @@ end.</pre>
 関数宣言   = "function" 名前 [ 仮引数 ] ":" 型の名前 ";" ブロック ";" .
 仮引数     = "(" 引数の組 { ";" 引数の組 } ")" .
 引数の組   = [ "var" ] 名前の並び ":" 型の名前 .</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">手続きの中身は「ブロック」、つまりプログラムと同じ形なんだ。だから手続きの中にも <code>const</code> や <code>var</code> が書けるし、手続きの中に手続きも書ける（Vol20）。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">手続きの中身は「ブロック」、つまりプログラムと同じ形なんだ。だから手続きの中にも <code>const</code> や <code>var</code> が書けるし、手続きの中に手続きも書ける（Vol20）。</div></div>
 <table class="t"><tr><th>書き方</th><th>意味</th></tr>
 <tr><td><code>n: integer</code></td><td>値の引数。呼ぶ側の値をコピーして受け取る</td></tr>
 <tr><td><code>var sum: integer</code></td><td>var 引数。呼ぶ側の変数そのものを受け取る（Vol19）</td></tr>
@@ -117,7 +117,7 @@ end.</pre>
 	CloseScope()
 	Expect(";")
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">順番に見ていこう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">順番に見ていこう。</div></div>
 <ol><li>手続きの名前を、今の段に登録する（<code>NewSym</code>）。中から自分を呼べる（再帰できる）ように、中身を読む前に登録するよ。</li>
 <li><code>OpenScope</code> で 1 段内側に入る。ここから先の名前は、この手続きの中だけのもの（Vol9）。</li>
 <li>引数を読んで登録する。引数は <code>symNext</code> でつないでおく。</li>
@@ -125,7 +125,7 @@ End Sub</pre>
 <li>関数なら、答えの型を読んで、答えを入れておくローカル変数を作っておく。名前は <code>(max の答え)</code> のように、プログラムでは書けない名前にする。</li>
 <li>本体の「ブロック」を読む。読んでいるあいだ、いま作っている手続きを <code>procStack</code> に積んでおく。</li>
 <li><code>CloseScope</code> で段を出る。</li></ol>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">配列やレコードを値の引数にすると、大きなものをまるごとコピーしないといけない。ミニPascal では、それは <code>var</code> 引数で渡す決まりにしたよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">配列やレコードを値の引数にすると、大きなものをまるごとコピーしないといけない。ミニPascal では、それは <code>var</code> 引数で渡す決まりにしたよ。</div></div>
 <h2>呼び出しを読む</h2>
 <div class="cap">parse.abp より</div>
 <pre class="code">' 手続き・関数の引数を読む。引数の式をつないだ先頭を返す
@@ -151,9 +151,9 @@ Function ParseArgs(p As Long) As Long
 	Expect(")")
 	ParseArgs = first
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">引数の数と型が、宣言と合っているかを 1 つずつ調べる。<code>var</code> 引数には変数を渡さないといけないから、<code>1 + 2</code> のような式を渡したらエラーにするよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">引数の数と型が、宣言と合っているかを 1 つずつ調べる。<code>var</code> 引数には変数を渡さないといけないから、<code>1 + 2</code> のような式を渡したらエラーにするよ。</div></div>
 <h3>関数の答え</h3>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>ParseStatement</code> の、関数の名前で始まる文のところをもう一度見てみよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>ParseStatement</code> の、関数の名前で始まる文のところをもう一度見てみよう。</div></div>
 <div class="cap">parse.abp より（ParseStatement の中）</div>
 <pre class="code">			Case S_FUNC
 				' 関数の名前に := すると、関数の答えになる
@@ -169,11 +169,11 @@ End Function</pre>
 				Expect(":=")
 				ndB[nd] = ParseExpr()
 				CheckAssign(ndA[nd], ndB[nd])</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">関数の名前に <code>:=</code> するのは、その関数の中だけで許される。<code>procStack</code> に積んである関数なら OK だ。そして、ほんとうは関数の答えを入れておくローカル変数に代入する構文木にしてしまうんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">関数の名前に <code>:=</code> するのは、その関数の中だけで許される。<code>procStack</code> に積んである関数なら OK だ。そして、ほんとうは関数の答えを入れておくローカル変数に代入する構文木にしてしまうんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">式の中で <code>Max(3, 7)</code> と書いたときは、関数を呼ぶ節になるんだよね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">そう。同じ名前でも、<code>:=</code> の左にあるか、式の中にあるかで意味が変わるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">そう。同じ名前でも、<code>:=</code> の左にあるか、式の中にあるかで意味が変わるんだ。</div></div>
 <h2>write と read</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>write</code> や <code>readln</code> は、引数の数も型も決まっていない、特別な手続きなんだ。だから専用の関数で読むよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>write</code> や <code>readln</code> は、引数の数も型も決まっていない、特別な手続きなんだ。だから専用の関数で読むよ。</div></div>
 <div class="cap">parse.abp より</div>
 <pre class="code">' write(式[:桁], …)  writeln(…)
 Function ParseWrite() As Long
@@ -200,7 +200,7 @@ Function ParseWrite() As Long
 	End If
 	ParseWrite = nd
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>total:4</code> の <code>:4</code> は桁数。4 桁より短ければ、左に空白を入れて右にそろえる。<code>read</code> は変数を並べるだけだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>total:4</code> の <code>:4</code> は桁数。4 桁より短ければ、左に空白を入れて右にそろえる。<code>read</code> は変数を並べるだけだね。</div></div>
 <div class="cap">parse.abp より</div>
 <pre class="code">' read(変数, …)  readln(…)
 Function ParseRead() As Long
@@ -293,7 +293,7 @@ begin … end
       total    : integer
       4</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">手続きの中の変数は「1 段」で、場所が <code>rbp</code> から数えた数になってる。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">グローバル変数は「グローバル +32」、手続きの引数は <code>rbp+24</code> のようにプラス、ローカル変数は <code>rbp-8</code> のようにマイナスだね。この数の意味は Vol18 で分かるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">グローバル変数は「グローバル +32」、手続きの引数は <code>rbp+24</code> のようにプラス、ローカル変数は <code>rbp-8</code> のようにマイナスだね。この数の意味は Vol18 で分かるよ。</div></div>
 <h2>エラー</h2>
 <div class="cap">procerr1.pas</div>
 <pre class="code">program E;
@@ -339,7 +339,7 @@ end.</pre>
 
 <div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. 文を読む</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. 記号表とスコープ &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

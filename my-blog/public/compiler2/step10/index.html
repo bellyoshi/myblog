@@ -13,8 +13,8 @@
 <h1>型と型検査</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ミニBASIC には、整数しかなかったよね。型があると、何がうれしいの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">2 つあるよ。1 つは、まちがいをコンパイルのときに見つけられること。<code>if</code> の条件に数を書いたり、文字に数を足したりしたら、動かす前に教えてあげられる。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">もう 1 つは、機械語を決められること。<code>writeln(x)</code> の <code>x</code> が integer なら数字にして書く、char なら 1 文字書く、boolean なら TRUE か FALSE と書く。型が分かっていないと、どの機械語にすればいいか決まらないんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">2 つあるよ。1 つは、まちがいをコンパイルのときに見つけられること。<code>if</code> の条件に数を書いたり、文字に数を足したりしたら、動かす前に教えてあげられる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">もう 1 つは、機械語を決められること。<code>writeln(x)</code> の <code>x</code> が integer なら数字にして書く、char なら 1 文字書く、boolean なら TRUE か FALSE と書く。型が分かっていないと、どの機械語にすればいいか決まらないんだ。</div></div>
 <h2>型の表</h2>
 <div class="cap">parse.abp より</div>
 <pre class="code">' ===== 型の表 =====
@@ -64,11 +64,11 @@ Function TypeName(t As Long) As String
 		Case K_RECORD : TypeName = "record"
 	End Select
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">型も、記号表と同じように表にしておく。1 番が integer、2 番が boolean、3 番が char、4 番が文字列で、<code>InitSymbols</code> が最初に作るよ。配列やレコードは、宣言を読むたびに新しく作る（Vol11）。どの型も、大きさ（<code>tySize</code>）を持っている。ミニPascal では、integer も boolean も char も 8 バイトにしたよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">型も、記号表と同じように表にしておく。1 番が integer、2 番が boolean、3 番が char、4 番が文字列で、<code>InitSymbols</code> が最初に作るよ。配列やレコードは、宣言を読むたびに新しく作る（Vol11）。どの型も、大きさ（<code>tySize</code>）を持っている。ミニPascal では、integer も boolean も char も 8 バイトにしたよ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">char なのに 8 バイト？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">1 バイトで足りるけど、ぜんぶ 8 バイトにしておくと、機械語が「8 バイト読む」「8 バイト書く」だけで済むんだ。メモリは少しむだになるけど、そのぶんコンパイラーが簡単になる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">1 バイトで足りるけど、ぜんぶ 8 バイトにしておくと、機械語が「8 バイト読む」「8 バイト書く」だけで済むんだ。メモリは少しむだになるけど、そのぶんコンパイラーが簡単になる。</div></div>
 <h2>式の型</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">構文木の節を作るとき、その式の型を <code>ndType</code> に入れておく。下の節の型が分かれば、上の節の型も決まるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">構文木の節を作るとき、その式の型を <code>ndType</code> に入れておく。下の節の型が分かれば、上の節の型も決まるよ。</div></div>
 <table class="t"><tr><th>節</th><th>型</th></tr>
 <tr><td>数 <code>12</code></td><td>integer</td></tr>
 <tr><td><code>'a'</code></td><td>char</td></tr>
@@ -94,9 +94,9 @@ Sub CheckAssign(dest As Long, e As Long)
 	If ndType[e] = T_STR Then FailAt(e, "文字列は変数に入れられません（write でだけ使えます）")
 	If ndType[dest] &lt;&gt; ndType[e] Then FailAt(e, "型が合わないので := できません（" + TypeName(ndType[dest]) + " に " + TypeName(ndType[e]) + "）")
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>CheckType</code> は、式の型が決まった型でなければ、その式の場所でエラーにする。<code>CheckAssign</code> は <code>:=</code> の左と右の型が同じかを調べるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>CheckType</code> は、式の型が決まった型でなければ、その式の場所でエラーにする。<code>CheckAssign</code> は <code>:=</code> の左と右の型が同じかを調べるよ。</div></div>
 <h2>いろいろ試してみよう</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">こんな宣言をしておいて、本体に 1 行だけ書いたプログラムを、いくつもコンパイルしてみよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">こんな宣言をしておいて、本体に 1 行だけ書いたプログラムを、いくつもコンパイルしてみよう。</div></div>
 <div class="cap">試したプログラム</div>
 <pre class="code">program T;
 var n: integer; ch: char; ok: boolean; a: array[1..3] of integer;
@@ -118,7 +118,7 @@ end.</pre>
 <tr><td><code>ok := odd(n) or (ch &gt; 'm')</code></td><td>OK</td></tr>
 <tr><td><code>writeln(a)</code></td><td>エラー（4 行 11 文字目）: write で書けるのは integer・boolean・char・文字列です</td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">文字に 1 を足すのもだめなんだ。BASIC なら <code>Chr$(Asc(c) + 1)</code> って書くところだね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Pascal でも同じで、<code>chr(ord(ch) + 1)</code> と書くか、<code>succ(ch)</code> を使う。型をはっきりさせるかわりに、型を変える道具がそろっているんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Pascal でも同じで、<code>chr(ord(ch) + 1)</code> と書くか、<code>succ(ch)</code> を使う。型をはっきりさせるかわりに、型を変える道具がそろっているんだ。</div></div>
 <h2>同じ形でも、ちがう型</h2>
 <div class="cap">types1.pas</div>
 <pre class="code">program Types;
@@ -136,9 +136,9 @@ end.</pre>
 <pre class="cmd">ミニPascal のファイル名? types1.pas
 エラー（10 行 8 文字目）: 型が合わないので := できません（line に row）</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>row</code> と <code>line</code> は、どっちも <code>array[1..3] of integer</code> なのに！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">Pascal では、型は<b>名前</b>で区別するんだ（名前の同値）。<code>row</code> と <code>line</code> は、形が同じでも別の型。<code>a</code> と <code>b</code> は同じ <code>row</code> だから、<code>a := b</code> は OK なんだ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">コンパイラーから見ると、<code>type</code> を読むたびに <code>NewType</code> で新しい型を作っていて、型が同じかどうかは型の番号をくらべているだけなんだよ。<code>var x, y: array[1..3] of integer;</code> のように 1 つの宣言に並べた変数は、同じ番号の型になる。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">エラーの文で <code>row</code> や <code>line</code> と型の名前を出せるように、<code>type</code> で名前を付けたとき、その名前を <code>tyName</code> に覚えておくんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">Pascal では、型は<b>名前</b>で区別するんだ（名前の同値）。<code>row</code> と <code>line</code> は、形が同じでも別の型。<code>a</code> と <code>b</code> は同じ <code>row</code> だから、<code>a := b</code> は OK なんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">コンパイラーから見ると、<code>type</code> を読むたびに <code>NewType</code> で新しい型を作っていて、型が同じかどうかは型の番号をくらべているだけなんだよ。<code>var x, y: array[1..3] of integer;</code> のように 1 つの宣言に並べた変数は、同じ番号の型になる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">エラーの文で <code>row</code> や <code>line</code> と型の名前を出せるように、<code>type</code> で名前を付けたとき、その名前を <code>tyName</code> に覚えておくんだ。</div></div>
 <div class="cap">parse.abp より</div>
 <pre class="code">Sub ParseTypeDecls()
 	Dim name As String, s As Long, t As Long, at As Long
@@ -163,7 +163,7 @@ End Sub</pre>
 
 <div class="nav"><span><a href="../step09/">&lt;&lt; Vol9. 記号表とスコープ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">Vol11. 配列とレコードの型 &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

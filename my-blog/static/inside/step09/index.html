@@ -13,7 +13,7 @@
 <h1>型の表 ― Type と Class</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Type</code> で作った構造体は、どうやって覚えているの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Types.abp</code> の <code>TypeTable</code> に入れる。構文解析の途中で <code>Type ... End Type</code> を読むたびに、名前とメンバーを登録していくんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Types.abp</code> の <code>TypeTable</code> に入れる。構文解析の途中で <code>Type ... End Type</code> を読むたびに、名前とメンバーを登録していくんだ。</div></div>
 <div class="cap">Types.abp より</div>
 <pre class="code">Type TypeTable
     nTypes As Long
@@ -42,7 +42,7 @@
     ' typeFirst（フィールドの先頭）とは別に持つ。フィールドを辿る処理が仮引数を読まないように
     typeFnParams As *Long
 End Type</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">これも「番号で指す表」だね。型には番号があり、<code>typeNames</code>・<code>typeSizes</code>・<code>typeFirst</code>（最初のメンバーの番号）が並ぶ。メンバーは別の表に入れて、<code>fieldNext</code> で次のメンバーへつなぐ。構文木の <code>nxt</code> と同じ考え方だ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">これも「番号で指す表」だね。型には番号があり、<code>typeNames</code>・<code>typeSizes</code>・<code>typeFirst</code>（最初のメンバーの番号）が並ぶ。メンバーは別の表に入れて、<code>fieldNext</code> で次のメンバーへつなぐ。構文木の <code>nxt</code> と同じ考え方だ。</div></div>
 <div class="cap">Types.abp より</div>
 <pre class="code">Function TyPrimSize(name As *Byte) As Long
     TyPrimSize = 0
@@ -53,7 +53,7 @@ End Type</pre>
     If ByteNameEqCI(name, "double") &lt;&gt; 0 Then TyPrimSize = 8
     If ByteNameEqCI(name, "string") &lt;&gt; 0 Or ByteNameEqCI(name, "handle") &lt;&gt; 0 Then TyPrimSize = TyPtrSize()
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>String</code> や <code>HANDLE</code> の大きさは <code>TyPtrSize()</code>、つまり<b>出力先のポインターの大きさ</b>だ。64 ビットなら 8 バイト、32 ビットなら 4 バイト。だから、同じ <code>Type</code> でも、出力先によって大きさが変わる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>String</code> や <code>HANDLE</code> の大きさは <code>TyPtrSize()</code>、つまり<b>出力先のポインターの大きさ</b>だ。64 ビットなら 8 バイト、32 ビットなら 4 バイト。だから、同じ <code>Type</code> でも、出力先によって大きさが変わる。</div></div>
 <div class="cap">ty2.abp</div>
 <pre class="code">#console
 Type Person
@@ -68,7 +68,7 @@ Print SizeOf(Person)</pre>
 &gt; actba64 ty2.abp -actba32 -o ty2_32.exe
 &gt; ty2_32.exe
 8</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">64 ビットでは、<code>age</code>（4 バイト）のあとに 4 バイトのすき間を空けて、<code>name</code>（8 バイト）を 8 の倍数の位置に置く。だから 16 バイト。32 ビットでは 4 + 4 で 8 バイトだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">64 ビットでは、<code>age</code>（4 バイト）のあとに 4 バイトのすき間を空けて、<code>name</code>（8 バイト）を 8 の倍数の位置に置く。だから 16 バイト。32 ビットでは 4 + 4 で 8 バイトだ。</div></div>
 <h2>メンバーの並べ方</h2>
 <div class="cap">TypesField.abp より</div>
 <pre class="code">Function TyFieldAlign(t As *TypeTable, elemSize As Long, fieldTy As Long) As Long
@@ -95,7 +95,7 @@ Function TyAlignFieldOff(off As Long, align As Long) As Long
     Wend
     TyAlignFieldOff = off
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">メンバーは、自分の大きさの倍数の位置に置く（8 より大きい型は 8 まで）。Windows の C コンパイラー（MSVC）と同じ並べ方だ。Windows の API に構造体を渡すとき、C と同じ並びでないと困るからね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">メンバーは、自分の大きさの倍数の位置に置く（8 より大きい型は 8 まで）。Windows の C コンパイラー（MSVC）と同じ並べ方だ。Windows の API に構造体を渡すとき、C と同じ並びでないと困るからね。</div></div>
 <div class="cap">ty.abp</div>
 <pre class="code">#console
 Type Rec
@@ -139,14 +139,14 @@ Print VarPtr(r.w) - VarPtr(r)</pre>
         tsizes[typeIdx] = sz
     End If
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>End Type</code> まで読んだら、全体の大きさを、いちばん大きい並びの単位（ここでは <code>Double</code> の 8）の倍数に切り上げる。<code>w</code> のあとにも 6 バイトのすき間ができて、全部で 24 バイトになった。配列にしたとき、次の要素の <code>d</code> も 8 の倍数の位置に来るようにするためだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>End Type</code> まで読んだら、全体の大きさを、いちばん大きい並びの単位（ここでは <code>Double</code> の 8）の倍数に切り上げる。<code>w</code> のあとにも 6 バイトのすき間ができて、全部で 24 バイトになった。配列にしたとき、次の要素の <code>d</code> も 8 の倍数の位置に来るようにするためだ。</div></div>
 <h2>Class も同じ表</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Class</code> も、同じ <code>TypeTable</code> に入る。<code>typeIsClass</code> が 1 になるのがちがいだ。中身のある <code>Virtual</code> を持つ Class は、先頭に vtable を指すポインター（<code>__vptr</code>）を置く。メソッドは、<code>Animal_Voice</code> のように「Class の名前 + <code>_</code> + メソッドの名前」の普通の手続きとして作られる。くわしくは Vol16 で見よう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Class</code> も、同じ <code>TypeTable</code> に入る。<code>typeIsClass</code> が 1 になるのがちがいだ。中身のある <code>Virtual</code> を持つ Class は、先頭に vtable を指すポインター（<code>__vptr</code>）を置く。メソッドは、<code>Animal_Voice</code> のように「Class の名前 + <code>_</code> + メソッドの名前」の普通の手続きとして作られる。くわしくは Vol16 で見よう。</div></div>
 <p class="note">-pN88 や -pAB2 でも、型の表は同じものを使います。</p>
 
 <div class="nav"><span><a href="../step08/">&lt;&lt; Vol8. 構文木（AST）を見る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step10/">Vol10. 下ろす ― AstToIr の全体 &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

@@ -13,10 +13,10 @@
 <p>ActBa64 のコンパイラー actba64.exe は、211 個のファイル、5 万 1760 行の ActiveBasic のソースでできていて、ActBa64 自身でコンパイルされています。この講座では、そのソースを読みながら、ソースが前処理・字句解析・構文解析・中間表現（IR）・機械語を通って exe になるまでを、1 段ずつたどります。中の様子は、トークン・構文木・IR・機械語を表示するように少しだけ書き足した「観察用の actba64」で、実際に見ていきます。</p>
 <div class="cast">
 <figure><img src="../basic/img/akutoba_one.jpg" alt="あくとばちゃん"><figcaption><b>あくとばちゃん</b>　コンパイラーを 2 つ作り、セルフホストの話も聞いた。次は、ふだん使っている actba64.exe の中が知りたい。</figcaption></figure>
-<figure><img src="../basic/img/baku_one.jpg" alt="バクとビット"><figcaption><b>バク</b>　BASIC を一瞬で機械語にする、機械仕掛けのハチ。actba64.exe の中のことなら、何でも知っている。</figcaption></figure>
+<figure><img src="../basic/img/baku_one.jpg" alt="バクスビーとビット"><figcaption><b>バクスビー</b>　BASIC を一瞬で機械語にする、機械仕掛けのハチ。actba64.exe の中のことなら、何でも知っている。</figcaption></figure>
 </div>
-<div class="talk a"><div class="who"><img src="../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">バク、ActBa64 って、どんなしくみで動いているの？</div></div>
-<div class="talk b"><div class="who"><img src="../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">ソースから exe まで、中を順番に歩いてみよう。5 万行あるけど、1 つずつ見れば、コンパイラ講座で作ったものと同じ考え方でできているんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">バクスビー、ActBa64 って、どんなしくみで動いているの？</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">ソースから exe まで、中を順番に歩いてみよう。5 万行あるけど、1 つずつ見れば、コンパイラ講座で作ったものと同じ考え方でできているんだ。</div></div>
 <div class="toc">
 <div><h2>はじめに</h2><ol class="menu" start="1">
 <li><a href="step01/">ActBa64 の地図</a></li>
@@ -54,7 +54,7 @@
 <li>ソースは ActBa64 のリポジトリの <code>src\actba64</code> から引用しています。配布されている actba64.exe は、このソースをコンパイルしたものとバイト単位で同じでした（Vol2）。</li>
 <li>「実行したところ」は実際の出力です。観察用の actba64 は、ソースを Linux 用にコンパイルし、表示の仕掛けを足したもので、Linux の上で動かしました。できた exe は Wine で動かしています。観察用に足したファイルは <a href="step02/obs.zip">obs.zip</a> にあります。</li></ul>
 <div class="foot">
-この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../js/copy.js"></script>

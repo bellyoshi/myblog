@@ -10,15 +10,15 @@
 <div class="page">
 <div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a></div>
 <h1>ActBa64 コンパイラ講座 パート2 ミニPascal を作る</h1>
-<p>ActBa64 で、Pascal の基本の文法をひととおり持つ小さな言語「ミニPascal」のコンパイラーを作る講座です。<a href="../compiler/">コンパイラ講座（パート1）</a>でミニBASIC のコンパイラーを作った<b>あくとばちゃん</b>が、<b>バク</b>といっしょに、型・手続き・配列・レコードのある言語に挑みます。作ったコンパイラーは、コンソールで動く x64 の exe を書き出します。</p>
+<p>ActBa64 で、Pascal の基本の文法をひととおり持つ小さな言語「ミニPascal」のコンパイラーを作る講座です。<a href="../compiler/">コンパイラ講座（パート1）</a>でミニBASIC のコンパイラーを作った<b>あくとばちゃん</b>が、<b>バクスビー</b>といっしょに、型・手続き・配列・レコードのある言語に挑みます。作ったコンパイラーは、コンソールで動く x64 の exe を書き出します。</p>
 <div class="cast">
 <figure><img src="../basic/img/akutoba_one.jpg" alt="あくとばちゃん"><figcaption><b>あくとばちゃん</b>　ミニBASIC のコンパイラーを作りきった。次は「本物の言語」に挑戦したい。</figcaption></figure>
-<figure><img src="../basic/img/baku_one.jpg" alt="バクとビット"><figcaption><b>バク</b>　BASIC を一瞬で機械語にする、機械仕掛けのハチ。今回は Pascal のコンパイラーのしくみを話す。</figcaption></figure>
+<figure><img src="../basic/img/baku_one.jpg" alt="バクスビーとビット"><figcaption><b>バクスビー</b>　BASIC を一瞬で機械語にする、機械仕掛けのハチ。今回は Pascal のコンパイラーのしくみを話す。</figcaption></figure>
 </div>
-<div class="talk a"><div class="who"><img src="../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">バク、ミニBASIC の次は、もっと本物っぽい言語のコンパイラーを作りたい！</div></div>
-<div class="talk b"><div class="who"><img src="../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">それなら Pascal だね。型があって、手続きと関数があって、配列もレコードも使える。コンパイラーの勉強のために生まれたような言語なんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">バクスビー、ミニBASIC の次は、もっと本物っぽい言語のコンパイラーを作りたい！</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">それなら Pascal だね。型があって、手続きと関数があって、配列もレコードも使える。コンパイラーの勉強のために生まれたような言語なんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 で、Pascal のコンパイラーを作るの！？</div></div>
-<div class="talk b"><div class="who"><img src="../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">字句解析、構文解析、記号表と型の検査、アセンブラー、実行時ライブラリー、コード生成、そして exe。パート1 より回数を増やして、1 つずつくわしく見ていくよ。</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">字句解析、構文解析、記号表と型の検査、アセンブラー、実行時ライブラリー、コード生成、そして exe。パート1 より回数を増やして、1 つずつくわしく見ていくよ。</div></div>
 <div class="toc">
 <div><h2>はじめに</h2><ol class="menu" start="1">
 <li><a href="step01/">Pascal ってどんな言語？</a></li>
@@ -115,7 +115,7 @@ end.</pre>
 <li>作る exe は x64（64 ビット）の Windows 用です。</li>
 <li>各回のサンプルは zip でダウンロードできます。プログラムは 3 本（字句解析の <code>lex.abp</code>、構文解析の <code>parse.abp</code>、コンパイラーの <code>mpc.abp</code>）で、あとのものは前のものを中に含んでいます。</li></ul>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../js/copy.js"></script>

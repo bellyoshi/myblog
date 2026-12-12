@@ -13,9 +13,9 @@
 <h1>for と case</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">for は、while で書けるよね。<code>i := 1; while i &lt;= 3 do begin … i := i + 1 end</code> みたいに。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ほとんどそうだね。でも、ちがうところが 1 つある。<code>for i := 1 to n do</code> の <code>n</code> は、最初に 1 回だけ計算する決まりなんだ。ループの中で <code>n</code> を変えても、回数は変わらない。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ほとんどそうだね。でも、ちがうところが 1 つある。<code>for i := 1 to n do</code> の <code>n</code> は、最初に 1 回だけ計算する決まりなんだ。ループの中で <code>n</code> を変えても、回数は変わらない。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、終わりの値をどこかにとっておかないといけないね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう。終わりの値は、ループのあいだスタックの上（<code>[rsp]</code>）に置いておくことにした。ループの中の文は、<code>push</code> と <code>pop</code> の数が同じだから、文が終わればスタックは元にもどる。だから、いつでも <code>[rsp]</code> で読めるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">そう。終わりの値は、ループのあいだスタックの上（<code>[rsp]</code>）に置いておくことにした。ループの中の文は、<code>push</code> と <code>pop</code> の数が同じだから、文が終わればスタックは元にもどる。だから、いつでも <code>[rsp]</code> で読めるんだ。</div></div>
 <h2>for</h2>
 <div class="cap">mpc.abp より</div>
 <pre class="code">' for i := 始め to 終わり do 文
@@ -155,7 +155,7 @@ kuku.exe を作りました（機械語とデータ 2048 バイト、変数 56 �
   8 16 24 32 40 48 56 64 72
   9 18 27 36 45 54 63 72 81
 zyxwvu</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">for の中に for があっても、内側の for が自分の終わりの値をさらに上に積むから、ちゃんと動く。char の変数でも数えられるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">for の中に for があっても、内側の for が自分の終わりの値をさらに上に積むから、ちゃんと動く。char の変数でも数えられるよ。</div></div>
 <h2>case</h2>
 <div class="cap">mpc.abp より</div>
 <pre class="code">' case: ラベルと 1 つずつ比べて、合った枝へ飛ぶ
@@ -200,7 +200,7 @@ Sub GenCase(nd As Long)
 	GenList(ndC[nd])
 	PlaceLabel(done)
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">選ぶ値を rax に入れておいて、ラベルと 1 つずつ <code>cmp</code> する。合ったら、その枝の文へ飛ぶ。<code>2..9</code> のような範囲なら、<code>2</code> より小さくなく、<code>9</code> 以下なら飛ぶ。どれにも合わなければ else の文へ。枝の文が終わったら、case のおわりへ飛ぶよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">選ぶ値を rax に入れておいて、ラベルと 1 つずつ <code>cmp</code> する。合ったら、その枝の文へ飛ぶ。<code>2..9</code> のような範囲なら、<code>2</code> より小さくなく、<code>9</code> 以下なら飛ぶ。どれにも合わなければ else の文へ。枝の文が終わったら、case のおわりへ飛ぶよ。</div></div>
 <div class="cap">casedemo.pas</div>
 <pre class="code">program CaseDemo;
 var
@@ -257,7 +257,7 @@ few</pre>
 010B: E8 67 01 00 00          call 0277（rt_wln）
 0110: 48 C7 C1 00 00 00 00    mov rcx, 0</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">比べるのが先に全部並んで、そのあとに枝の文が並んでいるんだね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">ラベルがたくさんあると、1 つずつ比べるのは遅い。本物のコンパイラーは、ラベルが 0, 1, 2, … と並んでいるときは、飛び先の表を作って 1 回で飛ぶこともあるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">ラベルがたくさんあると、1 つずつ比べるのは遅い。本物のコンパイラーは、ラベルが 0, 1, 2, … と並んでいるときは、飛び先の表を作って 1 回で飛ぶこともあるよ。</div></div>
 <h3>成績</h3>
 <div class="cap">grade.pas</div>
 <pre class="code">program Grade;
@@ -301,7 +301,7 @@ grade.exe を作りました（機械語とデータ 2128 バイト、変数 48 
 
 <div class="nav"><span><a href="../step16/">&lt;&lt; Vol16. if・while・repeat</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step18/">Vol18. 手続きと関数を呼ぶ &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

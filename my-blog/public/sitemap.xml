@@ -444,6 +444,84 @@
     <loc>http://localhost:1313/compiler/step14/</loc>
   </url>
   <url>
+    <loc>http://localhost:1313/compiler2/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step01/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step02/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step03/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step04/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step05/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step06/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step07/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step08/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step09/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step10/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step11/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step12/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step13/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step14/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step15/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step16/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step17/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step18/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step19/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step20/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step21/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step22/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step23/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step24/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/compiler2/step25/</loc>
+  </url>
+  <url>
     <loc>http://localhost:1313/debug/</loc>
   </url>
   <url>
@@ -663,6 +741,69 @@
     <loc>http://localhost:1313/editor/step14/</loc>
   </url>
   <url>
+    <loc>http://localhost:1313/inside/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step01/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step02/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step03/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step04/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step05/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step06/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step07/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step08/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step09/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step10/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step11/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step12/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step13/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step14/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step15/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step16/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step17/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step18/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step19/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/inside/step20/</loc>
+  </url>
+  <url>
     <loc>http://localhost:1313/kame/</loc>
   </url>
   <url>
@@ -745,6 +886,57 @@
   </url>
   <url>
     <loc>http://localhost:1313/question/step09/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/step01/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/step02/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/step03/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/step04/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/step05/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/step06/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/step07/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/step08/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/step09/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/step10/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/step11/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/step12/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/step13/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/step14/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/step15/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/selfhost/step16/</loc>
   </url>
   <url>
     <loc>http://localhost:1313/win32/</loc>

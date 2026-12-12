@@ -13,7 +13,7 @@
 <h1>abc ― 式を機械語に</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">式は構文木にするんだったね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>(a + b) * 2</code> のような式は、文字列を切るだけでは正しく計算できないからね。式だけは、トークンに分けて（<code>abcLexer</code>）、構文木にして（<code>abcParser</code>）、木からアセンブリを書く（<code>abcEmit</code>）。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>(a + b) * 2</code> のような式は、文字列を切るだけでは正しく計算できないからね。式だけは、トークンに分けて（<code>abcLexer</code>）、構文木にして（<code>abcParser</code>）、木からアセンブリを書く（<code>abcEmit</code>）。</div></div>
 <div class="cap">abcCompile.abp より</div>
 <pre class="code">' 算術式 → eax
 Function GenArith(expr As String) As Long
@@ -31,7 +31,7 @@ Function GenArith(expr As String) As Long
     End If
     GenArith = EmitExpr(ni)
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">文を処理する関数は、式のところだけ <code>GenArith(式の文字列)</code> を呼ぶ。答えは <code>eax</code> に入るアセンブリになるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">文を処理する関数は、式のところだけ <code>GenArith(式の文字列)</code> を呼ぶ。答えは <code>eax</code> に入るアセンブリになるよ。</div></div>
 <h2>構文木</h2>
 <div class="cap">abcParser.abp より（節の種類と演算子）</div>
 <pre class="code">Const NK_NUM = 1
@@ -67,7 +67,7 @@ Const OP_LE = 14
 Const OP_GE = 15
 Const OP_DOT = 16
 Const OP_ARROW = 17</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">節は <code>gAst</code> という配列に入れていく。1 つの節に、種類（<code>Kind</code>）・演算子（<code>Op</code>）・子（<code>A</code>〜<code>D</code>）・数（<code>IVal</code>）・名前（<code>SIdx</code>）を持たせているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">節は <code>gAst</code> という配列に入れていく。1 つの節に、種類（<code>Kind</code>）・演算子（<code>Op</code>）・子（<code>A</code>〜<code>D</code>）・数（<code>IVal</code>）・名前（<code>SIdx</code>）を持たせているよ。</div></div>
 <div class="cap">abcParser.abp より</div>
 <pre class="code">Function ParseAdd() As Long
     Dim left As Long
@@ -113,7 +113,7 @@ End Function</pre>
 <tr><td><code>ParseMul</code></td><td><code>* / \ Mod</code></td></tr>
 <tr><td><code>ParseUnary</code></td><td>前に付ける <code>-</code></td></tr>
 <tr><td><code>ParsePostfix</code></td><td>数・名前・文字列・呼び出し <code>f(x)</code>・配列 <code>a(i)</code>・メンバー <code>p.x</code></td></tr></table>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">パート1・2 と同じ、再帰下降構文解析だね。弱い演算子の関数が、強い演算子の関数を呼ぶ形になっている。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">パート1・2 と同じ、再帰下降構文解析だね。弱い演算子の関数が、強い演算子の関数を呼ぶ形になっている。</div></div>
 <h2>木からアセンブリへ</h2>
 <div class="cap">abcEmit.abp より（EmitExpr の 2 項演算のところ）</div>
 <pre class="code">    If kind = NK_BIN Then
@@ -167,9 +167,9 @@ End Function</pre>
         EmitExpr = 1
         Exit Function
     End If</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">左を計算して <code>push eax</code>、右を計算して <code>pop ecx</code>、<code>add eax, ecx</code>。パート1・2 と同じスタックの使い方だ。引き算と割り算は、左右の順番が大事だから、左を積んで右を <code>ecx</code> に移す順にしている。文字列の <code>+</code> は、<code>_rt_Cat</code> を呼ぶよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">左を計算して <code>push eax</code>、右を計算して <code>pop ecx</code>、<code>add eax, ecx</code>。パート1・2 と同じスタックの使い方だ。引き算と割り算は、左右の順番が大事だから、左を積んで右を <code>ecx</code> に移す順にしている。文字列の <code>+</code> は、<code>_rt_Cat</code> を呼ぶよ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">割り算が <code>idiv</code> じゃなくて <code>div</code> になってる。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">よく見たね。<code>div</code> は符号なしの割り算だから、マイナスの数を割ると答えがおかしくなる。自分をコンパイルするのに必要な割り算は、どれもプラスの数だったから、これで足りたんだ。必要なところから作るのが、この道具の作り方なんだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">よく見たね。<code>div</code> は符号なしの割り算だから、マイナスの数を割ると答えがおかしくなる。自分をコンパイルするのに必要な割り算は、どれもプラスの数だったから、これで足りたんだ。必要なところから作るのが、この道具の作り方なんだよ。</div></div>
 <h2>自分の名前は答えの場所</h2>
 <div class="cap">abcEmit.abp より（EmitExpr の NK_IDENT のところ）</div>
 <pre class="code">        ' Function 内で自分の名前を参照 → 戻り値スロット
@@ -203,11 +203,11 @@ End Function</pre>
                 EmitLoadVar(idx)
             End If
         End If</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Function の中で、自分の名前を <code>( )</code> なしで書くと、答えを入れておく場所（<code>[ebp-4]</code>）を読む。ActiveBasic と同じ決まりだね。<code>( )</code> を付ければ呼び出し（再帰）になる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Function の中で、自分の名前を <code>( )</code> なしで書くと、答えを入れておく場所（<code>[ebp-4]</code>）を読む。ActiveBasic と同じ決まりだね。<code>( )</code> を付ければ呼び出し（再帰）になる。</div></div>
 
 <div class="nav"><span><a href="../step08/">&lt;&lt; Vol8. abc ― 1 行ずつコンパイルする</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step10/">Vol10. abc ― Sub と Function &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

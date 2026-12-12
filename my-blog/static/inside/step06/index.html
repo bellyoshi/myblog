@@ -13,7 +13,7 @@
 <h1>構文解析 ― 文を読む</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">トークンの列から、構文木を作るんだね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">うん。入口は <code>ParseSource</code> だ。字句解析をして、<code>Parser</code> という入れものを用意して、<code>ParseProgram</code> を呼ぶ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">うん。入口は <code>ParseSource</code> だ。字句解析をして、<code>Parser</code> という入れものを用意して、<code>ParseProgram</code> を呼ぶ。</div></div>
 <div class="cap">Parser.abp より</div>
 <pre class="code">Type Parser
     lx As *Lexer
@@ -67,7 +67,7 @@ End Type</pre>
     LexFree(lx)
     ParseSource = true
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>p.pos</code> が「今読んでいるトークンの番号」だ。構文解析は、この番号を 1 つずつ進めながら、トークンの並びを確かめていく。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>p.pos</code> が「今読んでいるトークンの番号」だ。構文解析は、この番号を 1 つずつ進めながら、トークンの並びを確かめていく。</div></div>
 <h2>先に読んでおくもの</h2>
 <div class="cap">ParserDriver.abp より</div>
 <pre class="code">' 警告だけなら続ける（エラーの数で判定）
@@ -93,12 +93,12 @@ Sub ParseProgramInit(p As *Parser)
     ParsePreOrder(p)
     ParsePreMacros(p)
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">本体を読む前に、トークンの列をざっと見て、<code>Type</code> や <code>Class</code> の名前を先に登録しておく（<code>ParsePreTypes</code>）。ActiveBasic では、あとで定義する型を前で使えるからだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">本体を読む前に、トークンの列をざっと見て、<code>Type</code> や <code>Class</code> の名前を先に登録しておく（<code>ParsePreTypes</code>）。ActiveBasic では、あとで定義する型を前で使えるからだ。</div></div>
 <div class="cap">ParserPreOrder.abp より（先頭のコメント）</div>
 <pre class="code">' ParserPreOrder - Type / Class のブロックを、値で持つフィールドの型（と Inherits の基底）の後ろへ移す
 ' 配置は構文解析の時点で決めるので、Class File の path As FilePath のように後ろで定義する型を
 ' 値で持つと大きさが分からない。ActiveBasic は通るので、字句の並びでブロックごと後ろへ動かす</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">さらに <code>ParsePreOrder</code> は、<code>Type</code> のブロックを、必要ならトークンの並びごと後ろへ動かす。メンバーの大きさが決まらないと、構造体の配置（Vol9）が決められないからね。トークンの列の段階で並べかえてしまう、という思い切った方法だ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">さらに <code>ParsePreOrder</code> は、<code>Type</code> のブロックを、必要ならトークンの並びごと後ろへ動かす。メンバーの大きさが決まらないと、構造体の配置（Vol9）が決められないからね。トークンの列の段階で並べかえてしまう、という思い切った方法だ。</div></div>
 <h2>文を 1 つ読む</h2>
 <div class="cap">ParserDriver.abp より</div>
 <pre class="code">Function ParseStmt(p As *Parser) As Long
@@ -155,7 +155,7 @@ End Sub</pre>
     End If
     ParseStmtBadTok(p)
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>ParseStmt</code> は、いろいろな種類の文の読み手に、順番に「あなたの担当？」と聞いていく。担当でなければ <code>-2</code> を返す、と決めてあるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>ParseStmt</code> は、いろいろな種類の文の読み手に、順番に「あなたの担当？」と聞いていく。担当でなければ <code>-2</code> を返す、と決めてあるんだ。</div></div>
 <table class="t"><tr><th>関数</th><th>担当する文</th></tr>
 <tr><td><code>ParseStmtOpen</code></td><td><code>Open</code> などファイルの文</td></tr>
 <tr><td><code>ParseStmtKwCmd</code></td><td><code>Print</code>、<code>Input</code>、<code>Dim</code>、<code>Const</code>、<code>Exit</code>、<code>End</code> など</td></tr>
@@ -198,7 +198,7 @@ End Function</pre>
         ParseStmtKwLoop = ParseWithStmt(p)
     End If
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">キーワードは、ここで初めて文字としてくらべる（<code>ParseIdentIs</code>）。大文字・小文字は区別しない。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">キーワードは、ここで初めて文字としてくらべる（<code>ParseIdentIs</code>）。大文字・小文字は区別しない。</div></div>
 <h2>If 文を読む</h2>
 <div class="cap">ParserCtrl.abp より</div>
 <pre class="code">Function ParseIfStmt(p As *Parser) As Long
@@ -238,7 +238,7 @@ End Function</pre>
     nodes[nIf].extra = elseList
     ParseIfStmt = nIf
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>If</code> を読んだら、条件（<code>ParseCond</code>）、<code>Then</code>、本体、<code>Else</code> の部分……と読み進めて、最後に <code>AST_IF</code> の節を作る。条件を <code>left</code>、<code>Then</code> の本体を <code>right</code>、<code>Else</code> を <code>extra</code> に入れる。1 行の <code>If</code> と、<code>End If</code> で閉じる <code>If</code> は、<code>ParseIfThenClause</code> の中で見分けているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>If</code> を読んだら、条件（<code>ParseCond</code>）、<code>Then</code>、本体、<code>Else</code> の部分……と読み進めて、最後に <code>AST_IF</code> の節を作る。条件を <code>left</code>、<code>Then</code> の本体を <code>right</code>、<code>Else</code> を <code>extra</code> に入れる。1 行の <code>If</code> と、<code>End If</code> で閉じる <code>If</code> は、<code>ParseIfThenClause</code> の中で見分けているよ。</div></div>
 <h2>文の終わり</h2>
 <div class="cap">Parser.abp より</div>
 <pre class="code">' 文を読んだ後。同じ論理行に `:` も無く次の語が続けば、ActiveBasic 4.20 と同じくエラー。
@@ -254,14 +254,14 @@ Function ParseStmtEnd(p As *Parser) As boolean
         ParseStmtEnd = ParseFailStmtEnd(p)
     End If
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">改行のトークンが無いので、「文が終わったか」は、次のトークンの行番号が変わったかで判断する（<code>ParseAtLineBreak</code>）。同じ行に <code>:</code> も無く次の語が続いていたら、ActiveBasic 4.20 と同じくエラーにする。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">改行のトークンが無いので、「文が終わったか」は、次のトークンの行番号が変わったかで判断する（<code>ParseAtLineBreak</code>）。同じ行に <code>:</code> も無く次の語が続いていたら、ActiveBasic 4.20 と同じくエラーにする。</div></div>
 <h2>呼ばれない手続きのエラー</h2>
 <div class="cap">ParserLazyProc.abp より（先頭のコメント）</div>
 <pre class="code">' ParserLazyProc - 構文エラーのある最上位の Function / Sub を、呼ばれていなければ読み飛ばす
 ' ActiveBasic 4.20 は呼ばれない手続きをコンパイルしないので、その中の誤りは報告されない。
 ' 失敗した手続きは End Function / End Sub まで飛ばし、名前・トークン範囲・診断範囲を覚える。
 ' 最後に、その名前が手続きの外のトークンにあれば（呼ばれていれば）エラーのまま、無ければ診断を捨てる。</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">おもしろいのがこれ。ActiveBasic 4.20 は、呼ばれない手続きをコンパイルしない。だから、中に誤りがあっても気付かない。ActBa64 もそれに合わせて、エラーのある手続きを「保留」にしておき、呼ばれていなければエラーを捨てるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">おもしろいのがこれ。ActiveBasic 4.20 は、呼ばれない手続きをコンパイルしない。だから、中に誤りがあっても気付かない。ActBa64 もそれに合わせて、エラーのある手続きを「保留」にしておき、呼ばれていなければエラーを捨てるんだ。</div></div>
 <div class="cap">lazy.abp</div>
 <pre class="code">#console
 Function Broken() As Long
@@ -284,11 +284,11 @@ ok
 error: lazy2.abp(4): 文の終わりが必要です（同じ行に文を続けるときは : で区切ります）
 error: エラー 1 件</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>Broken</code> を呼ばなければ、こわれていてもコンパイルが通るんだ！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">古い ActiveBasic のプログラムには、使っていない手続きに誤りが残っているものもある。それを「書きかえずに動かす」ための工夫なんだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">古い ActiveBasic のプログラムには、使っていない手続きに誤りが残っているものもある。それを「書きかえずに動かす」ための工夫なんだよ。</div></div>
 
 <div class="nav"><span><a href="../step05/">&lt;&lt; Vol5. 字句解析 ― 文字をトークンに</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">Vol7. 式の構文解析と定数の畳み込み &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

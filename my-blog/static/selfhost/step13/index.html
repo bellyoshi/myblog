@@ -13,7 +13,7 @@
 <h1>Phase 0〜10 ― 自分をコンパイルできるまで</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">8000 行のコンパイラーを、いきなり自分でコンパイルするのは無理だよね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">だから作者さんは、仕様書（<code>abc-spec.md</code>）にゴールまでの階段を書いた。Phase 0 から 10 まで、1 段ずつ上るんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">だから作者さんは、仕様書（<code>abc-spec.md</code>）にゴールまでの階段を書いた。Phase 0 から 10 まで、1 段ずつ上るんだ。</div></div>
 <table class="t"><tr><th>Phase</th><th>内容</th><th>合格の目じるし</th></tr>
 <tr><td>0</td><td><code>abpc file.abp</code> ＋ MessageBox だけ</td><td><code>hello.abp</code></td></tr>
 <tr><td>1</td><td>空の <code>_main</code></td><td>すぐ終わる exe</td></tr>
@@ -26,9 +26,9 @@
 <tr><td>8</td><td><code>abpc abc.pj</code> で abc を作る</td><td>abc の 2 世代が一致</td></tr>
 <tr><td>9</td><td>abassembler と ablinker も</td><td>2 つの道具が自分を作れる</td></tr>
 <tr><td><b>10</b></td><td><b>`abpc abpc.pj` を 2 回</b></td><td><b>最終ゴール</b></td></tr></table>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Phase 7 までは「言語の機能を増やす」段、Phase 8 から先は「自分のソースを通す」段だ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Phase 7 までは「言語の機能を増やす」段、Phase 8 から先は「自分のソースを通す」段だ。</div></div>
 <h2>Phase ごとのテスト</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">リポジトリの <code>test</code> フォルダーには、Phase ごとの小さなテストがある。1 行目の <code>Expect:</code> が、正しい終了コードだ。今のツール（stage2）で全部動かしてみたよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">リポジトリの <code>test</code> フォルダーには、Phase ごとの小さなテストがある。1 行目の <code>Expect:</code> が、正しい終了コードだ。今のツール（stage2）で全部動かしてみたよ。</div></div>
 <table class="t"><tr><th>Phase</th><th>テスト</th><th>Expect</th><th>終了コード</th><th>結果</th></tr>
 <tr><td>1</td><td><code>t1</code></td><td>0</td><td>0</td><td>○</td></tr>
 <tr><td>1</td><td><code>t1_exit</code></td><td>42</td><td>42</td><td>○</td></tr>
@@ -64,9 +64,9 @@ ExitProcess(r)</pre>
 #include "..\coff.abp"
 
 ExitProcess(SizeOf(SECTION_HEADER))</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>t6_include</code> は、アセンブラーで使っている <code>coff.abp</code> を <code>#include</code> して、COFF のヘッダーの大きさ（20 バイト）と節の表の 1 つ分（40 バイト）を <code>SizeOf</code> で調べる。道具のソースの部品が、abc で通ることを確かめているんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>t6_include</code> は、アセンブラーで使っている <code>coff.abp</code> を <code>#include</code> して、COFF のヘッダーの大きさ（20 バイト）と節の表の 1 つ分（40 バイト）を <code>SizeOf</code> で調べる。道具のソースの部品が、abc で通ることを確かめているんだ。</div></div>
 <h2>Phase 8 の壁</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Phase 7 まではテストが通っても、自分のソースを通そうとすると、次々にエラーが出る。仕様書の Phase 8 の表には、そのとき直したことが並んでいるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Phase 7 まではテストが通っても、自分のソースを通そうとすると、次々にエラーが出る。仕様書の Phase 8 の表には、そのとき直したことが並んでいるよ。</div></div>
 <table class="t"><tr><th>直したこと</th><th>どんな問題だったか</th></tr>
 <tr><td><code>FindOp2</code> などの、末尾の <code>)</code> の読み飛ばし</td><td>式の終わりのかっこで演算子を見落とす</td></tr>
 <tr><td>1 行の <code>If … Then 文</code></td><td><code>If x Then Exit Function</code> のような書き方が多い</td></tr>
@@ -78,11 +78,11 @@ ExitProcess(SizeOf(SECTION_HEADER))</pre>
 <tr><td>abassembler に <code>mov reg, symbol</code></td><td>グローバル変数のアドレスを読む</td></tr>
 <tr><td>結合のとき <code>#include</code> を取りのぞく</td><td>同じ定義が 2 回入らないように</td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">自分のソースが、いちばんきびしいテストになるんだね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう。8000 行もあれば、思いつかなかった書き方がたくさん出てくる。1 つ直すと次の行まで進んで、また止まる。これをくり返して、7 月 27 日の夜、とうとう最後の行まで通ったんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">そう。8000 行もあれば、思いつかなかった書き方がたくさん出てくる。1 つ直すと次の行まで進んで、また止まる。これをくり返して、7 月 27 日の夜、とうとう最後の行まで通ったんだ。</div></div>
 
 <div class="nav"><span><a href="../step12/">&lt;&lt; Vol12. abpc ― プロジェクトを 1 つにまとめる</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step14/">Vol14. 2 つのコンパイラーで動くコードを書く &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

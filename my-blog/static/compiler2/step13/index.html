@@ -13,7 +13,7 @@
 <h1>exe の骨組み</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">アセンブラーができたら、すぐに Pascal を機械語にするの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">その前に、exe の骨組みを作っておこう。何もしないプログラムでも、exe にするには、始まりの機械語・終わりの機械語・インポート表が要るからね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">その前に、exe の骨組みを作っておこう。何もしないプログラムでも、exe にするには、始まりの機械語・終わりの機械語・インポート表が要るからね。</div></div>
 <div class="cap">empty.pas</div>
 <pre class="code">program Empty;
 begin
@@ -61,14 +61,14 @@ Print exeName + " を作りました（機械語とデータ " + Str$(cp) + " �
 <div>↓ <code>WriteExe</code>　PE ファイルにして書き出す</div>
 </div>
 <h2>exe の中身</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ミニBASIC と同じで、セクションは <code>.text</code> の 1 つだけ。機械語もデータも、全部ここに入れる。<code>empty.exe</code> の中は、こう並んでいるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ミニBASIC と同じで、セクションは <code>.text</code> の 1 つだけ。機械語もデータも、全部ここに入れる。<code>empty.exe</code> の中は、こう並んでいるよ。</div></div>
 <table class="t"><tr><th>場所（16 進）</th><th>中身</th></tr>
 <tr><td><code>0000</code></td><td>始まりの機械語と、プログラムの本体</td></tr>
 <tr><td><code>0061</code></td><td>実行時ライブラリー（<code>rt_write</code> から <code>rt_error</code> まで）。Vol14・23</td></tr>
 <tr><td><code>04D2</code></td><td>文字列（空白、<code>TRUE</code>、<code>FALSE</code>、改行、エラーのメッセージ）</td></tr>
 <tr><td><code>0580</code></td><td>インポート表</td></tr>
 <tr><td><code>0670</code></td><td>ここからグローバル変数。ファイルには入れない</td></tr></table>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ファイルの大きさは 2560 バイト。ヘッダーの 512 バイトと、<code>.text</code> の 2048 バイトだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ファイルの大きさは 2560 バイト。ヘッダーの 512 バイトと、<code>.text</code> の 2048 バイトだよ。</div></div>
 <h2>始まりの機械語</h2>
 <div class="cap">mpc.abp より</div>
 <pre class="code">Sub GenProgram(prog As Long)
@@ -102,7 +102,7 @@ Print exeName + " を作りました（機械語とデータ " + Str$(cp) + " �
 	Next
 	GenRuntime()
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>empty.exe</code> を逆アセンブラーで見ると、こうなっている。左が <code>.text</code> の先頭からの場所、まん中が機械語、右がその意味だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>empty.exe</code> を逆アセンブラーで見ると、こうなっている。左が <code>.text</code> の先頭からの場所、まん中が機械語、右がその意味だよ。</div></div>
 <div class="cap">empty.exe の始まり</div>
 <pre class="code">0000: 48 81 EC 28 00 00 00    sub rsp, 40
 0007: 48 8D 1D 62 06 00 00    lea rbx, [0670]（globals）
@@ -130,11 +130,11 @@ End Sub</pre>
 <tr><td>（プログラムの本体）</td><td><code>empty.pas</code> は空なので何も無い</td></tr>
 <tr><td><code>ExitProcess(0)</code></td><td>プログラムを終わる</td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>call qword [05D8]</code> の <code>05D8</code> が <code>GetStdHandle</code> なの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>05D8</code> は IAT の中の 8 バイトの場所だよ。exe が読み込まれると、Windows がそこに本当の <code>GetStdHandle</code> のアドレスを書いてくれる。<code>call qword [ … ]</code> は、そこに書いてあるアドレスを呼ぶ命令なんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>05D8</code> は IAT の中の 8 バイトの場所だよ。exe が読み込まれると、Windows がそこに本当の <code>GetStdHandle</code> のアドレスを書いてくれる。<code>call qword [ … ]</code> は、そこに書いてあるアドレスを呼ぶ命令なんだ。</div></div>
 <h2>グローバル変数の場所</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">グローバル変数は、<code>.text</code> の最後（<code>globals</code>）から後ろに置く。でも、ファイルには書かないんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">グローバル変数は、<code>.text</code> の最後（<code>globals</code>）から後ろに置く。でも、ファイルには書かないんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">書かないのに、使えるの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">セクション ヘッダーには「ファイルでの大きさ」と「メモリでの大きさ」を別に書ける。メモリでの大きさを大きくしておくと、Windows はファイルより大きい分を 0 で埋めてくれるんだ。<code>array[1..100000] of integer</code> を宣言しても、exe が 800 KB にならないよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">セクション ヘッダーには「ファイルでの大きさ」と「メモリでの大きさ」を別に書ける。メモリでの大きさを大きくしておくと、Windows はファイルより大きい分を 0 で埋めてくれるんだ。<code>array[1..100000] of integer</code> を宣言しても、exe が 800 KB にならないよ。</div></div>
 <div class="cap">mpc.abp より</div>
 <pre class="code">' memSize はメモリでの大きさ（グローバル変数の分を含む）。ファイルには cp バイトだけ書く
 Sub WriteExe(fname As String, memSize As Long)
@@ -189,7 +189,7 @@ Sub WriteExe(fname As String, memSize As Long)
 	CloseHandle(h)
 	free(img)
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">パート1 の <code>WriteExe</code> とのちがいは 3 つ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">パート1 の <code>WriteExe</code> とのちがいは 3 つ。</div></div>
 <ul><li>セクションの「メモリでの大きさ」を <code>memSize</code>（機械語とデータ ＋ グローバル変数）にした。</li>
 <li>インポートする関数が 5 つになったので、IAT の大きさを <code>(IMP_COUNT + 1) * 8</code> にした。</li>
 <li>スタックを 16 MB にして、はじめから全部使えるようにした（予約と確保を同じ大きさに）。再帰や大きなローカル変数の配列があっても、あふれにくい。</li></ul>
@@ -238,7 +238,7 @@ Sub GenImports()
 		Patch4(iatStart + (i - 1) * 8, SECT_RVA + hint[i])
 	Next
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">パート1 では関数が 2 つだったけど、今回は 5 つ。<code>impName</code> の表にしておいて、ループで並べるようにしたよ。IAT の 8 バイトごとにラベルを置いておくから、機械語は <code>AsmCallIndirect(impLabel[IMP_WRITEFILE])</code> と書くだけで呼べるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">パート1 では関数が 2 つだったけど、今回は 5 つ。<code>impName</code> の表にしておいて、ループで並べるようにしたよ。IAT の 8 バイトごとにラベルを置いておくから、機械語は <code>AsmCallIndirect(impLabel[IMP_WRITEFILE])</code> と書くだけで呼べるんだ。</div></div>
 <div class="cap">empty.exe のインポート表</div>
 <pre class="code">0580: A8 15 00 00 00 00 00 00 00 00 00 00 08 16 00 00  ................
 0590: D8 15 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
@@ -267,7 +267,7 @@ End Sub</pre>
 
 <div class="nav"><span><a href="../step12/">&lt;&lt; Vol12. 小さなアセンブラー</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step14/">Vol14. write と writeln &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

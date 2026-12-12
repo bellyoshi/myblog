@@ -13,15 +13,15 @@
 <h1>abc ― 文字列と実行時ライブラリー</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">コンパイラーのソースは、文字列だらけだよね。<code>Mid$</code> とか <code>Left$</code> とか。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。自分をコンパイルするには、文字列がちゃんと使えないといけない。abc の文字列は、いちばん簡単な形にしたよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。自分をコンパイルするには、文字列がちゃんと使えないといけない。abc の文字列は、いちばん簡単な形にしたよ。</div></div>
 <ul><li>String の変数には、文字の並びのアドレス（4 バイト）を入れる。</li>
 <li>文字の並びの最後は 0（C 言語と同じ NUL 終端）。</li>
 <li>連結や <code>Mid$</code> のたびに、新しくメモリを借りて（<code>HeapAlloc</code>）、そこに作る。</li>
 <li>借りたメモリは返さない。</li></ul>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">返さないの！？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">コンパイラーは、ソースを 1 回読んで、.asm を書いたら終わるプログラムだからね。プログラムが終われば、Windows がまとめて片付けてくれる。セルフホストを先に達成するために、むずかしいところはあとまわしにしたんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">コンパイラーは、ソースを 1 回読んで、.asm を書いたら終わるプログラムだからね。プログラムが終われば、Windows がまとめて片付けてくれる。セルフホストを先に達成するために、むずかしいところはあとまわしにしたんだ。</div></div>
 <h2>実行時ライブラリー</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">文字列の関数は、abc が .asm の中にアセンブリで書き出す。文字列を使ったときだけ、最初の 1 回で書き出すよ（<code>EnsureStringRt</code>）。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">文字列の関数は、abc が .asm の中にアセンブリで書き出す。文字列を使ったときだけ、最初の 1 回で書き出すよ（<code>EnsureStringRt</code>）。</div></div>
 <div class="cap">abcAsm.abp より（EnsureStringRt の中の _rt_Cat）</div>
 <pre class="code">    RtLine("_rt_Cat:")
     RtLine("    push ebp")
@@ -72,7 +72,7 @@
     RtLine("    mov esp, ebp")
     RtLine("    pop ebp")
     RtLine("    ret 8")</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>_rt_Cat</code> は、2 つの文字列の長さを <code>lstrlenA</code> で調べて、足した長さ ＋ 1 バイトを <code>HeapAlloc</code> で借りて、<code>lstrcpyA</code> と <code>lstrcatA</code> でつなげる。Windows の関数をうまく使っているね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>_rt_Cat</code> は、2 つの文字列の長さを <code>lstrlenA</code> で調べて、足した長さ ＋ 1 バイトを <code>HeapAlloc</code> で借りて、<code>lstrcpyA</code> と <code>lstrcatA</code> でつなげる。Windows の関数をうまく使っているね。</div></div>
 <table class="t"><tr><th>関数</th><th>すること</th></tr>
 <tr><td><code>_rt_Len</code> <code>_rt_Asc</code> <code>_rt_Chr</code></td><td><code>Len</code> <code>Asc</code> <code>Chr$</code></td></tr>
 <tr><td><code>_rt_Cat</code></td><td><code>+</code> で連結</td></tr>
@@ -117,7 +117,7 @@
     gStrCount = gStrCount + 1
     AddStringLit$ = label
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>"ab"</code> は、<code>str_0 db 97, 98, 0</code> のように、いつも数のバイト列で書き出す。<code>db "ab"</code> と書けば短いけど、文字列の中に <code>"</code> や <code>\</code> があるとアセンブラーが読みまちがえるからね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>"ab"</code> は、<code>str_0 db 97, 98, 0</code> のように、いつも数のバイト列で書き出す。<code>db "ab"</code> と書けば短いけど、文字列の中に <code>"</code> や <code>\</code> があるとアセンブラーが読みまちがえるからね。</div></div>
 <h2>動かしてみよう</h2>
 <div class="cap">t5_cat.abp（テストより）</div>
 <pre class="code">' Expect: 4
@@ -152,19 +152,19 @@ OK: t5_cat.obj -&gt; t5_cat.exe
 size=3584 sections=3
 &gt; t5_cat.exe
 （終了コード 4）</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>"ab" + "cd"</code> で <code>"abcd"</code>、<code>Len</code> は 4。終了コードで答えを確かめている。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>"ab" + "cd"</code> で <code>"abcd"</code>、<code>Len</code> は 4。終了コードで答えを確かめている。</div></div>
 <h2>配列・Type・ポインター</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ほかにも、自分をコンパイルするのに必要な、こんな機能がそろっているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ほかにも、自分をコンパイルするのに必要な、こんな機能がそろっているよ。</div></div>
 <table class="t"><tr><th>機能</th><th>例</th><th>しくみ</th></tr>
 <tr><td>配列</td><td><code>Dim a(9) As Long</code>、<code>a(i)</code></td><td>先頭のアドレス ＋ 添字 × 大きさ（<code>EmitScaleAddBase</code>）</td></tr>
 <tr><td>ポインター</td><td><code>Dim p As *Byte</code>、<code>p[i]</code></td><td>変数に入っているアドレス ＋ 添字 × 大きさ</td></tr>
 <tr><td>Type</td><td><code>Type COFF_HEADER … End Type</code>、<code>hdr.Machine</code></td><td>フィールドの場所を足す（<code>EmitMemberAddr</code>）</td></tr>
 <tr><td><code>VarPtr</code> <code>StrPtr</code> <code>SizeOf</code></td><td><code>VarPtr(x)</code></td><td>アドレスや大きさを、そのまま eax に</td></tr></table>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">リンカーやアセンブラーは、COFF や PE のヘッダーを Type で読み書きする。だから、Type とポインターは、セルフホストに欠かせない機能だったんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">リンカーやアセンブラーは、COFF や PE のヘッダーを Type で読み書きする。だから、Type とポインターは、セルフホストに欠かせない機能だったんだ。</div></div>
 
 <div class="nav"><span><a href="../step10/">&lt;&lt; Vol10. abc ― Sub と Function</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step12/">Vol12. abpc ― プロジェクトを 1 つにまとめる &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>
