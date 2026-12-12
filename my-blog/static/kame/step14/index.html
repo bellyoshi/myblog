@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol14. サイコロをふる（Rnd） - 亀でもわかる ActBa64 初心者講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">亀でもわかる ActBa64 初心者講座</a></div>
+<p class="vol">Vol14</p>
+<h1>サイコロをふる（Rnd）</h1>
+
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>Input "ことば"; kotoba</code> して、<code>If kotoba = "おしまい" Then Exit Do</code>、そのあと <code>Print kotoba</code>！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">正解！　今日は、サイコロをふるよ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_excited.png" alt=""><span>ロクヨン</span></div><div class="say">サイコロ？　コンピューターの中に？</div></div>
+<h2>Rnd</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Rnd()</code> は、<b>でたらめな数</b>（乱数）を 1 つ出してくれるの。</div></div>
+<div class="cap">rnd.abp</div><pre class="code">#console
+Print Rnd()
+Print Rnd()
+Print Rnd()</pre>
+<div class="cap">実行したところ</div><pre class="cmd">0.53204
+0.29195
+0.23977</pre>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">0.53204……。サイコロの目じゃないよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Rnd()</code> が出すのは、0 以上 1 未満の小数なの。これをサイコロの 1〜6 に直すよ。</div></div>
+<div class="flow"><div>① <code>Rnd() * 6</code>　……6 倍すると、0 以上 6 未満（0.0〜5.99…）</div><div>② <code>Int(Rnd() * 6)</code>　……<code>Int</code> で小数を切りすてると、0・1・2・3・4・5 のどれか</div><div>③ <code>Int(Rnd() * 6) + 1</code>　……1 を足すと、1・2・3・4・5・6 のどれか</div></div>
+<div class="cap">saikoro.abp</div><pre class="code">#console
+Dim i As Long
+For i = 1 To 5
+    Print i; "回目:"; Int(Rnd() * 6) + 1
+Next</pre>
+<div class="cap">実行したところ</div><pre class="cmd">1 回目: 4
+2 回目: 2
+3 回目: 2
+4 回目: 1
+5 回目: 3</pre>
+<div class="talk r"><div class="who"><img src="../img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">サイコロになった！</div></div>
+<h2>わざとまちがえる：もう一度ふってみる</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">もう一度、実行してみて。</div></div>
+<div class="cap">もう一度実行したところ</div><pre class="cmd">1 回目: 4
+2 回目: 2
+3 回目: 2
+4 回目: 1
+5 回目: 3</pre>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">……さっきと同じ！　4、2、2、1、3。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">さっきの <code>Rnd()</code> の 3 つの数も、もう一度出すと同じになるよ。</div></div>
+<div class="cap">rnd.abp をもう一度実行したところ</div><pre class="cmd">0.53204
+0.29195
+0.23977</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Rnd()</code> は、決まった「種」から計算で数を作っているの。種が毎回同じだから、出てくる数の並びも毎回同じになっちゃうの。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">そこで <code>Randomize</code>。「種を、いまの時刻で決めて」っていう命令だよ。プログラムのはじめに 1 回だけ書くの。</div></div>
+<div class="cap">saikoro.abp</div><pre class="code">#console
+Dim i As Long
+Randomize
+For i = 1 To 5
+    Print i; "回目:"; Int(Rnd() * 6) + 1
+Next</pre>
+<div class="cap">実行したところ</div><pre class="cmd">1 回目: 2
+2 回目: 2
+3 回目: 5
+4 回目: 1
+5 回目: 2</pre>
+<div class="cap">もう一度実行したところ</div><pre class="cmd">1 回目: 5
+2 回目: 4
+3 回目: 2
+4 回目: 2
+5 回目: 5</pre>
+<div class="talk r"><div class="who"><img src="../img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">今度は、毎回ちがう！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">種が同じだと同じ並びになるのは、ゲームを作るときに便利なこともあるんだ。何度でも同じ動きをためせるからね。</div></div>
+<div class="memo"><b>ロクヨンのノート</b>　Randomize してから、Int(Rnd() * 6) + 1 でサイコロ。Randomize を忘れると、毎回同じ並びになる。</div>
+<h2>やってみよう</h2>
+<ul><li>1〜10 の数を 1 つ出すサイコロにしてみましょう。</li><li>サイコロを 2 つふって、合計を出してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step14_saikoro.zip">step14_saikoro.zip</a>（rnd.abp・saikoro.abp）</p>
+
+<div class="nav"><span><a href="../step13/">&lt;&lt; Vol13. 終わるまでくり返す（Do と Exit Do）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step15/">Vol15. 数あてゲーム &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

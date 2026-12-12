@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol12. 決まった回数くり返す（For） - 亀でもわかる ActBa64 初心者講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">亀でもわかる ActBa64 初心者講座</a></div>
+<p class="vol">Vol12</p>
+<h1>決まった回数くり返す（For）</h1>
+
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>If ten &gt;= 80 Then</code>、<code>ElseIf ten &gt;= 60 Then</code>、<code>Else</code> で A・B・C！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">正解。今日は、同じことを何回もくり返すよ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">「1 歩め」「2 歩め」……「10 歩め」って出したいときは、<code>Print</code> を 10 行書くの？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">10 行ならがんばれるけど、1000 歩だったら？</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_sad.png" alt=""><span>ロクヨン</span></div><div class="say">……甲羅がつぶれちゃう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">そこで <code>For</code> だよ。</div></div>
+<div class="cap">kurikaesu.abp</div><pre class="code">#console
+Dim i As Long
+For i = 1 To 10
+    Print i; "歩め"
+Next
+Print "ゴール！"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">1 歩め
+2 歩め
+3 歩め
+4 歩め
+5 歩め
+6 歩め
+7 歩め
+8 歩め
+9 歩め
+10 歩め
+ゴール！</pre>
+<h2>For の形</h2>
+<div class="flow"><div><code>For i = 1 To 10</code>　……「<code>i</code> を 1 から 10 まで、1 つずつ増やしながら」</div><div>　　くり返す行</div><div><code>Next</code>　……「ここまで来たら、上にもどる」</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>i</code> は回数を数える箱。1 回目は 1、2 回目は 2……と、くり返すたびに 1 ずつ増えていくの。だから <code>Print i; "歩め"</code> で「1 歩め」「2 歩め」と出せるんだ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">3 行で 10 歩！</div></div>
+<h2>数え方を変える</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Step</code> を付けると、増やす数を変えられるよ。マイナスにすれば、へっていく。</div></div>
+<div class="cap">countdown.abp</div><pre class="code">#console
+Dim i As Long
+For i = 3 To 1 Step -1
+    Print i
+    Sleep(1000)
+Next
+Print "スタート！"</pre>
+<div class="cap">実行したところ（1 秒ずつ出る）</div><pre class="cmd">3
+2
+1
+スタート！</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Sleep(1000)</code> は「1000 ミリ秒（1 秒）待つ」。カウントダウンらしくなるでしょ。</div></div>
+<h2>コンピューターに数えてもらう</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">1 から 100 まで足すといくつ？</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">えっと、1 + 2 で 3、3 + 3 で 6、6 + 4 で……</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">計算するのは、ロクヨンじゃなくてコンピューター。</div></div>
+<div class="cap">goukei.abp</div><pre class="code">#console
+Dim i As Long, goukei As Long
+goukei = 0
+For i = 1 To 100
+    goukei = goukei + i
+Next
+Print "1 から 100 まで足すと"; goukei</pre>
+<div class="cap">実行したところ</div><pre class="cmd">1 から 100 まで足すと 5050</pre>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">一瞬で 5050！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>goukei = goukei + i</code> は、Vol7 の「右を計算して、左の箱に入れる」だね。<code>goukei</code> の箱に、<code>i</code> を 1 つずつ足していってるの。</div></div>
+<h2>わざとまちがえる</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Next</code> を消してみよう。</div></div>
+<div class="cap">kurikaesu.abp</div><pre class="code">#console
+Dim i As Long
+For i = 1 To 10
+    Print i; "歩め"
+Print "ゴール！"</pre>
+<div class="cap">Message の欄</div><pre class="err">error: line 17452: 構文エラー
+error: エラー 1 件
+Compile failed. (exit=1)</pre>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">17452 行目！？　ぼくのプログラム、5 行しかないよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">……そうなの。いまの ActBa64 は、<code>Next</code> を忘れると、エラーの行の番号がずれてしまうの。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">こういうときは、<code>For</code> と <code>Next</code> の数を数えてみて。<code>For</code> が 1 つあったら、<code>Next</code> も 1 つ。数が合わなかったら、そこがまちがい。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">行の番号がへんなときは、<code>For</code> と <code>Next</code> を数える。覚えた。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">もう 1 つ。数がへっていくのに、<code>Step -1</code> を書き忘れてみよう。</div></div>
+<div class="cap">countdown.abp</div><pre class="code">#console
+Dim i As Long
+For i = 3 To 1
+    Print i
+Next
+Print "スタート！"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">スタート！</pre>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">3、2、1 が出ないで、いきなり「スタート！」。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Step</code> を書かないと、<code>i</code> は 1 ずつ <b>増えて</b> いくの。3 から増やしても 1 にはならないから、1 回もくり返さずに <code>Next</code> の下へ行っちゃったんだ。エラーにはならないから、気づきにくいよ。</div></div>
+<div class="memo"><b>ロクヨンのノート</b>　For i = 1 To 10 〜 Next で 10 回。へらすときは Step -1。行の番号がへんなら For と Next を数える。</div>
+<h2>やってみよう</h2>
+<ul><li>2、4、6、……、20 と、2 ずつ出してみましょう（<code>Step 2</code>）。</li><li>1 から 10 までかけ算すると、いくつになるでしょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step12_for.zip">step12_for.zip</a>（kurikaesu.abp・countdown.abp・goukei.abp）</p>
+
+<div class="nav"><span><a href="../step11/">&lt;&lt; Vol11. くらべる記号と Else</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">Vol13. 終わるまでくり返す（Do と Exit Do） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

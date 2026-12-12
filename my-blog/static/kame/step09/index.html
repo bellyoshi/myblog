@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol9. キーボードから入れる（Input） - 亀でもわかる ActBa64 初心者講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">亀でもわかる ActBa64 初心者講座</a></div>
+<p class="vol">Vol9</p>
+<h1>キーボードから入れる（Input）</h1>
+
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>Print "1" + "2" + "3"</code> は <code>123</code>！　文字だから、つながるだけ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">正解！　今日は、プログラムを使う人に、答えを打ちこんでもらうよ。</div></div>
+<div class="cap">input.abp</div><pre class="code">#console
+Dim namae As String
+Dim toshi As Long
+Input "名前は"; namae
+Input "何歳"; toshi
+Print "ようこそ、" + namae + "さん"
+Print "来年は"; toshi + 1; "歳ですね"</pre>
+<div class="cap">実行したところ（ロクヨン と 7 はキーボードで打ったところ）</div><pre class="cmd">名前は? ロクヨン
+何歳? 7
+ようこそ、ロクヨンさん
+来年は 8 歳ですね</pre>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">実行したら、<code>名前は?</code> で止まった！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">止まって、ロクヨンが打つのを待っているの。打って <b>Enter</b> キーを押すと、次に進むよ。</div></div>
+<h2>Input の書き方</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Input "名前は"; namae</code> は、「<code>名前は?</code> と出して、打たれたものを <code>namae</code> の箱に入れる」っていう意味。</div></div>
+<table class="t"><tr><th>書き方</th><th>画面</th></tr>
+<tr><td><code>Input "名前は"; namae</code></td><td><code>名前は? </code> と出して待つ（<code>;</code> のときは <code>?</code> が付く）</td></tr>
+<tr><td><code>Input "名前は: ", namae</code></td><td><code>名前は: </code> と出して待つ（<code>,</code> のときは <code>?</code> が付かない）</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">数の箱に入れれば、打った数で計算もできるよ。7 行目の <code>toshi + 1</code> で、来年の年を出しているね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">質問の文は、いつも <code>"</code> で囲んで、そのまま書いてね。もとの ActiveBasic 4 では、質問の文に箱（変数）を使うとエラーになるんだ。</div></div>
+<h2>わざとまちがえる</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">今日は、プログラムはそのままで、打つほうをまちがえてみよう。年のところに、数じゃなくて <code>あいう</code> と打ってみて。</div></div>
+<div class="cap">実行したところ</div><pre class="cmd">名前は? ロクヨン
+何歳? あいう
+ようこそ、ロクヨンさん
+来年は 1 歳ですね</pre>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">来年は 1 歳！？　ぼく、赤ちゃんになっちゃった。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>toshi</code> は数の箱だから、数じゃないものを打つと <b>0</b> が入るの。0 + 1 で 1 歳。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">エラーにならないんだ……。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_serious.png" alt=""><span>あくとば</span></div><div class="say">そう。こういうまちがいは、ActBa64 は教えてくれない。だから、どんな答えが出たか、自分の目で確かめることが大事なの。</div></div>
+<div class="memo"><b>ロクヨンのノート</b>　Input で、使う人から受け取れる。打って Enter。数の箱に数じゃないものを打つと 0 になる。</div>
+<h2>やってみよう</h2>
+<ul><li>好きな数を 2 つ受け取って、足した答えを出してみましょう。</li><li>名前を受け取って、<code>○○さん、おはよう</code> と出してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step09_input.zip">step09_input.zip</a>（input.abp）</p>
+
+<div class="nav"><span><a href="../step08/">&lt;&lt; Vol8. 文字の箱（String）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step10/">Vol10. もしも（If） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

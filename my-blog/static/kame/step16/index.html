@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol16. 画面の好きな場所に出す（Locate と Cls） - 亀でもわかる ActBa64 初心者講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">亀でもわかる ActBa64 初心者講座</a></div>
+<p class="vol">Vol16</p>
+<h1>画面の好きな場所に出す（Locate と Cls）</h1>
+
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>Print</code> の前に <code>If kaisu &lt;= 5 Then Print "名人！"</code>。1〜1000 にしたら、10 回で当たったよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">すごい！　今日は、黒い窓の <b>好きな場所</b> に文字を出すよ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">いままでは、上から順に出るだけだったよね。</div></div>
+<h2>画面のマス目</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">黒い窓は、マス目になっているの。横の位置を <b>x</b>、たての位置を <b>y</b> で数えるよ。左上が 0, 0。</div></div>
+<table class="t"><tr><th></th><th>x = 0</th><th>x = 1</th><th>x = 2</th><th>x = 3</th></tr>
+<tr><th>y = 0</th><td>（0, 0）</td><td>（1, 0）</td><td>（2, 0）</td><td>（3, 0）</td></tr>
+<tr><th>y = 1</th><td>（0, 1）</td><td>（1, 1）</td><td>（2, 1）</td><td>（3, 1）</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Locate x, y</code> で、次に <code>Print</code> する場所を決められるの。それから、<code>Cls</code> は画面を全部消す命令。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">「亀」みたいな全角の字は、マス目 2 つ分を使うよ。半角の字は 1 つ分。</div></div>
+<h2>亀を歩かせる</h2>
+<div class="cap">aruku.abp</div><pre class="code">#console
+Dim x As Long
+Cls
+For x = 0 To 40
+    Locate x, 5
+    Print "亀"
+    Sleep(200)
+Next</pre>
+<p class="shot"><img src="../img/aruku.png" alt="亀が左から右へ歩いて、x が 40 の所で止まったところ"></p>
+<div class="talk r"><div class="who"><img src="../img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">亀が、左から右へ、ゆっくり歩いた！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>For</code> で <code>x</code> を 0 から 40 まで増やしながら、<code>Locate x, 5</code> で 5 行目の x の所に「亀」を出しているの。<code>Sleep(200)</code> で 0.2 秒ずつ待つから、歩いているように見えるんだ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">あれ？　前にいた「亀」は、どこへ行ったの？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">1 マス右に「亀」を書くと、前の「亀」の右半分に、新しい「亀」が重なるの。半分だけ残った字は、窓が消してくれるみたい。だから、1 ぴきだけに見えるんだ。</div></div>
+<h2>わざとまちがえる</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Locate x, 5</code> の x と 5 を、入れかえてみよう。</div></div>
+<div class="cap">aruku.abp</div><pre class="code">#console
+Dim x As Long
+Cls
+For x = 0 To 40
+    Locate 5, x
+    Print "亀"
+    Sleep(200)
+Next</pre>
+<p class="shot"><img src="../img/err_locate.png" alt="Locate 5, x にしたので、亀がたてに並んでいったところ"></p>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">亀が、下へ下へ、ならんでいく！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Locate 5, x</code> だと、横はずっと 5、たてが x になるの。順番が大事なんだ。<b>横が先、たてがあと</b>。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">それに、前の亀が消えないで、ずっと残ってる。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">下にずれたから、もう重ならないんだね。次の回は、それを自分で消す方法を考えよう。</div></div>
+<div class="memo"><b>ロクヨンのノート</b>　Locate x, y で、好きな所に出せる。横が先、たてがあと。左上が 0, 0。Cls で全部消す。</div>
+<h2>やってみよう</h2>
+<ul><li>亀を右から左へ歩かせてみましょう（<code>Step -1</code>）。</li><li>亀を、たてに歩かせてみましょう。何行目まで行けるかな。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step16_aruku.zip">step16_aruku.zip</a>（aruku.abp）</p>
+
+<div class="nav"><span><a href="../step15/">&lt;&lt; Vol15. 数あてゲーム</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step17/">Vol17. うさぎと亀のレース（卒業） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>
