@@ -13,6 +13,16 @@
 <h1>終わるまでくり返す（Do と Exit Do）</h1>
 
 <div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>For i = 2 To 20 Step 2</code>。かけ算は <code>seki = seki * i</code> で、3628800！</div></div>
+<div class="cap">前の回の答え（nizutsu.abp）</div><pre class="code">#console
+Dim i As Long, seki As Long
+For i = 2 To 20 Step 2
+    Print i
+Next
+seki = 1
+For i = 1 To 10
+    seki = seki * i
+Next
+Print "1 から 10 までかけると"; seki</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">よくできました。<code>seki</code> に最初 1 を入れておくのも、ちゃんとできたね。</div></div>
 <div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">今日は？</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">今日は、<b>何回くり返すか分からない</b> ときのくり返し。たとえば「合言葉が合うまで、何回でも聞く」。</div></div>

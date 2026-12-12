@@ -13,6 +13,23 @@
 <h1>画面の好きな場所に出す（Locate と Cls）</h1>
 
 <div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>Print</code> の前に <code>If kaisu &lt;= 5 Then Print "名人！"</code>。1〜1000 にしたら、10 回で当たったよ。</div></div>
+<div class="cap">前の回の答え（meijin.abp）</div><pre class="code">#console
+Dim kotae As Long, kazu As Long, kaisu As Long
+Randomize
+kotae = Int(Rnd() * 1000) + 1
+Print "1 から 1000 までの数を 1 つ考えたよ。当ててね"
+Do
+    Input "いくつ"; kazu
+    kaisu = kaisu + 1
+    If kazu = kotae Then Exit Do
+    If kazu &lt; kotae Then
+        Print "もっと大きいよ"
+    Else
+        Print "もっと小さいよ"
+    End If
+Loop
+If kaisu &lt;= 5 Then Print "名人！"
+Print "あたり！"; kaisu; "回で当てたね"</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">すごい！　今日は、黒い窓の <b>好きな場所</b> に文字を出すよ。</div></div>
 <div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">いままでは、上から順に出るだけだったよね。</div></div>
 <h2>画面のマス目</h2>

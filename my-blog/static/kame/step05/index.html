@@ -29,7 +29,7 @@ Print "おわり"</pre>
 <tr><td><code>#console</code></td><td>「黒い窓（コンソール）のプログラムです」という名札。いつも 1 行目に書く</td></tr>
 <tr><td><code>Print "文字"</code></td><td><code>"</code> と <code>"</code> の間の文字を出して、次の行へ進む</td></tr>
 <tr><td><code>Print</code></td><td>何も出さずに、次の行へ進む（空の行ができる）</td></tr></table>
-<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">はじめて見る行だ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">#console?!はじめて見る行だ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol3 で「実行」だと黒い窓がすぐ消える、って言ったでしょ。<code>#console</code> を 1 行目に書くと、ProjectEditor は「黒い窓のプログラムだな」と分かって、ふつうの「実行」でも、終わったあと窓を残してくれるの。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">もとの ActiveBasic 4 では、<code>#console</code> がないと <code>Print</code> が使えないんだ。だから、この講座ではここから先、いつも 1 行目に書くよ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">それから、プログラムは <b>上の行から順に</b> 動くよ。行を入れかえると、出る順番も変わる。</div></div>
@@ -50,11 +50,11 @@ Print "ゆっくり歩きます"</pre>
 <div class="cap">Message の欄</div><pre class="err">error: C:\Users\Public\Documents\kame\work\kame.abp(2): 字句解析に失敗しました
 error: エラー 1 件
 Compile failed. (exit=1)</pre>
-<div class="talk r"><div class="who"><img src="../img/r_sad.png" alt=""><span>ロクヨン</span></div><div class="say">赤くなった……。ぼく、怒られてる？</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_sad.png" alt=""><span>ロクヨン</span></div><div class="say">失敗したって……。ぼく、怒られてる？</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">怒ってないよ。エラーの文は、<b>どこがおかしいか教えてくれている</b> の。よく見て。<code>kame.abp(2)</code> って書いてあるでしょ。</div></div>
 <div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">2 行目！　ぼくが <code>"</code> を消した行だ！</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">そう。<code>(2)</code> は「2 行目」っていう意味。「字句解析に失敗しました」は、「文字の並びが読めませんでした」っていう意味だよ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">上の絵を見ると、2 行目の <code>"ぼくは亀です</code> から 3 行目まで、ぜんぶ赤くなっているね。<code>"</code> が閉じていないと、そこから先がずっと「文字」に見えてしまうんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>"</code> が閉じていないと、そこから先がずっと「文字」に見えてしまうんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">次は、<code>Print</code> を <code>Prnit</code> と書きまちがえてみよう。</div></div>
 <div class="cap">kame.abp</div><pre class="code">#console
 Prnit "ぼくは亀です"

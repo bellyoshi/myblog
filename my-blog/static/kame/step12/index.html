@@ -13,6 +13,16 @@
 <h1>決まった回数くり返す（For）</h1>
 
 <div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>If ten &gt;= 80 Then</code>、<code>ElseIf ten &gt;= 60 Then</code>、<code>Else</code> で A・B・C！</div></div>
+<div class="cap">前の回の答え（ten.abp）</div><pre class="code">#console
+Dim ten As Long
+Input "テストの点"; ten
+If ten &gt;= 80 Then
+    Print "A"
+ElseIf ten &gt;= 60 Then
+    Print "B"
+Else
+    Print "C"
+End If</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">正解。今日は、同じことを何回もくり返すよ。</div></div>
 <div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">「1 歩め」「2 歩め」……「10 歩め」って出したいときは、<code>Print</code> を 10 行書くの？</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">10 行ならがんばれるけど、1000 歩だったら？</div></div>
