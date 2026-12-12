@@ -16,7 +16,7 @@
 <div class="talk a"><div class="who"><img src="../../basic/img/a_crying.png" alt=""><span>あくとば</span></div><div class="say">……でも、実行しても何も出ないの。「実行完了」も出ない。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">どれどれ。命令を動かす <code>RunBrainfuck</code> も、<code>[</code> と <code>]</code> の表を作る <code>BuildJumpTable</code> もよくできているね。問題は一番上だよ。</div></div>
 <h2>Sub Main は自動では呼ばれない</h2>
-<p>最初のプログラムは、だいたい次の形でした。</p>
+<p>最初のプログラムは、だいたい次の形でした（そのままのものを、このページの最後の <a href="step02_bf_mada.zip">step02_bf_mada.zip</a> に入れてあります）。</p>
 <pre class="api">#console
 Const MEM_SIZE = 30000
 Dim mem[MEM_SIZE] As Byte
@@ -170,7 +170,7 @@ End Sub</pre>
 <h2>やってみよう</h2>
 <ul><li><code>sampleCode</code> を <code>"++++++++[&gt;++++++++&lt;-]&gt;+."</code> に変えると、何が出るでしょう（8 × 8 + 1 = 65）。</li>
 <li><code>[</code> を 1 つ消して、括弧が合わないときのメッセージを見てみましょう。</li></ul>
-<p class="dl">サンプル: <a href="step02_bf.zip">step02_bf.zip</a>（bf.abp）</p>
+<p class="dl">サンプル: <a href="step02_bf.zip">step02_bf.zip</a>（bf.abp、直したもの）<br>あくとばちゃんが最初に書いた、何も出ないもの: <a href="step02_bf_mada.zip">step02_bf_mada.zip</a>（bf_mada.abp）</p>
 
 
 <div class="nav"><span><a href="../step01/">&lt;&lt; Vol1. Brainf*ck って何？</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step03/">Vol3. ファイルから読んで動かす &gt;&gt;</a></span></div>
