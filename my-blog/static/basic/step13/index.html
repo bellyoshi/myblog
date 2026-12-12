@@ -13,7 +13,7 @@
 <h1>文字列の関数</h1>
 
 <div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say">メールアドレスの、@ の前と後ろを分けたいな。</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">文字列を切り出したり、探したり、数に直したりする関数を使おう。入力されたデータを分けたり、そろえたりするときに欠かせないよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">文字列を切り出したり、探したり、数に直したりする関数を使おう。入力されたデータを分けたり、そろえたりするときに欠かせないよ。</div></div>
 <div class="cap">mojiretsu.abp</div><pre class="code">#console
 ' 文字列の関数
 Dim mail As String, user As String, domain As String
@@ -75,16 +75,16 @@ Len("abc") = 3、Len("あいう") = 9</pre>
 <tr><td><code>Space$(n)</code></td><td>空白 n 個</td><td></td></tr>
 <tr><td><code>String$(n, s)</code></td><td>s を n 回くり返した文字列</td><td><code>String$(3, "ab")</code> = <code>"ababab"</code></td></tr>
 <tr><td><code>Date$()</code> / <code>Time$()</code></td><td>今日の日付 / いまの時刻</td><td><code>"2026/12/10"</code> / <code>"09:05:00"</code></td></tr></table>
-<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say"><code>InStr</code> は、探し始める位置を省かずに <code>InStr(1, s, t)</code> と 3 つ渡してね。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say"><code>InStr</code> は、探し始める位置を省かずに <code>InStr(1, s, t)</code> と 3 つ渡してね。</div></div>
 <h2>文字列は比べられる</h2>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">電話番号から数字だけを取り出す所では、<code>Mid$(tel, i, 1)</code> で 1 文字ずつ取り出して、<code>c &gt;= "0" And c &lt;= "9"</code> で数字かどうか調べているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">電話番号から数字だけを取り出す所では、<code>Mid$(tel, i, 1)</code> で 1 文字ずつ取り出して、<code>c &gt;= "0" And c &lt;= "9"</code> で数字かどうか調べているよ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">文字にも大きい・小さいがあるの？</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">文字列も <code>=</code> や <code>&lt;</code> で比べられて、文字コードの順に大小が決まるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">文字列も <code>=</code> や <code>&lt;</code> で比べられて、文字コードの順に大小が決まるんだ。</div></div>
 <h2>日本語は 1 文字 3 バイト</h2>
 <div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>Len("あいう")</code> が 9 になった！　3 文字なのに？</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">ActBa64 の文字列は UTF-8 で、英数字は 1 文字 1 バイト、ひらがなや漢字は 1 文字 3 バイトなんだ。<code>Len</code>・<code>Left$</code>・<code>Mid$</code> などの「文字」はバイトのことだから、9 になるよ。日本語の 1 文字を取り出すときは <code>Mid$(s, 1, 3)</code> のように 3 バイトずつ扱ってね。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 の文字列は UTF-8 で、英数字は 1 文字 1 バイト、ひらがなや漢字は 1 文字 3 バイトなんだ。<code>Len</code>・<code>Left$</code>・<code>Mid$</code> などの「文字」はバイトのことだから、9 になるよ。日本語の 1 文字を取り出すときは <code>Mid$(s, 1, 3)</code> のように 3 バイトずつ扱ってね。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">昔のパソコンの雑誌に載ってたプログラムだと、日本語は 2 バイトだったよ。</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_surprised.png" alt=""><span>バク</span></div><div class="say">よく知ってるね。昔の ActiveBasic（Shift_JIS）では 1 文字 2 バイトで、<code>Len("あいう")</code> は 6 だったんだ。古いプログラムで日本語を切り出している所は、ここがちがうから気をつけて。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_surprised.png" alt=""><span>バクスビー</span></div><div class="say">よく知ってるね。昔の ActiveBasic（Shift_JIS）では 1 文字 2 バイトで、<code>Len("あいう")</code> は 6 だったんだ。古いプログラムで日本語を切り出している所は、ここがちがうから気をつけて。</div></div>
 <h2>やってみよう</h2>
 <ul><li>英単語を受け取り、逆から並べた文字列を作って出してみましょう（<code>Mid$</code> と <code>Step -1</code> の <code>For</code>）。</li>
 <li>文の中に「the」がいくつあるか、<code>InStr</code> の探し始める位置をずらしながら数えてみましょう。</li></ul>
@@ -92,7 +92,7 @@ Len("abc") = 3、Len("あいう") = 9</pre>
 
 <div class="nav"><span><a href="../step12/">&lt;&lt; Vol12. 数の関数と乱数</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step14/">Vol14. 配列 &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

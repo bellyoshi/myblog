@@ -12,9 +12,9 @@
 <p class="vol">Vol7</p>
 <h1>3 つの立方数の和</h1>
 
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">ここからが本番だよ。数学には、こんな問題があるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">ここからが本番だよ。数学には、こんな問題があるんだ。</div></div>
 <pre class="api">x³ + y³ + z³ = n 　（x, y, z は整数。マイナスでもよい）</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">n が 1〜100 のとき、それぞれ x, y, z を見つけられるか。42 は、この問題で最後まで見つからなかった数なんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">n が 1〜100 のとき、それぞれ x, y, z を見つけられるか。42 は、この問題で最後まで見つからなかった数なんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">まずは探してみよう！</div></div>
 <div class="cap">rippou.abp</div><pre class="code">#console
 ' 1〜100 の数を、3 つの整数の立方（3 乗）の和で書けるか探す
@@ -115,17 +115,17 @@ Next</pre>
   95　（9 で割った余りが 5。3 つの立方数の和にはならない）</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">42 は見つからなかった……。それに、「ありえない」数もある。</div></div>
 <h2>9 で割った余り</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">整数を 3 乗して 9 で割ると、余りは必ず 0、1、8 のどれかになるんだ。3 つ足しても、余りは 0〜3 か 6〜8 にしかならない。だから 9 で割った余りが 4 か 5 の数は、どんなに探しても見つからないよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">整数を 3 乗して 9 で割ると、余りは必ず 0、1、8 のどれかになるんだ。3 つ足しても、余りは 0〜3 か 6〜8 にしかならない。だから 9 で割った余りが 4 か 5 の数は、どんなに探しても見つからないよ。</div></div>
 <table class="t"><tr><th>x を 9 で割った余り</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
 <tr><td>x³ を 9 で割った余り</td><td>0</td><td>1</td><td>8</td><td>0</td><td>1</td><td>8</td><td>0</td><td>1</td><td>8</td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">探す前に、「ありえない」ことが分かるんだね。</div></div>
 <h2>探し方の工夫</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">3 乗は先に配列 <code>cube</code> に計算しておくよ。<code>x ≤ y ≤ z</code> の順にだけ調べれば、同じ組を何回も試さずに済むね。z を大きくすると和も大きくなるから、100 をこえたらそこで <code>Exit For</code> しているよ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">見つけた x, y, z は、文字列ではなく数のまま配列に覚えて、表示するときだけ文字列にしているよ。探すとちゅうで文字列を作ると、そのたびにメモリを使って遅くなるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">3 乗は先に配列 <code>cube</code> に計算しておくよ。<code>x ≤ y ≤ z</code> の順にだけ調べれば、同じ組を何回も試さずに済むね。z を大きくすると和も大きくなるから、100 をこえたらそこで <code>Exit For</code> しているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">見つけた x, y, z は、文字列ではなく数のまま配列に覚えて、表示するときだけ文字列にしているよ。探すとちゅうで文字列を作ると、そのたびにメモリを使って遅くなるんだ。</div></div>
 <h2>42 はどこに</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">-200〜200 では見つからない数が、42 をふくめて 10 個残ったね。範囲を広げると少しずつ見つかるけど、42 は世界中の人が何十年も探しても見つからなかった。2019 年に、50 万台ものコンピューターの空き時間を使って、ついに見つかったんだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">-200〜200 では見つからない数が、42 をふくめて 10 個残ったね。範囲を広げると少しずつ見つかるけど、42 は世界中の人が何十年も探しても見つからなかった。2019 年に、50 万台ものコンピューターの空き時間を使って、ついに見つかったんだよ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">どんな数だったの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">17 けたの数だったんだ。Int64 でも 3 乗すると入りきらない。次の回で、その答えを確かめよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">17 けたの数だったんだ。Int64 でも 3 乗すると入りきらない。次の回で、その答えを確かめよう。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>R</code> を 500 にして、見つからない数がいくつ減るか試しましょう。時間もくらべましょう。</li>
 <li><code>MAX_N</code> を 200 にして、101〜200 の数も調べてみましょう。</li></ul>
@@ -133,7 +133,7 @@ Next</pre>
 
 <div class="nav"><span><a href="../step06/">&lt;&lt; Vol6. 42 を調べる</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">Vol8. 多倍長整数で確かめる &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

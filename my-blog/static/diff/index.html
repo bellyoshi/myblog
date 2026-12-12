@@ -13,18 +13,18 @@
 <p>ActBa64 は、ActiveBasic のプログラムがそのまま動くように作った、64 ビットの BASIC コンパイラーです。書き方はほとんど同じ。でも、ActiveBasic で困ったところは直しました。この講座は、その「直したところ」を 1 つずつ見せる発表会です。どの回も、<b>ActiveBasic 4.24 で本当にビルドして出たエラーや結果</b>と、ActBa64 で動かした結果を並べています。</p>
 <div class="cast">
 <figure><img src="../basic/img/akutoba_one.jpg" alt="あくとばちゃん"><figcaption><b>あくとばちゃん</b>　基本講座を終えたところ。今日は最前列で発表を聞く。気になったことは、すぐ手を挙げて質問する。</figcaption></figure>
-<figure><img src="baku_bowtie.jpg" alt="蝶ネクタイをしたバクとビット"><figcaption><b>バク</b>　64 ビットの機械バチ。今日は発表者なので、この講座だけ蝶ネクタイをしている。そばに浮かぶモニターは相棒の<b>ビット</b>。スライドを映し、ときどきカタカナでしゃべる。</figcaption></figure>
+<figure><img src="baku_bowtie.jpg" alt="蝶ネクタイをしたバクスビーとビット"><figcaption><b>バクスビー</b>　64 ビットの機械バチ。今日は発表者なので、この講座だけ蝶ネクタイをしている。そばに浮かぶモニターは相棒の<b>ビット</b>。スライドを映し、ときどきカタカナでしゃべる。</figcaption></figure>
 </div>
 <h2>開会のあいさつ</h2>
-<div class="talk a"><div class="who"><img src="../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">バク、なんで蝶ネクタイしてるの？</div></div>
-<div class="talk b"><div class="who"><img src="../basic/img/bt_laugh.png" alt=""><span>バク</span></div><div class="say">今日は発表会だからね。題して「ActBa64 は ここを改善したよ発表会」！</div></div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">バクスビー、なんで蝶ネクタイしてるの？</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/bt_laugh.png" alt=""><span>バクスビー</span></div><div class="say">今日は発表会だからね。題して「ActBa64 は ここを改善したよ発表会」！</div></div>
 <div class="talk t"><div class="who"><img src="../basic/img/t_victory.png" alt=""><span>ビット</span></div><div class="say">パチパチパチ。ワタシガ ハクシュ デキマス。</div></div>
 <div class="talk a"><div class="who"><img src="../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 って、ActiveBasic と同じじゃないの？</div></div>
-<div class="talk b"><div class="who"><img src="../basic/img/bt_smile.png" alt=""><span>バク</span></div><div class="say">書き方はほとんど同じだよ。昔の ActiveBasic のプログラムが、書き直さなくてもそのまま動くように作ってある。でも、ActiveBasic で困ったところは直したんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">書き方はほとんど同じだよ。昔の ActiveBasic のプログラムが、書き直さなくてもそのまま動くように作ってある。でも、ActiveBasic で困ったところは直したんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">困ったところ？</div></div>
-<div class="talk b"><div class="who"><img src="../basic/img/bt_serious.png" alt=""><span>バク</span></div><div class="say">たとえば、コンパイラーが固まったり、大きな数が変な形で出たり、64 ビットの exe が作れなかったり。</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">たとえば、コンパイラーが固まったり、大きな数が変な形で出たり、64 ビットの exe が作れなかったり。</div></div>
 <div class="talk a"><div class="who"><img src="../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">固まるの!?</div></div>
-<div class="talk b"><div class="who"><img src="../basic/img/bt_wink.png" alt=""><span>バク</span></div><div class="say">それは発表 9 で。今日の発表は全部で 16 個。ActiveBasic でも本当にビルドして、本当に出たエラーを見せるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/bt_wink.png" alt=""><span>バクスビー</span></div><div class="say">それは発表 9 で。今日の発表は全部で 16 個。ActiveBasic でも本当にビルドして、本当に出たエラーを見せるよ。</div></div>
 <div class="talk t"><div class="who"><img src="../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic ノ ケッカハ、コノ イロノ ワクデ ウツシマス。</div></div>
 <div class="toc">
 <div><h2>書きやすくなった</h2><ol class="menu" start="1">
@@ -65,10 +65,10 @@
 <li>サンプルは x64（64 ビット）の Windows で動きます。ActiveBasic で試すサンプルには、ActiveBasic で <code>Print</code> を使えるように <code>#console</code> を付けてあります（理由は発表 1 で）。</li>
 </ul>
 <div class="talk a"><div class="who"><img src="../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、最前列で聞いてるね。</div></div>
-<div class="talk b"><div class="who"><img src="../basic/img/bt_excited.png" alt=""><span>バク</span></div><div class="say">では、発表 1 から！</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/bt_excited.png" alt=""><span>バクスビー</span></div><div class="say">では、発表 1 から！</div></div>
 <p><a href="../basic/">基本講座</a>を終えていれば読めます。発表 11 は <a href="../directx/">DirectX 講座</a>、発表 7・8 は少し上級です。</p>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol16 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バク、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol16 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バクスビー、ビット
 </div>
 </div>
 <script src="../js/copy.js"></script>

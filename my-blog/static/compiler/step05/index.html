@@ -13,7 +13,7 @@
 <h1>構文木を作る</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">前の回で計算できたけど、コンパイラーって計算しないで機械語にするんだよね？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そのとおり。だから読みながら計算するのではなく、読んだ結果を「構文木」という形で残しておくんだ。あとでこの木をたどれば、計算することも、機械語にすることもできるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">そのとおり。だから読みながら計算するのではなく、読んだ結果を「構文木」という形で残しておくんだ。あとでこの木をたどれば、計算することも、機械語にすることもできるよ。</div></div>
 <div class="cap">実行したところ</div><pre class="cmd">式（空で終わり）? 2 + 3 * 4
   計算 +
     数 2
@@ -31,9 +31,9 @@
   答え: -20
 式（空で終わり）? </pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">木が横に倒れてる！　いちばん上が最後にする計算なんだね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>2 + 3 * 4</code> は「+ の左が 2、右が 3 * 4」という木になるんだ。かっこはもう木の形に入っているから、木には残らないよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。<code>2 + 3 * 4</code> は「+ の左が 2、右が 3 * 4」という木になるんだ。かっこはもう木の形に入っているから、木には残らないよ。</div></div>
 <h2>木を配列で持つ</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">木の 1 つ 1 つの点（ノード）に番号を付けて、配列に入れるよ。子どもは番号でつなぐんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">木の 1 つ 1 つの点（ノード）に番号を付けて、配列に入れるよ。子どもは番号でつなぐんだ。</div></div>
 <table class="t"><tr><th>配列</th><th>入れるもの</th></tr>
 <tr><td><code>ndKind</code></td><td>種類（数・計算・マイナス）</td></tr>
 <tr><td><code>ndOp</code></td><td>計算の記号（<code>+</code> や <code>mod</code>）</td></tr>
@@ -76,7 +76,7 @@ Function ParsePrimary() As Long
 	End If
 	ParsePrimary = nd
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol4 の関数とほとんど同じ形だね。ちがうのは、計算する代わりに <code>NewNode</code> でノードを作って、左右の子をつないで返すところだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Vol4 の関数とほとんど同じ形だね。ちがうのは、計算する代わりに <code>NewNode</code> でノードを作って、左右の子をつないで返すところだよ。</div></div>
 <h2>木をたどって計算する</h2>
 <div class="cap">ki.abp より</div><pre class="code">' ===== 実行 =====
 Function Eval(nd As Long) As Int64
@@ -105,7 +105,7 @@ Function Eval(nd As Long) As Int64
 	End Select
 End Function</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">左を計算して、右を計算して、最後に記号で合わせる。<code>Eval</code> も自分を呼んでるね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">こっちは引数があるから、自分を呼んでも大丈夫なんだ。木を見せる <code>ShowTree</code> も、同じように自分を呼びながら、深さに合わせて字下げしているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">こっちは引数があるから、自分を呼んでも大丈夫なんだ。木を見せる <code>ShowTree</code> も、同じように自分を呼びながら、深さに合わせて字下げしているよ。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>1 - 2 - 3</code> の木を見て、どちらの - が先に計算されるか確かめましょう。</li>
 <li><code>-(-5)</code> はどんな木になるでしょう。</li></ul>
@@ -113,7 +113,7 @@ End Function</pre>
 
 <div class="nav"><span><a href="../step04/">&lt;&lt; Vol4. 式を読みながら計算する</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">Vol6. 変数と Print のインタープリター &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

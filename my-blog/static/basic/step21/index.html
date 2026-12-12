@@ -12,9 +12,9 @@
 <p class="vol">Vol21</p>
 <h1>まとめ　宝探しゲーム</h1>
 
-<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">いよいよ最後の回だよ。ここまでの内容をまとめて、キーで「@」を動かして宝を探すゲームを作ろう。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">いよいよ最後の回だよ。ここまでの内容をまとめて、キーで「@」を動かして宝を探すゲームを作ろう。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">やったー！　宝はどこにあるの？</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">宝の場所は見えないけど、動くたびに「近い」「遠い」のヒントが出るよ。少ない歩数で見つけると、記録がファイルに残るんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">宝の場所は見えないけど、動くたびに「近い」「遠い」のヒントが出るよ。少ない歩数で見つけると、記録がファイルに残るんだ。</div></div>
 <p class="shot"><img src="scr.png" alt="宝探しゲームの画面"></p>
 <div class="cap">takara.abp</div><pre class="code">#console
 ' まとめ: 宝探しゲーム
@@ -206,27 +206,27 @@ Print "おしまい"</pre>
 <tr><td>最高記録</td><td><code>Open</code>、<code>Input #</code>、<code>Print #</code></td><td>Vol17・18</td></tr></table>
 <h2>キーを 1 つ受け取る</h2>
 <div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say"><code>Input</code> だと、毎回 Enter を押さないと動かないよね。</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">だからゲームの操作には向かないんだ。ここでは、Windows の C ランタイム（<code>msvcrt.dll</code>）にある <code>_getch</code> を <code>Declare</code> して使っているよ。<code>_getch()</code> はキーが 1 つ押されるまで待って、その文字コードを返すんだ。画面にその文字は出ないよ。</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">W の文字コードは小文字なら <code>&amp;H77</code>、大文字なら <code>&amp;H57</code> だよ。<code>Case &amp;H77, &amp;H57</code> と並べて、どちらでも動くようにしているんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">だからゲームの操作には向かないんだ。ここでは、Windows の C ランタイム（<code>msvcrt.dll</code>）にある <code>_getch</code> を <code>Declare</code> して使っているよ。<code>_getch()</code> はキーが 1 つ押されるまで待って、その文字コードを返すんだ。画面にその文字は出ないよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">W の文字コードは小文字なら <code>&amp;H77</code>、大文字なら <code>&amp;H57</code> だよ。<code>Case &amp;H77, &amp;H57</code> と並べて、どちらでも動くようにしているんだ。</div></div>
 <h2>書きかえるのは変わった所だけ</h2>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">はじめに <code>Cls</code> してマップ全体を描いたあとは、動くたびに「前にいたマス」と「いまいるマス」の 2 つだけを <code>DrawCell</code> で描き直しているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">はじめに <code>Cls</code> してマップ全体を描いたあとは、動くたびに「前にいたマス」と「いまいるマス」の 2 つだけを <code>DrawCell</code> で描き直しているよ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">全部描き直さないんだ。</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">そのほうが速いし、ちらつきもないんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そのほうが速いし、ちらつきもないんだ。</div></div>
 <h2>ファイルが無いとき</h2>
 <div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">はじめて遊ぶときは、<code>best.txt</code> がまだ無いよね？</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>LoadBest</code> では、Windows の API <code>GetFileAttributes</code> でファイルがあるか調べて、無ければ（<code>&amp;HFFFFFFFF</code> が返ったら）読まずに 0 を返しているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。<code>LoadBest</code> では、Windows の API <code>GetFileAttributes</code> でファイルがあるか調べて、無ければ（<code>&amp;HFFFFFFFF</code> が返ったら）読まずに 0 を返しているよ。</div></div>
 <h2>改造してみよう</h2>
 <ul><li>宝を 3 つにして、全部見つけるまでの歩数を競うようにしてみましょう（<code>Pos</code> の配列を使います）。</li>
 <li>ときどき岩が増える、歩数の残りが少なくなると色が変わる、など自分のアイデアを足してみましょう。</li>
 <li>マップをテキスト ファイルから読むようにすると、自分でステージを作れます。</li></ul>
 <div class="talk a"><div class="who"><img src="../img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">宝、見つけた！　記録も残ったよ！</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_victory.png" alt=""><span>バク</span></div><div class="say">おつかれさま。この講座で使った命令がそろえば、コンソールで動くたいていの道具やゲームが作れるよ。次は <a href="../../directx/">DirectXプログラミング講座</a> で、グラフィックのあるゲームを作ってみよう。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_victory.png" alt=""><span>バクスビー</span></div><div class="say">おつかれさま。この講座で使った命令がそろえば、コンソールで動くたいていの道具やゲームが作れるよ。次は <a href="../../directx/">DirectXプログラミング講座</a> で、グラフィックのあるゲームを作ってみよう。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">うん、次はゲームだね！</div></div>
 <p class="dl">サンプル プロジェクト: <a href="step21_takara.zip">step21_takara.zip</a>（takara.abp）</p>
 
 <div class="nav"><span><a href="../step20/">&lt;&lt; Vol20. 画面の位置と色</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

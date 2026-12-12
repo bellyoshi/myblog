@@ -13,11 +13,11 @@
 <h1>機械語ってなに？</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">コンパイラ講座の Vol8 で、48 バイトの機械語を写したら 36 が出たの。でも、なんで 36 になるのか、分からないまま。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">じゃあ、もっと短いところから始めよう。CPU が読めるのは、バイトの列だけ。BASIC の <code>Print</code> も <code>For</code> も、最後はコンパイラがバイトの列に直してる。そのバイトの列が<b>機械語</b>だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">じゃあ、もっと短いところから始めよう。CPU が読めるのは、バイトの列だけ。BASIC の <code>Print</code> も <code>For</code> も、最後はコンパイラがバイトの列に直してる。そのバイトの列が<b>機械語</b>だよ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">いちばん短い機械語って、どれくらい？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">「42 を返して戻る」なら、6 バイト。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">「42 を返して戻る」なら、6 バイト。</div></div>
 <h2>機械語を書く道具</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">まず、この講座で毎回使う道具を作っておくよ。<code>kikai.sbp</code>（機械語）。どのサンプルも、これを <code>#include</code> する。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">まず、この講座で毎回使う道具を作っておくよ。<code>kikai.sbp</code>（機械語）。どのサンプルも、これを <code>#include</code> する。</div></div>
 <div class="cap">kikai.sbp</div><pre class="code">' kikai.sbp - 機械語を書いて動かすための道具（ActBa64 機械語講座）
 ' メモリーに機械語を 1 バイトずつ書き、書いた命令をバイトといっしょに表示する
 
@@ -81,8 +81,8 @@ Sub Hozon(fname As String)
 	CloseHandle(h)
 End Sub</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>VirtualAlloc</code> って、何？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ふつうの変数の場所には、機械語を書いても動かせないんだ。Windows が「ここはデータの場所だから、実行しちゃだめ」って守ってる。<code>VirtualAlloc</code> に <code>PAGE_EXECUTE_READWRITE</code>（読む・書く・実行する）を付けて頼むと、機械語を書いて動かしてよい場所を 4096 バイトもらえる。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Emit1</code> で 1 バイト書く。<code>Mei</code>（命令の「名」）は、書いたバイトと命令の名前を 1 行に並べて出す。あとで答え合わせができるように、<code>Hozon</code> でファイルにも保存できる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ふつうの変数の場所には、機械語を書いても動かせないんだ。Windows が「ここはデータの場所だから、実行しちゃだめ」って守ってる。<code>VirtualAlloc</code> に <code>PAGE_EXECUTE_READWRITE</code>（読む・書く・実行する）を付けて頼むと、機械語を書いて動かしてよい場所を 4096 バイトもらえる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Emit1</code> で 1 バイト書く。<code>Mei</code>（命令の「名」）は、書いたバイトと命令の名前を 1 行に並べて出す。あとで答え合わせができるように、<code>Hozon</code> でファイルにも保存できる。</div></div>
 <h2>42 を返す機械語</h2>
 <div class="cap">yonjuuni.abp</div><pre class="code">' 42 を返すだけの機械語を書いて、呼んでみる
 #include "kikai.sbp"
@@ -100,15 +100,15 @@ Print "答え:"; f()</pre>
 答え: 42</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">42 が出た！　たった 6 バイトで！</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>B8 2A 00 00 00</code>。mov eax, 42 デス。<code>C3</code>。ret デス。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>B8</code> は「eax（CPU の中の変数）に、あとの 4 バイトの数を入れる」、<code>C3</code> は「呼んだところへ戻る」。戻るとき eax に入っている数が、関数の答えになるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>B8</code> は「eax（CPU の中の変数）に、あとの 4 バイトの数を入れる」、<code>C3</code> は「呼んだところへ戻る」。戻るとき eax に入っている数が、関数の答えになるんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>2A</code> が 42 なの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">16 進数で <code>2A</code> が 42。<code>00 00 00</code> が後ろに付いてるわけは、次の Vol2 で。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">16 進数で <code>2A</code> が 42。<code>00 00 00</code> が後ろに付いてるわけは、次の Vol2 で。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>mov</code> とか <code>ret</code> とかは？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">それは<b>アセンブリ</b>っていう、機械語に付けた名前。人間が読むための名前で、CPU は名前を知らない。バイトだけ読む。この講座では、左にバイト、右に名前を並べて書くよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">それは<b>アセンブリ</b>っていう、機械語に付けた名前。人間が読むための名前で、CPU は名前を知らない。バイトだけ読む。この講座では、左にバイト、右に名前を並べて書くよ。</div></div>
 <h2>objdump で答え合わせ</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">書いたバイトが本当に <code>mov eax, 42</code> なのか、確かめる道具もある。<b>objdump</b> っていう、バイトを命令の名前に直してくれるプログラム。サンプルが保存した <code>yonjuuni.bin</code> を読ませると……</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">書いたバイトが本当に <code>mov eax, 42</code> なのか、確かめる道具もある。<b>objdump</b> っていう、バイトを命令の名前に直してくれるプログラム。サンプルが保存した <code>yonjuuni.bin</code> を読ませると……</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">まって、わたしのパソコン、objdump が入ってない！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">こうやって入れるよ。objdump は Linux の道具だから、Windows の中で Linux を動かす <b>WSL</b> を使うんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">こうやって入れるよ。objdump は Linux の道具だから、Windows の中で Linux を動かす <b>WSL</b> を使うんだ。</div></div>
 <ol>
 <li>スタートメニューで「PowerShell」を右クリックして、「管理者として実行」。</li>
 <li>次のコマンドを打って、終わったらパソコンを再起動する（WSL と Ubuntu が入る）。<pre class="cmd">wsl --install</pre></li>
@@ -116,7 +116,7 @@ Print "答え:"; f()</pre>
 <li>objdump が入っているか確かめる。ふつうの PowerShell で：<pre class="cmd">wsl objdump --version</pre><code>GNU objdump (GNU Binutils for Ubuntu) …</code> と出れば OK。「command not found」と出たら、次のコマンドで入れる（パスワードを聞かれたら、3. で決めたもの）。<pre class="cmd">wsl sudo apt install binutils</pre></li>
 </ol>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>wsl</code> を前に付けると、Windows のまま Linux のコマンドが使えるの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。PowerShell でサンプルのフォルダーに移って、<code>wsl objdump</code> を打てば、そのフォルダーのファイルを読んでくれる。発表会の発表 12 で、Linux 用の exe を動かしたのと同じ WSL だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。PowerShell でサンプルのフォルダーに移って、<code>wsl objdump</code> を打てば、そのフォルダーのファイルを読んでくれる。発表会の発表 12 で、Linux 用の exe を動かしたのと同じ WSL だよ。</div></div>
 <div class="cap">objdump で答え合わせ（WSL）</div><pre class="cmd obj">&gt; wsl objdump -D -b binary -m i386:x86-64 -M intel yonjuuni.bin
 
 yonjuuni.bin:     file format binary
@@ -128,9 +128,9 @@ Disassembly of section .data:
    0:   b8 2a 00 00 00          mov    eax,0x2a
    5:   c3                      ret</pre>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_surprised.png" alt=""><span>ビット</span></div><div class="say"><code>mov eax,0x2a</code>。ワタシノ ヨミカタト オナジデス。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>-b binary</code> は「ただのバイトの列として読んで」、<code>-m i386:x86-64</code> は「x64 の機械語として」、<code>-M intel</code> は「この講座と同じ書き方で」。<code>0x2a</code> は 16 進数の <code>2A</code>、つまり 42。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>-b binary</code> は「ただのバイトの列として読んで」、<code>-m i386:x86-64</code> は「x64 の機械語として」、<code>-M intel</code> は「この講座と同じ書き方で」。<code>0x2a</code> は 16 進数の <code>2A</code>、つまり 42。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ちゃんと合ってた！　これなら、まちがえても分かるね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">この講座のバイトは、全部 objdump で答え合わせしてあるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">この講座のバイトは、全部 objdump で答え合わせしてあるよ。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>Emit4(42)</code> を <code>Emit4(2026)</code> にして、答えと、出てくる 4 バイトを見てみましょう。</li>
 <li>objdump の答え合わせも、もう一度やってみましょう（<code>0x7ea</code> と出ます）。</li></ul>
@@ -138,7 +138,7 @@ Disassembly of section .data:
 
 <div class="nav"><span><a href="../">&lt;&lt; 目次</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step02/">Vol2. 16 進数とバイト &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バクスビー、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

@@ -13,7 +13,7 @@
 <h1>For でくり返す</h1>
 
 <div class="talk a"><div class="who"><img src="../img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">九九の表を出したいんだけど、<code>Print</code> を 81 回書くの？</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">そんなときは <code>For</code> でくり返そう。くり返すたびに 1 つずつ増える変数（カウンター）があるから、「1 から 9 まで」みたいな数の並びを順に扱えるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そんなときは <code>For</code> でくり返そう。くり返すたびに 1 つずつ増える変数（カウンター）があるから、「1 から 9 まで」みたいな数の並びを順に扱えるんだ。</div></div>
 <div class="cap">kuku.abp</div><pre class="code">#console
 ' For でくり返す
 Dim i As Long, j As Long
@@ -75,20 +75,20 @@ Print</pre>
 <pre class="api">For 変数 = はじめ To おわり [Step 増やす数]
     くり返すこと
 Next</pre>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">変数に「はじめ」を入れて、「おわり」をこえるまで、中を実行しては <code>Step</code> の数だけ変数を増やすよ。<code>Step</code> を省くと 1 ずつ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">変数に「はじめ」を入れて、「おわり」をこえるまで、中を実行しては <code>Step</code> の数だけ変数を増やすよ。<code>Step</code> を省くと 1 ずつ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">カウントダウンもできる？</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>Step -1</code> のようにマイナスにすれば、数を減らしながらくり返せるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say"><code>Step -1</code> のようにマイナスにすれば、数を減らしながらくり返せるよ。</div></div>
 <h2>For の中に For</h2>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">九九の表は、外の <code>For i</code>（行）の 1 回ごとに、中の <code>For j</code>（列）が 1〜9 をくり返すんだ。中の <code>For</code> が終わったところで <code>Print</code> して改行して、次の行へ移るよ。外と中では、別の変数を使うのがきまりだね。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">九九の表は、外の <code>For i</code>（行）の 1 回ごとに、中の <code>For j</code>（列）が 1〜9 をくり返すんだ。中の <code>For</code> が終わったところで <code>Print</code> して改行して、次の行へ移るよ。外と中では、別の変数を使うのがきまりだね。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">数がきれいにそろってるのは、どうやってるの？</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_smug.png" alt=""><span>バク</span></div><div class="say">1 けたの数の前には、空白を 1 つ多く出しているんだ。<code>Print " " + Str$(i * j);</code> のように <code>Str$</code> で文字列にしてつなげると、<code>;</code> の空白が入らないから、幅を自分で決められるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">1 けたの数の前には、空白を 1 つ多く出しているんだ。<code>Print " " + Str$(i * j);</code> のように <code>Str$</code> で文字列にしてつなげると、<code>;</code> の空白が入らないから、幅を自分で決められるよ。</div></div>
 <h2>途中で飛ばす・やめる</h2>
 <table class="t"><tr><th>書き方</th><th>動き</th></tr>
 <tr><td><code>Continue For</code></td><td>今回の残りを飛ばして、次の回へ進む</td></tr>
 <tr><td><code>Exit For</code></td><td>くり返しをやめて、<code>Next</code> の後ろへ進む</td></tr></table>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">素数を探す所では、2 より大きい偶数は <code>Continue For</code> で調べずに飛ばして、割り切れる数が見つかったら <code>Exit For</code> で中の <code>For</code> をやめているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">素数を探す所では、2 より大きい偶数は <code>Continue For</code> で調べずに飛ばして、割り切れる数が見つかったら <code>Exit For</code> で中の <code>For</code> をやめているよ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say">最後の <code>k &gt;= n</code> は何を調べてるの？</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">最後まで割り切れなかったときは、<code>k</code> が <code>n</code> 以上になって <code>For</code> を抜けるよね。だから <code>k &gt;= n</code> なら、途中で <code>Exit For</code> しなかった、つまり素数だと分かるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">最後まで割り切れなかったときは、<code>k</code> が <code>n</code> 以上になって <code>For</code> を抜けるよね。だから <code>k &gt;= n</code> なら、途中で <code>Exit For</code> しなかった、つまり素数だと分かるんだ。</div></div>
 <h2>やってみよう</h2>
 <ul><li>1 から 100 までの合計を出してみましょう（答えは 5050）。</li>
 <li><code>*</code> を 1 個、2 個、3 個…と増やしながら 5 行出して、三角形を作ってみましょう。</li></ul>
@@ -96,7 +96,7 @@ Next</pre>
 
 <div class="nav"><span><a href="../step06/">&lt;&lt; Vol6. Select Case で分ける</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">Vol8. While と Do でくり返す &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

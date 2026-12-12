@@ -13,7 +13,7 @@
 <h1>Function と ByRef</h1>
 
 <div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say"><code>Sub</code> で計算して、答えだけ受け取ることはできないの？</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">それが <code>Function</code>（関数）だよ。<code>Sub</code> は仕事をするだけだけど、<code>Function</code> は仕事の結果の値を返すんだ。<code>Sqr(2)</code> のように、式の中で使えるのが特長だね。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">それが <code>Function</code>（関数）だよ。<code>Sub</code> は仕事をするだけだけど、<code>Function</code> は仕事の結果の値を返すんだ。<code>Sqr(2)</code> のように、式の中で使えるのが特長だね。</div></div>
 <div class="cap">kansuu.abp</div><pre class="code">#console
 ' Function は値を返す。ByRef の引数は呼び出し元の変数を書きかえる
 
@@ -69,21 +69,21 @@ Print sec; "秒は " + Two$(hh) + ":" + Two$(mm) + ":" + Two$(ss) + " です。"
     すること
     名前 = 返す値
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">関数の名前に値を入れると、それが戻り値になるよ。呼び出すほうでは <code>g = Gcd(x, y)</code> のように、式の中に書いて値を受け取るんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">関数の名前に値を入れると、それが戻り値になるよ。呼び出すほうでは <code>g = Gcd(x, y)</code> のように、式の中に書いて値を受け取るんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Two$</code> の <code>$</code> は何？</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_wink.png" alt=""><span>バク</span></div><div class="say">文字列を返す関数は、名前の最後に <code>$</code> を付ける習慣があるんだ。</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Exit Function</code> を書くと、そこで関数を終わるよ。それまでに名前へ入れた値が返るんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">文字列を返す関数は、名前の最後に <code>$</code> を付ける習慣があるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Exit Function</code> を書くと、そこで関数を終わるよ。それまでに名前へ入れた値が返るんだ。</div></div>
 <h2>ByVal と ByRef</h2>
 <table class="t"><tr><th>書き方</th><th>渡されるもの</th><th>中で引数を変えると</th></tr>
 <tr><td><code>a As Long</code>（<code>ByVal a As Long</code>）</td><td>値のコピー</td><td>呼び出し元の変数は変わらない</td></tr>
 <tr><td><code>ByRef a As Long</code></td><td>変数そのもの</td><td>呼び出し元の変数も変わる</td></tr></table>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">何も書かないと <code>ByVal</code> だよ。<code>Gcd</code> の中では <code>a</code> と <code>b</code> を書きかえているけど、コピーだから、呼び出し元の <code>x</code> は 18 のままなんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">何も書かないと <code>ByVal</code> だよ。<code>Gcd</code> の中では <code>a</code> と <code>b</code> を書きかえているけど、コピーだから、呼び出し元の <code>x</code> は 18 のままなんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">「時・分・秒」みたいに、答えが 3 つあるときはどうするの？</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">関数が返せる値は 1 つだけなんだ。だから <code>SplitTime</code> のように <code>ByRef</code> の引数を用意して、そこに答えを入れてもらうよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">関数が返せる値は 1 つだけなんだ。だから <code>SplitTime</code> のように <code>ByRef</code> の引数を用意して、そこに答えを入れてもらうよ。</div></div>
 <h2>ユークリッドの互除法</h2>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Gcd</code> は、「大きいほうを小さいほうで割った余りを求めて、割る数と余りで同じことをくり返す。余りが 0 になったときの割る数が最大公約数」という方法だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Gcd</code> は、「大きいほうを小さいほうで割った余りを求めて、割る数と余りで同じことをくり返す。余りが 0 になったときの割る数が最大公約数」という方法だよ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">48 と 18 なら、18 → 12 → 6 → 0 で、答えは 6！</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_blushing.png" alt=""><span>バク</span></div><div class="say">そのとおり。<code>a</code> と <code>b</code> の大小は気にしなくても、1 回目で入れかわるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_blushing.png" alt=""><span>バクスビー</span></div><div class="say">そのとおり。<code>a</code> と <code>b</code> の大小は気にしなくても、1 回目で入れかわるんだ。</div></div>
 <h2>やってみよう</h2>
 <ul><li>2 つの数の大きいほうを返す <code>Function Bigger(a As Long, b As Long) As Long</code> を作ってみましょう。</li>
 <li>2 つの変数の中身を入れかえる <code>Sub Swap(ByRef a As Long, ByRef b As Long)</code> を作り、入れかわったことを確かめましょう。</li></ul>
@@ -91,7 +91,7 @@ End Function</pre>
 
 <div class="nav"><span><a href="../step09/">&lt;&lt; Vol9. Sub を作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">Vol11. 変数の見える範囲と Const &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

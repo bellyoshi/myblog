@@ -13,7 +13,7 @@
 <h1>While と Do でくり返す</h1>
 
 <div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say">毎月 3000 円ずつ貯金したら、何か月で 2 万円になるかな？</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">それは何回くり返すか前もって分からないね。<code>For</code> は回数が決まっているくり返しだったけど、「たまるまで」「1 になるまで」のようなときは <code>While</code> や <code>Do</code> を使うよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">それは何回くり返すか前もって分からないね。<code>For</code> は回数が決まっているくり返しだったけど、「たまるまで」「1 になるまで」のようなときは <code>While</code> や <code>Do</code> を使うよ。</div></div>
 <div class="cap">chokin.abp</div><pre class="code">#console
 ' While と Do でくり返す
 Dim money As Long, weeks As Long
@@ -73,18 +73,18 @@ If count &gt; 0 Then Print count; "人の平均は"; total / count; "点です�
 <pre class="api">While 条件
     条件が正しい間、くり返すこと
 Wend</pre>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">はじめに条件を調べて、正しければ中を実行して、また条件へ戻るよ。条件がはじめから正しくなければ、中は 1 回も実行されないんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">はじめに条件を調べて、正しければ中を実行して、また条件へ戻るよ。条件がはじめから正しくなければ、中は 1 回も実行されないんだ。</div></div>
 <h2>Do ... Loop</h2>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Do</code> は、条件を書く場所を選べるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Do</code> は、条件を書く場所を選べるよ。</div></div>
 <table class="t"><tr><th>書き方</th><th>動き</th></tr>
 <tr><td><code>Do While 条件</code> … <code>Loop</code></td><td>はじめに調べ、正しい間くり返す（<code>While</code> と同じ）</td></tr>
 <tr><td><code>Do Until 条件</code> … <code>Loop</code></td><td>はじめに調べ、正しくなるまでくり返す</td></tr>
 <tr><td><code>Do</code> … <code>Loop While 条件</code></td><td>中を 1 回してから調べる。正しい間くり返す</td></tr>
 <tr><td><code>Do</code> … <code>Loop Until 条件</code></td><td>中を 1 回してから調べる。正しくなるまでくり返す</td></tr>
 <tr><td><code>Do</code> … <code>Loop</code></td><td>条件なし。<code>Exit Do</code> で抜ける</td></tr></table>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">サンプルの最後では、点数を聞いて <code>-1</code> なら <code>Exit Do</code> で抜けているよ。「まず聞いてみて、終わりの合図なら抜ける」という形は、入力をくり返すプログラムでよく使うんだ。<code>While</code> の中から抜けるときは <code>Exit While</code> だよ。</div></div>
-<div class="talk a"><div class="who"><img src="../img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">バク、たいへん！　プログラムが止まらなくなっちゃった！</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_panicked.png" alt=""><span>バク</span></div><div class="say">条件がいつまでも正しいままの「無限ループ」だね。コンソールの画面で Ctrl キーを押しながら C を押すと止められるよ。くり返しの中で、条件に使う変数がちゃんと変わっているか確かめてみて。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">サンプルの最後では、点数を聞いて <code>-1</code> なら <code>Exit Do</code> で抜けているよ。「まず聞いてみて、終わりの合図なら抜ける」という形は、入力をくり返すプログラムでよく使うんだ。<code>While</code> の中から抜けるときは <code>Exit While</code> だよ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">バクスビー、たいへん！　プログラムが止まらなくなっちゃった！</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_panicked.png" alt=""><span>バクスビー</span></div><div class="say">条件がいつまでも正しいままの「無限ループ」だね。コンソールの画面で Ctrl キーを押しながら C を押すと止められるよ。くり返しの中で、条件に使う変数がちゃんと変わっているか確かめてみて。</div></div>
 <h2>やってみよう</h2>
 <ul><li>数を打ち込んでもらい、0 が打たれるまでの合計を出してみましょう。</li>
 <li>1 万円を、毎年 3% ずつ増える預け方にしたとき、何年で 2 万円をこえるかを出してみましょう。</li></ul>
@@ -92,7 +92,7 @@ Wend</pre>
 
 <div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. For でくり返す</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. Sub を作る &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>
