@@ -13,7 +13,7 @@
 <h1>ポインタとメモリ</h1>
 
 <div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ポインタって、なんだか難しそう……。</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">変数は、パソコンのメモリのどこかに置かれているよね。その場所（番地）を入れておく変数がポインタなんだ。番地を通して値を読み書きしたり、必要になってからメモリを借りたりできるよ。Windows の API を使うときにもよく出てくるから、しくみを知っておこう。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">変数は、パソコンのメモリのどこかに置かれているよね。その場所（番地）を入れておく変数がポインタなんだ。番地を通して値を読み書きしたり、必要になってからメモリを借りたりできるよ。Windows の API を使うときにもよく出てくるから、しくみを知っておこう。</div></div>
 <div class="cap">pointer.abp</div><pre class="code">#console
 ' ポインタ: 変数の「番地」を使って値を読み書きする
 Dim a As Long
@@ -68,21 +68,21 @@ GetDWord(p) = 123
 <tr><td><code>p[0]</code></td><td>番地 p にある Long。<code>p[1]</code> はその次の Long</td></tr>
 <tr><td><code>GetDWord(p)</code> / <code>SetDWord(p, v)</code></td><td>番地 p の 4 バイトを読む / 書く</td></tr></table>
 <div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>p[0] = p[0] + 23</code> で、<code>a</code> が変わってる！　<code>a</code> って一度も書いてないのに。</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_smug.png" alt=""><span>バク</span></div><div class="say">番地を通して、<code>a</code> の場所を直接書きかえたんだ。<code>Sub</code> の <code>ByRef</code> の引数も、中ではこうやって番地を受け取って動いているんだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">番地を通して、<code>a</code> の場所を直接書きかえたんだ。<code>Sub</code> の <code>ByRef</code> の引数も、中ではこうやって番地を受け取って動いているんだよ。</div></div>
 <h2>メモリの中を見る</h2>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>*Byte</code> のポインタで Long の番地を指すと、1 バイトずつ取り出せるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>*Byte</code> のポインタで Long の番地を指すと、1 バイトずつ取り出せるよ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>&amp;H12345678</code> が、<code>78 56 34 12</code> って逆の順に出てきた！</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_smug.png" alt=""><span>バク</span></div><div class="say">Windows のパソコンでは、小さい桁のバイトが先に置かれるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">Windows のパソコンでは、小さい桁のバイトが先に置かれるんだ。</div></div>
 <h2>メモリを借りる</h2>
 <table class="t"><tr><th>関数</th><th>動き</th></tr>
 <tr><td><code>calloc(バイト数)</code></td><td>メモリを借りて 0 で埋め、その番地を返す</td></tr>
 <tr><td><code>malloc(バイト数)</code></td><td>メモリを借りて番地を返す（中身は決まっていない）</td></tr>
 <tr><td><code>free(番地)</code></td><td>借りたメモリを返す</td></tr>
 <tr><td><code>SizeOf(型)</code></td><td>その型のバイト数（<code>Long</code> は 4）</td></tr></table>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Dim a[10]</code> の配列は、プログラムを書くときに大きさを決めるよね。いくつ必要か実行してみるまで分からないときは、<code>calloc(SizeOf(Long) * n)</code> で n 個ぶんを借りて、<code>nums[i]</code> と配列のように使えるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Dim a[10]</code> の配列は、プログラムを書くときに大きさを決めるよね。いくつ必要か実行してみるまで分からないときは、<code>calloc(SizeOf(Long) * n)</code> で n 個ぶんを借りて、<code>nums[i]</code> と配列のように使えるんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">借りたら返さなきゃね。</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">そう。使い終わったら、必ず <code>free</code> で返してね。</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_panicked.png" alt=""><span>バク</span></div><div class="say">ポインタは、まちがった番地を読み書きするとプログラムが止まったり、別の変数をこわしたりするよ。借りた個数より後ろの <code>nums[n]</code> を使う、<code>free</code> したあとに使う、といったまちがいに気をつけてね。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">そう。使い終わったら、必ず <code>free</code> で返してね。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_panicked.png" alt=""><span>バクスビー</span></div><div class="say">ポインタは、まちがった番地を読み書きするとプログラムが止まったり、別の変数をこわしたりするよ。借りた個数より後ろの <code>nums[n]</code> を使う、<code>free</code> したあとに使う、といったまちがいに気をつけてね。</div></div>
 <h2>やってみよう</h2>
 <ul><li>Double の変数の番地を <code>*Byte</code> で指して、8 バイトを 16 進数で出してみましょう（<code>1.0</code> と <code>-1.0</code> で比べてみます）。</li>
 <li>個数を受け取って calloc で借りたメモリに乱数を入れ、その中の一番大きい値を出してみましょう。</li></ul>
@@ -90,7 +90,7 @@ GetDWord(p) = 123
 
 <div class="nav"><span><a href="../step15/">&lt;&lt; Vol15. 構造体（Type）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step17/">Vol17. テキスト ファイルに書く &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

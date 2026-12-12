@@ -12,9 +12,9 @@
 <p class="vol">Vol4</p>
 <h1>かっこも分数も、再帰で探す</h1>
 
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">今度は、かっこの組み方もぜんぶ試そう。考え方はこうだよ。「残っている数から 2 つ選んで、1 つの数にまとめる」。これをくり返すと、最後に 1 つの数が残るよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">今度は、かっこの組み方もぜんぶ試そう。考え方はこうだよ。「残っている数から 2 つ選んで、1 つの数にまとめる」。これをくり返すと、最後に 1 つの数が残るよね。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">まとめる順番が、かっこの組み方になるんだ！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう。そして「4 つの数のとき」の仕事は、2 つまとめたあと「3 つの数のとき」の仕事と同じになる。だから、自分を呼ぶ「再帰」で書けるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">そう。そして「4 つの数のとき」の仕事は、2 つまとめたあと「3 つの数のとき」の仕事と同じになる。だから、自分を呼ぶ「再帰」で書けるんだ。</div></div>
 <div class="cap">saiki.abp より</div><pre class="code">' lv 段目に k 個の数があるとき、2 つを選んでまとめ、lv + 1 段目へ進む
 Sub Solve(lv As Long, k As Long)
 	Dim i As Long, j As Long, m As Long, t As Long, op As Long
@@ -73,9 +73,9 @@ End Sub</pre>
   1 + (6 + (5 × 7)) = 42
 3872 通りを調べて、ちがう式が 6 個見つかりました。</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>7 ÷ (1 - (5 ÷ 6))</code> って、どういうこと！？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">5 ÷ 6 は割り切れないけど、分数のまま持っておくんだ。1 − 5/6 = 1/6 で、7 ÷ 1/6 = 42。とちゅうで分数になっても、最後は 42 になるんだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">5 ÷ 6 は割り切れないけど、分数のまま持っておくんだ。1 − 5/6 = 1/6 で、7 ÷ 1/6 = 42。とちゅうで分数になっても、最後は 42 になるんだよ。</div></div>
 <h2>分数で計算する</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">数は「分子」と「分母」の 2 つの Int64 で持つよ。足し算は <code>a/b + c/d = (ad + cb) / bd</code>、割り算は「ひっくり返してかける」だね。最後に最大公約数で約分しておくと、数が大きくなりすぎないよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">数は「分子」と「分母」の 2 つの Int64 で持つよ。足し算は <code>a/b + c/d = (ad + cb) / bd</code>、割り算は「ひっくり返してかける」だね。最後に最大公約数で約分しておくと、数が大きくなりすぎないよ。</div></div>
 <div class="cap">saiki.abp より</div><pre class="code">Function Gcd(a As Int64, b As Int64) As Int64
 	Dim t As Int64
 	If a &lt; 0 Then a = -a
@@ -89,8 +89,8 @@ End Sub</pre>
 End Function</pre>
 <h2>段ごとの配列</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>vn[lv, i]</code> の <code>lv</code> は何？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">再帰で呼ぶたびに、残っている数の並びが 1 つずつ短くなるよね。その並びを「段」ごとに別の行に置いているんだ。自分を呼んで戻ってきたとき、前の段の数はこわれていないから、次の組み合わせをそのまま試せるよ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">6 種類の計算のうち、引き算と割り算は順番で答えが変わるから、両方の向きを試しているよ。<code>AddFound</code> で、同じ式を 2 回数えないようにしているんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">再帰で呼ぶたびに、残っている数の並びが 1 つずつ短くなるよね。その並びを「段」ごとに別の行に置いているんだ。自分を呼んで戻ってきたとき、前の段の数はこわれていないから、次の組み合わせをそのまま試せるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">6 種類の計算のうち、引き算と割り算は順番で答えが変わるから、両方の向きを試しているよ。<code>AddFound</code> で、同じ式を 2 回数えないようにしているんだ。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>3,3,7,7</code> で動かしてみましょう。分数を通る式は見つかるでしょうか。</li>
 <li>42 を 24 に変えると、昔からある「24 を作るパズル」の答えを探すプログラムになります。</li></ul>
@@ -98,7 +98,7 @@ End Function</pre>
 
 <div class="nav"><span><a href="../step03/">&lt;&lt; Vol3. 4 つの数で 42 を作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step05/">Vol5. 6 × 9 が 42 になる世界 &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

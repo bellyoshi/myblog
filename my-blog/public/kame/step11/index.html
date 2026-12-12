@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol11. くらべる記号と Else - 亀でもわかる ActBa64 初心者講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">亀でもわかる ActBa64 初心者講座</a></div>
+<p class="vol">Vol11</p>
+<h1>くらべる記号と Else</h1>
+
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>If toshi &gt;= 20 Then</code> の中に <code>Print "おとなですね"</code>！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">正解！　今日は、くらべる記号をぜんぶ見て、それから「そうでなければ」を書くよ。</div></div>
+<h2>くらべる記号</h2>
+<table class="t"><tr><th>記号</th><th>意味</th><th><code>ho</code> が 100 のとき</th></tr>
+<tr><td><code>ho = 100</code></td><td>100 と同じ</td><td>合う</td></tr>
+<tr><td><code>ho &lt;&gt; 100</code></td><td>100 とちがう</td><td>合わない</td></tr>
+<tr><td><code>ho &gt; 100</code></td><td>100 より大きい</td><td>合わない</td></tr>
+<tr><td><code>ho &gt;= 100</code></td><td>100 以上（100 も入る）</td><td>合う</td></tr>
+<tr><td><code>ho &lt; 100</code></td><td>100 より小さい（100 は入らない）</td><td>合わない</td></tr>
+<tr><td><code>ho &lt;= 100</code></td><td>100 以下（100 も入る）</td><td>合う</td></tr></table>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say"><code>&gt;</code> と <code>&gt;=</code> は、100 ちょうどのときだけちがうんだね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">そう。「以上」は <code>&gt;=</code>、「より大きい」は <code>&gt;</code>。100 歩ちょうどの日に、ほめるかどうかが変わるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>If</code> の <code>=</code> は「同じかどうか」をくらべる意味になるよ。Vol7 の「入れる」の <code>=</code> とは別の使い方なんだ。</div></div>
+<h2>Else と ElseIf</h2>
+<div class="cap">kuraberu.abp</div><pre class="code">#console
+Dim ho As Long
+Input "今日は何歩歩いた"; ho
+If ho &gt;= 100 Then
+    Print "すごい！"
+ElseIf ho &gt;= 50 Then
+    Print "ふつう"
+Else
+    Print "あしたがんばろう"
+End If</pre>
+<div class="cap">100 と打ったとき</div><pre class="cmd">今日は何歩歩いた? 100
+すごい！</pre>
+<div class="cap">70 と打ったとき</div><pre class="cmd">今日は何歩歩いた? 70
+ふつう</pre>
+<div class="cap">10 と打ったとき</div><pre class="cmd">今日は何歩歩いた? 10
+あしたがんばろう</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">上から順に調べていくの。</div></div>
+<div class="flow"><div>① <code>ho &gt;= 100</code> なら「すごい！」。ここで終わり</div><div>② そうでなくて <code>ho &gt;= 50</code> なら「ふつう」（<code>ElseIf</code> ＝ そうでなくて、もしも）</div><div>③ どれでもなければ「あしたがんばろう」（<code>Else</code> ＝ そうでなければ）</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">100 のときは、<code>ho &gt;= 50</code> にも合ってるのに、「ふつう」は出ないの？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">上の条件に合ったら、その下はもう調べないの。だから、きびしい条件を上に書くんだよ。</div></div>
+<h2>わざとまちがえる</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>&gt;=</code> を、日本語入力の <code>≧</code> で書いてみよう。</div></div>
+<div class="cap">kuraberu.abp</div><pre class="code">#console
+Dim ho As Long
+ho = 100
+If ho ≧ 100 Then
+    Print "すごい！"
+End If</pre>
+<div class="cap">Message の欄</div><pre class="err">error: C:\Users\Public\Documents\kame\work\kuraberu.abp(4): 字句解析に失敗しました
+error: エラー 1 件
+Compile failed. (exit=1)</pre>
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">また「字句解析に失敗しました」。全角の文字は読めないんだったね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol6 の <code>×</code> と同じだね。記号は、半角で 2 文字の <code>&gt;=</code> と書こう。</div></div>
+<div class="memo"><b>ロクヨンのノート</b>　くらべる記号は = &lt;&gt; &gt; &gt;= &lt; &lt;=。以上は &gt;=。ElseIf は「そうでなくて、もしも」、Else は「そうでなければ」。</div>
+<h2>やってみよう</h2>
+<ul><li>テストの点を受け取って、80 以上なら「A」、60 以上なら「B」、それより下なら「C」と出してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step11_kuraberu.zip">step11_kuraberu.zip</a>（kuraberu.abp）</p>
+
+<div class="nav"><span><a href="../step10/">&lt;&lt; Vol10. もしも（If）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step12/">Vol12. 決まった回数くり返す（For） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

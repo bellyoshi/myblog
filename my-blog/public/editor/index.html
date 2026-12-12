@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ActBa64 ProjectEditor の裏側講座</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a></div>
+<h1>ActBa64 ProjectEditor の裏側講座</h1>
+<p>ActBa64 のエディター ProjectEditor は、文字を描くのも、キャレットを動かすのも、色を付けるのも、全部自分でやっています。この講座では、ProjectEditor のソースをのぞきながら、同じしくみの小さなエディター「AEdit」を 1 回ずつ育てます。最後は、キーワードに色が付き、行番号が出て、actba64.exe でコンパイルし、エラーの行へ飛べるエディターになります。</p>
+<div class="cast">
+<figure><img src="../basic/img/akutoba_one.jpg" alt="あくとばちゃん"><figcaption><b>あくとばちゃん</b>　Win32 講座でテキスト エディター「Memo」を作った。でも、ProjectEditor みたいに色を付けたくなった。</figcaption></figure>
+<figure><img src="../basic/img/baku_one.jpg" alt="バクスビーとビット"><figcaption><b>バクスビー</b>　BASIC を一瞬で機械語にする、機械仕掛けのハチ。今回は、ProjectEditor の裏側を見せながら、エディターの作り方を教える。そばに浮かぶモニターは相棒の<b>ビット</b>。</figcaption></figure>
+</div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ねえねえ、バクスピー。Memo のエディット コントロールじゃ、キーワードだけ青くすることができないの。</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">それなら、文字を描くところから自分で作ろう。ProjectEditor もそうしているんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">ProjectEditor みたいなエディターを、わたしが作るの！？ やってみる！</div></div>
+<div class="toc">
+<div><h2>はじめに</h2><ol class="menu" start="1">
+<li><a href="step01/">ProjectEditor の中をのぞく</a></li>
+</ol></div>
+<div><h2>文字を描く編</h2><ol class="menu" start="2">
+<li><a href="step02/">文字を自分で描く</a></li>
+<li><a href="step03/">キャレットと文字の入力</a></li>
+<li><a href="step04/">日本語を打つ</a></li>
+<li><a href="step05/">選ぶ・コピー・元に戻す</a></li>
+</ol></div>
+<div><h2>色と形編</h2><ol class="menu" start="6">
+<li><a href="step06/">キーワードに色を付ける</a></li>
+<li><a href="step07/">文字列とコメントの色</a></li>
+<li><a href="step08/">行番号</a></li>
+<li><a href="step09/">自動インデント</a></li>
+</ol></div>
+<div><h2>便利な機能編</h2><ol class="menu" start="10">
+<li><a href="step10/">検索と置換</a></li>
+<li><a href="step11/">補完</a></li>
+</ol></div>
+<div><h2>コンパイル編</h2><ol class="menu" start="12">
+<li><a href="step12/">actba64.exe を呼ぶ</a></li>
+<li><a href="step13/">エラーの行へ飛ぶ</a></li>
+<li><a href="step14/">まとめ</a></li>
+</ol></div>
+</div>
+<h2>作るもの</h2>
+<p class="shot"><img src="step14/s14.png" alt="完成した AEdit"></p>
+<p>AEdit は aedit.abp 1 つのソースでできています。回ごとに機能を足し、最後は 1,800 行くらいになります。毎回の「裏側」では、同じ機能を ProjectEditor（ActBa64 の <code>src\projecteditor\</code>）がどう作っているかを、本物のソースで見ます。</p>
+<ul><li>Win32 講座の <a href="../win32/step12/">Vol12. テキスト エディターを作る</a> の続きです。窓やメッセージの基本は、<a href="../win32/">Win32 講座</a>で学べます。</li>
+<li>各回のサンプルは ActBa64 Ver0.2.9 でコンパイルして動かし、画面はそのまま撮ったものです。</li>
+<li>Vol12 からは、できた aedit.exe を actba64.exe と同じフォルダーに置いて動かします。</li></ul>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
+</div>
+</div>
+<script src="../js/copy.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol2. ActBa64 を用意する - 亀でもわかる ActBa64 初心者講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">亀でもわかる ActBa64 初心者講座</a></div>
+<p class="vol">Vol2</p>
+<h1>ActBa64 を用意する</h1>
+
+<div class="talk r"><div class="who"><img src="../img/r_excited.png" alt=""><span>ロクヨン</span></div><div class="say">先生、ActBa64 はどこにあるの？　お店で買うの？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ただだよ。インターネットから zip ファイルを取ってくるの。</div></div>
+<h2>zip を取ってくる</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 の GitHub の <a href="https://github.com/bellyoshi/ActBa64/releases">Releases のページ</a> を開いて、いちばん上にある新しい版の <b>Assets</b> から <code>actba</code> で始まる zip（いまは <code>actba0.2.9.zip</code>）をクリックするの。ダウンロードのフォルダーに入るよ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">zip って、ぎゅっとつめた箱みたいなもの？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">そう。だから、まず箱を開ける。zip を右クリックして <b>「すべて展開」</b> を選んで、出てきた画面で「展開」を押すの。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">展開する場所は、分かりやすい所がいいよ。この講座では、ドキュメントの中に置いたことにして進めるね。</div></div>
+<h2>中を見てみよう</h2>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">開いたら、ファイルがいっぱい！</div></div>
+<p class="shot"><img src="../img/folder.jpg" alt="actba0.2.9.zip を展開したフォルダーの中身"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">いっぱいあるけど、ロクヨンが触るのは **<code>ProjectEditor.exe</code>** だけ。AB のマークが付いているのがそれだよ。</div></div>
+<table class="t"><tr><th>名前</th><th>何をするもの</th></tr>
+<tr><td><code>ProjectEditor.exe</code></td><td>プログラムを書いて、動かす所。ロクヨンが使うのはこれ</td></tr>
+<tr><td><code>actba64.exe</code></td><td>コンパイラー（訳す係）。ProjectEditor が、うしろで呼んでくれる</td></tr>
+<tr><td><code>Include</code> などのフォルダー</td><td>ProjectEditor と actba64.exe が使う道具箱。さわらなくていい</td></tr></table>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">インストールは？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">いらないの。展開したら、もう使える。いらなくなったら、フォルダーごと消せば元どおり。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">中のファイルは、ばらばらにしないで、そのまま置いておいてね。ProjectEditor は、となりにある actba64.exe や Include を使うから。</div></div>
+<h2>はじめて開くと、青い画面が出る</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、<code>ProjectEditor.exe</code> をダブルクリックしてみて。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">……ガーン！　青い画面が出た！</div></div>
+<p class="shot"><img src="../img/smartscreen1.png" alt="Windows によって PC が保護されました（Microsoft Defender SmartScreen）の画面"></p>
+<div class="talk r"><div class="who"><img src="../img/r_crying.png" alt=""><span>ロクヨン</span></div><div class="say">「PC が危険にさらされる可能性があります」だって……。ぼく、あぶないの？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">大丈夫。これは Windows の <b>SmartScreen</b> っていう見張り番。インターネットから来た、はんこ（署名）のないアプリをはじめて開くとき、「気をつけてね」って言ってくれるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_troubled.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 には、まだ署名がないんだ。だから、この画面が出るんだよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">開くには、<b>「詳細情報」</b> を押すの。すると、アプリの名前と発行元が出て、「実行しない」のとなりに <b>「実行」</b> ボタンが出てくるから、それを押してね。</div></div>
+<p class="shot"><img src="../img/smartscreen2.png" alt="「詳細情報」を押したあとの画面。アプリ名と発行元と「実行」ボタンが出ている"></p>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">「発行元: 不明な発行元」って書いてある。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_serious.png" alt=""><span>あくとば</span></div><div class="say">うん。だから大事な約束があるの。「実行」を押すのは、<b>ActBa64 の GitHub の Releases から自分で取ってきたものだけ</b>。知らない所から来た exe や、だれかに送られてきた exe では、押しちゃだめ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_sigh.png" alt=""><span>ロクヨン</span></div><div class="say">……分かった。見張り番さん、ありがとう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">それから、ロクヨンが自分で作った exe には、この青い画面は出ないよ。ロクヨンのパソコンで生まれたものだからね。それは Vol4 で見よう。</div></div>
+<div class="memo"><b>ロクヨンのノート</b>　ActBa64 は zip を展開するだけ。使うのは ProjectEditor.exe。青い画面は「詳細情報」→「実行」（自分で取ってきたものだけ）。</div>
+<h2>やってみよう</h2>
+<ul><li>ActBa64 のフォルダーの中で、<code>ProjectEditor.exe</code> がどれか、指で指してみましょう。</li><li><code>help</code> フォルダーの中に何があるか、のぞいてみましょう（何も消さないでね）。</li></ul>
+
+<div class="nav"><span><a href="../step01/">&lt;&lt; Vol1. ようこそ、亀さん</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step03/">Vol3. ProjectEditor を開いてみる &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol8. 文字の箱（String） - 亀でもわかる ActBa64 初心者講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">亀でもわかる ActBa64 初心者講座</a></div>
+<p class="vol">Vol8</p>
+<h1>文字の箱（String）</h1>
+
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。64 を 2 倍して 128、さらに 2 倍して 256！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">正解。今日は、文字をしまう箱を作るよ。</div></div>
+<div class="cap">namae.abp</div><pre class="code">#console
+Dim namae As String
+Dim ayumi As Long
+namae = "ロクヨン"
+ayumi = 64
+Print "こんにちは、" + namae + "さん"
+Print "3" + "4"
+Print 3 + 4
+Print "歩いた数:"; ayumi</pre>
+<div class="cap">実行したところ</div><pre class="cmd">こんにちは、ロクヨンさん
+34
+7
+歩いた数: 64</pre>
+<h2>文字の箱</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Dim namae As String</code> で、文字を入れる箱ができるの。<code>String</code>（ストリング）は「文字の並び」っていう意味。</div></div>
+<table class="t"><tr><th>箱の種類</th><th>入れるもの</th><th>作り方</th></tr>
+<tr><td><code>Long</code></td><td>整数</td><td><code>Dim ayumi As Long</code></td></tr>
+<tr><td><code>String</code></td><td>文字</td><td><code>Dim namae As String</code></td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">文字の箱に入れるときは、<code>"</code> で囲むよ。<code>namae = "ロクヨン"</code> みたいにね。</div></div>
+<h2>+ で文字をつなぐ</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">文字どうしを <code>+</code> でつなぐと、1 つの文字の並びになるの。<code>"こんにちは、" + namae + "さん"</code> で「こんにちは、ロクヨンさん」。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">でも、7 行目の <code>"3" + "4"</code> は <code>34</code> になってる！　8 行目の <code>3 + 4</code> は <code>7</code> なのに。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>"3"</code> と <code>"4"</code> は <code>"</code> で囲んでいるから、数じゃなくて <b>文字</b>。文字の <code>+</code> は「つなぐ」だから、3 と 4 を並べて <code>34</code>。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">ガーン……。同じ <code>+</code> なのに、ちがうことをするんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">箱の中身が数か文字かで、<code>+</code> の意味が変わるの。まちがえやすいから、気をつけてね。</div></div>
+<h2>; で並べて出す</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">最後の行の <code>Print "歩いた数:"; ayumi</code> は、<code>;</code> で文字と数を並べて出しているの。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say"><code>+</code> じゃだめなの？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_serious.png" alt=""><span>あくとば</span></div><div class="say"><code>+</code> は、数と文字をまぜてつなぐことはできないの。いまの ActBa64 では、<code>"歩いた数:" + ayumi</code> と書いてもエラーにならずに、実行したとたんにプログラムが止まってしまう。だから気をつけてね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>;</code> なら、文字でも数でも、並べて出してくれる。<code>:</code> のうしろに空白が 1 つ入っているでしょ。<code>;</code> で並べると、あいだに空白が入るんだ。</div></div>
+<h2>わざとまちがえる</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">文字をつなぐ <code>+</code> を忘れてみよう。</div></div>
+<div class="cap">namae.abp</div><pre class="code">#console
+Dim namae As String
+namae = "ロクヨン"
+Print "こんにちは、" namae</pre>
+<div class="cap">Message の欄</div><pre class="err">error: C:\Users\Public\Documents\kame\work\namae.abp(4): 文の終わりが必要です（同じ行に文を続けるときは : で区切ります）
+error: エラー 1 件
+Compile failed. (exit=1)</pre>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">4 行目で「文の終わりが必要です」？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 は <code>Print "こんにちは、"</code> まで読んで、「ここで終わりかな」と思ったのに、まだ <code>namae</code> が続いていたから、困ったの。<code>+</code> か <code>;</code> を入れれば直るよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">もう 1 つ。<code>String</code> を <code>Strng</code> と書きまちがえてみよう。</div></div>
+<div class="cap">namae.abp</div><pre class="code">#console
+Dim namae As Strng
+namae = "ロクヨン"
+Print namae</pre>
+<div class="cap">Message の欄</div><pre class="err">error: C:\Users\Public\Documents\kame\work\namae.abp(2): 型 'Strng' が見つかりません
+error: エラー 1 件
+Compile failed. (exit=1)</pre>
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">「型 'Strng' が見つかりません」。型は、箱の種類のことだね！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">そう、よく読めたね。</div></div>
+<div class="memo"><b>ロクヨンのノート</b>　文字の箱は As String。文字は + でつなぐ。"3" + "4" は 34。数と文字をまぜて出すときは ;。</div>
+<h2>やってみよう</h2>
+<ul><li>文字の箱を 2 つ作って、自分の名字と名前を入れ、<code>+</code> でつないで出してみましょう。</li><li><code>Print "1" + "2" + "3"</code> は何と出るか、考えてから実行してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step08_namae.zip">step08_namae.zip</a>（namae.abp）</p>
+
+<div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. 数の箱（変数）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. キーボードから入れる（Input） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

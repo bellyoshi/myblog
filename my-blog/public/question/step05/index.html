@@ -12,9 +12,9 @@
 <p class="vol">Vol5</p>
 <h1>6 × 9 が 42 になる世界</h1>
 
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">実はね、小説にはこんな話があるんだ。究極の疑問の手がかりとして出てきたのが「6 かける 9 は？」だった、って。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">実はね、小説にはこんな話があるんだ。究極の疑問の手がかりとして出てきたのが「6 かける 9 は？」だった、って。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">6 × 9 は 54 だよ。42 じゃない。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">10 進数ならね。数の書き方を変えたらどうなるか、調べてみよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">10 進数ならね。数の書き方を変えたらどうなるか、調べてみよう。</div></div>
 <div class="cap">shinsu.abp</div><pre class="code">#console
 ' 6 × 9 = 54 を、いろいろな進数で書いてみる。「42」と書く進数はある？
 
@@ -92,9 +92,9 @@ a × b の答えが「42」と書ける進数（a, b は 1 けた）
   34 進数で 6 × N = 42
 22 個見つかりました。</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">13 進数だと、54 は「42」と書くんだ！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">13 進数の「42」は、4 × 13 + 2 = 54 だからね。小説の作者は「わざとじゃない」と言っていたそうだけど、プログラムで探すと、ほかにもたくさん見つかるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">13 進数の「42」は、4 × 13 + 2 = 54 だからね。小説の作者は「わざとじゃない」と言っていたそうだけど、プログラムで探すと、ほかにもたくさん見つかるよ。</div></div>
 <h2>進数に直す</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>ToBase</code> は、数を <code>base</code> で割った余りを下の桁にして、商でまた同じことをくり返すんだ。10 より大きい桁は A、B、C… で書くよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>ToBase</code> は、数を <code>base</code> で割った余りを下の桁にして、商でまた同じことをくり返すんだ。10 より大きい桁は A、B、C… で書くよ。</div></div>
 <div class="cap">shinsu.abp より</div><pre class="code">' n を base 進数の文字列にする
 Function ToBase(n As Long, base As Long) As String
 	Dim s As String, d As Long
@@ -111,7 +111,7 @@ End Function</pre>
 <tr><td>54 ÷ 13</td><td>4</td><td>2 → いちばん下の桁</td></tr>
 <tr><td>4 ÷ 13</td><td>0</td><td>4 → その上の桁</td></tr></table>
 <h2>「42」と書けるかけ算を探す</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>a</code> と <code>b</code> は、その進数で 1 けたの数（<code>base - 1</code> まで）にしているよ。答えを <code>ToBase</code> で文字列にして、<code>"42"</code> と同じなら見つかり。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>a</code> と <code>b</code> は、その進数で 1 けたの数（<code>base - 1</code> まで）にしているよ。答えを <code>ToBase</code> で文字列にして、<code>"42"</code> と同じなら見つかり。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">7 進数の <code>5 × 6</code> も 42 なんだね。5 × 6 = 30 = 4 × 7 + 2 だ！</div></div>
 <h2>やってみよう</h2>
 <ul><li>2 進数で <code>101010</code> になる数は何でしょう。<code>ToBase</code> で確かめましょう。</li>
@@ -120,7 +120,7 @@ End Function</pre>
 
 <div class="nav"><span><a href="../step04/">&lt;&lt; Vol4. かっこも分数も、再帰で探す</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">Vol6. 42 を調べる &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

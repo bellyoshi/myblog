@@ -366,6 +366,39 @@
     <loc>http://localhost:1313/basic/step21/</loc>
   </url>
   <url>
+    <loc>http://localhost:1313/bf/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/bf/step01/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/bf/step02/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/bf/step03/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/bf/step04/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/bf/step05/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/bf/step06/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/bf/step07/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/bf/step08/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/bf/step09/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/bf/step10/</loc>
+  </url>
+  <url>
     <loc>http://localhost:1313/compiler/</loc>
   </url>
   <url>
@@ -507,6 +540,9 @@
     <loc>http://localhost:1313/diff/step16/</loc>
   </url>
   <url>
+    <loc>http://localhost:1313/diff/step17/</loc>
+  </url>
+  <url>
     <loc>http://localhost:1313/directx/</loc>
   </url>
   <url>
@@ -580,6 +616,105 @@
   </url>
   <url>
     <loc>http://localhost:1313/directx/step24/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/editor/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/editor/step01/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/editor/step02/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/editor/step03/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/editor/step04/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/editor/step05/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/editor/step06/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/editor/step07/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/editor/step08/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/editor/step09/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/editor/step10/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/editor/step11/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/editor/step12/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/editor/step13/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/editor/step14/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step01/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step02/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step03/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step04/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step05/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step06/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step07/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step08/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step09/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step10/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step11/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step12/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step13/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step14/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step15/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step16/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step17/</loc>
   </url>
   <url>
     <loc>http://localhost:1313/question/</loc>

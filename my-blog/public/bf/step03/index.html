@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol3. ファイルから読んで動かす - ActBa64 Brainf*ck コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Brainf*ck コンパイラ講座</a></div>
+<p class="vol">Vol3</p>
+<h1>ファイルから読んで動かす</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">Brainf*ck のプログラムを変えるたびに、ActBa64 のソースを書き直すのは大変だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">じゃあ、<code>.bf</code> ファイルを読んで動かすようにしよう。<code>bfi hello.bf</code> のように、コマンドラインでファイル名を渡せるようにするよ。</div></div>
+<h2>ファイル名を受け取る</h2>
+<p>コマンドラインは <code>GetCommandLineA</code> で丸ごと取れます。先頭は exe の名前なので、それを飛ばした残りをファイル名にします。何も渡されなかったら（エディターから実行したときなど）、<code>Input</code> で聞きます。</p>
+<div class="cap">bfi.abp より</div><pre class="code">&#x27; コマンドラインの 1 つ目の引数。無ければ Input で聞く
+Function ArgOrInput(prompt As String) As String
+	Dim p As *Byte, i As Long, s As String
+	p = BF_GetCommandLine()
+	i = 0
+	&#x27; exe の名前を飛ばす（&quot; で囲まれていることもある）
+	If p[0] = &amp;H22 Then
+		i = 1
+		While p[i] &lt;&gt; 0 And p[i] &lt;&gt; &amp;H22
+			i = i + 1
+		Wend
+		If p[i] = &amp;H22 Then i = i + 1
+	Else
+		While p[i] &lt;&gt; 0 And p[i] &lt;&gt; &amp;H20
+			i = i + 1
+		Wend
+	End If
+	While p[i] = &amp;H20
+		i = i + 1
+	Wend
+	s = MakeStr(p + i)
+	If s = &quot;&quot; Then
+		Print prompt;
+		Input &quot;? &quot;, s
+	End If
+	ArgOrInput = s
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_troubled.png" alt=""><span>バクスビー</span></div><div class="say">この API は、ActBa64 の Include では <code>GetCommandLineA</code>、ActiveBasic では <code>GetCommandLine</code> という名前になっているんだ。どちらでも同じに書けるように、<code>BF_GetCommandLine</code> という名前で自分で <code>Declare</code> したよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">ActiveBasic の <code>Input</code> は、質問の文字列に変数を書けないんだ。だから <code>Print prompt;</code> で先に出してから、<code>Input</code> しているよ。</div></div>
+<h2>8 つの命令だけを残す</h2>
+<p>ファイルを読んだら、8 つの命令の文字だけを残します。コメントや改行はここで消えます。</p>
+<div class="cap">bfi.abp より</div><pre class="code">&#x27; 8 つの命令の文字だけを残す
+Sub KeepCommands(src As *Byte, n As Long)
+	Dim i As Long, c As Long
+	code = calloc(n + 1)
+	codeLen = 0
+	For i = 0 To n - 1
+		c = src[i]
+		If c = CH_RIGHT Or c = CH_LEFT Or c = CH_PLUS Or c = CH_MINUS Or c = CH_DOT Or c = CH_COMMA Or c = CH_OPEN Or c = CH_CLOSE Then
+			code[codeLen] = c
+			codeLen = codeLen + 1
+		End If
+	Next
+End Sub</pre>
+<p><code>CH_RIGHT</code> などは、命令の文字コードの定数です。</p>
+<pre class="api">Const CH_RIGHT = &amp;H3E   ' &gt;
+Const CH_LEFT = &amp;H3C    ' &lt;
+Const CH_PLUS = &amp;H2B    ' +
+……</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">前は <code>Asc("&gt;")</code> って書いてたのに、どうして定数にしたの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">ActiveBasic で作ると、<code>Asc("&gt;")</code> のままではとても遅かったんだ。重いプログラムを動かしたら、2 分たっても 20 個中 4 個しか進まなかったよ。毎回、文字列から文字コードを求めていたんだと思う。定数にしたら、2 秒かからずに終わったよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_troubled.png" alt=""><span>バクスビー</span></div><div class="say">名前は、最初は <code>BF_RIGHT</code> にしたんだけど、ActBa64 の Include には同じ名前の定数（DrawEdge で使うもの）があったから、<code>CH_</code> で始めることにしたよ。</div></div>
+<h2>, で 1 文字読む</h2>
+<p><code>,</code> は 1 文字ずつ読みたいので、<code>Input</code> ではなく、標準入力から <code>ReadFile</code> で 1 バイトずつ読みます。Enter キーで入る CR（13）は飛ばして、LF（10）だけを渡します。もう読む物が無いときは 0 にします。</p>
+<div class="cap">bfi.abp より</div><pre class="code">&#x27; 1 文字読む。改行の CR は飛ばし、終わりなら 0
+Function GetChar() As Long
+	Dim b As Byte, got As DWord
+	Do
+		got = 0
+		ReadFile(GetStdHandle(STD_INPUT_HANDLE), VarPtr(b), 1, VarPtr(got), ByVal 0)
+		If got = 0 Then Exit Function
+	Loop While b = 13
+	GetChar = b
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_troubled.png" alt=""><span>バクスビー</span></div><div class="say"><code>ReadFile</code> の 4 つ目の引数は、読んだバイト数を書いてもらう場所のアドレスだよ。<code>VarPtr(got)</code> と書かないと、ActBa64 でも ActiveBasic でも、バイト数が分からないんだ。</div></div>
+<h2>動かす</h2>
+<div class="cap">bfi.abp より</div><pre class="code">Sub Run()
+	Dim pc As Long, ptr As Long
+	pc = 0
+	ptr = 0
+	While pc &lt; codeLen
+		Select Case code[pc]
+			Case CH_RIGHT
+				ptr = ptr + 1
+			Case CH_LEFT
+				ptr = ptr - 1
+			Case CH_PLUS
+				mem[ptr] = mem[ptr] + 1
+			Case CH_MINUS
+				mem[ptr] = mem[ptr] - 1
+			Case CH_DOT
+				Print Chr$(mem[ptr]);
+			Case CH_COMMA
+				mem[ptr] = GetChar()
+			Case CH_OPEN
+				If mem[ptr] = 0 Then pc = jump[pc]
+			Case CH_CLOSE
+				If mem[ptr] &lt;&gt; 0 Then pc = jump[pc]
+		End Select
+		pc = pc + 1
+	Wend
+End Sub</pre>
+<p>全体はサンプルの <code>bfi.abp</code> を見てください。</p>
+<p>サンプルには、<code>hello.bf</code> のほかに、A から Z まで出す <code>abc.bf</code>、入力をそのまま出す <code>cat.bf</code>、時間をはかるための <code>bench.bf</code> を入れてあります。</p>
+<div class="cap">abc.bf</div><pre class="code">A から Z まで出す
++++++[&gt;+++++++++++++&lt;-]    c1 = 65
+&gt;&gt;++++++++++++++++++++++++++  c2 = 26
+[&lt;.+&gt;-]                    c1 を出して 1 足す
+++++++++++.                改行</pre>
+<div class="cap">cat.bf</div><pre class="code">入力をそのまま出す
+,[.,]</pre>
+<div class="cap">実行したところ</div><pre class="cmd">&amp;gt; bfi hello.bf
+Hello, world!
+（0 ミリ秒）
+&amp;gt; bfi abc.bf
+ABCDEFGHIJKLMNOPQRSTUVWXYZ
+
+（0 ミリ秒）
+&amp;gt; echo Akutoba | bfi cat.bf
+Akutoba
+
+（0 ミリ秒）</pre>
+<p><code>cat.bf</code> は、受け取った文字をそのまま返します。<code>echo</code> で渡すと、最後まで読んだところで 0 が入ってループが終わります。キーボードから打つときは、Ctrl+Z と Enter で終わりにできます。</p>
+<h2>重いプログラム</h2>
+<div class="cap">bench.bf</div><pre class="code">重いループで時間をはかる
+++++++[&gt;&gt;&gt;&gt;&gt;+++++++&lt;&lt;&lt;&lt;&lt;-]  c5 = 42（*）
+++++++++++++++++++++       c0 = 20
+[
+ &gt;++++++++++++++++++++++++++++++++++++++++  c1 = 40
+ [
+  &gt;-[                      c2 = 255
+   &gt;-[&gt;+&lt;-]                c3 = 255 を c4 へ移す
+   &gt;[-]&lt;                   c4 を 0 にする
+   &lt;-
+  ]
+  &lt;-
+ ]
+ &gt;&gt;&gt;&gt;.&lt;&lt;&lt;&lt;                 * を出す
+ &lt;-
+]
+++++++++++.                改行</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">20 × 40 × 255 × 255 回……？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">一番内側のループは、全部で 5200 万回ほど回るよ。<code>*</code> を 20 個出すまでの時間をはかってみよう。</div></div>
+<div class="cap">実行したところ</div><pre class="cmd">&amp;gt; bfi bench.bf
+********************
+
+（1703 ミリ秒）</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">1.7 秒かかった。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">次の回で、これを速くしてみよう。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>abc.bf</code> を書き換えて、Z から A まで逆に出してみましょう。</li>
+<li><code>bench.bf</code> の 40 を減らすと、時間はどう変わるでしょう。</li></ul>
+<p class="dl">サンプル: <a href="step03_bfi.zip">step03_bfi.zip</a>（bfi.abp・hello.bf・abc.bf・cat.bf・bench.bf）</p>
+
+
+<div class="nav"><span><a href="../step02/">&lt;&lt; Vol2. 何も出ないインタープリター</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step04/">Vol4. 命令をまとめて速くする &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

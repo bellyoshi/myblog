@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol8. Brainf*ck を exe にする - ActBa64 Brainf*ck コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Brainf*ck コンパイラ講座</a></div>
+<p class="vol">Vol8</p>
+<h1>Brainf*ck を exe にする</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">機械語の表も、exe の形も、DLL の呼び方もそろった！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">あとは組み合わせるだけだね。<code>.bf</code> ファイルを読んで、同じ名前の <code>.exe</code> を作るコンパイラー <code>bfc</code> を作ろう。</div></div>
+<h2>セクションの並び</h2>
+<pre class="api">&amp;H401000  インポート表（putchar・getchar・exit）
+&amp;H401070  機械語（ここから実行を始める）
+          mov ebx, テープ
+          ……Brainf*ck の命令……
+          push 0 / call [exit]
+その後ろ   テープ 30000 バイト（ファイルには入れない）</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">テープの 30000 バイトをファイルに入れないって、どういうこと？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">セクション ヘッダーの「メモリでの大きさ」を、ファイルに書いた中身より 30000 バイト大きくしておくんだ。足りない所は、Windows が 0 で埋めて用意してくれるよ。だから exe は小さいままなんだ。</div></div>
+<h2>ジャンプの飛び先を、あとから書く</h2>
+<p><code>[</code> の <code>jz</code> は、対応する <code>]</code> の後ろへ飛びます。でも <code>[</code> を書いている時点では、<code>]</code> がどこになるかまだ分かりません。そこで、4 バイトを 0 のまま書いておき、その場所をスタックに積んでおきます。</p>
+<p><code>]</code> まで来たら、積んでおいた場所を取り出して、</p>
+<ul><li><code>]</code> の <code>jnz</code> には、<code>[</code> の後ろまでの距離を書きます（戻るのでマイナス）。</li>
+<li><code>[</code> の <code>jz</code> の 4 バイトを、<code>]</code> の後ろまでの距離に書き直します。</li></ul>
+<p>距離は「ジャンプ命令の次のバイト」から数えます。</p>
+<div class="cap">bfc.abp より</div><pre class="code">&#x27; Brainf*ck を機械語にする。[ と ] が合わなければ 0
+Function GenProgram(src As *Byte, n As Long) As Long
+	Dim i As Long, c As Long, stack As *Long, sp As Long, op As Long, tapeFix As Long
+	stack = calloc((n + 1) * 4)
+	sp = 0
+	Emit1(&amp;HBB) : tapeFix = cp : Emit4(0)          &#x27; mov ebx, テープ（あとで書く）
+	For i = 0 To n - 1
+		c = src[i]
+		If c = CH_RIGHT Then
+			Emit1(&amp;H43)                                &#x27; inc ebx
+		ElseIf c = CH_LEFT Then
+			Emit1(&amp;H4B)                                &#x27; dec ebx
+		ElseIf c = CH_PLUS Then
+			Emit1(&amp;HFE) : Emit1(&amp;H03)                  &#x27; inc byte [ebx]
+		ElseIf c = CH_MINUS Then
+			Emit1(&amp;HFE) : Emit1(&amp;H0B)                  &#x27; dec byte [ebx]
+		ElseIf c = CH_DOT Then
+			Emit1(&amp;H0F) : Emit1(&amp;HB6) : Emit1(&amp;H03)    &#x27; movzx eax, byte [ebx]
+			Emit1(&amp;H50)                                &#x27; push eax
+			EmitCall(fnPutchar)                        &#x27; call [putchar]
+			Emit1(&amp;H83) : Emit1(&amp;HC4) : Emit1(4)       &#x27; add esp, 4
+		ElseIf c = CH_COMMA Then
+			EmitCall(fnGetchar)                        &#x27; call [getchar]
+			Emit1(&amp;H83) : Emit1(&amp;HF8) : Emit1(&amp;HFF)    &#x27; cmp eax, -1（終わり？）
+			Emit1(&amp;H75) : Emit1(2)                     &#x27; jne +2
+			Emit1(&amp;H31) : Emit1(&amp;HC0)                  &#x27; xor eax, eax
+			Emit1(&amp;H88) : Emit1(&amp;H03)                  &#x27; mov [ebx], al
+		ElseIf c = CH_OPEN Then
+			Emit1(&amp;H80) : Emit1(&amp;H3B) : Emit1(0)       &#x27; cmp byte [ebx], 0
+			Emit1(&amp;H0F) : Emit1(&amp;H84)                  &#x27; jz ????（] の後ろへ）
+			stack[sp] = cp
+			sp = sp + 1
+			Emit4(0)
+		ElseIf c = CH_CLOSE Then
+			If sp = 0 Then Exit Function
+			sp = sp - 1
+			op = stack[sp]
+			Emit1(&amp;H80) : Emit1(&amp;H3B) : Emit1(0)       &#x27; cmp byte [ebx], 0
+			Emit1(&amp;H0F) : Emit1(&amp;H85)                  &#x27; jnz [ の後ろへ
+			Emit4(op + 4 - (cp + 4))
+			Patch4(op, cp - (op + 4))                  &#x27; [ の jz の飛び先を、ここにする
+		End If
+	Next
+	free(stack)
+	If sp &lt;&gt; 0 Then Exit Function
+	Emit1(&amp;H6A) : Emit1(0)                         &#x27; push 0
+	EmitCall(fnExit)                               &#x27; call [exit]
+	codeEnd = cp
+	&#x27; テープは機械語の後ろ。0 で埋めたメモリをもらう
+	Align(16)
+	Patch4(tapeFix, cp + SECT_ADDR)
+	bssSize = MEM_SIZE
+	GenProgram = 1
+End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol5 の表と同じバイトが、そのまま並んでる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">最後に、テープの場所が決まったら、先頭の <code>mov ebx</code> の 4 バイトも書き直しているよ。これも「あとから書く」やり方だね。</div></div>
+<div class="cap">bfc.abp より</div><pre class="code">&#x27; ===== 本体 =====
+Dim fname As String, exeName As String, src As *Byte, dot As Long
+fname = ArgOrInput(&quot;Brainf*ck のファイル名&quot;)
+src = LoadFile(fname)
+If src = 0 Then
+	Print fname + &quot; が読めません&quot;
+	End
+End If
+code = calloc(fileLen * 16 + 4096)
+cp = 0
+GenImports()
+entry = cp
+If GenProgram(src, fileLen) = 0 Then
+	Print &quot;[ と ] の数が合っていません&quot;
+	End
+End If
+dot = InStr(1, fname, &quot;.&quot;)
+If dot = 0 Then exeName = fname + &quot;.exe&quot; Else exeName = Left$(fname, dot - 1) + &quot;.exe&quot;
+WriteExe(exeName)
+Print exeName + &quot; を作りました（機械語 &quot; + Str$(codeEnd - entry) + &quot; バイト）&quot;</pre>
+<h2>コンパイルして動かす</h2>
+<div class="cap">実行したところ</div><pre class="cmd">&gt; bfc hello.bf
+hello.exe を作りました（機械語 397 バイト）
+&gt; bfc abc.bf
+abc.exe を作りました（機械語 195 バイト）
+&gt; bfc bench.bf
+bench.exe を作りました（機械語 359 バイト）
+&gt; bfc cat.bf
+cat.exe を作りました（機械語 74 バイト）
+&gt; bfc hi.bf
+hi.exe を作りました（機械語 102 バイト）</pre>
+<div class="cap">実行したところ</div><pre class="cmd">&amp;gt; hello.exe
+Hello, world!
+&amp;gt; abc.exe
+ABCDEFGHIJKLMNOPQRSTUVWXYZ
+&amp;gt; echo Akutoba | cat.exe
+Akutoba</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Brainf*ck が exe になった！ どれも 1024 バイトだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">この exe は、ActBa64 も bfc も無いパソコンで動くよ。msvcrt.dll さえあればいいんだ。</div></div>
+<h2>objdump で確かめる</h2>
+<p><a href="../../asm/step01/">機械語講座 Vol1</a> で入れた objdump で、<code>hi.exe</code> の機械語を読んでみます。</p>
+<div class="cap">wsl objdump -d -M intel --start-address=0x401070 hi.exe</div><pre class="cmd">00401070 &lt;.text+0x70&gt;:
+401070:	bb e0 10 40 00       	mov    ebx,0x4010e0
+401075:	fe 03                	inc    BYTE PTR [ebx]
+401077:	fe 03                	inc    BYTE PTR [ebx]
+401079:	fe 03                	inc    BYTE PTR [ebx]
+40107b:	fe 03                	inc    BYTE PTR [ebx]
+40107d:	fe 03                	inc    BYTE PTR [ebx]
+40107f:	fe 03                	inc    BYTE PTR [ebx]
+401081:	fe 03                	inc    BYTE PTR [ebx]
+401083:	80 3b 00             	cmp    BYTE PTR [ebx],0x0
+401086:	0f 84 21 00 00 00    	je     0x4010ad
+40108c:	43                   	inc    ebx
+40108d:	fe 03                	inc    BYTE PTR [ebx]
+40108f:	fe 03                	inc    BYTE PTR [ebx]
+401091:	fe 03                	inc    BYTE PTR [ebx]
+401093:	fe 03                	inc    BYTE PTR [ebx]
+401095:	fe 03                	inc    BYTE PTR [ebx]
+401097:	fe 03                	inc    BYTE PTR [ebx]
+401099:	fe 03                	inc    BYTE PTR [ebx]
+40109b:	fe 03                	inc    BYTE PTR [ebx]
+40109d:	fe 03                	inc    BYTE PTR [ebx]
+40109f:	fe 03                	inc    BYTE PTR [ebx]
+4010a1:	4b                   	dec    ebx
+4010a2:	fe 0b                	dec    BYTE PTR [ebx]
+4010a4:	80 3b 00             	cmp    BYTE PTR [ebx],0x0
+4010a7:	0f 85 df ff ff ff    	jne    0x40108c
+4010ad:	43                   	inc    ebx
+4010ae:	fe 03                	inc    BYTE PTR [ebx]
+4010b0:	fe 03                	inc    BYTE PTR [ebx]
+4010b2:	0f b6 03             	movzx  eax,BYTE PTR [ebx]
+4010b5:	50                   	push   eax
+4010b6:	ff 15 38 10 40 00    	call   DWORD PTR ds:0x401038
+4010bc:	83 c4 04             	add    esp,0x4
+4010bf:	fe 03                	inc    BYTE PTR [ebx]
+4010c1:	0f b6 03             	movzx  eax,BYTE PTR [ebx]
+4010c4:	50                   	push   eax
+4010c5:	ff 15 38 10 40 00    	call   DWORD PTR ds:0x401038
+4010cb:	83 c4 04             	add    esp,0x4
+4010ce:	6a 00                	push   0x0
+4010d0:	ff 15 40 10 40 00    	call   DWORD PTR ds:0x401040
+	...</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>je 0x4010ad</code> は、ちゃんと <code>]</code> の後ろ（<code>4010ad</code>）を指してる！ <code>jne 0x40108c</code> も <code>[</code> の後ろだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say"><code>0f 84 21 00 00 00</code> の 21 は、次の命令 <code>40108c</code> から <code>4010ad</code> までの距離 <code>&amp;H21</code> だよ。<code>df ff ff ff</code> はマイナス 33 で、戻る距離なんだ。</div></div>
+<h2>速さ</h2>
+<p>PowerShell の <code>Measure-Command</code> で、bench.exe の時間をはかります。</p>
+<div class="cap">実行したところ</div><pre class="cmd">PS&amp;gt; (Measure-Command { .\bench.exe }).TotalMilliseconds
+187.0034</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">インタープリターで 1.7 秒かかったのが、0.19 秒！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">命令ごとに「次は何をするんだっけ」と調べ直す手間が、まるごと無くなったからだよ。この時間には、exe を起動する時間も入っているんだ。</div></div>
+<p class="note">作ったばかりの exe を初めて動かすときは、ウイルス対策ソフトが中を調べるので、何秒か遅くなることがあります。2 回目からはかってください。</p>
+<h2>やってみよう</h2>
+<ul><li>自分で書いた <code>.bf</code> ファイルを exe にしてみましょう。</li>
+<li><code>]</code> を 1 つ多くして、エラーになることを確かめましょう。</li></ul>
+<p class="dl">サンプル: <a href="step08_bfc.zip">step08_bfc.zip</a>（bfc.abp・hello.bf・abc.bf・cat.bf・bench.bf・hi.bf）</p>
+
+
+<div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. DLL の関数を呼ぶ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. まとめた命令を exe にする &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

@@ -13,7 +13,7 @@
 <h1>ぜんぶ試して数える</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">足し算や引き算の質問も探してみたい！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1〜99 の 2 つの数で、+ − × ÷ のそれぞれ、答えが 42 になる質問がいくつあるか数えてみよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">1〜99 の 2 つの数で、+ − × ÷ のそれぞれ、答えが 42 になる質問がいくつあるか数えてみよう。</div></div>
 <div class="cap">kazoeru.abp</div><pre class="code">#console
 ' 1〜99 の 2 つの数で、答えが 42 になる質問を、計算の種類ごとに数える
 
@@ -65,13 +65,13 @@ Search("÷")</pre>
   84 ÷ 2 = 42
   ÷ の質問は 2 個</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">引き算がいちばん多い！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">引き算は、<code>a</code> が 43〜99 なら、どれでも <code>b</code> が 1 つ決まるからね。足し算は 1 + 41 から 41 + 1 までの 41 個。かけ算は 1 × 42 から 42 × 1 まで、順番もちがうものとして 8 個。割り算は、99 までだと 42 ÷ 1 と 84 ÷ 2 の 2 つだけだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">引き算は、<code>a</code> が 43〜99 なら、どれでも <code>b</code> が 1 つ決まるからね。足し算は 1 + 41 から 41 + 1 までの 41 個。かけ算は 1 × 42 から 42 × 1 まで、順番もちがうものとして 8 個。割り算は、99 までだと 42 ÷ 1 と 84 ÷ 2 の 2 つだけだよ。</div></div>
 <h2>同じ探し方を Sub にする</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">4 種類とも、「2 重の <code>For</code> で調べて、合えば数える」という同じ形だね。だから計算の記号を引数にした <code>Search</code> を 1 つ作って、4 回呼んでいるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">4 種類とも、「2 重の <code>For</code> で調べて、合えば数える」という同じ形だね。だから計算の記号を引数にした <code>Search</code> を 1 つ作って、4 回呼んでいるんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">割り算だけ <code>a Mod b = 0</code> を調べてるのはどうして？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say"><code>\</code> は小数を切り捨てるから、85 ÷ 2 も 42 になってしまうんだ。割り切れるときだけ数えるようにしているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say"><code>\</code> は小数を切り捨てるから、85 ÷ 2 も 42 になってしまうんだ。割り切れるときだけ数えるようにしているよ。</div></div>
 <h2>正しいかどうかを数にする</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>ok = (a + b = ANSWER)</code> は、比べた結果（正しければ -1、ちがえば 0）を <code>ok</code> に入れているよ。<code>If ok Then</code> で、0 でなければ正しい、と読めるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>ok = (a + b = ANSWER)</code> は、比べた結果（正しければ -1、ちがえば 0）を <code>ok</code> に入れているよ。<code>If ok Then</code> で、0 でなければ正しい、と読めるんだ。</div></div>
 <h2>やってみよう</h2>
 <ul><li>範囲を 1〜999 にして、それぞれの数がどう変わるか予想してから動かしてみましょう。</li>
 <li><code>a ^ b</code>（べき乗）で 42 になる質問はあるでしょうか。</li></ul>
@@ -79,7 +79,7 @@ Search("÷")</pre>
 
 <div class="nav"><span><a href="../step01/">&lt;&lt; Vol1. 答えは 42</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step03/">Vol3. 4 つの数で 42 を作る &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

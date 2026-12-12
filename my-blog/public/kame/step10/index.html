@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol10. もしも（If） - 亀でもわかる ActBa64 初心者講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">亀でもわかる ActBa64 初心者講座</a></div>
+<p class="vol">Vol10</p>
+<h1>もしも（If）</h1>
+
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>Input "1 つめ"; a</code> と <code>Input "2 つめ"; b</code> で受け取って、<code>Print a + b</code>！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">いいね！　今日は、<b>もしも</b> を書くよ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">もしも？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">「もしも 100 歩以上歩いたら、ほめる」みたいに、場合によってすることを変えるの。</div></div>
+<div class="cap">moshimo.abp</div><pre class="code">#console
+Dim ho As Long
+Input "今日は何歩歩いた"; ho
+If ho &gt;= 100 Then
+    Print "よくがんばりました！"
+End If
+Print "また明日"</pre>
+<div class="cap">120 と打ったとき</div><pre class="cmd">今日は何歩歩いた? 120
+よくがんばりました！
+また明日</pre>
+<div class="cap">30 と打ったとき</div><pre class="cmd">今日は何歩歩いた? 30
+また明日</pre>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">30 のときは「よくがんばりました！」が出ない！</div></div>
+<h2>If の形</h2>
+<div class="flow"><div><code>If 条件 Then</code>　……「もしも 条件 なら」</div><div>　　条件が合うときだけ動く行</div><div><code>End If</code>　……「もしも」はここまで</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>ho &gt;= 100</code> が条件。「<code>ho</code> が 100 以上」っていう意味だよ。合っていれば <code>If</code> と <code>End If</code> の間を通る。合っていなければ、とばして <code>End If</code> の次へ進むの。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">「また明日」は <code>End If</code> のあとだから、どっちのときも出るんだね。</div></div>
+<h2>字下げ</h2>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say"><code>Print "よくがんばりました！"</code> の前に、空白が 4 つあるのはなぜ？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><b>字下げ</b>（インデント）。<code>If</code> の中だってことが、見て分かるようにしているの。空白がなくても、同じように動くよ。</div></div>
+<div class="cap">moshimo.abp</div><pre class="code">#console
+Dim ho As Long
+Input "今日は何歩歩いた"; ho
+If ho &gt;= 100 Then
+Print "よくがんばりました！"
+End If
+Print "また明日"</pre>
+<div class="cap">120 と打ったとき</div><pre class="cmd">今日は何歩歩いた? 120
+よくがんばりました！
+また明日</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">動きは同じ。でも、<code>If</code> の中がどこまでか、見にくいでしょ。だから字下げをするの。</div></div>
+<h2>わざとまちがえる</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>End If</code> を消してみよう。</div></div>
+<div class="cap">moshimo.abp</div><pre class="code">#console
+Dim ho As Long
+Input "今日は何歩歩いた"; ho
+If ho &gt;= 100 Then
+    Print "よくがんばりました！"
+Print "また明日"</pre>
+<div class="cap">Message の欄</div><pre class="err">error: C:\Users\Public\Documents\kame\work\moshimo.abp(4): 'End If' が必要です
+error: エラー 1 件
+Compile failed. (exit=1)</pre>
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">「'End If' が必要です」。そのまんまだ！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">4 行目の <code>If</code> を見て、「この <code>If</code> の終わりがないよ」って教えてくれたの。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">次は、<code>Then</code> を消してみよう。</div></div>
+<div class="cap">moshimo.abp</div><pre class="code">#console
+Dim ho As Long
+Input "今日は何歩歩いた"; ho
+If ho &gt;= 100
+    Print "よくがんばりました！"
+End If
+Print "また明日"</pre>
+<div class="cap">Message の欄</div><pre class="err">error: C:\Users\Public\Documents\kame\work\moshimo.abp(4): 条件の後ろに 'Then' が必要です
+error: C:\Users\Public\Documents\kame\work\moshimo.abp(6): 文の終わりが必要です（同じ行に文を続けるときは : で区切ります）
+error: エラー 2 件
+Compile failed. (exit=1)</pre>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">エラーが 2 つ。4 行目は「条件の後ろに 'Then' が必要です」。……6 行目は？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">1 つめのまちがいのせいで、ActBa64 が <code>If</code> をうまく読めなかったから、6 行目の <code>End If</code> も変に見えたの。エラーがいくつも出たら、<b>いちばん上のエラーから</b> 直すのがコツだよ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">いちばん上だけ直して、もう一度実行すればいいんだ！</div></div>
+<div class="memo"><b>ロクヨンのノート</b>　If 条件 Then 〜 End If。条件が合うときだけ中を通る。エラーがいくつも出たら、いちばん上から直す。</div>
+<h2>やってみよう</h2>
+<ul><li>年を受け取って、20 以上なら「おとなですね」と出してみましょう。</li><li>条件の <code>100</code> を <code>50</code> に変えて、30 と 70 を打ってみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step10_moshimo.zip">step10_moshimo.zip</a>（moshimo.abp）</p>
+
+<div class="nav"><span><a href="../step09/">&lt;&lt; Vol9. キーボードから入れる（Input）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">Vol11. くらべる記号と Else &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

@@ -13,7 +13,7 @@
 <h1>For と If の機械語</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>For</code> や <code>If</code> は、どうなってるの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol8 の「比べて跳ぶ」が、本物ではどうなっているか見てみよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Vol8 の「比べて跳ぶ」が、本物ではどうなっているか見てみよう。</div></div>
 <div class="cap">nozoku2.abp</div><pre class="code">' For と If が、どんな機械語になるかをのぞく
 Function Goukei(n As Long) As Long
 	Dim i As Long, s As Long
@@ -107,7 +107,7 @@ Ookii の機械語: 123 バイト
 0060: 0E 00 00 00 48 8B 85 F0 FF FF FF 48 89 85 E8 FF 
 0070: FF FF 48 8B 85 E8 FF FF FF C9 C3 </pre>
 <h2>If … Else</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">短い <code>Ookii</code> から。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">短い <code>Ookii</code> から。</div></div>
 <div class="cap">objdump で答え合わせ（WSL）</div><pre class="cmd obj">&gt; wsl objdump -D -b binary -m i386:x86-64 -M intel ookii.bin
 
 ookii.bin:     file format binary
@@ -143,7 +143,7 @@ Disassembly of section .data:
   7a:   c3                      ret</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">入り口は <code>Tasu</code> と同じ。&H39 から読むと……a を積んで、b を rax に、a を rcx に下ろして、<code>cmp ecx, eax</code>。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>0F 8E 13 00 00 00</code>。jle デス。&H64 ヘ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>If a &gt; b Then</code> だから、「a ≦ b なら Then を飛ばして Else へ」。<code>jle</code> の先 &H64 は <code>Ookii = b</code>。Then の終わりの <code>jmp 0x72</code> は、Else を飛ばして <code>End If</code> の後ろへ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>If a &gt; b Then</code> だから、「a ≦ b なら Then を飛ばして Else へ」。<code>jle</code> の先 &H64 は <code>Ookii = b</code>。Then の終わりの <code>jmp 0x72</code> は、Else を飛ばして <code>End If</code> の後ろへ。</div></div>
 <pre class="code">        cmp ecx, eax       ' a と b を比べる
         jle Else へ        ' a &gt; b でなければ
         Ookii = a
@@ -151,7 +151,7 @@ Disassembly of section .data:
 Else:   Ookii = b
 End If: …</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol8 の「大きいほう」と同じ形！　跳ぶ距離が 4 バイト（<code>0F 8E</code>）なのがちがうだけ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">中身がどれだけ長くなっても大丈夫なように、ActBa64 はいつも 4 バイトの距離で跳ぶんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">中身がどれだけ長くなっても大丈夫なように、ActBa64 はいつも 4 バイトの距離で跳ぶんだ。</div></div>
 <h2>For … Next</h2>
 <div class="cap">objdump で答え合わせ（WSL）</div><pre class="cmd obj">&gt; wsl objdump -D -b binary -m i386:x86-64 -M intel goukei.bin
 
@@ -209,7 +209,7 @@ Disassembly of section .data:
   d9:   c9                      leave
   da:   c3                      ret</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">こっちは長い……。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">変数の場所から。<code>[rbp-0x8]</code> が引数 n、<code>[rbp-0x10]</code> が答え <code>Goukei</code>、<code>[rbp-0x18]</code> が i、<code>[rbp-0x20]</code> が s。最初に 3 つとも 0 にして、<code>i = 1</code>。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">変数の場所から。<code>[rbp-0x8]</code> が引数 n、<code>[rbp-0x10]</code> が答え <code>Goukei</code>、<code>[rbp-0x18]</code> が i、<code>[rbp-0x20]</code> が s。最初に 3 つとも 0 にして、<code>i = 1</code>。</div></div>
 <table class="t"><tr><th>位置</th><th>命令</th><th>BASIC では</th></tr>
 <tr><td>&H4A</td><td><code>mov eax, 1</code> / <code>mov [rbp-0x18], rax</code></td><td><code>i = 1</code></td></tr>
 <tr><td>&H56</td><td><code>mov eax, 1</code> / <code>test eax, eax</code> / <code>jl 0x80</code></td><td>Step（1）は負？　負なら &H80 へ</td></tr>
@@ -220,10 +220,10 @@ Disassembly of section .data:
 <tr><td>&HBF</td><td><code>jmp 0x56</code></td><td>Step の確かめへ戻る</td></tr>
 <tr><td>&HC4</td><td>… <code>leave</code> / <code>ret</code></td><td><code>Goukei = s</code> / <code>End Function</code></td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">Step が負かどうか、毎回確かめてる！　<code>Step -1</code> のときは「i &lt; n なら終わり」に変わるから？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そのとおり。<code>For</code> は Step の向きで、終わりの比べ方が逆になる。ActBa64 は、Step が式のときも同じ機械語で済むように、毎回確かめているんだ。ここでは Step は 1 だから、<code>jl</code> は一度も跳ばない。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そのとおり。<code>For</code> は Step の向きで、終わりの比べ方が逆になる。ActBa64 は、Step が式のときも同じ機械語で済むように、毎回確かめているんだ。ここでは Step は 1 だから、<code>jl</code> は一度も跳ばない。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>FF 85 E8 FF FF FF</code>。FF /0。inc デス。メモリーノ i ヲ、ソノママ 1 フヤシマス。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol9 の mode 10（4 バイトずらす）だ。<code>85</code> は <code>10 000 101</code>、rm が rbp で、ずらしが <code>E8 FF FF FF</code>（-24）。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">もう objdump が無くても、バイトから読めるようになってきたね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バクスビー</span></div><div class="say">もう objdump が無くても、バイトから読めるようになってきたね。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>For i = 1 To n Step 2</code> にすると、&H56 の <code>mov eax, 1</code> と、<code>Next</code> の <code>inc</code> がどう変わるか、のぞいてみましょう。</li>
 <li><code>If a &gt; b</code> を <code>If a = b</code> にすると、<code>jle</code> は何に変わるでしょう？</li></ul>
@@ -231,7 +231,7 @@ Disassembly of section .data:
 
 <div class="nav"><span><a href="../step11/">&lt;&lt; Vol11. ActBa64 が作った機械語をのぞく</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">Vol13. 32 ビットの機械語 &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バクスビー、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

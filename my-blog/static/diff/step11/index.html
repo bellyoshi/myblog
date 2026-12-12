@@ -3,42 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>発表 11. DirectX 9 から DirectX 11 へ - ActBa64 は ここを改善したよ発表会</title>
+<title>発表 11. 関数の中の大きな配列で落ちない - ActBa64 は ここを改善したよ発表会</title>
 <link rel="stylesheet" href="../style.css?v=1">
 </head>
 <body>
 <div class="page">
 <div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 は ここを改善したよ発表会</a></div>
 <p class="vol">発表 11</p>
-<h1>DirectX 9 から DirectX 11 へ</h1>
+<h1>関数の中の大きな配列で落ちない</h1>
 
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">発表 11。ゲームの話。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">DirectX 講座でやったやつだ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActiveBasic の DirectX は、バージョン 9。20 年以上前のもので、今の Windows では古い部品なんだ。ActBa64 は DirectX 11 を使う。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、ActiveBasic の DirectX のプログラムは、全部書き直し？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バクスビー</span></div><div class="say">そこが工夫したところ。<code>dx_Init</code>、<code>CImage2D</code>、<code>CMeshModel</code>、<code>CAudio</code>、<code>CInputKeyboard</code>……ActiveBasic と同じ名前・同じ書き方で使えるように、中身だけ DirectX 11 と XAudio2 で作り直したんだ。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">外から見ると同じで、中身が新しい。</div></div>
-<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ワタシノ ガメンモ DirectX 11 デス。</div></div>
-<table class="t"><tr><th>ActiveBasic（DirectX 9）</th><th>ActBa64</th><th>中身</th></tr>
-<tr><td><code>dx_Init</code> / <code>dx_BeginScene</code> / <code>dx_Present</code></td><td>同じ書き方</td><td>Direct3D 11</td></tr>
-<tr><td><code>CImage2D</code>（2D の画像）</td><td>同じ書き方</td><td>Direct3D 11 のテクスチャ</td></tr>
-<tr><td><code>CMeshModel</code>（3D のモデル）</td><td>同じ書き方</td><td>Direct3D 11</td></tr>
-<tr><td><code>CAudio</code> / <code>CAudio3D</code>（音）</td><td>同じ書き方</td><td>XAudio2</td></tr>
-<tr><td><code>CInputKeyboard</code> / <code>CInputMouse</code></td><td>同じ書き方</td><td><code>GetAsyncKeyState</code></td></tr></table>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">DirectX 講座の絵を、いくつか見せるね。どれも ActBa64 で作って、DirectX 11 で動いているものだよ。</div></div>
-<div class="pair"><figure><img src="../../directx/step10/scr.png" alt="X ファイルのモデル（DirectX 講座 Vol10）"><figcaption>X ファイルのモデル（DirectX 講座 Vol10）</figcaption></figure><figure><img src="../../directx/step24/scr.png" alt="横スクロール シューティング（DirectX 講座 Vol24）"><figcaption>横スクロール シューティング（DirectX 講座 Vol24）</figcaption></figure></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">3D も、シューティングも！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">ただし、全部同じではないよ。正直に言うと、画像は BMP だけ、X ファイルはテキスト形式だけ、MIDI は鳴らす・止めるだけ。DirectX 9 の関数を直接呼んでいたところ（<code>IDirect3DDevice9</code> を自分で使うなど）は、そのままでは動かない。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">足りないところは、これから？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。よく使われていたものから順に足してる。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ねえねえ、バクスビー。<a href="../../win32/step12/">Win32 の講座のメモ</a>に機能を追加したいんだけど。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">Memo のエディット コントロールじゃ、キーワードだけ青くすることができないの。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">エディット コントロールは、全部の文字を同じ色で描くからね。色を分けたいなら、文字を自分で描くことになる。どの文字を何色にするか、1 文字ずつ配列に覚えておいて。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、描く関数の中に、大きな配列を作ればいいね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">そこが発表 11 の話。関数の中の大きな配列は、ActiveBasic では落ちることがあるんだ。メモは長いから、話に要るところだけ取り出して試そう。</div></div>
+<div class="cap">local.abp</div><pre class="code">#console
+Sub F()
+    Dim a[65535] As Long
+    a[0] = 1
+    a[65535] = 2
+    Print a[0] + a[65535]
+End Sub
+Print "start"
+F()
+Print "end"</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Long</code> が 65536 個。1 個 4 バイトだから 256 KB。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_panicked.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic 4.24 ノ ケッカ。start ノ アト、オチマシタ。</div></div>
+<div class="cap ab4c">ActiveBasic 4.24 でビルドしたところ</div><pre class="ab4">start
+（ここで落ちる。メッセージは出ない。終了コードは C0000005）</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>end</code> も <code>3</code> も出てない！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say"><code>C0000005</code> は、使ってはいけないメモリーにさわった、という意味。<code>F</code> に入ったとたんに落ちてる。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smug.png" alt=""><span>ビット</span></div><div class="say">ActBa64 ノ ケッカ。</div></div>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">start
+3
+end</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 なら、そのまま動くんだ。</div></div>
+
+<h2>スタックは少しずつ広がる</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">でも、なんで落ちるの？ 256 KB なんて、パソコンのメモリーから見たら小さいよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">関数の中の変数は、<b>スタック</b>という場所に置かれる。関数に入るとき、変数の分だけスタックの先を進めて、そこを使うんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">Windows は、スタックの場所を最初に取っておく（予約）けど、すぐ使える状態にするのは、はじめの少しだけ。その先に<b>ガードページ</b>という見張りのページ（4 KB）を 1 枚置いておく。ガードページにさわると、Windows が「もう少し使うんだな」と気づいて、使えるページを 1 枚増やしてくれる。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">少しずつ広げてくれるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_tired.png" alt=""><span>バクスビー</span></div><div class="say">うん。でも、ガードページを飛びこえて、その先にいきなりさわると、Windows は気づけない。まだ使えないページだから、落ちる。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic ノ exe ノ <code>F</code> ノ イリグチ。</div></div>
+<pre class="cmd">sub  esp, 40000h     ; 256 KB 一気に進める
+push ebp             ; 256 KB 先に、いきなり書く → 落ちる</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">ActiveBasic 4.24 で作った exe の、<code>F</code> の入口の機械語を読んでみた。スタックを 256 KB 一気に進めて、すぐそこに書いている。ガードページは、ずっと手前に置き去りだ。</div></div>
+
+<h2>何 KB から落ちる？</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、ページ 1 枚の 4 KB を超えたら落ちるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">配列の大きさを変えて、両方で試したよ。</div></div>
+<table class="t"><tr><th>関数の中の配列</th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
+<tr><td>4 KB、8 KB、16 KB</td><td>動く</td><td>動く</td></tr>
+<tr><td>20 KB、24 KB、28 KB、32 KB</td><td>落ちる（C0000005）</td><td>動く</td></tr>
+<tr><td>64 KB、128 KB、256 KB</td><td>落ちる（C0000005）</td><td>動く</td></tr>
+<tr><td>1 MB、4 MB、7.875 MB（8064 KB）</td><td>―</td><td>動く</td></tr>
+<tr><td>8 MB</td><td>―</td><td>落ちる（C00000FD）</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">16 KB までは動いてる。4 KB を超えてもすぐには落ちないんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">スタックは、<code>F</code> を呼ぶ前から少し使われていて、そのぶんはもう使える状態になっている。その先のガードページまでに収まれば動くし、飛びこえれば落ちる。今回は 16 KB と 20 KB のあいだが、その境目だった。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_troubled.png" alt=""><span>ビット</span></div><div class="say">ドコデ オチルカハ、ソレマデニ スタックヲ ドレダケ ツカッテイタカデ カワリマス。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">関数の中から関数を呼んでたら、もっと手前で落ちるかもしれないってこと？ こわい……。</div></div>
+
+<h2>ActBa64 がしていること</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 は 2 つ直した。1 つめ、関数の入口でスタックを 4 KB ずつ進めて、そのたびに 1 回さわる。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ActBa64 ノ exe ノ <code>F</code> ノ イリグチ。</div></div>
+<pre class="cmd">sub  rsp, 1000h      ; 4 KB 進める
+test [rsp], eax      ; さわる（ガードページが 1 枚先へ）
+sub  rsp, 1000h
+test [rsp], eax
+……                  ; 256 KB なら 64 回</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">1 ページずつさわるから、ガードページを飛びこさないんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。2 つめ、スタックの予約を大きくした。exe の頭（PE ヘッダー）に、スタックをどれだけ予約するかを書く欄がある。</div></div>
+<table class="t"><tr><th>exe の PE ヘッダー</th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
+<tr><td>スタックの予約（SizeOfStackReserve）</td><td>1 MB</td><td>8 MB</td></tr>
+<tr><td>はじめに使えるようにする分（SizeOfStackCommit）</td><td>4 KB</td><td>4 KB</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">8 倍！ だから 7.875 MB まで動いたんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">8 MB ちょうどだと、プログラムがもう使っている分と合わせて予約を超えるから、ActBa64 でも落ちる。でも落ち方がちがう。<code>C00000FD</code> は「スタック オーバーフロー」。どこで、なぜ落ちたかが分かる落ち方なんだ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_victory.png" alt=""><span>ビット</span></div><div class="say">256 KB ノ ハイレツ、ラクラク デス。</div></div>
+
+<h2>ActiveBasic では、グローバルに</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ActiveBasic でも動かしたいときは？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">大きな配列は、関数の外（グローバル）に置く。グローバルの変数はスタックに置かれないから、大きくても平気だ。</div></div>
+<div class="cap">global.abp</div><pre class="code">#console
+Dim a[65535] As Long
+Sub F()
+    a[0] = 1
+    a[65535] = 2
+    Print a[0] + a[65535]
+End Sub
+Print "start"
+F()
+Print "end"</pre>
+<div class="cap ab4c">ActiveBasic 4.24 でビルドしたところ</div><pre class="ab4">start
+3
+end</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">start
+3
+end</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_wink.png" alt=""><span>バクスビー</span></div><div class="say"><a href="../../bf/step02/">Brainf*ck 講座の Vol2</a> でも、ActiveBasic で動かすために、関数の中の 256 KB の配列をグローバルに移したね。あれがこの話。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">じゃあメモの色の配列は、ActBa64 なら関数の中、ActiveBasic でも動かしたいならグローバルに置く。さっそく作ってみる！</div></div>
 <h2>まとめ</h2>
-<ul><li>ActiveBasic: DirectX 9 と <code>dx_*.sbp</code>。</li>
-<li>ActBa64: DirectX 11。ActiveBasic と同じ名前のクラス・関数があるので、書き方はほぼそのまま。</li>
-<li>くわしくは <a href="../../directx/">DirectX プログラミング講座</a>へ。</li></ul>
+<table class="t"><tr><th></th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
+<tr><td>関数の中の 256 KB の配列</td><td>関数に入ったとたんに落ちる</td><td>動く</td></tr>
+<tr><td>関数の入口</td><td>スタックを一気に進める</td><td>4 KB ずつ進めて、1 ページずつさわる</td></tr>
+<tr><td>スタックの予約</td><td>1 MB</td><td>8 MB</td></tr>
+<tr><td>グローバルの 256 KB の配列</td><td>動く</td><td>動く</td></tr></table>
+<p class="dl">サンプル: <a href="step11_stack.zip">step11_stack.zip</a>（local.abp、global.abp）</p>
 
-<div class="nav"><span><a href="../step10/">&lt;&lt; 発表 10. 小さなやさしさ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step12/">発表 12. Linux でも動く &gt;&gt;</a></span></div>
+<div class="nav"><span><a href="../step10/">&lt;&lt; 発表 10. 小さなやさしさ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step12/">発表 12. DirectX 9 から DirectX 11 へ &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol16 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バクスビー、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol17 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バクスビー、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

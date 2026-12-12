@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol11. 補完 - ActBa64 ProjectEditor の裏側講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 ProjectEditor の裏側講座</a></div>
+<p class="vol">Vol11</p>
+<h1>補完</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ProjectEditor で Ctrl+Space を押すと、名前の一覧が出てくるよね。あれがほしい！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">補完だね。キャレットの前に打ちかけの語があったら、その語で始まる名前を集めて、キャレットの下に一覧で出そう。名前は、キーワードと、文書の中で <code>Dim</code>・<code>Const</code>・<code>Sub</code>・<code>Function</code>・<code>Type</code>・<code>Class</code> した名前だ。</div></div>
+<p class="shot"><img src="s11.png" alt="Print n で Ctrl+Space を押したところ"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">2 行目で <code>Dim</code> した <code>name</code> がいちばん上に出てる！</div></div>
+<div class="cap">aedit.abp（はじめの宣言）</div><pre class="code">Const CP_MAX = 500         ' 補完の候補の数の上限
+Const CP_ROWS = 8          ' 補完の一覧に見せる行数
+Dim g_cpName(CP_MAX) As String  ' 補完の候補（名前の順）
+Dim g_cpKind(CP_MAX) As String  ' 候補の種類（Dim・Sub・キーワードなど）
+Dim g_cpN As Long
+Dim g_cpOpen As Long            ' 一覧を出していれば 1
+Dim g_cpSel As Long             ' 選んでいる候補
+Dim g_cpTop As Long             ' 一覧のいちばん上に見せている候補
+Dim g_cpStart As Long           ' 補う語の始まり（キャレットの行のバイト位置）
+Dim g_skipChar As Long          ' 次の WM_CHAR がこれなら捨てる（Ctrl+Space の空白、Enter、Tab）</pre>
+<h2>名前を集める</h2>
+<div class="cap">aedit.abp（WordStart・AddCand）</div><pre class="code">' キャレットの前の語（英字・数字・_）の始まり
+Function WordStart() As Long
+    Dim p As *Byte, i As Long
+    p = StrPtr(g_ln(g_row))
+    i = g_col
+    While i &gt; 0 And IsWordChar(p[i - 1]) &lt;&gt; 0
+        i = i - 1
+    Wend
+    WordStart = i
+End Function
+
+' 候補に足す。prefix で始まらない名前と、もうある名前は足さない。名前の順に並べる
+Sub AddCand(name As String, kind As String, prefix As String)
+    Dim i As Long, j As Long, low As String
+    If name = "" Or g_cpN &gt;= CP_MAX Then Exit Sub
+    If IsWordChar(Asc(name)) = 0 Then Exit Sub
+    low = Lower$(name)
+    If Left$(low, Len(prefix)) &lt;&gt; Lower$(prefix) Then Exit Sub
+    i = 0
+    While i &lt; g_cpN
+        If Lower$(g_cpName(i)) = low Then Exit Sub
+        If Lower$(g_cpName(i)) &gt; low Then Exit While
+        i = i + 1
+    Wend
+    For j = g_cpN To i + 1 Step -1
+        g_cpName(j) = g_cpName(j - 1)
+        g_cpKind(j) = g_cpKind(j - 1)
+    Next
+    g_cpName(i) = name
+    g_cpKind(i) = kind
+    g_cpN = g_cpN + 1
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>AddCand</code> は、打ちかけの語（<code>prefix</code>）で始まる名前だけを、名前の順の場所に差し込む。同じ名前がもうあれば足さない。</div></div>
+<div class="cap">aedit.abp（ScanLine・CollectCands）</div><pre class="code">' 1 行の宣言（Dim・Const・Sub・Function・Type・Class）から名前を拾う
+Sub ScanLine(t As String, prefix As String)
+    Dim w As String, k As Long, rest As String, part As String
+    w = Lower$(WordAt$(t, 1))
+    k = 1
+    If w = "public" Or w = "private" Then
+        k = 2
+        w = Lower$(WordAt$(t, 2))
+    End If
+    If w = "sub" Or w = "function" Or w = "type" Or w = "class" Or w = "const" Then
+        AddCand(NameOnly$(WordAt$(t, k + 1)), WordAt$(t, k), prefix)
+    ElseIf w = "dim" Then
+        ' Dim a As Long, b As String のように , で並ぶ
+        rest = Mid$(t, Len(WordAt$(t, k)) + 2)
+        While rest &lt;&gt; ""
+            k = InStr(1, rest, ",")
+            If k = 0 Then k = Len(rest) + 1
+            part = Left$(rest, k - 1)
+            While Left$(part, 1) = " "
+                part = Mid$(part, 2)
+            Wend
+            AddCand(NameOnly$(WordAt$(part, 1)), "Dim", prefix)
+            rest = Mid$(rest, k + 1)
+        Wend
+    End If
+End Sub
+
+' 候補を集める: 文書の宣言と、キーワード
+Sub CollectCands(prefix As String)
+    Dim i As Long, k As Long, w As String, rest As String
+    g_cpN = 0
+    For i = 0 To g_lnN - 1
+        ScanLine(RawCode$(g_ln(i)), prefix)
+    Next
+    rest = Mid$(g_kw, 2)
+    While rest &lt;&gt; ""
+        k = InStr(1, rest, "|")
+        AddCand(Left$(rest, k - 1), "キーワード", prefix)
+        rest = Mid$(rest, k + 1)
+    Wend
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">1 行ずつ、文の最初の語を見る。<code>Sub</code> などなら次の語が名前だ。<code>Dim a As Long, b As String</code> のように <code>,</code> で並ぶこともあるから、<code>Dim</code> は <code>,</code> で区切って、それぞれの最初の語を拾うよ。<code>Code$</code> は小文字にしてしまうから、名前の大文字をそのまま出せるように、小文字にしない <code>RawCode$</code> を分けておいた。</div></div>
+<h2>一覧を開く・絞る・入れる</h2>
+<div class="cap">aedit.abp（OpenComp・FilterComp・AcceptComp）</div><pre class="code">' Ctrl+Space。候補が 1 つならすぐ入れる
+Sub OpenComp()
+    Dim prefix As String
+    g_cpStart = WordStart()
+    prefix = Mid$(g_ln(g_row), g_cpStart + 1, g_col - g_cpStart)
+    CollectCands(prefix)
+    g_cpSel = 0
+    g_cpTop = 0
+    If g_cpN = 1 And prefix &lt;&gt; "" Then
+        g_cpOpen = 1
+        AcceptComp()
+        Exit Sub
+    End If
+    g_cpOpen = 0
+    If g_cpN &gt; 0 Then g_cpOpen = 1
+    InvalidateRect(g_hWnd, 0, FALSE)
+End Sub
+
+' 打つたびに、キャレットの前の語で絞り直す
+Sub FilterComp()
+    Dim prefix As String
+    If g_cpOpen = 0 Then Exit Sub
+    If WordStart() &lt;&gt; g_cpStart Then
+        CloseComp()
+        Exit Sub
+    End If
+    prefix = Mid$(g_ln(g_row), g_cpStart + 1, g_col - g_cpStart)
+    CollectCands(prefix)
+    g_cpSel = 0
+    g_cpTop = 0
+    If g_cpN = 0 Then CloseComp()
+    InvalidateRect(g_hWnd, 0, FALSE)
+End Sub
+
+' 選んだ候補で、キャレットの前の語を置き換える
+Sub AcceptComp()
+    Dim s As String
+    If g_cpOpen = 0 Then Exit Sub
+    g_cpOpen = 0
+    BeginEdit(0)
+    s = g_ln(g_row)
+    g_ln(g_row) = Left$(s, g_cpStart) + g_cpName(g_cpSel) + Mid$(s, g_col + 1)
+    g_col = g_cpStart + Len(g_cpName(g_cpSel))
+    ClearSel()
+    Changed()
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">候補が 1 つしか無ければ、一覧を出さずにすぐ入れる。一覧を出している間に文字を打ったら、その語で絞り直す。語でない文字を打ったり、キャレットを動かしたりしたら閉じる。</div></div>
+<div class="cap">aedit.abp（CompKey）</div><pre class="code">' 一覧を出しているときのキー。使ったら 1
+Function CompKey(ByVal vk As Long) As Long
+    CompKey = 1
+    If vk = VK_UP And g_cpSel &gt; 0 Then g_cpSel = g_cpSel - 1
+    If vk = VK_DOWN And g_cpSel &lt; g_cpN - 1 Then g_cpSel = g_cpSel + 1
+    If vk = VK_UP Or vk = VK_DOWN Then
+        If g_cpSel &lt; g_cpTop Then g_cpTop = g_cpSel
+        If g_cpSel &gt;= g_cpTop + CP_ROWS Then g_cpTop = g_cpSel - CP_ROWS + 1
+        InvalidateRect(g_hWnd, 0, FALSE)
+        Exit Function
+    End If
+    If vk = VK_RETURN Or vk = VK_TAB Then
+        g_skipChar = vk
+        AcceptComp()
+        Exit Function
+    End If
+    If vk = VK_ESCAPE Then
+        CloseComp()
+        Exit Function
+    End If
+    CompKey = 0
+End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">Enter で選んだら、そのあとに来る <code>WM_CHAR</code> の Enter で改行されちゃわない？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">そこで <code>g_skipChar</code>。Enter・Tab で選んだとき、それから Ctrl+Space の空白も、次の <code>WM_CHAR</code> に来るから、1 回だけ捨てるんだ。Vol4 の ProjectEditor の <code>g_imeSkipChar</code> と同じ手だね。</div></div>
+<div class="cap">aedit.abp（OnKeyDown の始め）</div>
+<pre class="code">    If g_cpOpen &lt;&gt; 0 Then
+        If CompKey(vk) &lt;&gt; 0 Then Exit Sub
+    End If
+    If vk = VK_SPACE And GetKeyState(VK_CONTROL) &lt; 0 Then
+        g_skipChar = 32
+        OpenComp()
+        Exit Sub
+    End If</pre>
+<h2>一覧を描く</h2>
+<div class="cap">aedit.abp（PaintComp）</div><pre class="code">' 一覧を、キャレットの行の下に描く
+Sub PaintComp(hDC As HDC)
+    Dim rc As RECT, hbr As HBRUSH, i As Long, w As Long, x As Long, y As Long, n As Long, sz As SIZE
+    If g_cpOpen = 0 Then Exit Sub
+    n = g_cpN - g_cpTop
+    If n &gt; CP_ROWS Then n = CP_ROWS
+    w = 0
+    For i = 0 To g_cpN - 1
+        GetTextExtentPoint32(hDC, StrPtr(g_cpName(i)), Len(g_cpName(i)), sz)
+        If sz.cx &gt; w Then w = sz.cx
+    Next
+    w = w + 120
+    x = TextLeft() + TextW(Left$(g_ln(g_row), g_cpStart)) - 4
+    y = (g_row - g_top + 1) * LINE_H + 2
+    rc.left = x
+    rc.top = y
+    rc.right = x + w
+    rc.bottom = y + n * LINE_H + 2
+    hbr = CreateSolidBrush(RGB(120, 130, 150))
+    FillRect(hDC, rc, hbr)
+    DeleteObject(hbr)
+    rc.left = x + 1
+    rc.top = y + 1
+    rc.right = x + w - 1
+    rc.bottom = y + n * LINE_H + 1
+    hbr = CreateSolidBrush(RGB(250, 250, 252))
+    FillRect(hDC, rc, hbr)
+    DeleteObject(hbr)
+    For i = 0 To n - 1
+        rc.top = y + 1 + i * LINE_H
+        rc.bottom = rc.top + LINE_H
+        If g_cpTop + i = g_cpSel Then
+            hbr = CreateSolidBrush(RGB(0, 120, 215))
+            FillRect(hDC, rc, hbr)
+            DeleteObject(hbr)
+            SetTextColor(hDC, RGB(255, 255, 255))
+        Else
+            SetTextColor(hDC, RGB(0, 0, 0))
+        End If
+        TextOut(hDC, x + 6, rc.top, StrPtr(g_cpName(g_cpTop + i)), Len(g_cpName(g_cpTop + i)))
+        If g_cpTop + i &lt;&gt; g_cpSel Then SetTextColor(hDC, RGB(140, 150, 170))
+        TextOut(hDC, x + w - 100, rc.top, StrPtr(g_cpKind(g_cpTop + i)), Len(g_cpKind(g_cpTop + i)))
+    Next
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">一覧は、新しい窓を作らずに、文字の窓の中に描いてしまう。<code>OnPaint</code> で <code>PaintText</code> のあとに <code>PaintComp</code> を呼ぶだけだ。選んでいる行は青く塗って、右には灰色で種類を出す。</div></div>
+<h2>裏側: 補完は 1,500 行</h2>
+<div class="cap">ProjectEditor の CompList.sbp（Comp_Open・CpShowOrInsert・Comp_AfterEdit）</div><pre class="code">Sub Comp_Open()
+    If CpContext() = 0 Then MessageBeep(0) : Exit Sub
+    Comp_Build()
+    g_cpMemberT = -1
+    If g_cpMode &lt;&gt; 0 Then g_cpMemberT = CpChainType()
+    If g_cpMode &lt;&gt; 0 And g_cpMemberT &lt; 0 Then MessageBeep(0) : Exit Sub
+    CpFillBase()
+    CpFilter()
+    CpShowOrInsert()
+End Sub
+
+' 候補が無ければ音だけ。語を打ちかけていて候補が 1 つなら、一覧を出さずに入れる
+Sub CpShowOrInsert()
+    If g_cpVisN = 0 Then MessageBeep(0) : Exit Sub
+    If g_cpVisN = 1 And Len(g_cpPrefix) &gt; 0 Then Comp_Accept() : Exit Sub
+    g_cpOpen = 1
+End Sub
+
+' 文字を入れた・消した後に絞り直す。語から出たか候補が無くなれば閉じる
+Sub Comp_AfterEdit()
+    If g_cpOpen = 0 Then Exit Sub
+    If CpPrefixNow() = 0 Then Comp_Close() : Exit Sub
+    If Len(g_cpPrefix) &lt; g_cpBaseLen Then CpFillBase()
+    CpFilter()
+    If g_cpVisN = 0 Then Comp_Close()
+End Sub</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">流れは AEdit と同じだ！ 候補が 1 つならすぐ入れる、打ったら絞り直す。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">流れはね。でも中身はずっと大きい。</div></div>
+<table class="t"><tr><th>ファイル</th><th>していること</th></tr>
+<tr><td>CompSrc.sbp</td><td>読むファイルを決める。Include\default（一度だけ）、開いている文書、プロジェクトの #SOURCE、その #include の先</td></tr>
+<tr><td>CompScan.sbp・CompStmt.sbp</td><td>1 行を字句に切って、宣言を読む。Type・Class のメンバーや、仮引数も拾う</td></tr>
+<tr><td>CompIndex.sbp</td><td>名前の表。名前は 1 つの大きなバイト列に 0 で区切って並べ、表はその位置だけを持つ</td></tr>
+<tr><td>CompResolve.sbp</td><td><code>a.b(1).c-&gt;</code> を後ろからたどって型を求め、その型のメンバーを出す</td></tr>
+<tr><td>CompList.sbp・CompDraw.sbp</td><td>絞り込み・並べ替え・描画・キー</td></tr>
+<tr><td>CompDef.sbp</td><td>同じ表を使って「定義へ移動」（Shift+F12）</td></tr></table>
+<div class="cap">ProjectEditor の CompIndex.sbp（Cp_Add）</div><pre class="code">' 表に 1 件足して、その番号を返す。いっぱいなら -1
+Function Cp_Add(ByVal kind As Long, ByVal nameOff As Long, ByVal typeOff As Long, ByVal parent As Long) As Long
+    Cp_Add = -1
+    If nameOff &lt; 0 Or g_cpN &gt; CP_MAX Then Exit Function
+    Cp_Add = g_cpN
+    g_cpName(g_cpN) = nameOff
+    g_cpType(g_cpN) = typeOff
+    Cp_SetKind(g_cpN, kind, parent)
+    g_cpN = g_cpN + 1
+End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">名前を文字列の配列に入れないで、バイト列の位置で持つの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">Include の宣言はとても多いからね（表は 65,536 件まで入る）。<code>String</code> をたくさん作るより、1 つの大きなバイト列に並べた方が、速くてメモリーも少なくて済む。<code>g_cpLibN</code> より前は Include の分で、一度読んだら取っておく。Ctrl+Space のたびに作り直すのは、その後ろの文書の分だけなんだ。</div></div>
+<p class="dl">サンプル: <a href="step11_aedit.zip">step11_aedit.zip</a>（aedit.abp。<code>actba64 aedit.abp -o aedit.exe</code> でコンパイルし、<code>aedit sample.abp</code> のように開くファイルを渡して動かします）</p>
+
+
+<div class="nav"><span><a href="../step10/">&lt;&lt; Vol10. 検索と置換</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step12/">Vol12. actba64.exe を呼ぶ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

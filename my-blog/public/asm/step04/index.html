@@ -13,7 +13,7 @@
 <h1>48 の印</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">コンパイラ講座の機械語、<code>48</code> で始まる命令ばっかりだった。<code>48</code> って何？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">いい質問。<code>48</code> は「この命令は 64 ビットで」っていう印なんだ。同じ足し算を、<code>48</code> を付けないのと付けたので比べてみよう。30 億 + 30 億だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">いい質問。<code>48</code> は「この命令は 64 ビットで」っていう印なんだ。同じ足し算を、<code>48</code> を付けないのと付けたので比べてみよう。30 億 + 30 億だよ。</div></div>
 <div class="cap">rex.abp</div><pre class="code">' 48 の印があるときと、ないときの足し算
 #include "kikai.sbp"
 
@@ -62,29 +62,29 @@ r8 を使う:
   C3                               ret
 答え: 7</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">32 ビットのほうは 1705032704？　60 億にならない！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">32 ビットのレジスター（eax）に入るのは、4294967295 まで。60 億は入りきらないから、あふれた分が消えて、60 億 − 4294967296 = 1705032704 になる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">32 ビットのレジスター（eax）に入るのは、4294967295 まで。60 億は入りきらないから、あふれた分が消えて、60 億 − 4294967296 = 1705032704 になる。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>01 C8</code>。add eax, ecx。<code>48 01 C8</code>。add rax, rcx。チガイハ <code>48</code> ダケデス。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>48</code> を付けたら、64 ビットのレジスターどうしで足すから、60 億！</div></div>
 <h2>48 の中身</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>48</code> を 2 進数にすると <code>0100 1000</code>。最初の <code>0100</code> が「ここに印があるよ」の合図で、後ろの 4 ビットが 1 つずつ別の意味を持ってる。こういうバイトを <b>REX</b>（レックス）っていうんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>48</code> を 2 進数にすると <code>0100 1000</code>。最初の <code>0100</code> が「ここに印があるよ」の合図で、後ろの 4 ビットが 1 つずつ別の意味を持ってる。こういうバイトを <b>REX</b>（レックス）っていうんだ。</div></div>
 <table class="t"><tr><th>ビット</th><th>名前</th><th>1 のとき</th></tr>
 <tr><td>8 の位</td><td>W</td><td>64 ビットで計算する</td></tr>
 <tr><td>4 の位</td><td>R</td><td>ModR/M の reg が r8〜r15（Vol5）</td></tr>
 <tr><td>2 の位</td><td>X</td><td>（この講座では使わない）</td></tr>
 <tr><td>1 の位</td><td>B</td><td>ModR/M の rm か、命令の中のレジスターの番号が r8〜r15</td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>48</code> は W だけが 1。じゃあ <code>49</code> は？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">W と B が 1。サンプルの 3 つ目の <code>49 B8</code> は、「64 ビットで、<code>B8</code>+0 の番号に 8 を足したレジスター」、つまり r8 に数を入れる。レジスターの番号は 3 ビット（0〜7）しかないから、8〜15 を使うときは REX の 1 ビットを借りるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">W と B が 1。サンプルの 3 つ目の <code>49 B8</code> は、「64 ビットで、<code>B8</code>+0 の番号に 8 を足したレジスター」、つまり r8 に数を入れる。レジスターの番号は 3 ビット（0〜7）しかないから、8〜15 を使うときは REX の 1 ビットを借りるんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>4C 89 C0</code> は？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>4C</code> は <code>0100 1100</code>、W と R が 1。<code>89</code> は mov で、<code>C0</code> がどのレジスターからどのレジスターかを表すバイト。R が 1 だから、片方が r8 になる。この <code>C0</code> や、コンパイラ講座の <code>C8</code> の読み方が、次の Vol5 の話だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>4C</code> は <code>0100 1100</code>、W と R が 1。<code>89</code> は mov で、<code>C0</code> がどのレジスターからどのレジスターかを表すバイト。R が 1 だから、片方が r8 になる。この <code>C0</code> や、コンパイラ講座の <code>C8</code> の読み方が、次の Vol5 の話だよ。</div></div>
 <h2>32 ビットのときは 48 が無い</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">32 ビットの CPU には REX が無い。だから 32 ビットの exe（ActiveBasic 4 や <code>-actba32</code>）の足し算は、いつも <code>01 C8</code> の形。Vol13 で、ActBa64 が作った 32 ビットの機械語にも、ほんとに <code>01 C8</code> が出てくるのを見るよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">32 ビットの CPU には REX が無い。だから 32 ビットの exe（ActiveBasic 4 や <code>-actba32</code>）の足し算は、いつも <code>01 C8</code> の形。Vol13 で、ActBa64 が作った 32 ビットの機械語にも、ほんとに <code>01 C8</code> が出てくるのを見るよ。</div></div>
 <h2>やってみよう</h2>
 <ul><li>30 億を 20 億（<code>&H77359400</code>）にして、32 ビットでも 64 ビットでも同じ答え（40 億）になることを確かめましょう。eax に書くと上の 32 ビットが 0 になるので、40 億はちょうど入ります。</li></ul>
 <p class="dl">サンプル: <a href="step04_rex.zip">step04_rex.zip</a>（kikai.sbp、rex.abp）</p>
 
 <div class="nav"><span><a href="../step03/">&lt;&lt; Vol3. レジスター</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step05/">Vol5. なんで C8？（ModR/M） &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バクスビー、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

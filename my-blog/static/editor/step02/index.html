@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol2. 文字を自分で描く - ActBa64 ProjectEditor の裏側講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 ProjectEditor の裏側講座</a></div>
+<p class="vol">Vol2</p>
+<h1>文字を自分で描く</h1>
+
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">まずは、ファイルを読んで、窓に文字を描くだけのプログラムを作ろう。まだ打つことはできないけど、スクロールはできるよ。</div></div>
+<p class="shot"><img src="s02.png" alt="sample.abp を開いた AEdit"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">見た目はふつうのメモ帳だね。</div></div>
+<h2>窓を 2 つ作る</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Win32 講座では AB4 デザイナーで窓を作ったけど、今回は <code>RegisterClassEx</code> と <code>CreateWindowEx</code> を自分で書くよ。窓は 2 つ。外側の窓 <code>AEdit</code> と、その中で文字を描く子の窓 <code>AEditView</code> だ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">どうして 2 つもいるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">あとで、下に検索バーとメッセージの欄を並べるからだよ。文字を描く所を子の窓にしておけば、その窓の中だけを考えればいい。ProjectEditor も、ソース 1 つが 1 つの子の窓（MDI の子）になっている。</div></div>
+<div class="cap">aedit.abp（RegClass・Layout・MainProc）</div><pre class="code">Sub RegClass(name As String, proc As VoidPtr)
+    g_wc.cbSize = SizeOf(WNDCLASSEX)
+    g_wc.style = CS_HREDRAW Or CS_VREDRAW Or CS_DBLCLKS
+    g_wc.lpfnWndProc = proc
+    g_wc.hInstance = GetModuleHandle(0)
+    g_wc.hCursor = LoadCursor(0, IDC_IBEAM)
+    g_wc.lpszClassName = name
+    RegisterClassEx(g_wc)
+End Sub
+
+' 子の窓を、外側の窓いっぱいに広げる
+Sub Layout()
+    Dim rc As RECT
+    GetClientRect(g_hMain, rc)
+    MoveWindow(g_hWnd, 0, 0, rc.right, rc.bottom, TRUE)
+End Sub
+
+' 外側の窓
+Function MainProc(hWnd As HWND, msg As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+    MainProc = 0
+    Select Case msg
+        Case WM_SIZE
+            Layout()
+        Case WM_SETFOCUS
+            SetFocus(g_hWnd)
+        Case WM_DESTROY
+            PostQuitMessage(0)
+        Case Else
+            MainProc = DefWindowProc(hWnd, msg, wParam, lParam)
+    End Select
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">外側の窓は、大きさが変わったら子の窓を広げ直し（<code>Layout</code>）、キーの入力が来たら子の窓に回す（<code>SetFocus</code>）だけ。仕事はほとんど子の窓の <code>ViewProc</code> がするよ。</div></div>
+<h2>文書を行の配列で持つ</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">文書は、1 行を 1 つの文字列にして、配列に入れておこう。改行の文字は持たないで、行と行の切れ目が改行だと考えるんだ。</div></div>
+<div class="cap">aedit.abp（はじめの宣言）</div><pre class="code">Const MAX_LINES = 20000
+Const LINE_H = 18          ' 1 行の高さ（ピクセル）
+Const MARGIN_X = 6         ' 左の余白
+Const TAB_W = 4            ' タブを何文字の空白にするか
+Dim g_ln(MAX_LINES) As String   ' 文書。1 行ずつ（改行は持たない）
+Dim g_lnN As Long               ' 行の数
+Dim g_top As Long               ' いちばん上に見えている行（0 から）</pre>
+<div class="cap">aedit.abp（SetText）</div><pre class="code">' 文字列を改行で分けて g_ln に入れる（CR は捨てる）
+Sub SetText(text As String)
+    Dim p As *Byte, n As Long, i As Long, start As Long, s As String
+    g_lnN = 0
+    p = StrPtr(text)
+    n = Len(text)
+    start = 0
+    For i = 0 To n
+        If i = n Or p[i] = 10 Then
+            s = Mid$(text, start + 1, i - start)
+            If Right$(s, 1) = Chr$(13) Then s = Left$(s, Len(s) - 1)
+            If g_lnN &lt; MAX_LINES Then
+                g_ln(g_lnN) = ExpandTabs$(s)
+                g_lnN = g_lnN + 1
+            End If
+            start = i + 1
+        End If
+    Next
+End Sub</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">CR は捨てるんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Windows のファイルは行の終わりが CR LF、Linux のファイルは LF だけ。どちらで来ても LF で分けて、残った CR を捨てればいい。タブは <code>ExpandTabs$</code> で空白にしておく。タブのままだと、次の回でキャレットの位置を計るのが面倒になるからね。</div></div>
+<h2>見えている行だけを描く</h2>
+<div class="cap">aedit.abp（PaintText）</div><pre class="code">' 見えている行だけを描く
+Sub PaintText(hDC As HDC, ByRef rc As RECT)
+    Dim i As Long, y As Long
+    Dim hbr As HBRUSH
+    hbr = CreateSolidBrush(RGB(255, 255, 255))
+    FillRect(hDC, rc, hbr)
+    DeleteObject(hbr)
+    SelectObject(hDC, g_font)
+    SetBkMode(hDC, TRANSPARENT)
+    SetTextColor(hDC, RGB(0, 0, 0))
+    i = g_top
+    y = 0
+    While i &lt; g_lnN And y &lt; rc.bottom
+        TextOut(hDC, MARGIN_X, y, StrPtr(g_ln(i)), Len(g_ln(i)))
+        i = i + 1
+        y = y + LINE_H
+    Wend
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>g_top</code> は、いちばん上に見えている行の番号。そこから 1 行ずつ <code>TextOut</code> で描いて、窓の下まで来たらやめる。2 万行あっても、描くのは見えている 20 行くらいだけだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 の文字列は UTF-8 なのに、そのまま <code>TextOut</code> に渡していいの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 の Include の <code>TextOut</code> と <code>GetTextExtentPoint32</code> は、UTF-8 を Windows のワイド文字に直してから描いてくれるんだ。だから日本語もそのまま出せるよ。</div></div>
+<h2>裏の画像に描いてから写す</h2>
+<div class="cap">aedit.abp（OnPaint）</div><pre class="code">' 裏の画像に描いてから、一度に窓へ写す（ちらつかない）
+Sub OnPaint()
+    Dim ps As PAINTSTRUCT, rc As RECT
+    Dim hDC As HDC, mem As HDC, bmp As HBITMAP, old As HBITMAP
+    hDC = BeginPaint(g_hWnd, ps)
+    GetClientRect(g_hWnd, rc)
+    mem = CreateCompatibleDC(hDC)
+    bmp = CreateCompatibleBitmap(hDC, rc.right, rc.bottom)
+    old = SelectObject(mem, bmp)
+    PaintText(mem, rc)
+    BitBlt(hDC, 0, 0, rc.right, rc.bottom, mem, 0, 0, SRCCOPY)
+    SelectObject(mem, old)
+    DeleteObject(bmp)
+    DeleteDC(mem)
+    EndPaint(g_hWnd, ps)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">白で塗ってから文字を描くと、その途中が見えてちらつく。だから、裏の画像（メモリーの DC）に全部描いてから、<code>BitBlt</code> で一度に写すんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">DirectX 講座でやった、ダブル バッファーと同じだね！</div></div>
+<h2>スクロール</h2>
+<div class="cap">aedit.abp（UpdateScrollBar・ScrollTo・OnVScroll・OnWheel）</div><pre class="code">Sub UpdateScrollBar()
+    Dim si As SCROLLINFO
+    si.cbSize = SizeOf(SCROLLINFO)
+    si.fMask = SIF_RANGE Or SIF_PAGE Or SIF_POS
+    si.nMin = 0
+    si.nMax = g_lnN - 1
+    si.nPage = VisibleRows()
+    si.nPos = g_top
+    SetScrollInfo(g_hWnd, SB_VERT, si, TRUE)
+End Sub
+
+Sub ScrollTo(ByVal top As Long)
+    g_top = top
+    ClampTop()
+    UpdateScrollBar()
+    InvalidateRect(g_hWnd, 0, FALSE)
+End Sub
+
+Sub OnVScroll(ByVal code As Long)
+    Dim si As SCROLLINFO
+    If code = SB_LINEUP Then ScrollTo(g_top - 1)
+    If code = SB_LINEDOWN Then ScrollTo(g_top + 1)
+    If code = SB_PAGEUP Then ScrollTo(g_top - VisibleRows())
+    If code = SB_PAGEDOWN Then ScrollTo(g_top + VisibleRows())
+    If code = SB_THUMBTRACK Then
+        si.cbSize = SizeOf(SCROLLINFO)
+        si.fMask = SIF_TRACKPOS
+        GetScrollInfo(g_hWnd, SB_VERT, si)
+        ScrollTo(si.nTrackPos)
+    End If
+End Sub
+
+Sub OnWheel(ByVal wParam As WPARAM)
+    Dim delta As Long
+    delta = (wParam &gt;&gt; 16) And &amp;HFFFF
+    If delta &gt;= &amp;H8000 Then delta = delta - &amp;H10000
+    If delta &gt; 0 Then ScrollTo(g_top - 3) Else ScrollTo(g_top + 3)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">スクロール バーには、全部の行数（<code>nMax</code>）、見えている行数（<code>nPage</code>）、今の位置（<code>nPos</code>）を教える。つまみを動かしたら <code>g_top</code> を変えて描き直すだけだ。ホイールは 1 目盛りで 3 行動かすよ。</div></div>
+<h2>裏側: ProjectEditor の描き方</h2>
+<div class="cap">ProjectEditor の MainWnd.sbp（MainWnd_OnPaint）</div><pre class="code">' 裏の画像に描いてから一度に写す（全体を白で塗ってから描き直すので、直に描くとちらつく）
+Sub MainWnd_OnPaint(hWnd As HWND)
+    Dim ps As PAINTSTRUCT
+    Dim hDC As HDC, mem As HDC
+    Dim rc As RECT
+    hDC = BeginPaint(hWnd, ps)
+    Ui_ClientRect(hWnd, rc)
+    mem = Ui_BufBegin(hDC, rc)
+    DrawTextEngine(mem, hWnd)
+    Ui_BufEnd(hDC, mem, rc)
+    EndPaint(hWnd, ps)
+End Sub</pre>
+<div class="cap">ProjectEditor の DrawTextEngine.sbp（DrawText_PaintLines）</div><pre class="code">Sub DrawText_PaintLines(drawDC As HDC, hWnd As HWND)
+    Dim lineCount As Long
+    Dim visibleRows As Long
+    Dim lineNo As Long
+    Dim lastLine As Long
+    Dim y As Long
+    Dim lineStr As String
+    Dim curLine As Long
+    Dim inBlock As Long
+
+    VirtualScroll_Clamp(hWnd)
+    lineCount = TextBuf_LineCount()
+    visibleRows = VirtualScroll_VisibleRows(hWnd)
+    lastLine = g_viewTopLine + visibleRows - 1
+    If lastLine &gt; lineCount Then lastLine = lineCount
+    curLine = TextBuf_CursorLine()
+
+    Hl_EnsureStateThrough(g_viewTopLine)
+    inBlock = g_hlInBlock
+
+    lineNo = g_viewTopLine
+    While lineNo &lt;= lastLine
+        y = VS_MARGIN_Y + (lineNo - g_viewTopLine) * VS_LINE_HEIGHT
+        EditorBp_DrawLine(drawDC, hWnd, lineNo, y)
+        DrawText_SelBg(drawDC, hWnd, lineNo, y)
+        lineStr = TextBuf_GetLineText$(lineNo)
+        If lineNo = curLine And Len(g_imeComposition) &gt; 0 Then
+            lineStr = lineStr &amp; g_imeComposition
+        End If
+        If Len(lineStr) &gt; 0 Then
+            Hl_PaintLine(drawDC, g_textLeft - g_viewLeftX, y, lineStr, inBlock)
+        End If
+        lineNo = lineNo + 1
+    Wend
+    ' 横へ動かした文字の上に行番号の余白を描き直す
+    DrawText_PaintGutter(drawDC, hWnd, lastLine)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ProjectEditor も、裏の画像に描いてから写している（<code>Ui_BufBegin</code> と <code>Ui_BufEnd</code>）。<code>Ui_</code> で始まる関数は、Windows では GDI を呼び、Linux 版では X11 に描く、という切り替えの層なんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>g_viewTopLine</code> から <code>lastLine</code> まで……見えている行だけ描いているのも同じだ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。<code>Hl_PaintLine</code> が色分けをしながら 1 行を描く所で、それは Vol6 で見るよ。</div></div>
+<h2>動かす</h2>
+<pre class="cmd">&gt; actba64 aedit.abp -o aedit.exe
+&gt; aedit sample.abp</pre>
+<p>コマンドラインに開くファイルを書きます。ファイルが無ければ、空の文書で始まります。</p>
+<p class="dl">サンプル: <a href="step02_aedit.zip">step02_aedit.zip</a>（aedit.abp。<code>actba64 aedit.abp -o aedit.exe</code> でコンパイルし、<code>aedit sample.abp</code> のように開くファイルを渡して動かします）</p>
+
+
+<div class="nav"><span><a href="../step01/">&lt;&lt; Vol1. ProjectEditor の中をのぞく</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step03/">Vol3. キャレットと文字の入力 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

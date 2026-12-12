@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol7. DLL の関数を呼ぶ - ActBa64 Brainf*ck コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Brainf*ck コンパイラ講座</a></div>
+<p class="vol">Vol7</p>
+<h1>DLL の関数を呼ぶ</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ミニBASIC のときは、kernel32.dll の <code>WriteFile</code> で文字を出したよね。今回も同じ？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">DLL の関数を呼ぶのは同じだよ。でも Brainf*ck は 1 文字ずつ出し入れするから、今回は C 言語の関数が入った <b>msvcrt.dll</b> の <code>putchar</code>（1 文字出す）、<code>getchar</code>（1 文字読む）、<code>exit</code>（終わる）の 3 つを使うよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">C 言語の関数でも、呼び方は同じなの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">機械語から見れば、どの言語の関数でも同じだよ。msvcrt.dll は昔からどの Windows にも入っているし、<code>putchar</code> は引数が 1 つだけだから簡単なんだ。</div></div>
+<h2>インポートの表</h2>
+<p>exe の中に「msvcrt.dll の putchar を使います」と書いた表（インポート表）を置いておくと、Windows が exe を読み込むときに、関数の本当のアドレスを調べて <b>IAT</b>（Import Address Table）に書き込んでくれます。機械語は、IAT に書かれたアドレスを <code>call [IAT の場所]</code> で呼びます。</p>
+<table class="t"><tr><th>表</th><th>中身</th></tr>
+<tr><td>インポート ディレクトリ（20 バイト × 2）</td><td>関数名の表・DLL の名前・IAT の場所。最後は 0 の 20 バイト</td></tr>
+<tr><td>関数名の表（4 バイト × 4）</td><td>関数名が書いてある場所。最後は 0</td></tr>
+<tr><td>IAT（4 バイト × 4）</td><td>はじめは関数名の表と同じ。読み込むと本当のアドレスに書き変わる</td></tr>
+<tr><td>名前</td><td><code>msvcrt.dll</code>、そして 2 バイトの 0 に続けて <code>putchar</code>・<code>getchar</code>・<code>exit</code></td></tr></table>
+<div class="cap">mkhi.abp より</div><pre class="code">&#x27; インポートの表を、いまの場所に書く
+Sub GenImports()
+	Dim ilt As Long, dllName As Long, h1 As Long, h2 As Long, h3 As Long
+	impDir = cp
+	Emit4(0) : Emit4(0) : Emit4(0) : Emit4(0) : Emit4(0)   &#x27; msvcrt.dll（あとで書く）
+	Emit4(0) : Emit4(0) : Emit4(0) : Emit4(0) : Emit4(0)   &#x27; 終わりの印
+	ilt = cp
+	Emit4(0) : Emit4(0) : Emit4(0) : Emit4(0)              &#x27; 関数名の表
+	iat = cp
+	Emit4(0) : Emit4(0) : Emit4(0) : Emit4(0)              &#x27; アドレスが入る表（IAT）
+	iatSize = 16
+	dllName = cp
+	EmitString(&quot;msvcrt.dll&quot;)
+	Align(2)
+	h1 = cp
+	Emit1(0) : Emit1(0) : EmitString(&quot;putchar&quot;)
+	Align(2)
+	h2 = cp
+	Emit1(0) : Emit1(0) : EmitString(&quot;getchar&quot;)
+	Align(2)
+	h3 = cp
+	Emit1(0) : Emit1(0) : EmitString(&quot;exit&quot;)
+	&#x27; 表を埋める（RVA = セクションの先頭からの場所 + &amp;H1000）
+	Patch4(impDir, ilt + SECT_RVA)
+	Patch4(impDir + 12, dllName + SECT_RVA)
+	Patch4(impDir + 16, iat + SECT_RVA)
+	Patch4(ilt, h1 + SECT_RVA) : Patch4(ilt + 4, h2 + SECT_RVA) : Patch4(ilt + 8, h3 + SECT_RVA)
+	Patch4(iat, h1 + SECT_RVA) : Patch4(iat + 4, h2 + SECT_RVA) : Patch4(iat + 8, h3 + SECT_RVA)
+	&#x27; 32 ビットの call [ ] には、本当のアドレスを書く
+	fnPutchar = iat + SECT_ADDR
+	fnGetchar = iat + 4 + SECT_ADDR
+	fnExit = iat + 8 + SECT_ADDR
+	Align(16)
+End Sub</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">表の場所が <code>+ SECT_RVA</code> だったり <code>+ SECT_ADDR</code> だったりするのは？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">表どうしは「ImageBase からの距離」（RVA）で書く決まりなんだ。セクションは <code>&amp;H1000</code> 先にあるから <code>+ SECT_RVA</code>。でも機械語の <code>call [ ]</code> は本当のアドレスが要るから、<code>&amp;H401000</code> を足すよ。</div></div>
+<p>64 ビットでは IAT の 1 つが 8 バイトでしたが、32 ビットでは 4 バイトです。</p>
+<h2>Hi, Akutoba! と出す</h2>
+<p>インポート表をセクションの先頭に置き、その後ろに機械語を並べます。機械語の始まりを、exe の実行を始める場所にします。</p>
+<div class="cap">mkhi.abp より</div><pre class="code">&#x27; call [アドレス]
+Sub EmitCall(addr As Long)
+	Emit1(&amp;HFF) : Emit1(&amp;H15) : Emit4(addr)
+End Sub
+
+&#x27; 1 文字出す機械語
+Sub EmitPutc(c As Long)
+	Emit1(&amp;H6A) : Emit1(c)     &#x27; push c
+	EmitCall(fnPutchar)        &#x27; call [putchar]
+	Emit1(&amp;H83) : Emit1(&amp;HC4) : Emit1(4)   &#x27; add esp, 4
+End Sub
+
+&#x27; ===== 本体 =====
+Dim msg As String, i As Long
+code = calloc(4096)
+cp = 0
+GenImports()
+entry = cp
+msg = &quot;Hi, Akutoba!&quot;
+For i = 1 To Len(msg)
+	EmitPutc(Asc(Mid$(msg, i, 1)))
+Next
+EmitPutc(10)                       &#x27; 改行
+Emit1(&amp;H6A) : Emit1(0)             &#x27; push 0
+EmitCall(fnExit)                   &#x27; call [exit]
+WriteExe(&quot;hi.exe&quot;)
+Print &quot;hi.exe を作りました（&quot; + Str$(cp) + &quot; バイト、機械語は &quot; + Str$(entry) + &quot; バイト目から）&quot;
+Print &quot;putchar の場所: &amp;H&quot; + Hex$(fnPutchar)
+Print &quot;exit の場所:    &amp;H&quot; + Hex$(fnExit)</pre>
+<div class="cap">実行したところ（mkhi）</div><pre class="cmd">hi.exe を作りました（263 バイト、機械語は 112 バイト目から）
+putchar の場所: &amp;H401038
+exit の場所:    &amp;H401040</pre>
+<div class="cap">実行したところ</div><pre class="cmd">&amp;gt; hi.exe
+Hi, Akutoba!</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">わたしの名前が出た！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">最後は <code>exit(0)</code> を呼んで終わるよ。<code>putchar</code> で出した文字は、すぐ画面に出るとは限らなくて、少しためてからまとめて出すことがあるんだ。<code>exit</code> なら、ためていた文字を全部出してから終わってくれるよ。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>msg</code> を変えて、好きな文字を出してみましょう（半角の英数字だけにしてください）。</li>
+<li><code>push 0</code> を <code>push 42</code>（<code>6A 2A</code>）に変えて、終了コードを確かめましょう。</li></ul>
+<p class="dl">サンプル: <a href="step07_mkhi.zip">step07_mkhi.zip</a>（mkhi.abp）</p>
+
+
+<div class="nav"><span><a href="../step06/">&lt;&lt; Vol6. 32 ビットの exe を作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">Vol8. Brainf*ck を exe にする &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

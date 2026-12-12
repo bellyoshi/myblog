@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol14. まとめ - ActBa64 ProjectEditor の裏側講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 ProjectEditor の裏側講座</a></div>
+<p class="vol">Vol14</p>
+<h1>まとめ</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">できた！ AEdit で FizzBuzz を書いて、F7 でコンパイルしたよ。</div></div>
+<p class="shot"><img src="s14.png" alt="AEdit で FizzBuzz を書いてコンパイルしたところ"></p>
+<pre class="cmd">&gt; fizz.exe
+1
+2
+Fizz
+4
+Buzz
+Fizz
+7
+8
+Fizz
+Buzz
+11
+Fizz
+13
+14
+FizzBuzz</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バクスビー</span></div><div class="say">よくがんばったね！ エディット コントロールにまかせていた Memo から、文字を描くところから全部自分で作るエディターになった。作ったものを振り返ろう。</div></div>
+<table class="t"><tr><th>回</th><th>AEdit に足したもの</th><th>ProjectEditor の裏側</th></tr>
+<tr><td>Vol2</td><td>行の配列。見えている行だけを、裏の画像に描いて写す。スクロール</td><td>MainWnd_OnPaint・DrawText_PaintLines</td></tr>
+<tr><td>Vol3</td><td>キャレット。打つ・Enter・BackSpace・矢印。UTF-8 の文字の切れ目。保存</td><td>ギャップ バッファー（TextBuffer）</td></tr>
+<tr><td>Vol4</td><td>UTF-16 を UTF-8 に。サロゲート ペア。IME の窓の場所</td><td>変換中の文字を自分で描く</td></tr>
+<tr><td>Vol5</td><td>選ぶ・クリップボード・元に戻す（文書を丸ごと 64 回分）</td><td>EditorUndo も丸ごと 64 回分</td></tr>
+<tr><td>Vol6</td><td>語に切って、キーワードを青く</td><td>keywords.txt</td></tr>
+<tr><td>Vol7</td><td>文字列・コメント・数。行をまたぐ <code>/* */</code></td><td>コメントの状態を覚えておく</td></tr>
+<tr><td>Vol8</td><td>行番号の欄</td><td>EditorGutter（同じ色）</td></tr>
+<tr><td>Vol9</td><td>字下げをそろえ、閉じる文を入れる</td><td>EditorIndentText（文字だけの部分を分ける）</td></tr>
+<tr><td>Vol10</td><td>検索バー。置換・すべて置換</td><td>FindText・自分のメッセージ ループ</td></tr>
+<tr><td>Vol11</td><td>Ctrl+Space の補完</td><td>Include まで読む 1,500 行の補完</td></tr>
+<tr><td>Vol12</td><td>パイプで actba64 の出力をもらう。F7・F5</td><td>EditorBuild</td></tr>
+<tr><td>Vol13</td><td>エラーの行へ飛ぶ。サブクラス化</td><td>MessageJump</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">本物の ProjectEditor のソースも、前より読めるようになった気がする。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">それが今回いちばん伝えたかったことなんだ。ProjectEditor も、特別なことをしているわけじゃない。1 つ 1 つは、AEdit と同じ考え方の積み重ねなんだよ。</div></div>
+<h2>ProjectEditor にはあって、AEdit に無いもの</h2>
+<ul><li><b>いくつものファイルを開く</b>　ProjectEditor は MDI の子の窓とタブで、たくさんのファイルを開きます。AEdit の文書は 1 つだけです。</li>
+<li><b>プロジェクト</b>　.pj を開いて、#SOURCE のファイルをまとめてコンパイルします。</li>
+<li><b>フォーム デザイナー</b>　AB4 互換の .wnd を描いて、ソースを作ります。</li>
+<li><b>デバッガー</b>　abdbg.exe を呼んで、ブレークポイントで止め、変数を見ます。行番号の欄のブレークポイントの印はそのためです。</li>
+<li><b>文字コード</b>　開いたファイルが UTF-8 か、BOM 付きの UTF-8 か、Shift_JIS かを調べて、保存するときは元の文字コードで書きます。AEdit は UTF-8 で書きます。</li>
+<li><b>Linux 版</b>　描画を <code>Ui_</code> の層に分けてあるので、同じソースから X11 で動くエディターができます。</li></ul>
+<h2>この先へ</h2>
+<ul><li><b>Shift+F3 で前を探す</b>　<code>FindNext</code> を逆向きにした <code>FindPrev</code> を作ってみましょう。</li>
+<li><b>メンバーの補完</b>　<code>Type</code> の中の名前を覚えておき、<code>変数.</code> のあとで出してみましょう（ProjectEditor の CompResolve.sbp がお手本です）。</li>
+<li><b>Ctrl+O で開く</b>　<code>GetOpenFileName</code> を使えば、ファイルを選んで開けます。保存していない変更があるときに尋ねるのは、Win32 講座 Vol12 の <code>ConfirmDiscard</code> と同じです。</li>
+<li><b>ギャップ バッファーにする</b>　文書の持ち方を替えても、<code>InsertText</code> や <code>DeleteSel</code> の外側は変えずに済むはずです。</li></ul>
+<p>最後の aedit.abp は、<a href="../step13/step13_aedit.zip">Vol13 のサンプル</a>です。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">次は、AEdit で AEdit のソースを書き直してみる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">自分で作ったエディターで、自分のエディターを直す。それができたら、もう立派なエディター作りだよ。</div></div>
+
+
+<div class="nav"><span><a href="../step13/">&lt;&lt; Vol13. エラーの行へ飛ぶ</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

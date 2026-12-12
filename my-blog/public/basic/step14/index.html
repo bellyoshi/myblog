@@ -13,7 +13,7 @@
 <h1>配列</h1>
 
 <div class="talk a"><div class="who"><img src="../img/a_sleepy.png" alt=""><span>あくとば</span></div><div class="say">1 週間の気温を入れたいから、<code>temp1</code>、<code>temp2</code>…って 7 個 Dim して……。</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_angry.png" alt=""><span>バク</span></div><div class="say">ちょっと待って。同じ種類の値がたくさんあるときは、配列を使おう。1 つの名前と番号で、まとめて扱えるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_angry.png" alt=""><span>バクスビー</span></div><div class="say">ちょっと待って。同じ種類の値がたくさんあるときは、配列を使おう。1 つの名前と番号で、まとめて扱えるんだ。</div></div>
 <div class="cap">kion.abp</div><pre class="code">#console
 ' 配列: 1 週間の最高気温をまとめて扱う
 Const DAYS = 7
@@ -101,21 +101,21 @@ Next</pre>
 3 組    74   85   66   77   302</pre>
 <h2>配列を作る</h2>
 <pre class="api">Dim 名前[最後の番号] As 型</pre>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">番号（添え字）は 0 から始まるよ。<code>Dim temp[6] As Double</code> は <code>temp[0]</code> 〜 <code>temp[6]</code> の 7 個。サンプルでは、個数を <code>Const DAYS = 7</code> にして、<code>[DAYS - 1]</code> と書いているんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">番号（添え字）は 0 から始まるよ。<code>Dim temp[6] As Double</code> は <code>temp[0]</code> 〜 <code>temp[6]</code> の 7 個。サンプルでは、個数を <code>Const DAYS = 7</code> にして、<code>[DAYS - 1]</code> と書いているんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_blushing.png" alt=""><span>あくとば</span></div><div class="say">6 って書いて 7 個なんだね。まちがえそう！</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">添え字には変数や式も書けるよ。<code>For i = 0 To DAYS - 1</code> の中で <code>temp[i]</code> と書けば、7 個を順に扱える。これが配列のいちばんの強みだね。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">添え字には変数や式も書けるよ。<code>For i = 0 To DAYS - 1</code> の中で <code>temp[i]</code> と書けば、7 個を順に扱える。これが配列のいちばんの強みだね。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_crying.png" alt=""><span>あくとば</span></div><div class="say"><code>Input temp[i]</code> って書いたら、エラーになっちゃった。</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_troubled.png" alt=""><span>バク</span></div><div class="say"><code>Input</code> で配列の要素へ直接入れることはできないんだ。サンプルのように、ふつうの変数 <code>t</code> で受け取ってから <code>temp[i] = t</code> と入れてね。それと、作った数より大きい番号を使うと、ほかの変数をこわしたり、プログラムが止まったりするから、番号の範囲に気をつけて。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_troubled.png" alt=""><span>バクスビー</span></div><div class="say"><code>Input</code> で配列の要素へ直接入れることはできないんだ。サンプルのように、ふつうの変数 <code>t</code> で受け取ってから <code>temp[i] = t</code> と入れてね。それと、作った数より大きい番号を使うと、ほかの変数をこわしたり、プログラムが止まったりするから、番号の範囲に気をつけて。</div></div>
 <h2>一番大きい値を探す</h2>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">「いままででいちばん大きい値の番号」を <code>hi</code> に覚えておいて、それより大きい値が出てきたら <code>hi</code> を入れかえるよ。最後まで調べ終わると、<code>hi</code> がいちばん大きい値の番号になっているんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">「いままででいちばん大きい値の番号」を <code>hi</code> に覚えておいて、それより大きい値が出てきたら <code>hi</code> を入れかえるよ。最後まで調べ終わると、<code>hi</code> がいちばん大きい値の番号になっているんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">値じゃなくて番号を覚えておくから、曜日の名前（<code>names[hi]</code>）も一緒に出せるんだね。</div></div>
 <h2>並べかえ</h2>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">選択ソートは、「i 番目より後ろに、i 番目より大きい値があれば入れかえる」を、i = 0 から順にくり返す方法だよ。1 回目でいちばん大きい値が 0 番目に、2 回目で 2 番目に大きい値が 1 番目に入るんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">選択ソートは、「i 番目より後ろに、i 番目より大きい値があれば入れかえる」を、i = 0 から順にくり返す方法だよ。1 回目でいちばん大きい値が 0 番目に、2 回目で 2 番目に大きい値が 1 番目に入るんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">曜日の名前も一緒に入れかえてるのは？</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バク</span></div><div class="say">気温と曜日の組がばらばらにならないようにだよ。</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 行に 2 つ以上の文を書きたいときは、<code>:</code> で区切るよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">気温と曜日の組がばらばらにならないようにだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">1 行に 2 つ以上の文を書きたいときは、<code>:</code> で区切るよ。</div></div>
 <h2>2 次元の配列</h2>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Dim score[2, 3] As Long</code> は、<code>score[組, 教科]</code> の 3 × 4 の表だよ。2 つの <code>For</code> を入れ子にして、行と列を順に扱うんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Dim score[2, 3] As Long</code> は、<code>score[組, 教科]</code> の 3 × 4 の表だよ。2 つの <code>For</code> を入れ子にして、行と列を順に扱うんだ。</div></div>
 <h2>やってみよう</h2>
 <ul><li>10 人ぶんの点数を受け取り、平均点より上の人が何人いるかを出してみましょう（平均を出してから、もう 1 回配列を調べます）。</li>
 <li>サンプルの並べかえを、低い順に変えてみましょう。</li></ul>
@@ -123,7 +123,7 @@ Next</pre>
 
 <div class="nav"><span><a href="../step13/">&lt;&lt; Vol13. 文字列の関数</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step15/">Vol15. 構造体（Type） &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

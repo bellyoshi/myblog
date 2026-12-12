@@ -13,7 +13,7 @@
 <h1>比べて跳ぶ</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">計算はできるようになった。でも <code>If</code> や <code>For</code> は？　機械語は上から順にしか動かないんじゃないの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そこで「跳ぶ」命令の出番。CPU には、比べた結果で、次に動かす場所を変える命令があるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そこで「跳ぶ」命令の出番。CPU には、比べた結果で、次に動かす場所を変える命令があるんだ。</div></div>
 <div class="cap">tobu.abp</div><pre class="code">' 比べて跳ぶ: 1 から n まで足す、大きいほうを返す
 #include "kikai.sbp"
 
@@ -66,7 +66,7 @@ f(100) = 5050 　 f(10) = 55
 jge の跳ぶ先を書き直した: 7D 03
 f(3, 8) = 8 　 f(9, 2) = 9</pre>
 <h2>cmp で比べて、jle で跳ぶ</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 つ目は、1 から n まで足す機械語。BASIC で書くと、こう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">1 つ目は、1 から n まで足す機械語。BASIC で書くと、こう。</div></div>
 <pre class="code">rdx = n
 rax = 0
 rcx = 1
@@ -74,10 +74,10 @@ Do
 	rax = rax + rcx
 	rcx = rcx + 1
 Loop While rcx <= rdx</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>cmp rcx, rdx</code> は、rcx から rdx を引いてみて、答えは捨てて「0 だった」「マイナスだった」といった<b>フラグ</b>だけを残す命令。次の <code>jle</code>（jump if less or equal）が、そのフラグを見て「rcx ≦ rdx なら跳ぶ」。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>cmp rcx, rdx</code> は、rcx から rdx を引いてみて、答えは捨てて「0 だった」「マイナスだった」といった<b>フラグ</b>だけを残す命令。次の <code>jle</code>（jump if less or equal）が、そのフラグを見て「rcx ≦ rdx なら跳ぶ」。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>7E F5</code>。jle デス。<code>F5</code> ハ -11。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>F5</code> が -11？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 バイトで負の数を表すときは、256 から引くんだ。256 − 11 = 245 = <code>&HF5</code>。そして跳ぶ先は「<b>次の命令から</b>何バイト先か」で書く。<code>jle</code> の次（<code>ret</code>）から 11 バイト戻ると、ちょうど <code>add rax, rcx</code>。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">1 バイトで負の数を表すときは、256 から引くんだ。256 − 11 = 245 = <code>&HF5</code>。そして跳ぶ先は「<b>次の命令から</b>何バイト先か」で書く。<code>jle</code> の次（<code>ret</code>）から 11 バイト戻ると、ちょうど <code>add rax, rcx</code>。</div></div>
 <table class="t"><tr><th>位置</th><th>命令</th><th>バイト数</th></tr>
 <tr><td>10 (&HA)</td><td>add rax, rcx ← ここへ戻る</td><td>3</td></tr>
 <tr><td>13 (&HD)</td><td>inc rcx</td><td>3</td></tr>
@@ -101,10 +101,10 @@ Disassembly of section .data:
   13:   7e f5                   jle    0xa
   15:   c3                      ret</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">objdump は <code>jle 0xa</code> って、跳ぶ先の場所を出してくれるんだね。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。バイトの中は「-11」、objdump は計算して「位置 &HA」で見せてくれる。どっちも同じ場所。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。バイトの中は「-11」、objdump は計算して「位置 &HA」で見せてくれる。どっちも同じ場所。</div></div>
 <h2>前へ跳ぶときは、あとから書き直す</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">2 つ目の「大きいほう」は、<code>7D 00</code> で書いてから <code>7D 03</code> に直してる。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">前へ跳ぶときは、跳ぶ先がまだ書かれていないから、何バイト先か分からない。だから、とりあえず 0 を書いて、跳ぶ先を書いたあとで戻って直すんだ。コンパイラ講座の Vol11 で <code>Patch4</code> を使ったのは、このためだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">前へ跳ぶときは、跳ぶ先がまだ書かれていないから、何バイト先か分からない。だから、とりあえず 0 を書いて、跳ぶ先を書いたあとで戻って直すんだ。コンパイラ講座の Vol11 で <code>Patch4</code> を使ったのは、このためだよ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>If</code> の <code>Then</code> の中身の長さが、書いてみるまで分からないからだね！</div></div>
 <table class="t"><tr><th>バイト（rel8）</th><th>名前</th><th>跳ぶとき（cmp a, b のあと）</th></tr>
 <tr><td>74</td><td>je</td><td>a = b</td></tr>
@@ -121,7 +121,7 @@ Disassembly of section .data:
 
 <div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. スタック</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. メモリーを読み書きする &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バクスビー、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

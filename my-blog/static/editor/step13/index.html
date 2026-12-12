@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol13. エラーの行へ飛ぶ - ActBa64 ProjectEditor の裏側講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 ProjectEditor の裏側講座</a></div>
+<p class="vol">Vol13</p>
+<h1>エラーの行へ飛ぶ</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">「err.abp(7)」って出たから、7 行目を探して……。行番号があっても、スクロールして探すのは面倒だね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">最後の機能だ。メッセージの欄のエラーの行をクリックしたら、文書のその行へ飛ぶようにしよう。F4 を押すと、次のエラーへ飛ぶようにもするよ。</div></div>
+<p class="shot"><img src="s13.png" alt="エラーの行をクリックして、7 行目へ飛んだところ"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Print</code> を <code>Prit</code> とまちがえていたんだ。すぐ分かった！</div></div>
+<h2>メッセージから場所を読む</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">actba64 のエラーは、<code>error: ファイル(行): 説明</code> の形をしている。警告は <code>warning:</code> で始まる。だから、頭が <code>error: </code> か <code>warning: </code> の行で、<code>(</code> のあとに数字が続いて <code>):</code> で閉じる所を探せばいい。</div></div>
+<div class="cap">aedit.abp（MsgLine$・ParseLoc）</div><pre class="code">' メッセージの k 行目（0 から）。無ければ ""
+Function MsgLine$(ByVal k As Long) As String
+    Dim t As String, i As Long
+    t = g_msgText
+    While k &gt; 0
+        i = InStr(1, t, Chr$(10))
+        If i = 0 Then
+            MsgLine$ = ""
+            Exit Function
+        End If
+        t = Mid$(t, i + 1)
+        k = k - 1
+    Wend
+    i = InStr(1, t, Chr$(10))
+    If i &gt; 0 Then t = Left$(t, i - 1)
+    MsgLine$ = t
+End Function
+
+' "error: ファイル(行): …" から、ファイルと行番号を取り出す。形が違えば 0
+Function ParseLoc(t As String, ByRef file As String, ByRef row As Long) As Long
+    Dim i As Long, j As Long, head As Long
+    ParseLoc = 0
+    head = 0
+    If Left$(t, 7) = "error: " Then head = 7
+    If Left$(t, 9) = "warning: " Then head = 9
+    If head = 0 Then Exit Function
+    For i = head + 1 To Len(t)
+        If Mid$(t, i, 1) = "(" Then
+            j = i + 1
+            row = 0
+            While Mid$(t, j, 1) &gt;= "0" And Mid$(t, j, 1) &lt;= "9"
+                row = row * 10 + Asc(Mid$(t, j, 1)) - 48
+                j = j + 1
+            Wend
+            If j &gt; i + 1 And Mid$(t, j, 2) = "):" Then
+                file = Mid$(t, head + 1, i - head - 1)
+                ParseLoc = 1
+                Exit Function
+            End If
+        End If
+    Next
+End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ファイルの名前に <code>(</code> が入っていたら？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">だから、最初の <code>(</code> で決めつけないで、<code>(数字):</code> の形になっている所を探しているんだ。</div></div>
+<h2>その行へ飛ぶ</h2>
+<div class="cap">aedit.abp（FileName$・JumpToMsg）</div><pre class="code">' ファイル名の部分（最後の \ より後ろ）
+Function FileName$(path As String) As String
+    Dim i As Long
+    i = Len(path)
+    While i &gt; 0 And Mid$(path, i, 1) &lt;&gt; "\"
+        i = i - 1
+    Wend
+    FileName$ = Mid$(path, i + 1)
+End Function
+
+' メッセージの k 行目がエラーなら、その行を選んで 1 を返す
+Function JumpToMsg(ByVal k As Long) As Long
+    Dim file As String, row As Long, start As Long, n As Long
+    JumpToMsg = 0
+    If ParseLoc(MsgLine$(k), file, row) = 0 Then Exit Function
+    If Lower$(FileName$(file)) &lt;&gt; Lower$(FileName$(g_path)) Then Exit Function
+    If row &lt; 1 Or row &gt; g_lnN Then Exit Function
+    ' 文書の行を選ぶ
+    g_ancRow = row - 1
+    g_ancCol = Len(Lead$(g_ln(row - 1)))
+    g_row = row - 1
+    g_col = Len(g_ln(row - 1))
+    g_wantX = CaretX()
+    ShowCaretLine()
+    ' メッセージ欄でも、その行を選んで見せる
+    start = SendMessage(g_hMsg, EM_LINEINDEX, k, 0)
+    n = SendMessage(g_hMsg, EM_LINELENGTH, start, 0)
+    SendMessage(g_hMsg, EM_SETSEL, start, start + n)
+    SetFocus(g_hWnd)
+    g_errLine = k
+    JumpToMsg = 1
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">エラーのファイルが、開いているファイルと同じなら、その行の字下げのあとから行の終わりまでを選ぶ。メッセージの欄でもその行を選んで、どのエラーへ飛んだか分かるようにする。欄が見えなくなっても選んだ所が消えないように、欄には <code>ES_NOHIDESEL</code> を付けたよ。</div></div>
+<h2>クリックを知る: サブクラス化</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">でも、エディット コントロールの中をクリックしても、AEdit には何も来ないよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">そう。だから、エディット コントロールのウィンドウ プロシージャを、自分のものに差し替える。これをサブクラス化と言うよ。<code>SetWindowLongPtr</code> に <code>GWL_WNDPROC</code> と自分の関数を渡すと、元の関数が返ってくる。自分の関数では、まず元の関数を呼んで、いつものエディットの仕事をしてもらってから、クリックだったときだけ自分の仕事をするんだ。</div></div>
+<div class="cap">aedit.abp（MsgProc）</div><pre class="code">' メッセージ欄のウィンドウ プロシージャを横取りする。クリックした行がエラーなら飛ぶ
+Function MsgProc(hWnd As HWND, msg As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+    Dim pos As Long
+    MsgProc = CallWindowProc(g_msgProc As VoidPtr, hWnd, msg, wParam, lParam)
+    If msg = WM_LBUTTONUP Then
+        pos = SendMessage(hWnd, EM_CHARFROMPOS, 0, lParam)
+        JumpToMsg((pos &gt;&gt; 16) And &amp;HFFFF)
+    End If
+End Function</pre>
+<div class="cap">aedit.abp（Main の一部）</div>
+<pre class="code">    g_hMsg = MakeCtl("EDIT", "", WS_VISIBLE Or WS_BORDER Or WS_VSCROLL Or ES_MULTILINE Or ES_READONLY Or ES_AUTOVSCROLL Or ES_NOHIDESEL, 0)
+    g_msgProc = SetWindowLongPtr(g_hMsg, GWL_WNDPROC, AddressOf(MsgProc) As LONG_PTR)</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">クリックした所が何行目かは、<code>EM_CHARFROMPOS</code> で聞く。返り値の上の 16 ビットが行の番号だ。</div></div>
+<div class="cap">aedit.abp（NextError）</div><pre class="code">' F4: 次のエラーへ。最後まで行ったら最初から
+Sub NextError()
+    Dim n As Long, i As Long
+    n = 1
+    For i = 1 To Len(g_msgText)
+        If Mid$(g_msgText, i, 1) = Chr$(10) Then n = n + 1
+    Next
+    For i = 1 To n
+        If JumpToMsg((g_errLine + i) Mod n) &lt;&gt; 0 Then Exit Sub
+    Next
+End Sub</pre>
+<h2>裏側: MessageJump.sbp</h2>
+<div class="cap">ProjectEditor の MessageJump.sbp（MessageEditProc・MsgJump_Up）</div><pre class="code">Function MessageEditProc(hWnd As HWND, dwMsg As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+    ' 右クリックは自分のメニュー（エラーだけ表示・コピー・すべて選択）
+    If dwMsg = WM_CONTEXTMENU Then
+        MessageWnd_Context(hWnd, lParam)
+        MessageEditProc = 0
+        Exit Function
+    End If
+    If dwMsg = WM_LBUTTONDOWN Then MsgJump_Down(lParam)
+    MessageEditProc = EditorCallWndProc(g_msgEditProc, hWnd, dwMsg, wParam, lParam)
+    If dwMsg = WM_LBUTTONUP Then MsgJump_Up(hWnd, lParam)
+End Function
+
+Sub MsgJump_Up(hEdit As HWND, lParam As LPARAM)
+    Dim hit As Long
+    If MsgJump_IsClick(lParam) = 0 Then Exit Sub
+    hit = SendMessage(hEdit, &amp;HD7, 0, lParam)
+    MsgJump_FromLine(hEdit, HIWORD(hit))
+End Sub</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">本物も <code>EM_CHARFROMPOS</code>（<code>&amp;HD7</code>）で行を聞いてる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ProjectEditor は、押した所と離した所が 3 ピクセル以内のときだけクリックとみなしている（<code>MsgJump_IsClick</code>）。ドラッグして文字を選ぼうとしただけで飛んでしまわないようにね。</div></div>
+<div class="cap">ProjectEditor の MessageJump.sbp（MsgJump_PrefixLen・MsgJump_TryLoc）</div><pre class="code">Function MsgJump_PrefixLen(line As String) As Long
+    MsgJump_PrefixLen = 0
+    ' すべて検索の一覧（EditorFindAll）
+    If Left$(line, 2) = "  " Then MsgJump_PrefixLen = 2
+    If Left$(line, 7) = "error: " Then MsgJump_PrefixLen = 7
+    If Left$(line, 9) = "warning: " Then MsgJump_PrefixLen = 9
+    ' デバッガーの呼び出し履歴（EditorDbgLine）
+    If Left$(line, 5) = "  at " Then MsgJump_PrefixLen = 5
+End Function
+
+Function MsgJump_TryLoc(s As String, i As Long, ByRef srcLine As Long) As Long
+    Dim j As Long
+    j = MsgJump_SkipSp(s, i + 1)
+    srcLine = MsgJump_ReadNum(s, j)
+    j = MsgJump_SkipSp(s, j)
+    MsgJump_TryLoc = 0
+    If srcLine &lt; 1 Then Exit Function
+    If Mid$(s, j, 2) &lt;&gt; "):" Then Exit Function
+    MsgJump_TryLoc = i
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">読む形も多い。<code>error: </code>・<code>warning: </code> のほかに、「すべて検索」の結果の行や、デバッガーの呼び出し履歴の <code>  at </code> の行からも飛べるんだ。エラーのファイルが開いていなければ、開いてから飛ぶよ（<code>MsgJump_Ensure</code>）。</div></div>
+<p class="dl">サンプル: <a href="step13_aedit.zip">step13_aedit.zip</a>（aedit.abp。<code>actba64 aedit.abp -o aedit.exe</code> でコンパイルし、<code>aedit sample.abp</code> のように開くファイルを渡して動かします）</p>
+
+
+<div class="nav"><span><a href="../step12/">&lt;&lt; Vol12. actba64.exe を呼ぶ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step14/">Vol14. まとめ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

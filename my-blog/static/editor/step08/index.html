@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol8. 行番号 - ActBa64 ProjectEditor の裏側講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 ProjectEditor の裏側講座</a></div>
+<p class="vol">Vol8</p>
+<h1>行番号</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">色が付いたら、次は行番号がほしいな。コンパイラーが「7 行目がちがう」って言ったとき、数えなくて済むように。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">左に行番号の欄（ガター）を作ろう。キャレットのある行の番号は、少し濃くするよ。</div></div>
+<p class="shot"><img src="s08.png" alt="行番号を出した AEdit"></p>
+<h2>文字を描き始める所をずらす</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">今までは、文字を左から <code>MARGIN_X</code>（6 ピクセル）の所に描いていた。これを、行番号の欄の幅のぶん右へずらす。ずらす量は 1 つの関数 <code>TextLeft()</code> に決めて、<code>MARGIN_X</code> を使っていた所を全部これに替えるんだ。</div></div>
+<div class="cap">aedit.abp（Digits・TextLeft）</div><pre class="code">' 行の数の桁数（2 桁より少なくはしない）
+Function Digits() As Long
+    Dim n As Long
+    Digits = 2
+    n = g_lnN
+    While n &gt;= 100
+        n = n \ 10
+        Digits = Digits + 1
+    Wend
+End Function
+
+' 文字を描き始める x（行番号の欄の幅 + 余白）
+Function TextLeft() As Long
+    TextLeft = Digits() * g_digitW + 12 + MARGIN_X
+End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">桁数で幅を変えるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">9 行のファイルと 1 万行のファイルでは、番号の幅がちがうからね。数字 1 つの幅 <code>g_digitW</code> は、窓を作ったあとで <code>TextW("0")</code> で 1 回だけ計っておく。等幅のフォントだから、どの数字も同じ幅だ。</div></div>
+<div class="cap">aedit.abp（CaretX）</div><pre class="code">Function CaretX() As Long
+    CaretX = TextLeft() + TextW(Left$(g_ln(g_row), g_col))
+End Function</pre>
+<h2>行番号を描く</h2>
+<div class="cap">aedit.abp（PaintGutter）</div><pre class="code">' 行番号の欄。番号は右にそろえ、キャレットの行は濃くする
+Sub PaintGutter(hDC As HDC, ByRef rc As RECT)
+    Dim g As RECT, hbr As HBRUSH, i As Long, y As Long, num As String, sz As SIZE
+    g.left = 0
+    g.top = 0
+    g.right = TextLeft() - MARGIN_X
+    g.bottom = rc.bottom
+    hbr = CreateSolidBrush(RGB(245, 245, 248))
+    FillRect(hDC, g, hbr)
+    DeleteObject(hbr)
+    g.left = g.right - 1
+    hbr = CreateSolidBrush(RGB(210, 210, 220))
+    FillRect(hDC, g, hbr)
+    DeleteObject(hbr)
+    i = g_top
+    y = 0
+    While i &lt; g_lnN And y &lt; rc.bottom
+        num = Str$(i + 1)
+        GetTextExtentPoint32(hDC, StrPtr(num), Len(num), sz)
+        If i = g_row Then
+            SetTextColor(hDC, RGB(40, 60, 120))
+        Else
+            SetTextColor(hDC, RGB(140, 150, 170))
+        End If
+        TextOut(hDC, g.right - 6 - sz.cx, y, StrPtr(num), Len(num))
+        i = i + 1
+        y = y + LINE_H
+    Wend
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">欄を薄い灰色で塗って、右の端に 1 本線を引く。番号は右にそろえたいから、番号の幅を計って、欄の右から引いた所に描くんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Str$</code> は前に空白を付けないから、そのまま幅を計ればいいね。</div></div>
+<h2>裏側: EditorGutter.sbp</h2>
+<div class="cap">ProjectEditor の EditorGutter.sbp（EditorGutter_Bind・EditorGutter_Color）</div><pre class="code">Sub EditorGutter_Bind(hDC As HDC)
+    Dim d As Long
+    Dim px As Long
+    d = EditorGutter_Digits(TextBuf_LineCount())
+    If d &lt; 2 Then d = 2
+    px = EditorGutter_DigitPx(hDC)
+    ' 左の 12 ピクセルはブレークポイントの印（EditorBp）
+    g_textLeft = d * px + 24
+    g_textLeft = g_textLeft + VS_MARGIN_X
+End Sub
+
+Sub EditorGutter_Color(hDC As HDC, ByVal lineNo As Long)
+    If lineNo = TextBuf_CursorLine() Then
+        Ui_TextColor(hDC, RGB(40, 60, 120))
+    Else
+        Ui_TextColor(hDC, RGB(140, 150, 170))
+    End If
+End Sub</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">色も同じ！ <code>RGB(40, 60, 120)</code> と <code>RGB(140, 150, 170)</code>。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">AEdit の色は、ProjectEditor からもらったんだ。ProjectEditor の欄は、左の 12 ピクセルにブレークポイントの印を描くから、そのぶん広い（<code>d * px + 24</code>）。デバッガーと一緒に使うエディターならではだね。</div></div>
+<div class="cap">ProjectEditor の EditorGutter.sbp（EditorGutter_DrawNum）</div><pre class="code">Sub EditorGutter_DrawNum(hDC As HDC, ByVal lineNo As Long, ByVal y As Long)
+    Dim s As String
+    s = EditorGutter_Num$(lineNo)
+    EditorGutter_Color(hDC, lineNo)
+    Ui_Text(hDC, EditorGutter_NumX(hDC, s), y, s)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ファイルのいちばん上に「Screen gutter for source line numbers. Not the language's line-number statements.」と書いてある。N88-BASIC の <code>10 PRINT</code> のような行番号とは別のものだよ、という注意だ。</div></div>
+<p class="dl">サンプル: <a href="step08_aedit.zip">step08_aedit.zip</a>（aedit.abp。<code>actba64 aedit.abp -o aedit.exe</code> でコンパイルし、<code>aedit sample.abp</code> のように開くファイルを渡して動かします）</p>
+
+
+<div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. 文字列とコメントの色</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. 自動インデント &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

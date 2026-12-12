@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol10. 検索と置換 - ActBa64 ProjectEditor の裏側講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 ProjectEditor の裏側講座</a></div>
+<p class="vol">Vol10</p>
+<h1>検索と置換</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">変数の名前を変えたくなったの。<code>name</code> を全部 <code>namae</code> にしたい。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">検索と置換を作ろう。Ctrl+F で窓の下にバーを出して、左の欄に探す語、右の欄に置き換える語を入れるんだ。Enter か F3 で次を探す。</div></div>
+<p class="shot"><img src="s10a.png" alt="name を探したところ"></p>
+<p class="shot"><img src="s10b.png" alt="「すべて」で置き換えたところ"></p>
+<h2>検索バーを作る</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">バーの部品は、Windows のエディット コントロールとボタンだ。1 行の欄なら、エディット コントロールで十分だからね。部品を作って <code>g_hBar</code> に入れておき、<code>Layout</code> で文字の窓の下に並べる。</div></div>
+<div class="cap">aedit.abp（MakeCtl・MakeBar）</div><pre class="code">Function MakeCtl(cls As String, text As String, ByVal style As DWord, ByVal id As Long) As HWND
+    MakeCtl = CreateWindowEx(0, cls, text, WS_CHILD Or style, 0, 0, 10, 10, g_hMain, id, GetModuleHandle(0), 0)
+    SendMessage(MakeCtl, WM_SETFONT, g_font, 0)
+End Function
+
+Sub MakeBar()
+    g_hBar(0) = MakeCtl("EDIT", "", WS_BORDER Or ES_AUTOHSCROLL, 0)
+    g_hBar(1) = MakeCtl("EDIT", "", WS_BORDER Or ES_AUTOHSCROLL, 0)
+    g_hBar(2) = MakeCtl("BUTTON", "次へ", BS_PUSHBUTTON, ID_FINDNEXT)
+    g_hBar(3) = MakeCtl("BUTTON", "置換", BS_PUSHBUTTON, ID_REPLACE)
+    g_hBar(4) = MakeCtl("BUTTON", "すべて", BS_PUSHBUTTON, ID_REPLALL)
+    g_hBar(5) = MakeCtl("STATIC", "→", 0, 0)
+    g_hBar(6) = MakeCtl("STATIC", "", 0, 0)
+End Sub</pre>
+<div class="cap">aedit.abp（Layout）</div><pre class="code">' 子の窓を並べる。上から、文字の窓・検索バー
+Sub Layout()
+    Dim rc As RECT, h As Long
+    GetClientRect(g_hMain, rc)
+    h = rc.bottom
+    If g_barOn &lt;&gt; 0 Then h = h - BAR_H
+    MoveWindow(g_hWnd, 0, 0, rc.right, h, TRUE)
+    LayoutBar(h, rc.right)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">バーを出しているときは、文字の窓をバーの高さだけ短くする。外側の窓の背景をボタンの色（<code>COLOR_BTNFACE</code>）にしておくと、バーらしく見えるよ。</div></div>
+<h2>次を探す</h2>
+<div class="cap">aedit.abp（FindIn・FindNext）</div><pre class="code">' row 行の col バイト目から後ろで、what が最初に出てくる所。無ければ -1（大文字と小文字は区別しない）
+Function FindIn(ByVal row As Long, ByVal col As Long, what As String) As Long
+    FindIn = InStr(col + 1, Lower$(g_ln(row)), Lower$(what)) - 1
+End Function
+
+' キャレット（選んでいれば、その終わり）から下へ探す。最後まで行ったら先頭に戻る
+Function FindNext() As Long
+    Dim what As String, row As Long, col As Long, k As Long, i As Long
+    FindNext = 0
+    what = BarText$(0)
+    If what = "" Then Exit Function
+    row = g_row
+    col = g_col
+    For i = 0 To g_lnN
+        k = FindIn(row, col, what)
+        If k &gt;= 0 Then
+            g_ancRow = row
+            g_ancCol = k
+            g_row = row
+            g_col = k + Len(what)
+            g_wantX = CaretX()
+            ShowCaretLine()
+            BarMessage("")
+            FindNext = 1
+            Exit Function
+        End If
+        row = row + 1
+        If row = g_lnN Then row = 0
+        col = 0
+    Next
+    BarMessage("見つかりません")
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">キャレットのある行から下へ、1 行ずつ <code>InStr</code> で探す。見つかったら、そこを選んで見せる。最後の行まで行ったら先頭に戻って、1 周したらあきらめる。大文字と小文字は区別しないで探すよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">見つけた所を「選ぶ」のがいいね。次を探すときは、選んだ所の終わりから探せばいいし、そのまま打てば置き換わる。</div></div>
+<h2>置換</h2>
+<div class="cap">aedit.abp（ReplaceOne・ReplaceAll）</div><pre class="code">' 選んでいる文字が検索の語なら置き換えて、次を探す
+Sub ReplaceOne()
+    Dim what As String
+    what = BarText$(0)
+    If what &lt;&gt; "" And HasSel() &lt;&gt; 0 And Lower$(SelText$()) = Lower$(what) Then
+        BeginEdit(0)
+        DeleteSel()
+        InsertText(BarText$(1))
+        ClearSel()
+    End If
+    FindNext()
+End Sub
+
+' 全部の行で置き換える。元に戻すのは 1 回でできる
+Sub ReplaceAll()
+    Dim what As String, by As String, row As Long, k As Long, n As Long
+    what = BarText$(0)
+    by = BarText$(1)
+    If what = "" Then Exit Sub
+    BeginEdit(0)
+    n = 0
+    For row = 0 To g_lnN - 1
+        k = FindIn(row, 0, what)
+        While k &gt;= 0
+            g_ln(row) = Left$(g_ln(row), k) + by + Mid$(g_ln(row), k + Len(what) + 1)
+            n = n + 1
+            k = FindIn(row, k + Len(by), what)
+        Wend
+    Next
+    If g_col &gt; Len(g_ln(g_row)) Then g_col = Len(g_ln(g_row))
+    ClearSel()
+    If n &gt; 0 Then Changed()
+    BarMessage(Str$(n) + " 個置き換えました")
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">「置換」は、今選んでいるのが探す語なら置き換えて、次を探す。「すべて」は全部の行を置き換える。前に <code>BeginEdit(0)</code> を 1 回呼んでいるから、何個置き換えても、Ctrl+Z 1 回で元に戻るよ。</div></div>
+<h2>欄の中のキー</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">欄で Enter を押しても、欄に「ピッ」て鳴るだけじゃない？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">エディット コントロールのキーは、そのコントロールの窓に届いて、AEdit の <code>ViewProc</code> には来ない。だから、メッセージ ループで先に横取りするんだ。</div></div>
+<div class="cap">aedit.abp（BarKey）</div><pre class="code">' 検索バーの欄で押したキー（メッセージ ループから呼ぶ）。使ったら 1
+Function BarKey(ByRef m As MSG) As Long
+    BarKey = 0
+    If m.message &lt;&gt; WM_KEYDOWN Then Exit Function
+    If m.hwnd &lt;&gt; g_hBar(0) And m.hwnd &lt;&gt; g_hBar(1) Then Exit Function
+    If m.wParam = VK_RETURN Or m.wParam = VK_F3 Then
+        If m.hwnd = g_hBar(1) Then ReplaceOne() Else FindNext()
+        BarKey = 1
+    ElseIf m.wParam = VK_ESCAPE Then
+        CloseBar()
+        BarKey = 1
+    End If
+End Function</pre>
+<div class="cap">aedit.abp（Main のメッセージ ループ）</div>
+<pre class="code">    While GetMessage(m, 0, 0, 0) &gt; 0
+        If BarKey(m) = 0 Then
+            TranslateMessage(m)
+            DispatchMessage(m)
+        End If
+    Wend</pre>
+<h2>裏側: FindText.sbp</h2>
+<div class="cap">ProjectEditor の FindText.sbp（FindText_Fold・FindText_Forward）</div><pre class="code">Function FindText_Fold(ByVal c As Long, ByVal matchCase As Long) As Long
+    FindText_Fold = c
+    If matchCase &lt;&gt; 0 Then Exit Function
+    FindText_Fold = StrU_ToLowerChar(c)
+End Function
+
+Function FindText_Forward(hay As String, needle As String, ByVal origin As Long, ByVal matchCase As Long) As Long
+    Dim last As Long
+    last = Len(hay) - Len(needle)
+    FindText_Forward = -1
+    If Len(needle) = 0 Or last &lt; 0 Then Exit Function
+    origin = FindText_Lim(origin, last + 1)
+    FindText_Forward = FindText_FwdRest(hay, needle, origin, matchCase)
+    If FindText_Forward &lt; 0 And origin &gt; 0 Then FindText_Forward = FindText_Scan(hay, needle, 0, origin - 1, 1, matchCase)
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ProjectEditor の検索は、行ではなく文書全体の文字列を相手にしている。<code>origin</code> から後ろを探して、無ければ先頭から <code>origin</code> までを探す。大文字と小文字を区別しないときは、A〜Z だけを小文字にして比べるんだ（<code>FindText_Fold</code>）。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">1 周するのは同じだね。</div></div>
+<div class="cap">ProjectEditor の EditorFind.sbp（EditorFind_KeyAct・EditorFind_Pump）</div><pre class="code">Function EditorFind_KeyAct(ByVal vk As Long) As Long
+    EditorFind_KeyAct = 1
+    If vk = VK_ESCAPE Then g_findDone = 1
+    If vk = VK_RETURN Then EditorFind_Go(1)
+    If vk = VK_F3 Then EditorFind_F3()
+    If vk &lt;&gt; VK_ESCAPE And vk &lt;&gt; VK_RETURN And vk &lt;&gt; VK_F3 Then EditorFind_KeyAct = 0
+End Function
+
+Function EditorFind_Pump() As Long
+    Dim msg As MSG
+    EditorFind_Pump = Dlg_Next(msg)
+    If EditorFind_Pump = 0 Then Exit Function
+    If EditorFind_Key(msg) &lt;&gt; 0 Then Exit Function
+    If Dlg_IsDlgMsg(g_hFind, msg) &lt;&gt; 0 Then Exit Function
+    TranslateMessage(msg)
+    DispatchMessage(msg)
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">ProjectEditor の検索はダイアログで、開いている間は自分のメッセージ ループ（<code>EditorFind_Pump</code>）を回している。そこでも、Enter・F3・Esc を先に横取りしているんだ。ProjectEditor には、ほかに「すべて検索」（EditorFindAll.sbp）もあって、見つけた行をメッセージの欄に並べてくれるよ。</div></div>
+<p class="dl">サンプル: <a href="step10_aedit.zip">step10_aedit.zip</a>（aedit.abp。<code>actba64 aedit.abp -o aedit.exe</code> でコンパイルし、<code>aedit sample.abp</code> のように開くファイルを渡して動かします）</p>
+
+
+<div class="nav"><span><a href="../step09/">&lt;&lt; Vol9. 自動インデント</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">Vol11. 補完 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

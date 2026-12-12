@@ -12,10 +12,10 @@
 <p class="vol">Vol14</p>
 <h1>逆アセンブラを作る</h1>
 
-<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">ねえバク。わたし、objdump が何をしているのか、もう分かる気がする。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">言ってみて。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">ねえバクスビー。わたし、objdump が何をしているのか、もう分かる気がする。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">言ってみて。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">バイトを 1 つ読んで、<code>48</code> とかの REX なら印を覚えて、次のバイトで命令を決めて、ModR/M があれば 2・3・3 ビットに分けて、レジスターの名前を引く。それを、終わりまでくり返す！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">大正解。それを<b>逆アセンブラ</b>っていうんだ。機械語をアセンブリに戻すから「逆」。最後は、それを自分で作ってみよう。この講座で出てきた命令だけを読む、小さな逆アセンブラ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バクスビー</span></div><div class="say">大正解。それを<b>逆アセンブラ</b>っていうんだ。機械語をアセンブリに戻すから「逆」。最後は、それを自分で作ってみよう。この講座で出てきた命令だけを読む、小さな逆アセンブラ。</div></div>
 <div class="cap">gyaku.abp</div><pre class="code">' gyaku.abp - 小さな逆アセンブラ
 ' この講座で出てきた x64 の命令だけを読んで、名前に直す。読めないバイトは db で出す
 
@@ -273,7 +273,7 @@ Print
 Print "Goukei(100) ="; Goukei(100)
 Gyaku(AddressOf(Goukei), Nagasa(AddressOf(Goukei)))</pre>
 <h2>動かしてみる</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">読ませるのは、Vol11 の <code>Tasu</code> と、Vol12 の <code>Goukei</code>。ActBa64 が作った、本物の機械語だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">読ませるのは、Vol11 の <code>Tasu</code> と、Vol12 の <code>Goukei</code>。ActBa64 が作った、本物の機械語だよ。</div></div>
 <div class="cap">実行したところ（ActBa64）</div><pre class="cmd">Tasu(3, 4) = 7
 0000: 55                             push rbp
 0001: 48 89 E5                       mov rbp, rsp
@@ -348,7 +348,7 @@ Goukei(100) = 5050
 00DA: C3                             ret</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">読めた！　Vol11 の objdump と、1 行ずつ同じ！</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>jl 0080</code>、<code>jg 00C4</code>、<code>jmp 0098</code>、<code>jmp 0056</code>。オブジェダンプト、トブサキモ オナジデス。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">書き方が少しちがうのは、数を 10 進数で出しているから（objdump は <code>sub rsp, 0x1000</code>、こっちは <code>sub rsp, 4096</code>）。中身は同じだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">書き方が少しちがうのは、数を 10 進数で出しているから（objdump は <code>sub rsp, 0x1000</code>、こっちは <code>sub rsp, 4096</code>）。中身は同じだよ。</div></div>
 <h2>どうやって読んでいるか</h2>
 <table class="t"><tr><th>関数</th><th>すること</th><th>出てきた回</th></tr>
 <tr><td><code>Ichi</code> の最初</td><td><code>40</code>〜<code>4F</code> なら REX。W・R・B を覚えて、次のバイトへ</td><td>Vol4</td></tr>
@@ -358,26 +358,27 @@ Goukei(100) = 5050
 <tr><td><code>Saki</code></td><td>跳ぶ距離を「次の命令の位置」に足して、跳ぶ先を出す</td><td>Vol8</td></tr>
 <tr><td><code>S8</code> / <code>S32</code></td><td>下の桁のバイトから組み立てる。1 バイトは 128 以上なら 256 を引いて負に</td><td>Vol2・8</td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Ichi</code> の中の長い <code>If</code> は、この講座の表そのものだね。<code>50</code>〜<code>57</code> は push、<code>B8</code>〜<code>BF</code> は mov、<code>0F</code> ならもう 1 バイト……。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">本物の x64 の命令は、この何十倍もある。でも、どれも「REX・番号・ModR/M・ずらし・数」の組み合わせなんだ。読み方の骨組みは、もうこの中にあるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">本物の x64 の命令は、この何十倍もある。でも、どれも「REX・番号・ModR/M・ずらし・数」の組み合わせなんだ。読み方の骨組みは、もうこの中にあるよ。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_troubled.png" alt=""><span>ビット</span></div><div class="say">ヨメナイ バイトハ <code>db</code> デ ダシマス。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">この逆アセンブラは 64 ビットの機械語用。32 ビットでコンパイルすると、最初の確かめで止まる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">この逆アセンブラは 64 ビットの機械語用。32 ビットでコンパイルすると、最初の確かめで止まる。</div></div>
 <div class="cap">-actba32 でコンパイルしたとき</div><pre class="cmd">この逆アセンブラは 64 ビットの機械語用です。ActBa64 でコンパイルしてください。</pre>
 <h2>コンパイラ講座を読み返す</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">……ねえ、コンパイラ講座の Vol9 から Vol13、もう一回読んでみる。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">うん。今のあくとばちゃんなら、全部読めるはず。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">うん。今のあくとばちゃんなら、全部読めるはず。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>48 89 83</code> + 4 バイトで、変数を <code>[rbx+…]</code> にしまう（<code>83</code> は <code>10 000 011</code>、rm が rbx で 4 バイトずらす）。<code>0F 84</code> + 4 バイトで、0 なら跳ぶ。跳ぶ先が分からないから 0 で書いて、あとで <code>Patch4</code>。<code>FF D0</code> で <code>Print</code> を呼ぶ前に、rsp を 16 の倍数に……。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_crying.png" alt=""><span>あくとば</span></div><div class="say">全部、分かる。写しただけだったのが、ぜんぶ分かる！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バク</span></div><div class="say">おめでとう、あくとばちゃん。これで、BASIC の 1 行が CPU のバイトになるまで、全部の道がつながったね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バクスビー</span></div><div class="say">おめでとう、あくとばちゃん。これで、BASIC の 1 行が CPU のバイトになるまで、全部の道がつながったね。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_victory.png" alt=""><span>ビット</span></div><div class="say">パチパチパチパチ。ワタシモ ウレシイデス。</div></div>
 <h2>やってみよう</h2>
 <ul><li>Vol12 の <code>Ookii</code> も読ませてみましょう（<code>Gyaku(AddressOf(Ookii), Nagasa(AddressOf(Ookii)))</code>）。</li>
 <li>Vol6 の <code>cqo</code> と <code>idiv</code> は、もう読めるようにしてあります。Vol6 のわり算の関数を BASIC で書いて（<code>a \ b</code>）、<code>cdq</code> と <code>idiv ecx</code> が出てくるのを確かめましょう。</li>
 <li>読めない命令（<code>db</code>）に出会ったら、objdump で名前を調べて、<code>Ichi</code> に足してみましょう。</li></ul>
 <p class="dl">サンプル: <a href="step14_gyaku.zip">step14_gyaku.zip</a>（gyaku.abp）</p>
+<p>次は <a href="../../bf/">ActBa64 Brainf*ck コンパイラ講座</a>。命令が 8 つしかない言語を、Vol13 の 32 ビットの機械語にして、exe を書き出します。</p>
 
 <div class="nav"><span><a href="../step13/">&lt;&lt; Vol13. 32 ビットの機械語</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
 <div class="foot">
-この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バク、ビット
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バクスビー、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

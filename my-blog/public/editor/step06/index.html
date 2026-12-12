@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol6. キーワードに色を付ける - ActBa64 ProjectEditor の裏側講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 ProjectEditor の裏側講座</a></div>
+<p class="vol">Vol6</p>
+<h1>キーワードに色を付ける</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">いよいよ色分けだね！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">今回は、キーワードを青くしよう。1 行を「語」と「語でない所」に切って、語がキーワードなら青で描くんだ。</div></div>
+<p class="shot"><img src="s06.png" alt="キーワードが青くなった AEdit"></p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Dim</code> も <code>For</code> も <code>Print</code> も青い！……あれ？ Next の下の行の、文字列の中の <code>If</code> と、コメントの中の <code>For</code> まで青くなってる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">よく気づいたね。それは次の回で直そう。まずは語を見分ける所からだ。</div></div>
+<h2>キーワードの一覧</h2>
+<div class="cap">aedit.abp（InitKeywords・IsKeyword）</div><pre class="code">Sub InitKeywords()
+    g_kw = "|And|Or|Xor|Not|Mod|If|Then|Else|ElseIf|EndIf|End|Select|Case|For|To|Step|Next"
+    g_kw = g_kw + "|While|Wend|Do|Loop|Until|Exit|Continue|Dim|Const|As|ByVal|ByRef|Sub|Function"
+    g_kw = g_kw + "|Declare|Lib|Alias|Type|TypeDef|Class|Public|Private|New|Delete|Print|Input"
+    g_kw = g_kw + "|Long|Integer|Byte|Word|DWord|String|Double|Single|Boolean|True|False|"
+    g_kwLow = Lower$(g_kw)
+End Sub
+
+Function IsKeyword(w As String) As Long
+    IsKeyword = 0
+    If InStr(1, g_kwLow, "|" + Lower$(w) + "|") &gt; 0 Then IsKeyword = 1
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">キーワードを <code>|</code> で区切って 1 本の文字列にしておく。語を小文字にして、前後に <code>|</code> を付けて <code>InStr</code> で探せば、あるかどうかが分かる。BASIC は大文字と小文字を区別しないから、比べるのは小文字どうしだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">両側に <code>|</code> を付けるのはなぜ？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>|</code> を付けないと、<code>in</code> を探したときに <code>|print|</code> の中の「in」も見つかってしまうからだよ。</div></div>
+<h2>1 行を切って描く</h2>
+<div class="cap">aedit.abp（IsWordChar・PaintSeg・PaintLine）</div><pre class="code">' 英字・数字・_ なら 1
+Function IsWordChar(ByVal c As Long) As Long
+    IsWordChar = 0
+    If (c &gt;= 65 And c &lt;= 90) Or (c &gt;= 97 And c &lt;= 122) Then IsWordChar = 1
+    If (c &gt;= 48 And c &lt;= 57) Or c = 95 Then IsWordChar = 1
+End Function
+
+' 1 つの切れはしを色を付けて描き、x を右へ進める
+Sub PaintSeg(hDC As HDC, ByRef x As Long, ByVal y As Long, seg As String, ByVal clr As Long)
+    Dim sz As SIZE
+    If Len(seg) = 0 Then Exit Sub
+    SetTextColor(hDC, clr)
+    TextOut(hDC, x, y, StrPtr(seg), Len(seg))
+    GetTextExtentPoint32(hDC, StrPtr(seg), Len(seg), sz)
+    x = x + sz.cx
+End Sub
+
+' 1 行を、語と語でない所に分けて描く
+Sub PaintLine(hDC As HDC, ByVal x As Long, ByVal y As Long, s As String)
+    Dim p As *Byte, n As Long, i As Long, j As Long, w As String
+    p = StrPtr(s)
+    n = Len(s)
+    i = 0
+    While i &lt; n
+        j = i
+        If IsWordChar(p[i]) &lt;&gt; 0 Then
+            While j &lt; n And IsWordChar(p[j]) &lt;&gt; 0
+                j = j + 1
+            Wend
+            If p[j] = 36 Then j = j + 1          ' Mid$ などの $
+            w = Mid$(s, i + 1, j - i)
+            If IsKeyword(w) &lt;&gt; 0 Then
+                PaintSeg(hDC, x, y, w, RGB(0, 0, 200))
+            Else
+                PaintSeg(hDC, x, y, w, RGB(0, 0, 0))
+            End If
+        Else
+            While j &lt; n And IsWordChar(p[j]) = 0
+                j = j + 1
+            Wend
+            PaintSeg(hDC, x, y, Mid$(s, i + 1, j - i), RGB(0, 0, 0))
+        End If
+        i = j
+    Wend
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">前から順に、英字・数字・<code>_</code> が続く間を 1 つの語にする（<code>Mid$</code> のような <code>$</code> も語に入れる）。語でない文字が続く間は、まとめて黒で描く。<code>PaintSeg</code> は、描いたあと文字の幅だけ <code>x</code> を右へ進めるよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">前は <code>TextOut</code> で 1 行をいっぺんに描いていたのを、切れはしごとに色を変えて描くようにしたんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。<code>PaintText</code> では、<code>TextOut</code> を <code>PaintLine</code> に替えただけだよ。</div></div>
+<h2>裏側: keywords.txt</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ProjectEditor のキーワードは、ソースには書いていない。exe の隣の keywords.txt を読むんだ。</div></div>
+<div class="cap">release\keywords.txt（はじめの部分）</div>
+<pre class="code">' ProjectEditor highlight keywords. One word per line.
+' A line starting with ' or ; is a comment. Case is ignored.
+and
+or
+xor
+mod
+if
+endif
+then</pre>
+<div class="cap">ProjectEditor の SyntaxHighlight.sbp（Hl_IsKeyword・Hl_ColorOf）</div><pre class="code">Function Hl_IsKeyword(s As String) As Long
+    Dim kw As String
+    Hl_IsKeyword = 0
+    HlKw_Ensure()
+    kw = Hl_Lower$(s)
+    If Len(kw) &lt;= 0 Then Exit Function
+    Hl_IsKeyword = HlKw_Find(kw)
+End Function
+
+Function Hl_ColorOf(ByVal kind As Long) As Long
+    If kind = HL_KEYWORD Then
+        Hl_ColorOf = RGB(0, 0, 200)
+    ElseIf kind = HL_COMMENT Then
+        Hl_ColorOf = RGB(0, 128, 0)
+    ElseIf kind = HL_STRING Then
+        Hl_ColorOf = RGB(163, 21, 21)
+    Else
+        Hl_ColorOf = RGB(0, 0, 0)
+    End If
+End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ファイルを書き換えるだけで、青くなる語を増やせるんだ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">読んだ語は <code>g_hlKw</code> という 8 KB のバイトの表に並べて、<code>HlKw_Find</code> で探している。考え方は AEdit の <code>|</code> 区切りと同じだよ。色は <code>Hl_ColorOf</code> に決め打ちで、キーワードの <code>RGB(0, 0, 200)</code> は AEdit と同じにしてある。</div></div>
+<div class="cap">ProjectEditor の SyntaxHighlight.sbp（Hl_DrawIdent）</div><pre class="code">Sub Hl_DrawIdent(hDC As HDC, ByRef x As Long, ByVal y As Long, lineStr As String, p As *Byte, ByRef i As Long, ByVal n As Long, ByVal doDraw As Long)
+    Dim startI As Long
+    Dim word As String
+    Dim b As Long
+    Dim kind As Long
+    startI = i
+    i = i + 1
+    While i &lt; n
+        b = Hl_PeekByte(p, i)
+        If Hl_IsAlnum(b) = 0 And b &lt;&gt; 36 Then Exit While
+        i = i + 1
+    Wend
+    word = Hl_MidBytes$(lineStr, startI + 1, i - startI)
+    ' N88BASIC 構文 (-pN88) のときは REM から行末までをコメントにする
+    If EditorBuild_IsN88() &lt;&gt; 0 And Hl_Lower$(word) = "rem" Then
+        word = Hl_MidBytes$(lineStr, startI + 1, n - startI)
+        Hl_Emit(hDC, x, y, word, HL_COMMENT, doDraw)
+        i = n
+        Exit Sub
+    End If
+    kind = HL_NORMAL
+    If Hl_IsKeyword(word) &lt;&gt; 0 Then kind = HL_KEYWORD
+    Hl_Emit(hDC, x, y, word, kind, doDraw)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">語を切り出して描く所だ。<code>Hl_IsAlnum</code> が続く間と <code>$</code>（36）を 1 つの語にしている。N88-BASIC の文法でビルドするときは、<code>REM</code> から行の終わりまでをコメントにしているのも見えるね。</div></div>
+<p class="dl">サンプル: <a href="step06_aedit.zip">step06_aedit.zip</a>（aedit.abp。<code>actba64 aedit.abp -o aedit.exe</code> でコンパイルし、<code>aedit sample.abp</code> のように開くファイルを渡して動かします）</p>
+
+
+<div class="nav"><span><a href="../step05/">&lt;&lt; Vol5. 選ぶ・コピー・元に戻す</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">Vol7. 文字列とコメントの色 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

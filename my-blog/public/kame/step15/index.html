@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol15. 数あてゲーム - 亀でもわかる ActBa64 初心者講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">亀でもわかる ActBa64 初心者講座</a></div>
+<p class="vol">Vol15</p>
+<h1>数あてゲーム</h1>
+
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>Int(Rnd() * 10) + 1</code> で 1〜10。2 つふるのは、<code>a</code> と <code>b</code> に入れて <code>Print a + b</code>！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">正解！　今日は、いままで覚えたことを全部使って、<b>ゲーム</b> を作るよ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_excited.png" alt=""><span>ロクヨン</span></div><div class="say">ゲーム！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">数あてゲーム。コンピューターが 1〜100 の数を 1 つ考える。ロクヨンが当てる。はずれたら「もっと大きいよ」か「もっと小さいよ」って教えてくれる。何回で当てたかも数える。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">今日は、わたしはヒントだけ。ロクヨンが組み立ててみて。</div></div>
+<h2>部品を集める</h2>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">えっと……。考えた数は、サイコロと同じで <code>Int(Rnd() * 100) + 1</code>。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">うん。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">当たるまで何回でも聞くから、<code>Do</code> 〜 <code>Loop</code>。当たったら <code>Exit Do</code>。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">いいね。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">大きいか小さいかは <code>If</code> と <code>Else</code>。回数は、<code>kaisu = kaisu + 1</code> で 1 つずつ増やす！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">全部そろったね。並べてみよう。</div></div>
+<div class="cap">kazuate.abp</div><pre class="code">#console
+Dim kotae As Long, kazu As Long, kaisu As Long
+Randomize
+kotae = Int(Rnd() * 100) + 1
+Print "1 から 100 までの数を 1 つ考えたよ。当ててね"
+Do
+    Input "いくつ"; kazu
+    kaisu = kaisu + 1
+    If kazu = kotae Then Exit Do
+    If kazu &lt; kotae Then
+        Print "もっと大きいよ"
+    Else
+        Print "もっと小さいよ"
+    End If
+Loop
+Print "あたり！"; kaisu; "回で当てたね"</pre>
+<div class="cap">実行したところ（数はキーボードで打ったところ）</div><pre class="cmd">1 から 100 までの数を 1 つ考えたよ。当ててね
+いくつ? 50
+もっと大きいよ
+いくつ? 75
+もっと大きいよ
+いくつ? 88
+もっと小さいよ
+いくつ? 81
+もっと大きいよ
+いくつ? 84
+もっと小さいよ
+いくつ? 82
+あたり！ 6 回で当てたね</pre>
+<div class="talk r"><div class="who"><img src="../img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">6 回で当たった！　ぼく、ゲームを作れた！</div></div>
+<h2>ロクヨンのつまずき</h2>
+<div class="talk r"><div class="who"><img src="../img/r_sad.png" alt=""><span>ロクヨン</span></div><div class="say">……でも、最初に作ったとき、何回やっても答えが同じだったんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">何を書き忘れていたか、分かる？</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say"><code>Randomize</code>！　前の回でやったのに。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">そういうこと。忘れたことに気がつけたら、もう大丈夫。</div></div>
+<h2>当て方のコツ</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">上の「実行したところ」は、まん中の 50 から聞いて、はんぶんずつしぼっていく当て方なの。そうすると、1〜100 のどの数でも、7 回までに当たるよ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">はんぶん、はんぶん……。のろいぼくでも、速く当たる方法があるんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">教え方、うまくなったね、あくとばちゃん。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_blushing.png" alt=""><span>あくとば</span></div><div class="say">え、そうかな……。</div></div>
+<div class="memo"><b>ロクヨンのノート</b>　知っている命令を組み合わせると、ゲームになる。Randomize を忘れない。</div>
+<h2>やってみよう</h2>
+<ul><li>当たったとき、5 回以内なら「名人！」と出してみましょう。</li><li>数のはんいを 1〜1000 に変えてみましょう。何回で当たるかな。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step15_kazuate.zip">step15_kazuate.zip</a>（kazuate.abp）</p>
+
+<div class="nav"><span><a href="../step14/">&lt;&lt; Vol14. サイコロをふる（Rnd）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step16/">Vol16. 画面の好きな場所に出す（Locate と Cls） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

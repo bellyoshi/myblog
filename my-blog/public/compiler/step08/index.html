@@ -12,9 +12,9 @@
 <p class="vol">Vol8</p>
 <h1>機械語を書いて動かす</h1>
 
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ここからは機械語だよ。まずは、<code>(7 + 5) * 3</code> を計算する機械語を、手で 1 バイトずつ書いてみよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ここからは機械語だよ。まずは、<code>(7 + 5) * 3</code> を計算する機械語を、手で 1 バイトずつ書いてみよう。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">CPU って、どうやって計算してるの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">CPU の中には「レジスター」という、とても速い小さな変数がいくつかあるんだ。64 ビットのものは rax、rcx、rdx、rbx などの名前が付いているよ。計算は、レジスターどうしでするんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">CPU の中には「レジスター」という、とても速い小さな変数がいくつかあるんだ。64 ビットのものは rax、rcx、rdx、rbx などの名前が付いているよ。計算は、レジスターどうしでするんだ。</div></div>
 <div class="cap">kikaigo.abp</div><pre class="code">#console
 ' 機械語を 1 バイトずつ書いて、(7 + 5) * 3 を計算させる
 
@@ -102,7 +102,7 @@ VirtualFree(code, 0, MEM_RELEASE)</pre>
 <tr><td><code>C3</code></td><td><code>ret</code></td><td>呼んだ所へ戻る（答えは rax）</td></tr></table>
 <h2>スタックで計算する</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">push と pop は、何のためにあるの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">計算のとちゅうの値を、積み上げて置いておく場所がスタックだよ。お皿を積むみたいに、最後に積んだものから取り出すんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">計算のとちゅうの値を、積み上げて置いておく場所がスタックだよ。お皿を積むみたいに、最後に積んだものから取り出すんだ。</div></div>
 <div class="flow">
 <div>7 を積む → [7]</div>
 <div>5 を積む → [7, 5]</div>
@@ -111,10 +111,10 @@ VirtualFree(code, 0, MEM_RELEASE)</pre>
 <div>2 つ取り出してかけ、積む → [36]</div>
 <div>取り出して答えにする → 36</div>
 </div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">この形なら、どんな式でも「左を積む・右を積む・2 つ取り出して計算して積む」のくり返しで書けるんだ。次の回で、構文木からこれを自動で作るよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">この形なら、どんな式でも「左を積む・右を積む・2 つ取り出して計算して積む」のくり返しで書けるんだ。次の回で、構文木からこれを自動で作るよ。</div></div>
 <h2>数は下の桁から</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>48 B8 07 00 00 00 00 00 00 00</code> の 7 が、最初に来てる！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">x64 の CPU は、数を下の桁のバイトから順に並べるんだ（リトル エンディアン）。<code>Emit8</code> は、64 ビットの数を 8 ビットずつ右にずらして、下から 1 バイトずつ書いているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">x64 の CPU は、数を下の桁のバイトから順に並べるんだ（リトル エンディアン）。<code>Emit8</code> は、64 ビットの数を 8 ビットずつ右にずらして、下から 1 バイトずつ書いているよ。</div></div>
 <div class="cap">kikaigo.abp より</div><pre class="code">Sub Emit1(b As Long)
 	code[cp] = b And &amp;HFF
 	cp = cp + 1
@@ -134,7 +134,7 @@ End Sub</pre>
 
 <div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. If と While</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. 式を機械語にする &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

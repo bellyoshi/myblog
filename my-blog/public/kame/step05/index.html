@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol5. 文字を出す（Print） - 亀でもわかる ActBa64 初心者講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">亀でもわかる ActBa64 初心者講座</a></div>
+<p class="vol">Vol5</p>
+<h1>文字を出す（Print）</h1>
+
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">今日は、ぼくのことを画面に出したい。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">じゃあ <code>Print</code> を使おう。新しい紙に、これを書いてみて。保存の名前は <code>kame.abp</code> ね。</div></div>
+<div class="cap">kame.abp</div><pre class="code">#console
+Print "ぼくは亀です"
+Print "ゆっくり歩きます"
+Print
+Print "おわり"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">ぼくは亀です
+ゆっくり歩きます
+
+おわり</pre>
+<div class="talk r"><div class="who"><img src="../img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">上から順に出た！</div></div>
+<h2>1 行ずつ読む</h2>
+<table class="t"><tr><th>書いたもの</th><th>意味</th></tr>
+<tr><td><code>#console</code></td><td>「黒い窓（コンソール）のプログラムです」という名札。いつも 1 行目に書く</td></tr>
+<tr><td><code>Print "文字"</code></td><td><code>"</code> と <code>"</code> の間の文字を出して、次の行へ進む</td></tr>
+<tr><td><code>Print</code></td><td>何も出さずに、次の行へ進む（空の行ができる）</td></tr></table>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">はじめて見る行だ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol3 で「実行」だと黒い窓がすぐ消える、って言ったでしょ。<code>#console</code> を 1 行目に書くと、ProjectEditor は「黒い窓のプログラムだな」と分かって、ふつうの「実行」でも、終わったあと窓を残してくれるの。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">もとの ActiveBasic 4 では、<code>#console</code> がないと <code>Print</code> が使えないんだ。だから、この講座ではここから先、いつも 1 行目に書くよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">それから、プログラムは <b>上の行から順に</b> 動くよ。行を入れかえると、出る順番も変わる。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say"><code>print</code> って小文字で書いてもいい？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">命令の名前は、大文字でも小文字でも同じ。ためしてみよう。</div></div>
+<div class="cap">kame.abp</div><pre class="code">#console
+print "ぼくは亀です"
+PRINT "ゆっくり歩きます"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">ぼくは亀です
+ゆっくり歩きます</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">でも、この講座では <code>Print</code> みたいに、先頭だけ大文字で書くね。読みやすいから。</div></div>
+<h2>わざとまちがえる</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">ここからが今日の本番。わざとまちがえてみよう。2 行目の、最後の <code>"</code> を消して実行してみて。</div></div>
+<div class="cap">kame.abp</div><pre class="code">#console
+Print "ぼくは亀です
+Print "ゆっくり歩きます"</pre>
+<p class="shot"><img src="../img/pe_err_quote.jpg" alt="最後の &quot; を消して実行したところ。下の Message の欄にエラーが出ている"></p>
+<div class="cap">Message の欄</div><pre class="err">error: C:\Users\Public\Documents\kame\work\kame.abp(2): 字句解析に失敗しました
+error: エラー 1 件
+Compile failed. (exit=1)</pre>
+<div class="talk r"><div class="who"><img src="../img/r_sad.png" alt=""><span>ロクヨン</span></div><div class="say">赤くなった……。ぼく、怒られてる？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">怒ってないよ。エラーの文は、<b>どこがおかしいか教えてくれている</b> の。よく見て。<code>kame.abp(2)</code> って書いてあるでしょ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">2 行目！　ぼくが <code>"</code> を消した行だ！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">そう。<code>(2)</code> は「2 行目」っていう意味。「字句解析に失敗しました」は、「文字の並びが読めませんでした」っていう意味だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">上の絵を見ると、2 行目の <code>"ぼくは亀です</code> から 3 行目まで、ぜんぶ赤くなっているね。<code>"</code> が閉じていないと、そこから先がずっと「文字」に見えてしまうんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">次は、<code>Print</code> を <code>Prnit</code> と書きまちがえてみよう。</div></div>
+<div class="cap">kame.abp</div><pre class="code">#console
+Prnit "ぼくは亀です"
+Print "ゆっくり歩きます"</pre>
+<div class="cap">Message の欄</div><pre class="err">error: C:\Users\Public\Documents\kame\work\kame.abp(2): API / 関数 'Prnit' が見つかりません
+error: コード生成に失敗しました (AstToIr)
+Compile failed. (exit=1)</pre>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">「API / 関数 'Prnit' が見つかりません」……。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">「<code>Prnit</code> なんて命令は知りません」っていうこと。やっぱり 2 行目って教えてくれてるね。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">エラーの文に、何行目か書いてある！　こわくないかも。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">でしょ？　エラーが出たら、まず <b>何行目か</b> を見る。それから、その行をよく見る。それだけでいいの。</div></div>
+<div class="memo"><b>ロクヨンのノート</b>　1 行目に <code>#console</code>。<code>Print "文字"</code> で出る。上から順に動く。エラーは怒っているんじゃなくて、場所を教えてくれている。</div>
+<h2>やってみよう</h2>
+<ul><li>自分の好きな食べ物を 3 行で出してみましょう。</li><li><code>"</code> を 1 つ多く書いたら、どんなエラーになるか、ためしてみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step05_kame.zip">step05_kame.zip</a>（kame.abp）</p>
+
+<div class="nav"><span><a href="../step04/">&lt;&lt; Vol4. 保存する</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">Vol6. 計算させる &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>
