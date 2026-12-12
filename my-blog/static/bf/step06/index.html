@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol6. 32 ビットの exe を作る - ActBa64 Brainf*ck コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Brainf*ck コンパイラ講座</a></div>
+<p class="vol">Vol6</p>
+<h1>32 ビットの exe を作る</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">機械語はできたけど、これをどうやって exe にするの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Windows が読める決まりの形、<b>PE</b>（Portable Executable）でファイルに書くんだ。32 ビットの exe は「PE32」という形だよ。まずは、42 を返すだけの exe を作ってみよう。</div></div>
+<p>中身の機械語は 6 バイトだけです。</p>
+<pre class="api">B8 2A 00 00 00     mov eax, 42
+C3                 ret</pre>
+<div class="cap">pe42.abp より</div><pre class="code">&#x27; ===== 本体 =====
+Dim i As Long
+code = calloc(4096)
+cp = 0
+entry = 0
+Emit1(&amp;HB8) : Emit4(42)    &#x27; mov eax, 42
+Emit1(&amp;HC3)                &#x27; ret
+WriteExe(&quot;answer.exe&quot;)
+Print &quot;answer.exe を作りました。最初の 64 バイト:&quot;
+For i = 0 To 63
+	Print Right$(&quot;0&quot; + Hex$(img[i]), 2) + &quot; &quot;;
+	If i Mod 16 = 15 Then Print
+Next</pre>
+<div class="cap">実行したところ</div><pre class="cmd">answer.exe を作りました。最初の 64 バイト:
+4D 5A 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+00 00 00 00 00 00 00 00 00 00 00 00 40 00 00 00 </pre>
+<p>できた <code>answer.exe</code> は、動かしても何も表示しません。返した数（終了コード）は、コマンド プロンプトなら <code>%ERRORLEVEL%</code> で見られます。</p>
+<div class="cap">実行したところ</div><pre class="cmd">&amp;gt; answer.exe
+&amp;gt; echo %ERRORLEVEL%
+42</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">6 バイトの機械語で、1024 バイトの exe！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">最初に動く場所から <code>ret</code> で戻ると、eax の値がそのまま終了コードになるんだ。</div></div>
+<h2>PE32 の中身</h2>
+<table class="t"><tr><th>ファイルの場所</th><th>中身</th></tr>
+<tr><td>0</td><td>DOS ヘッダー。<code>MZ</code> で始まる。<code>&amp;H3C</code> に PE ヘッダーの場所（<code>&amp;H40</code>）</td></tr>
+<tr><td>&amp;H40</td><td><code>PE</code> の印、CPU の種類（<code>&amp;H14C</code> は i386 = 32 ビット）、セクションの数</td></tr>
+<tr><td>&amp;H58</td><td>オプション ヘッダー（224 バイト）。実行を始める場所、メモリに置く場所、コンソールかどうか、など</td></tr>
+<tr><td>&amp;H138</td><td>セクション ヘッダー。<code>.text</code> がファイルのどこにあって、メモリのどこに置くか</td></tr>
+<tr><td>&amp;H200</td><td>セクションの中身。ここに機械語を置く</td></tr></table>
+<div class="cap">pe42.abp より</div><pre class="code">Sub WriteExe(fname As String)
+	Dim fileSize As Long, rawSize As Long, i As Long, pe As Long, opt As Long, sec As Long
+	Dim h As HANDLE, written As DWord
+	rawSize = RoundUp(cp, &amp;H200)
+	fileSize = rawSize + &amp;H200
+	img = calloc(fileSize)
+	&#x27; DOS ヘッダー
+	img[0] = Asc(&quot;M&quot;) : img[1] = Asc(&quot;Z&quot;)
+	W4(&amp;H3C, &amp;H40)
+	&#x27; PE ヘッダー
+	pe = &amp;H40
+	img[pe] = Asc(&quot;P&quot;) : img[pe + 1] = Asc(&quot;E&quot;)
+	W2(pe + 4, &amp;H14C)           &#x27; i386（32 ビット）
+	W2(pe + 6, 1)               &#x27; セクションの数
+	W2(pe + 20, 224)            &#x27; オプション ヘッダーの大きさ
+	W2(pe + 22, &amp;H103)          &#x27; 実行できる・32 ビット・場所を動かさない
+	opt = pe + 24
+	W2(opt, &amp;H10B)              &#x27; PE32（32 ビット）
+	W4(opt + 4, rawSize)        &#x27; コードの大きさ
+	W4(opt + 16, entry + SECT_RVA)  &#x27; 実行を始める場所
+	W4(opt + 20, SECT_RVA)
+	W4(opt + 24, SECT_RVA)
+	W4(opt + 28, &amp;H400000)      &#x27; ImageBase
+	W4(opt + 32, &amp;H1000)        &#x27; メモリでの区切り
+	W4(opt + 36, &amp;H200)         &#x27; ファイルでの区切り
+	W2(opt + 40, 4)             &#x27; OS のバージョン
+	W2(opt + 48, 4)             &#x27; サブシステムのバージョン
+	W4(opt + 56, RoundUp(cp + bssSize, &amp;H1000) + SECT_RVA)  &#x27; メモリでの大きさ
+	W4(opt + 60, &amp;H200)         &#x27; ヘッダーの大きさ
+	W2(opt + 68, 3)             &#x27; コンソール
+	W4(opt + 72, &amp;H100000) : W4(opt + 76, &amp;H1000)  &#x27; スタック
+	W4(opt + 80, &amp;H100000) : W4(opt + 84, &amp;H1000)  &#x27; ヒープ
+	W4(opt + 92, 16)            &#x27; データ ディレクトリの数
+	If iatSize &lt;&gt; 0 Then
+		W4(opt + 104, impDir + SECT_RVA) : W4(opt + 108, 40)       &#x27; インポート
+		W4(opt + 192, iat + SECT_RVA) : W4(opt + 196, iatSize)     &#x27; IAT
+	End If
+	&#x27; セクション ヘッダー
+	sec = opt + 224
+	img[sec] = Asc(&quot;.&quot;) : img[sec + 1] = Asc(&quot;t&quot;) : img[sec + 2] = Asc(&quot;e&quot;)
+	img[sec + 3] = Asc(&quot;x&quot;) : img[sec + 4] = Asc(&quot;t&quot;)
+	W4(sec + 8, cp + bssSize)   &#x27; メモリでの大きさ
+	W4(sec + 12, SECT_RVA)      &#x27; メモリでの場所
+	W4(sec + 16, rawSize)       &#x27; ファイルでの大きさ
+	W4(sec + 20, &amp;H200)         &#x27; ファイルでの場所
+	W4(sec + 36, &amp;HE0000060)    &#x27; コード・データ、読み書き実行
+	&#x27; 中身
+	For i = 0 To cp - 1
+		img[i + &amp;H200] = code[i]
+	Next
+	h = CreateFile(fname, GENERIC_WRITE, 0, ByVal 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0)
+	WriteFile(h, img, fileSize, VarPtr(written), ByVal 0)
+	CloseHandle(h)
+End Sub</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>W4(opt + 28, &amp;H400000)</code> の ImageBase って何？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">exe をメモリのどこに読み込むか、だよ。32 ビットの exe は昔から <code>&amp;H400000</code> が決まりなんだ。セクションは <code>&amp;H1000</code> 先に置くから、機械語の先頭は <code>&amp;H401000</code> になるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">PE ヘッダーに書いた <code>&amp;H103</code> のうち、<code>&amp;H1</code> は「場所を動かさない」という印だよ。だから機械語の中に <code>&amp;H401038</code> みたいなアドレスをそのまま書いても大丈夫なんだ。</div></div>
+<h2>64 ビットの PE との違い</h2>
+<p><a href="../../compiler/step12/">コンパイラ講座 Vol12</a> では、64 ビットの exe（PE32+）を作りました。おもな違いは次のとおりです。</p>
+<table class="t"><tr><th></th><th>PE32（この講座）</th><th>PE32+（64 ビット）</th></tr>
+<tr><td>CPU の種類</td><td><code>&amp;H14C</code></td><td><code>&amp;H8664</code></td></tr>
+<tr><td>オプション ヘッダーの印</td><td><code>&amp;H10B</code></td><td><code>&amp;H20B</code></td></tr>
+<tr><td>オプション ヘッダーの大きさ</td><td>224 バイト</td><td>240 バイト</td></tr>
+<tr><td>ImageBase</td><td>4 バイト（<code>&amp;H400000</code>）</td><td>8 バイト（<code>&amp;H140000000</code>）</td></tr>
+<tr><td>スタックとヒープの大きさ</td><td>4 バイトずつ</td><td>8 バイトずつ</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">32 ビットのほうが、少し小さいんだね。</div></div>
+<h2>やってみよう</h2>
+<ul><li>42 を 7 に変えて作り直し、終了コードが変わることを確かめましょう。</li>
+<li><code>&amp;H14C</code> を <code>&amp;H8664</code> にすると、Windows はどう言うでしょう。</li></ul>
+<p class="dl">サンプル: <a href="step06_pe42.zip">step06_pe42.zip</a>（pe42.abp）</p>
+
+
+<div class="nav"><span><a href="../step05/">&lt;&lt; Vol5. 32 ビットの機械語にする</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">Vol7. DLL の関数を呼ぶ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

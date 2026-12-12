@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol1. Brainf*ck って何？ - ActBa64 Brainf*ck コンパイラ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 Brainf*ck コンパイラ講座</a></div>
+<p class="vol">Vol1</p>
+<h1>Brainf*ck って何？</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">バクスビー、「Brainf*ck」っていう言語を見つけたの！ 命令が 8 個しかないんだって。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">ああ、知ってるよ。1993 年に Urban Müller さんが作った、とても小さなプログラミング言語だね。命令が少ないから、コンパイラーを作る練習にぴったりなんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、わたしも Brainf*ck を exe にしてみたい！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">いいね。まずはどんな言語か見てみよう。</div></div>
+<h2>テープとポインター</h2>
+<p>Brainf*ck のプログラムが使えるのは、0 で埋めた長い<b>テープ</b>（バイトの並び）と、そのどこか 1 か所を指す<b>ポインター</b>だけです。この講座では、テープの長さを 30000 バイトにします。</p>
+<pre class="api">テープ:   [ 0 ][ 0 ][ 0 ][ 0 ][ 0 ] ……
+ポインター  ^</pre>
+<h2>8 つの命令</h2>
+<table class="t"><tr><th>命令</th><th>すること</th><th>ActBa64 で書くと</th></tr>
+<tr><td><code>&gt;</code></td><td>ポインターを右へ 1 つ動かす</td><td><code>ptr = ptr + 1</code></td></tr>
+<tr><td><code>&lt;</code></td><td>ポインターを左へ 1 つ動かす</td><td><code>ptr = ptr - 1</code></td></tr>
+<tr><td><code>+</code></td><td>ポインターの所のバイトに 1 足す</td><td><code>mem[ptr] = mem[ptr] + 1</code></td></tr>
+<tr><td><code>-</code></td><td>ポインターの所のバイトから 1 引く</td><td><code>mem[ptr] = mem[ptr] - 1</code></td></tr>
+<tr><td><code>.</code></td><td>ポインターの所のバイトを、1 文字として出す</td><td><code>Print Chr$(mem[ptr]);</code></td></tr>
+<tr><td><code>,</code></td><td>1 文字読んで、ポインターの所に入れる</td><td><code>mem[ptr] = 読んだ文字</code></td></tr>
+<tr><td><code>[</code></td><td>ポインターの所が 0 なら、対応する <code>]</code> の後ろへ飛ぶ</td><td><code>While mem[ptr] &lt;&gt; 0</code></td></tr>
+<tr><td><code>]</code></td><td>ポインターの所が 0 でなければ、対応する <code>[</code> の後ろへ戻る</td><td><code>Wend</code></td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">これだけ？ 変数も If も Print "文字" も無いの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">無いよ。それでも <code>[</code> と <code>]</code> のループがあるから、どんな計算でも書けるんだ。8 つ以外の文字は全部コメントとして読み飛ばすから、説明を好きに書いておけるよ。</div></div>
+<h2>Hello, world! を読んでみる</h2>
+<p>この講座でずっと使う <code>hello.bf</code> です。</p>
+<div class="cap">hello.bf</div><pre class="code">+++++++++[&gt;++++++++&gt;+++++++++++&gt;+++++&lt;&lt;&lt;-]&gt;.&gt;++.+++++++..+++.&gt;-.------------.&lt;++++++++.--------.+++.------.--------.&gt;+.</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">……記号しか無い。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">最初の部分から読んでみよう。<code>+++++++++</code> で 1 つ目のセルを 9 にして、<code>[</code>〜<code>]</code> を 9 回まわすんだ。ループの中では、右の 3 つのセルに 8、11、5 ずつ足しているよ。</div></div>
+<pre class="api">+++++++++                    セル0 = 9
+[                            セル0 が 0 になるまで
+  &gt;++++++++                    セル1 に 8 足す
+  &gt;+++++++++++                 セル2 に 11 足す
+  &gt;+++++                       セル3 に 5 足す
+  &lt;&lt;&lt;-                         セル0 に戻って 1 引く
+]
+                             セル1 = 72  セル2 = 99  セル3 = 45
+&gt;.                           72 は H
+&gt;++.                         99 + 2 = 101 は e
++++++++..                    108 は l を 2 回
++++.                         111 は o
+&gt;-.                          45 - 1 = 44 は ,（カンマ）
+……</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">9 × 8 で 72 の H！ かけ算をループで作ってるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">そう。同じ数を何度も足すより、ずっと短く書けるよね。最後まで読むと <code>Hello, world!</code> と出るよ。</div></div>
+<h2>この講座ですること</h2>
+<div class="flow">
+<div><b>インタープリター編（Vol2〜4）</b>　Brainf*ck を 1 文字ずつ読んで、その場で動かす。</div>
+<div><b>機械語編（Vol5〜7）</b>　8 つの命令を 32 ビットの機械語にして、自分で exe ファイルを書き出す。</div>
+<div><b>コンパイラー編（Vol8〜9）</b>　Brainf*ck のファイルを、1024 バイトの exe にする。</div>
+</div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">この講座で作る exe は、全部 32 ビットだよ。ActiveBasic 4.20 で作ったコンパイラーでも、ActBa64 で作ったコンパイラーでも、まったく同じ exe ができるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">よーし、やってみる！</div></div>
+
+
+<div class="nav"><span></span><span><a href="../">目次へ戻る</a></span><span><a href="../step02/">Vol2. 何も出ないインタープリター &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>
