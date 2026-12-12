@@ -12,8 +12,8 @@
 <p class="vol">Vol5</p>
 <h1>32 ビットの機械語にする</h1>
 
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">機械語にするって、どうやるの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Brainf*ck の 8 つの命令は、どれも CPU の命令 1〜4 個で書けるんだ。この講座では、ActiveBasic 4.20 でも ActBa64 でも作れて、どの Windows でも動く、32 ビット（x86）の機械語にするよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">機械語なら、コンパイラ講座と機械語講座でたくさん書いたよ。でも、あれは 64 ビットだったよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。今回は、ActiveBasic 4.20 でも ActBa64 でも作れて、どの Windows でも動く、32 ビット（x86）の機械語にするよ。Brainf*ck の 8 つの命令は、どれも CPU の命令 1〜4 個で書けるんだ。</div></div>
 <h2>レジスターの使い方</h2>
 <p>CPU の中には、レジスターという小さな変数があります。ポインターは、ずっと <b>ebx</b> レジスターに入れておくことにします。ebx には、テープの「番号」ではなく、メモリの「アドレス」をそのまま入れます。</p>
 <pre class="api">ebx = テープのアドレス + ptr

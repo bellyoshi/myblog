@@ -12,9 +12,9 @@
 <p class="vol">Vol7</p>
 <h1>DLL の関数を呼ぶ</h1>
 
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">42 を返す exe はできたけど、文字を出すにはどうするの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">文字を画面に出すのは Windows の仕事だから、Windows に入っている DLL の関数を呼ぶんだ。この講座では、C 言語の関数が入った <b>msvcrt.dll</b> の <code>putchar</code>（1 文字出す）、<code>getchar</code>（1 文字読む）、<code>exit</code>（終わる）の 3 つを使うよ。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">C 言語の関数を、BASIC で作った exe から呼べるの？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ミニBASIC のときは、kernel32.dll の <code>WriteFile</code> で文字を出したよね。今回も同じ？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">DLL の関数を呼ぶのは同じだよ。でも Brainf*ck は 1 文字ずつ出し入れするから、今回は C 言語の関数が入った <b>msvcrt.dll</b> の <code>putchar</code>（1 文字出す）、<code>getchar</code>（1 文字読む）、<code>exit</code>（終わる）の 3 つを使うよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">C 言語の関数でも、呼び方は同じなの？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">機械語から見れば、どの言語の関数でも同じだよ。msvcrt.dll は昔からどの Windows にも入っているし、<code>putchar</code> は引数が 1 つだけだから簡単なんだ。</div></div>
 <h2>インポートの表</h2>
 <p>exe の中に「msvcrt.dll の putchar を使います」と書いた表（インポート表）を置いておくと、Windows が exe を読み込むときに、関数の本当のアドレスを調べて <b>IAT</b>（Import Address Table）に書き込んでくれます。機械語は、IAT に書かれたアドレスを <code>call [IAT の場所]</code> で呼びます。</p>

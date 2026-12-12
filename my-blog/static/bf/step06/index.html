@@ -12,8 +12,8 @@
 <p class="vol">Vol6</p>
 <h1>32 ビットの exe を作る</h1>
 
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">機械語はできたけど、これをどうやって exe にするの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Windows が読める決まりの形、<b>PE</b>（Portable Executable）でファイルに書くんだ。32 ビットの exe は「PE32」という形だよ。まずは、42 を返すだけの exe を作ってみよう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">コンパイラ講座では 64 ビットの exe を書いたけど、32 ビットの exe は形が違うの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">同じ <b>PE</b>（Portable Executable）の仲間だけど、32 ビットの exe は「PE32」という少しだけ違う形なんだ。前と同じように、まずは 42 を返すだけの exe を作ってみよう。</div></div>
 <p>中身の機械語は 6 バイトだけです。</p>
 <pre class="api">B8 2A 00 00 00     mov eax, 42
 C3                 ret</pre>
