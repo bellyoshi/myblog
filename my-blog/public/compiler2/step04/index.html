@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol4. 記号・文字列・コメント - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol4</p>
+<h1>記号・文字列・コメント</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">今回は、記号と文字列とコメントだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。前の回で飛ばしたところを、ぜんぶ見ていこう。まず、こんなプログラムを字句解析してみるよ。</div></div>
+<div class="cap">lex2.pas</div>
+<pre class="code">program Marks;
+(* 記号と文字列と
+   コメントの試し *)
+const
+  q = '''';            { ' 1 文字 }
+  msg = 'Don''t panic';
+var
+  a: array[1..10] of char;
+  i: integer;
+begin
+  i := 3;
+  if (i &lt;&gt; 0) and (i &lt;= 10) then
+    a[i] := 'x'   // 1 文字の文字列は char
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? lex2.pas
+  1:1   予約語 program
+  1:9   名前   marks
+  1:14  記号   ;
+  4:1   予約語 const
+  5:3   名前   q
+  5:5   記号   =
+  5:7   文字列 '
+  5:11  記号   ;
+  6:3   名前   msg
+  6:7   記号   =
+  6:9   文字列 Don't panic
+  6:23  記号   ;
+  7:1   予約語 var
+  8:3   名前   a
+  8:4   記号   :
+  8:6   予約語 array
+  8:11  記号   [
+  8:12  数     1
+  8:13  記号   ..
+  8:15  数     10
+  8:17  記号   ]
+  8:19  予約語 of
+  8:22  名前   char
+  8:26  記号   ;
+  9:3   名前   i
+  9:4   記号   :
+  9:6   名前   integer
+  9:13  記号   ;
+ 10:1   予約語 begin
+ 11:3   名前   i
+ 11:5   記号   :=
+ 11:8   数     3
+ 11:9   記号   ;
+ 12:3   予約語 if
+ 12:6   記号   (
+ 12:7   名前   i
+ 12:9   記号   &lt;&gt;
+ 12:12  数     0
+ 12:13  記号   )
+ 12:15  予約語 and
+ 12:19  記号   (
+ 12:20  名前   i
+ 12:22  記号   &lt;=
+ 12:25  数     10
+ 12:27  記号   )
+ 12:29  予約語 then
+ 13:5   名前   a
+ 13:6   記号   [
+ 13:7   名前   i
+ 13:8   記号   ]
+ 13:10  記号   :=
+ 13:13  文字列 x
+ 14:1   予約語 end
+ 14:4   記号   .
+ 15:1   おわり 
+55 個のトークン</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>''''</code> が <code>'</code> 1 文字になってる。<code>1..10</code> も <code>1</code> と <code>..</code> と <code>10</code> に分かれてるね。</div></div>
+<h2>記号</h2>
+<div class="cap">lex.abp より（Tokenize の中）</div>
+<pre class="code">			w = Mid$(src, i, 2)
+			If w = ":=" Or w = "&lt;&gt;" Or w = "&lt;=" Or w = "&gt;=" Or w = ".." Then
+				AddToken(TK_SYM, w, lno, col)
+				i = i + 2
+			ElseIf InStr(1, "+-*=&lt;&gt;()[].,:;", c) &gt; 0 Then
+				AddToken(TK_SYM, c, lno, col)
+				i = i + 1
+			Else
+				ErrorAt(lno, col, "使えない文字です: " + c)
+			End If</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">2 文字の記号から先に調べるのがコツだよ。<code>:</code> を見つけたとき、すぐ <code>:</code> にしてしまうと、<code>:=</code> が <code>:</code> と <code>=</code> に分かれてしまう。だから、まず 2 文字を取り出して <code>:=</code> <code>&lt;&gt;</code> <code>&lt;=</code> <code>&gt;=</code> <code>..</code> のどれかか調べて、ちがったら 1 文字の記号を調べるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">パート1 の <code>&lt;&gt;</code> と同じやり方だ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">本物の Pascal には小数があるから、<code>1.5</code> の <code>.</code> と <code>1..10</code> の <code>..</code> を見分けるために、もう 1 文字先まで見る必要がある。ミニPascal には小数が無いから、数は数字だけを読めばいいんだ。</div></div>
+<h2>文字列</h2>
+<div class="cap">lex.abp より（Tokenize の中）</div>
+<pre class="code">		ElseIf c = "'" Then
+			' 'abc'  中の '' は ' 1 文字
+			w = ""
+			i = i + 1
+			Do
+				If i &gt; n Or Mid$(src, i, 1) = Chr$(10) Then ErrorAt(lno, col, "文字列が ' で閉じていません")
+				If Mid$(src, i, 1) = "'" Then
+					If Mid$(src, i + 1, 1) = "'" Then
+						w = w + "'"
+						i = i + 2
+					Else
+						i = i + 1
+						Exit Do
+					End If
+				Else
+					w = w + Mid$(src, i, 1)
+					i = i + 1
+				End If
+			Loop
+			AddToken(TK_STR, w, lno, col)</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>'</code> が来たら、次の <code>'</code> までが文字列。ただし、<code>'</code> が 2 つ続いていたら、それは文字列の中の <code>'</code> 1 文字なんだ。だから <code>'</code> を見つけたら、次の文字ものぞいて決めるよ。</div></div>
+<table class="t"><tr><th>ソース</th><th>トークンの中身</th><th>長さ</th></tr>
+<tr><td><code>'abc'</code></td><td>abc</td><td>3</td></tr>
+<tr><td><code>'Don''t'</code></td><td>Don't</td><td>5</td></tr>
+<tr><td><code>''''</code></td><td>'</td><td>1</td></tr>
+<tr><td><code>'x'</code></td><td>x</td><td>1（char の定数になる）</td></tr>
+<tr><td><code>''</code></td><td>（空）</td><td>0</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Pascal には「文字」の書き方が別にないんだ。<code>'x'</code> のように 1 文字だけの文字列が、char の定数になる。それを決めるのは構文解析のときだよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">文字列が行の終わりまでに閉じていないと、エラーにしてるね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Pascal の文字列は、1 行の中で閉じる決まりなんだ。閉じ忘れたまま次の行に行くと、エラーの場所が分かりにくくなるからね。</div></div>
+<h2>コメント</h2>
+<div class="cap">lex.abp より（Tokenize の中）</div>
+<pre class="code">		ElseIf c = "{" Then
+			' { コメント }
+			startLine = lno
+			While i &lt;= n And Mid$(src, i, 1) &lt;&gt; "}"
+				If Mid$(src, i, 1) = Chr$(10) Then
+					lno = lno + 1
+					lineTop = i + 1
+				End If
+				i = i + 1
+			Wend
+			If i &gt; n Then ErrorAt(startLine, col, "コメントが } で閉じていません")
+			i = i + 1
+		ElseIf Mid$(src, i, 2) = "(*" Then
+			' (* コメント *)
+			startLine = lno
+			i = i + 2
+			While i &lt;= n And Mid$(src, i, 2) &lt;&gt; "*)"
+				If Mid$(src, i, 1) = Chr$(10) Then
+					lno = lno + 1
+					lineTop = i + 1
+				End If
+				i = i + 1
+			Wend
+			If i &gt; n Then ErrorAt(startLine, col, "コメントが *) で閉じていません")
+			i = i + 2
+		ElseIf Mid$(src, i, 2) = "//" Then
+			' // 行の終わりまでコメント
+			While i &lt;= n And Mid$(src, i, 1) &lt;&gt; Chr$(10)
+				i = i + 1
+			Wend</pre>
+<table class="t"><tr><th>書き方</th><th>終わり</th><th>メモ</th></tr>
+<tr><td><code>{ … }</code></td><td><code>}</code></td><td>Pascal の昔からの書き方</td></tr>
+<tr><td><code>(* … *)</code></td><td><code>*)</code></td><td><code>{ }</code> が打てないキーボードのための書き方</td></tr>
+<tr><td><code>// …</code></td><td>行の終わり</td><td>Delphi や Free Pascal で使える書き方</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">コメントの中にも改行があるから、行の数はちゃんと数えておく。そうしないと、コメントのあとのエラーの行がずれてしまうよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>(*</code> を調べる場所も大事？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">そう。<code>(*</code> は、記号の <code>(</code> を調べるより前に調べないといけない。順番をまちがえると、<code>(</code> と <code>*</code> に分かれてしまうんだ。</div></div>
+<h2>エラー</h2>
+<div class="cap">lex.abp より</div>
+<pre class="code">Sub ErrorAt(lno As Long, col As Long, msg As String)
+	Print "エラー（" + Str$(lno) + " 行 " + Str$(col) + " 文字目）: " + msg
+	End
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">エラーが見つかったら、行と文字の位置をつけて知らせて、そこで終わる。字句解析で見つかるエラーを、いくつか起こしてみよう。</div></div>
+<div class="cap">lexerr1.pas</div>
+<pre class="code">program E;
+var x: integer;
+begin
+  x := 1 # 2
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? lexerr1.pas
+エラー（4 行 10 文字目）: 使えない文字です: #</pre>
+<div class="cap">lexerr2.pas</div>
+<pre class="code">program E;
+begin
+  writeln('こんにちは)
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? lexerr2.pas
+エラー（3 行 11 文字目）: 文字列が ' で閉じていません</pre>
+<div class="cap">lexerr3.pas</div>
+<pre class="code">program E;
+{ ここから
+  コメント
+begin
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? lexerr3.pas
+エラー（2 行 1 文字目）: コメントが } で閉じていません</pre>
+<div class="cap">lexerr4.pas</div>
+<pre class="code">program E;
+var x: integer;
+begin
+  x := 99999999999999999999
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? lexerr4.pas
+エラー（4 行 8 文字目）: 数が大きすぎます</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">コメントが閉じていないときは、コメントが始まった場所を教えてくれるんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">終わりまで読んでから「閉じていません」と言われても、どこを直せばいいか分からないからね。</div></div>
+<h2>lex.abp の本体</h2>
+<div class="cap">lex.abp より</div>
+<pre class="code">Function KindName(k As Long) As String
+	Select Case k
+		Case TK_EOF : KindName = "おわり"
+		Case TK_ID : KindName = "名前  "
+		Case TK_NUM : KindName = "数    "
+		Case TK_STR : KindName = "文字列"
+		Case TK_KEY : KindName = "予約語"
+		Case TK_SYM : KindName = "記号  "
+	End Select
+End Function
+
+Dim fname As String, src As String, i As Long
+Input "ミニPascal のファイル名"; fname
+src = LoadText(fname)
+If src = "" Then
+	Print fname + " が読めません"
+	End
+End If
+Tokenize(src)
+For i = 1 To tkCount
+	Print Right$("   " + Str$(tkLine[i]), 3) + ":" + Left$(Str$(tkCol[i]) + "   ", 3) + " " + KindName(tkKind[i]) + " " + tkText[i]
+Next
+Print Str$(tkCount) + " 個のトークン"</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">字句解析ができたら、次はいよいよ構文解析だよ。トークンの並びを、文法のとおりに読んでいくんだ。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>lex2.pas</code> のコメントを <code>//</code> と <code>{ }</code> に書きかえて、同じトークンになることを確かめましょう。</li>
+<li>記号に <code>/</code> を足してみましょう（<code>InStr</code> の文字列に足すだけです）。</li>
+<li><code>(*</code> を調べる行を、記号を調べる行よりあとに動かすと、どうなるでしょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step04_lex.zip">step04_lex.zip</a>（lex.abp、lex2.pas、lexerr1.pas〜lexerr4.pas）</p>
+
+<div class="nav"><span><a href="../step03/">&lt;&lt; Vol3. 字句解析器を作る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step05/">Vol5. 再帰下降で読む ― プログラムと宣言 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol6. 式と演算子の優先順位 - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol6</p>
+<h1>式と演算子の優先順位</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">式は、パート1 でもやったよね。かけ算を先に計算するやつ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">考え方は同じだよ。ただ、Pascal の演算子の順番は、BASIC とちょっとちがうんだ。</div></div>
+<table class="t"><tr><th>強さ</th><th>Pascal の演算子</th><th>種類</th></tr>
+<tr><td>1（いちばん強い）</td><td><code>not</code></td><td>因子</td></tr>
+<tr><td>2</td><td><code>*</code>　<code>div</code>　<code>mod</code>　<code>and</code></td><td>かけ算の仲間（項）</td></tr>
+<tr><td>3</td><td><code>+</code>　<code>-</code>　<code>or</code></td><td>足し算の仲間（単純式）</td></tr>
+<tr><td>4（いちばん弱い）</td><td><code>=</code>　<code>&lt;&gt;</code>　<code>&lt;</code>　<code>&gt;</code>　<code>&lt;=</code>　<code>&gt;=</code></td><td>比べる（式）</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>and</code> が、かけ算と同じ強さなの！？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう。BASIC では <code>And</code> は比べるよりも弱いから、<code>If a &gt; 1 And a &lt; 5</code> と書ける。でも Pascal で <code>a &gt; 1 and a &lt; 5</code> と書くと、<code>and</code> が先に <code>1 and a</code> を計算しようとしてしまうんだ。だから Pascal では、比べる式をかっこでくくって <code>(a &gt; 1) and (a &lt; 5)</code> と書くよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>/</code> が無いのは、Pascal の <code>/</code> は答えが小数になる割り算だからだよ。整数の割り算は <code>div</code>、余りは <code>mod</code> と書くんだ。</div></div>
+<h2>式の文法</h2>
+<pre class="api">式     = 単純式 [ ( "=" | "&lt;&gt;" | "&lt;" | "&gt;" | "&lt;=" | "&gt;=" ) 単純式 ] .
+単純式 = [ "+" | "-" ] 項 { ( "+" | "-" | "or" ) 項 } .
+項     = 因子 { ( "*" | "div" | "mod" | "and" ) 因子 } .
+因子   = 数 | 文字列 | 定数の名前 | 変数 | 関数呼び出し | "(" 式 ")" | "not" 因子 .</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">弱い演算子の決まりが、強い演算子の決まりを呼ぶ形になっている。だから、強い演算子ほど木の下のほう（先に計算するほう）にできるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">比べる記号は <code>{ }</code> じゃなくて <code>[ ]</code> なんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">よく気が付いたね。Pascal では <code>a &lt; b &lt; c</code> とは書けない。比べるのは 1 回だけなんだ。</div></div>
+<h2>構文木</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">式は、パート1 と同じように構文木にする。今回は、節（ノード）に「型」も覚えさせるよ。</div></div>
+<div class="cap">parse.abp より</div>
+<pre class="code">' ===== 構文木 =====
+Const N_CONST = 1     ' 定数（数・文字・true/false）
+Const N_STR = 2       ' 文字列（write の中だけ）
+Const N_VAR = 3       ' 変数
+Const N_INDEX = 4     ' 配列の要素  a[i]
+Const N_FIELD = 5     ' レコードのフィールド  p.x
+Const N_BIN = 6       ' 2 項演算
+Const N_UNARY = 7     ' - と not
+Const N_CALL = 8      ' 関数を呼ぶ
+Const N_STDF = 9      ' 決まっている関数 ord chr …
+Const N_ASSIGN = 10   ' :=
+Const N_PCALL = 11    ' 手続きを呼ぶ
+Const N_COMPOUND = 12 ' begin … end
+Const N_IF = 13
+Const N_WHILE = 14
+Const N_REPEAT = 15
+Const N_FOR = 16
+Const N_CASE = 17
+Const N_ARM = 18      ' case の 1 つの枝
+Const N_RANGE = 19    ' case のラベル  1..5
+Const N_WRITE = 20
+Const N_WARG = 21     ' write の 1 つの引数（式と桁数）
+Const N_READ = 22
+Const N_EMPTY = 23    ' 空の文
+Const MAX_NODE = 30000
+Dim ndKind[MAX_NODE] As Long, ndOp[MAX_NODE] As String, ndVal[MAX_NODE] As Int64
+Dim ndSym[MAX_NODE] As Long, ndType[MAX_NODE] As Long, ndLine[MAX_NODE] As Long, ndCol[MAX_NODE] As Long
+Dim ndA[MAX_NODE] As Long, ndB[MAX_NODE] As Long, ndC[MAX_NODE] As Long, ndD[MAX_NODE] As Long
+Dim ndNext[MAX_NODE] As Long, ndCount As Long</pre>
+<div class="cap">parse.abp より</div>
+<pre class="code">Function NewNode(kind As Long) As Long
+	ndCount = ndCount + 1
+	If ndCount &gt; MAX_NODE Then Fail("プログラムが大きすぎます")
+	ndKind[ndCount] = kind
+	ndOp[ndCount] = "" : ndVal[ndCount] = 0 : ndSym[ndCount] = 0 : ndType[ndCount] = 0
+	ndA[ndCount] = 0 : ndB[ndCount] = 0 : ndC[ndCount] = 0 : ndD[ndCount] = 0 : ndNext[ndCount] = 0
+	ndLine[ndCount] = tkLine[pos]      ' いま読んでいるトークンの場所を覚えておく
+	ndCol[ndCount] = tkCol[pos]
+	NewNode = ndCount
+End Function</pre>
+<table class="t"><tr><th>配列</th><th>中身</th></tr>
+<tr><td><code>ndKind</code></td><td>節の種類（<code>N_BIN</code> など）</td></tr>
+<tr><td><code>ndOp</code></td><td>演算子（<code>"+"</code> <code>"div"</code> など）。文字列の節では、その文字列</td></tr>
+<tr><td><code>ndVal</code></td><td>定数の値</td></tr>
+<tr><td><code>ndSym</code></td><td>変数や関数の、記号表の番号</td></tr>
+<tr><td><code>ndType</code></td><td>式の型（Vol10）</td></tr>
+<tr><td><code>ndA</code>〜<code>ndD</code></td><td>子の節</td></tr>
+<tr><td><code>ndNext</code></td><td>文や引数を順につなぐ</td></tr>
+<tr><td><code>ndLine</code> <code>ndCol</code></td><td>ソースの場所。エラーのときに使う</td></tr></table>
+<h2>4 つの関数</h2>
+<div class="cap">parse.abp より</div>
+<pre class="code">' 式 = 単純式 [ 比べる記号 単純式 ]
+Function ParseExpr() As Long
+	Dim left As Long, right As Long, op As String, at As Long
+	left = ParseSimple()
+	op = tkText[pos]
+	at = pos
+	If tkKind[pos] = TK_SYM And (op = "=" Or op = "&lt;&gt;" Or op = "&lt;" Or op = "&gt;" Or op = "&lt;=" Or op = "&gt;=") Then
+		pos = pos + 1
+		right = ParseSimple()
+		If IsOrdinal(ndType[left]) = 0 Then ErrorAt(tkLine[at], tkCol[at], "比べられるのは integer・boolean・char です")
+		If ndType[left] &lt;&gt; ndType[right] Then ErrorAt(tkLine[at], tkCol[at], "型のちがうものは比べられません（" + TypeName(ndType[left]) + " と " + TypeName(ndType[right]) + "）")
+		left = BinNode(op, left, right, T_BOOL, at)
+	End If
+	ParseExpr = left
+End Function</pre>
+<div class="cap">parse.abp より</div>
+<pre class="code">' 単純式 = [+|-] 項 { (+|-|or) 項 }
+Function ParseSimple() As Long
+	Dim left As Long, right As Long, op As String, at As Long, nd As Long
+	If Peek("-") Then
+		nd = NewNode(N_UNARY)
+		pos = pos + 1
+		left = ParseTerm()
+		CheckType(left, T_INT, "- の後ろ")
+		ndOp[nd] = "-"
+		ndA[nd] = left
+		ndType[nd] = T_INT
+		left = nd
+	Else
+		Accept("+")
+		left = ParseTerm()
+	End If
+	While Peek("+") Or Peek("-") Or Peek("or")
+		op = tkText[pos]
+		at = pos
+		pos = pos + 1
+		right = ParseTerm()
+		If op = "or" Then
+			CheckType(left, T_BOOL, "or の左")
+			CheckType(right, T_BOOL, "or の右")
+			left = BinNode(op, left, right, T_BOOL, at)
+		Else
+			CheckType(left, T_INT, op + " の左")
+			CheckType(right, T_INT, op + " の右")
+			left = BinNode(op, left, right, T_INT, at)
+		End If
+	Wend
+	ParseSimple = left
+End Function</pre>
+<div class="cap">parse.abp より</div>
+<pre class="code">' 項 = 因子 { (*|div|mod|and) 因子 }
+Function ParseTerm() As Long
+	Dim left As Long, right As Long, op As String, at As Long
+	left = ParseFactor()
+	While Peek("*") Or Peek("div") Or Peek("mod") Or Peek("and")
+		op = tkText[pos]
+		at = pos
+		pos = pos + 1
+		right = ParseFactor()
+		If op = "and" Then
+			CheckType(left, T_BOOL, "and の左")
+			CheckType(right, T_BOOL, "and の右")
+			left = BinNode(op, left, right, T_BOOL, at)
+		Else
+			CheckType(left, T_INT, op + " の左")
+			CheckType(right, T_INT, op + " の右")
+			left = BinNode(op, left, right, T_INT, at)
+		End If
+	Wend
+	ParseTerm = left
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">どれも、左を読む → 演算子があるあいだ、右を読んで節を作る、という形だね。<code>left = BinNode(op, left, right, …)</code> で、それまでの木を左の子にした新しい節を作るから、<code>1 - 2 - 3</code> は <code>(1 - 2) - 3</code> になる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>CheckType</code> は、型が合っているかを調べるところ。<code>+</code> の左右は integer、<code>or</code> の左右は boolean でないといけない。これも Vol10 で見るよ。</div></div>
+<div class="cap">parse.abp より</div>
+<pre class="code">' at は演算子のトークン。エラーは演算子の場所で知らせる
+Function BinNode(op As String, a As Long, b As Long, t As Long, at As Long) As Long
+	Dim nd As Long
+	nd = NewNode(N_BIN)
+	ndLine[nd] = tkLine[at]
+	ndCol[nd] = tkCol[at]
+	ndOp[nd] = op
+	ndA[nd] = a
+	ndB[nd] = b
+	ndType[nd] = t
+	BinNode = nd
+End Function
+
+' ===== 式 =====
+Function ConstNode(v As Int64, t As Long) As Long
+	Dim nd As Long
+	nd = NewNode(N_CONST)
+	ndVal[nd] = v
+	ndType[nd] = t
+	ConstNode = nd
+End Function</pre>
+<h2>因子</h2>
+<div class="cap">parse.abp より</div>
+<pre class="code">' 因子 = 数 | 文字 | 変数 | 関数呼び出し | ( 式 ) | not 因子
+Function ParseFactor() As Long
+	Dim nd As Long, s As Long
+	If tkKind[pos] = TK_NUM Then
+		nd = ConstNode(tkNum[pos], T_INT)
+		pos = pos + 1
+	ElseIf tkKind[pos] = TK_STR Then
+		If Len(tkText[pos]) = 1 Then
+			nd = ConstNode(Asc(tkText[pos]), T_CHAR)
+		Else
+			nd = NewNode(N_STR)
+			ndOp[nd] = tkText[pos]
+			ndType[nd] = T_STR
+		End If
+		pos = pos + 1
+	ElseIf Accept("(") Then
+		nd = ParseExpr()
+		Expect(")")
+	ElseIf Peek("not") Then
+		nd = NewNode(N_UNARY)
+		pos = pos + 1
+		ndOp[nd] = "not"
+		ndA[nd] = InnerFactor()
+		CheckType(ndA[nd], T_BOOL, "not の後ろ")
+		ndType[nd] = T_BOOL
+	ElseIf tkKind[pos] = TK_ID Then
+		s = Lookup(tkText[pos])
+		If s = 0 Then Fail(tkText[pos] + " が宣言されていません")
+		Select Case symKind[s]
+			Case S_CONST
+				If symType[s] = T_STR Then
+					nd = NewNode(N_STR)
+					ndOp[nd] = symStr[s]
+					ndType[nd] = T_STR
+				Else
+					nd = ConstNode(symVal[s], symType[s])
+				End If
+				pos = pos + 1
+			Case S_VAR, S_VARPARAM
+				nd = ParseDesignator()
+			Case S_FUNC
+				nd = NewNode(N_CALL)
+				pos = pos + 1
+				ndSym[nd] = s
+				ndType[nd] = symType[s]
+				ndA[nd] = ParseArgs(s)
+			Case S_STDFUNC
+				nd = ParseStdFunc()
+			Case Else
+				Fail(tkText[pos] + " は式の中では使えません")
+		End Select
+	Else
+		Fail("式がありません")
+	End If
+	ParseFactor = nd
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">名前が来たら、記号表で探して、何の名前かで分ける。定数なら値の節、変数なら変数の節（<code>ParseDesignator</code>）、関数なら呼び出しの節を作るよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>not</code> のところだけ、<code>ParseFactor</code> じゃなくて <code>InnerFactor</code> を呼んでいるのはなぜ？</div></div>
+<div class="cap">parse.abp より</div>
+<pre class="code">' not の後ろの因子を読む（InnerStatement と同じわけで、関数を 1 つはさむ）
+Function InnerFactor() As Long
+	InnerFactor = ParseFactor()
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">ActBa64 では、引数のない関数の中で自分の名前を書くと、「関数の答えを入れる変数」の意味になるんだ。<code>ParseFactor()</code> と書いても、自分を呼ぶことにならない。だから、ほかの関数を 1 つはさんで呼ぶよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">関数の名前に代入すると答えになる、っていう決まりのせいだね。</div></div>
+<h2>動かしてみよう</h2>
+<div class="cap">expr.pas</div>
+<pre class="code">program Expr;
+var
+  a, b, c: integer;
+  ok: boolean;
+begin
+  a := 1 + 2 * 3;
+  b := (1 + 2) * 3;
+  c := -a + b div 2 mod 3;
+  ok := (a &lt; b) and not (b = c) or (c &gt;= 0)
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? expr.pas
+== 記号表 ==
+0 段 変数 a: integer（グローバル +32）
+0 段 変数 b: integer（グローバル +40）
+0 段 変数 c: integer（グローバル +48）
+0 段 変数 ok: boolean（グローバル +56）
+グローバル変数 32 バイト
+== program expr の本体 ==
+begin … end
+  :=
+    a    : integer
+    +    : integer
+      1
+      *    : integer
+        2
+        3
+  :=
+    b    : integer
+    *    : integer
+      +    : integer
+        1
+        2
+      3
+  :=
+    c    : integer
+    +    : integer
+      -    : integer
+        a    : integer
+      mod    : integer
+        div    : integer
+          b    : integer
+          2
+        3
+  :=
+    ok    : boolean
+    or    : boolean
+      and    : boolean
+        &lt;    : boolean
+          a    : integer
+          b    : integer
+        not    : boolean
+          =    : boolean
+            b    : integer
+            c    : integer
+      &gt;=    : boolean
+        c    : integer
+        0</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>1 + 2 * 3</code> は <code>+</code> の下に <code>*</code> がある。かっこを付けた <code>(1 + 2) * 3</code> は、<code>*</code> の下に <code>+</code> だ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say"><code>-a + b div 2 mod 3</code> も見てごらん。<code>-</code> は <code>a</code> だけにかかって、<code>div</code> と <code>mod</code> は左から順に計算する木になっている。</div></div>
+<h2>Pascal でよくあるまちがい</h2>
+<div class="cap">exprerr.pas</div>
+<pre class="code">program E;
+var a: integer;
+begin
+  a := 3;
+  if a &gt; 1 and a &lt; 5 then writeln('中')
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? exprerr.pas
+エラー（5 行 10 文字目）: and の左は boolean でなければいけません（integer です）</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>and</code> が先に <code>1 and a</code> を読もうとして、<code>1</code> が boolean じゃないと分かったところでエラーになった。エラーは <code>1</code> の場所（5 行 10 文字目）を指しているよ。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>a := 2 - 3 - 4</code> の木を、動かす前に紙にかいてから、確かめましょう。</li>
+<li><code>exprerr.pas</code> を、かっこを使って正しく直しましょう。</li>
+<li><code>a := not 1</code> と書くと、どんなエラーになるでしょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step06_parse.zip">step06_parse.zip</a>（parse.abp、expr.pas、exprerr.pas）</p>
+
+<div class="nav"><span><a href="../step05/">&lt;&lt; Vol5. 再帰下降で読む ― プログラムと宣言</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">Vol7. 文を読む &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

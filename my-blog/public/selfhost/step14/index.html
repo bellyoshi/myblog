@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol14. 2 つのコンパイラーで動くコードを書く - ActiveBasic セルフホスト講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActiveBasic セルフホスト講座</a></div>
+<p class="vol">Vol14</p>
+<h1>2 つのコンパイラーで動くコードを書く</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">abc のソースは、借りたコンパイラーでもコンパイルするし、abc でもコンパイルするんだよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。仕様書には「同じ .abp が ActiveBasic 4.20 と abc の両方でビルドできること」と書いてある。最初の abc（stage0）は借りたコンパイラーで作るしかないし、そのあとは abc 自身で作るからね。作者さんは ActiveBasic 4.20 を借りた。この講座のソースは、今の ActBa64 を借りられるように直してある（このページの最後で説明するよ）。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">つまり、ソースは <b>2 つのコンパイラーが両方とも正しく訳せる書き方</b>だけで書かないといけない。片方にバグや足りない機能があれば、そこを避けて書く。ソースのあちこちに、その工夫のコメントが残っているよ。</div></div>
+<h2>4.20 の弱点を避ける</h2>
+<div class="cap">StringBuffer.abp より</div>
+<pre class="code">' 十進即値を追記（負数・&amp;H80000000 対応）
+' 注意: AB420 の / と Mod は大きな Long で精度が崩れる（例: &amp;H40000000 → 1073741764）。
+' 整数除算 \ と余りの引き算だけを使う。
+Sub SbAppendDec(sb As *StringBuffer, v As Long)
+    Dim n As Long
+    Dim d As Long
+    Dim q As Long
+    Dim buf[16] As Byte
+    Dim i As Long
+    ' Long 最小値は符号反転不可 → 即値は hex で出す
+    If v = &amp;H80000000 Then
+        SbAppendStr(sb, "0x80000000")
+        Exit Sub
+    End If
+    If v &lt; 0 Then
+        SbAppendByte(sb, CH_MINUS)
+        v = 0 - v
+    End If
+    If v = 0 Then
+        SbAppendByte(sb, CH_0)
+        Exit Sub
+    End If
+    n = v
+    i = 0
+    While n &gt; 0
+        q = n \ 10
+        d = n - q * 10</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">大きな数を <code>/</code> や <code>Mod</code> で割ると、ActiveBasic 4.20 では答えがずれることがあった（コメントの例では <code>&amp;H40000000</code> が <code>1073741764</code> になる）。だから、整数の割り算 <code>\</code> と引き算だけで、10 で割った余りを作っているんだ。</div></div>
+<div class="cap">abcCompile.abp より（組み込みの定数を作るところ）</div>
+<pre class="code">    gConstName(ci) = "generic_write"
+    ' &amp;H40000000 直書きは SbAppendDec(旧 / Mod) で即値が壊れるので積で作る
+    gConstVal(ci) = 1024
+    gConstVal(ci) = gConstVal(ci) * 1024
+    gConstVal(ci) = gConstVal(ci) * 1024</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">同じ理由で、<code>&amp;H40000000</code> を直接書かずに、1024 を 3 回かけて作っている。</div></div>
+<div class="cap">ablinker.abp より</div>
+<pre class="code">' 大容量 CopyMem で outBuf に結合すると AV になるため、
+' ヘッダだけ組み立てて WriteFile でセクションを順書きする
+' ※ a+b+c+d を1式で書くと 16bit 中間演算で outSize が壊れることがある
+outSize = SIZEOF_HEADERS
+outSize = outSize + gTextRaw
+outSize = outSize + gDataRaw
+outSize = outSize + gIdataRaw</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>a + b + c + d</code> を 1 つの式で書くと、途中の計算が 16 ビットで行われて、答えがこわれることがあった。だから 1 つずつ足している。</div></div>
+<div class="cap">FileIO.abp より</div>
+<pre class="code">' Function 戻り (*Byte) が壊れることがあるため、結果は gLoadPtr / gLastLoadSize へ
+Sub LoadFileToGlobal(path As *Byte)
+    Dim hFile As HANDLE
+    Dim fsiz As Long
+    Dim nRead As DWord
+    Dim p As *Byte
+
+    gLoadPtr = 0
+    gLastLoadSize = 0</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ポインターや String を返す Function の答えが、こわれることもあった。そういうところは、答えをグローバル変数に入れて受け渡している。</div></div>
+<h2>abc の弱点を避ける</h2>
+<div class="cap">abcCompile.abp より</div>
+<pre class="code">    ' stdcall: 右から push（Step -1 の For は生成コードが怪しいので While を使う）
+    If gNArgs &gt; 0 Then
+        i = gNArgs - 1
+        While i &gt;= 0
+            If SigArgByRef(si, i) &lt;&gt; 0 Then
+                If GenArithAddr(gArgs(i)) = 0 Then Exit Function
+            Else
+                If GenArith(gArgs(i)) = 0 Then Exit Function
+            End If
+            EmitAsm("push eax")
+            i = i - 1</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">abc 自身の弱点もある。Vol8 で見たとおり、abc の <code>For</code> は <code>Step</code> がプラスのときしか考えていない。だから、逆向きのループは <code>While</code> で書く。</div></div>
+<table class="t"><tr><th>避けた書き方</th><th>代わりの書き方</th><th>理由</th></tr>
+<tr><td><code>For i = n To 0 Step -1</code></td><td><code>While i &gt;= 0</code> … <code>i = i - 1</code></td><td>abc の For は増える向きだけ</td></tr>
+<tr><td><code>base-&gt;field[i]</code></td><td>いったん <code>*Byte</code> の変数に入れる</td><td>abc が未対応</td></tr>
+<tr><td><code>Lower$(a) = Lower$(b)</code></td><td><code>StrEqCI(a, b)</code></td><td>String の答えどうしの比較がアドレスの比較になることがある</td></tr>
+<tr><td><code>"["</code> の文字列</td><td><code>Chr$(CH_LBRACK)</code></td><td>4.20 で書けない場合がある</td></tr>
+<tr><td><code>Declare</code> 文</td><td>abc 組み込みの API の表</td><td>abc が未対応</td></tr>
+<tr><td>大きな <code>memcpy</code></td><td>4KB ずつに分ける</td><td>4.20 で作ると落ちる</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">どっちのコンパイラーにも気を使いながら書くんだね……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">大変だけど、そのおかげで、どちらでビルドしても同じように動く。セルフホストの途中では、こういう「両方で動く書き方」が、いちばん大事な決まりなんだ。</div></div>
+<h2>上限にぶつかる</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">自分のソースが大きいと、コンパイラーの中の表があふれることもある。リポジトリに残っている Cursor との会話の記録には、abassembler をビルドしようとして、abc が <code>too many Const</code> で止まった話がある。</div></div>
+<ul><li>原因は、Const の数の上限が、変数の上限 <code>MAX_VARS</code>（当時は 128）と同じになっていたこと。</li>
+<li>abassembler は Const を 132 個使っていて、abc が組み込みで持つ定数（約 10 個）と合わせると、128 をこえていた。</li>
+<li>Const 専用の上限を分けて大きくし、abc を作り直してから、abassembler を通した。</li></ul>
+<div class="cap">abcGlobals.abp より（今の上限）</div>
+<pre class="code">Const MAX_VARS = 1024
+Const MAX_CONSTS = 256</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">テスト用の小さなプログラムでは決してあふれない表が、自分自身をコンパイルすると、あふれる。セルフホストは、コンパイラーにとっていちばん大きなテストなんだ。</div></div>
+<h2>この講座のソースで直したこと</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">リポジトリのソースは、ActiveBasic 4.20 と abc の 2 つで動くように書かれている。今の ActBa64（<code>-actba32</code>）で stage0 を作ろうとすると、3 つの問題が出た。この講座のソース（目次のページからダウンロードできる）は、ActBa64 と abc の両方で動くように、次のように直してある。</div></div>
+<h3>1. 同じ名前の関数がぶつかる</h3>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Utils.abp</code> にある <code>StrEqCI</code> <code>Lower$</code> <code>StartsWith</code> など 10 個の関数は、ActBa64 の <code>Include\default\StrUtils.abp</code> にも同じ名前である（ActBa64 の Include は、もともとこのソースから育ったものなんだ）。ActBa64 でビルドすると、二重の定義でエラーになる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">かといって消してしまうと、今度は abc でビルドするときに関数が足りない。そこで、10 個の関数を <code>StrCompat.abp</code> に移して、.pj に <code>#ABC_SOURCE=StrCompat.abp</code> と書いた。abpc はこのファイルもつなげるけど、ActBa64 は読まない（Vol12）。</div></div>
+<div class="cap">abc.pj より</div>
+<pre class="code">#ABC_SOURCE=StrCompat.abp
+#SOURCE
+abc.abp
+CharUtils.abp
+Utils.abp
+……</pre>
+<h3>2. 引数のない関数の再帰</h3>
+<div class="cap">abcParser.abp より</div>
+<pre class="code">' ActBa64 では、引数のない自分の名前の呼び出しが戻り値の変数と読まれるため、別の関数を通して再帰する
+Function ParseUnaryAgain() As Long
+    ParseUnaryAgain = ParseUnary()
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>ParseUnary</code> は、<code>-</code> が続くと自分を呼ぶ（<code>- -x</code>）。ActBa64 では、Function の中で自分の名前に <code>()</code> だけを付けて書くと、呼び出しではなく「答えの変数」と読まれてしまう。だから、別の関数 <code>ParseUnaryAgain</code> を通して呼ぶように直した。</div></div>
+<h3>3. 最後の ExitProcess が抜ける</h3>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol8 で見た、プログラムの終わりの <code>ExitProcess(0)</code> だ。abc.abp は、<code>Sub USAGE</code> の中に <code>End</code> があって、最後は <code>Main()</code> で終わる。元のソースでは、Sub の中の <code>End</code> で印が立つので、<code>_main</code> の最後の <code>ExitProcess</code> が書かれず、abc は .asm を書き終えたあとに落ちていた。出力はできているので、ビルドには影響しなかったんだね。いつも書くように直したら、落ちなくなった。</div></div>
+<p class="note">3 つとも、直したあとで stage0 → stage1 → stage2 を作り直し、stage1 と stage2 が一致することを確かめています（Vol15）。ActiveBasic 4.20 でのビルドは確かめていません。</p>
+
+<div class="nav"><span><a href="../step13/">&lt;&lt; Vol13. Phase 0〜10 ― 自分をコンパイルできるまで</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step15/">Vol15. stage0 → stage1 → stage2 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

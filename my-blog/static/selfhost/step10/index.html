@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol10. abc ― Sub と Function - ActiveBasic セルフホスト講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActiveBasic セルフホスト講座</a></div>
+<p class="vol">Vol10</p>
+<h1>abc ― Sub と Function</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Sub と Function は、どうやって機械語にするの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol4 で見た stdcall の約束どおりだよ。呼ばれた側は <code>push ebp</code> / <code>mov ebp, esp</code> でフレームを作って、引数は <code>[ebp+8]</code> から、ローカル変数は <code>[ebp-4]</code> から下に置く。</div></div>
+<div class="cap">Function Add(a As Long, b As Long) のフレーム</div>
+<pre class="api">大きいアドレス
+  [ebp+12]  2 つめの引数
+  [ebp+8]   1 つめの引数      ← 呼ぶ側が右から積んだ
+  [ebp+4]   戻る場所          ← call が積んだ
+  [ebp+0]   呼んだ側の ebp     ← push ebp
+  [ebp-4]   Function の答え（Sub ならローカル変数 1）
+  [ebp-8]   ローカル変数 …     ← esp
+小さいアドレス</pre>
+<h2>ヘッダーの行</h2>
+<div class="cap">abcCompile.abp より（CompileProcHeader の後半）</div>
+<pre class="code">    SaveMainScope()
+    ' グローバルは残す。ローカルだけフレームを新規に
+    gFrameSize = 0
+    gInProc = 1
+    gProcName = name
+    gProcIsFunc = isFunc
+    gProcArgBytes = 0
+    gRetOff = 0
+    byRefBits = 0
+
+    If isFunc &lt;&gt; 0 Then
+        ' 戻り値スロット
+        gFrameSize = 4
+        gRetOff = -4
+    End If
+
+    If argsText &lt;&gt; "" Then
+        If SplitArgs(argsText) = 0 Then Exit Function
+        argOff = 8
+        bit = 1
+        For i = 0 To gNArgs - 1
+            arg = Trim$(gArgs(i))
+            argIsByRef = 0
+            ' ByRef/ByVal を除去（ByRef はポインタ渡しとして記録）
+            If StartsWith(Lower$(arg), "byref ") &lt;&gt; 0 Then
+                argIsByRef = 1
+                arg = Trim$(Mid$(arg, 7, Len(arg) - 6))
+            ElseIf StartsWith(Lower$(arg), "byval ") &lt;&gt; 0 Then
+                arg = Trim$(Mid$(arg, 7, Len(arg) - 6))
+            End If
+            pos = InStr(1, Lower$(arg), " as ")
+            argIsStr = 0
+            argIsPtr = 0
+            argElem = 4
+            argTypeIdx = -1
+            If pos &gt; 0 Then
+                argType = Trim$(Mid$(arg, pos + 4, Len(arg) - pos - 3))
+                ExpandTypeName(argType, argIsPtr)
+                If Lower$(argType) = "string" Then argIsStr = 1
+                argElem = TypeSizeOf(argType)
+                If argElem &lt;= 0 Then argElem = 4
+                argTypeIdx = FindType(argType)
+                arg = Trim$(Left$(arg, pos - 1))
+            End If
+            If AddArgVar(arg, argOff, argElem, argIsPtr, argIsStr, argTypeIdx, argIsByRef) &lt; 0 Then Exit Function
+            If argIsByRef &lt;&gt; 0 Then byRefBits = byRefBits Or bit
+            bit = bit * 2
+            argOff = argOff + 4
+            gProcArgBytes = gProcArgBytes + 4
+        Next
+    End If
+
+    RegisterSig(name, byRefBits)</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Function Add(a As Long, b As Long) As Long</code> の行を読むと、引数を 1 つずつ <code>[ebp+8]</code>、<code>[ebp+12]</code> … の変数として登録する。Function なら、答えの場所を <code>[ebp-4]</code> にとっておく。<code>ByRef</code> の引数は、アドレスを受け取る印を付けておくよ。</div></div>
+<h2>End Function の行</h2>
+<div class="cap">abcCompile.abp より</div>
+<pre class="code">Function CompileEndProc() As Long
+    CompileEndProc = 0
+    If gInProc = 0 Then
+        Print "End Sub/Function without header"
+        Exit Function
+    End If
+    If gIfSp &lt;&gt; 0 Or gLoopSp &lt;&gt; 0 Then
+        Print "unclosed If/loop in procedure"
+        Exit Function
+    End If
+
+    SbMove(VarPtr(gSbTmp), VarPtr(gSbText))
+    EmitAsm("push ebp")
+    EmitAsm("mov ebp, esp")
+    If gFrameSize &gt; 0 Then
+        EmitAsm("sub esp, " + Trim$(Str$(gFrameSize)))
+    End If
+    SbAppendSb(VarPtr(gSbText), VarPtr(gSbTmp))
+    SbClear(VarPtr(gSbTmp))
+
+    If gProcIsFunc &lt;&gt; 0 Then
+        EmitAsm("mov ebx, ebp")
+        EmitAsmImm("add ebx, ", gRetOff)
+        EmitAsmLoadEbx()
+    End If
+    EmitAsm("mov esp, ebp")
+    EmitAsm("pop ebp")
+    If gProcArgBytes &gt; 0 Then
+        EmitAsm("ret " + Trim$(Str$(gProcArgBytes)))
+    Else
+        EmitAsm("ret")
+    End If
+
+    SbAppendStr(VarPtr(gSbProc), "_" + gProcName + ":")
+    SbAppendCRLF(VarPtr(gSbProc))
+    SbAppendSb(VarPtr(gSbProc), VarPtr(gSbText))
+    SbAppendCRLF(VarPtr(gSbProc))
+    SbClear(VarPtr(gSbText))
+
+    gInProc = 0
+    gProcName = ""
+    gProcIsFunc = 0
+    RestoreMainScope()
+    CompileEndProc = 1
+End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">入口の <code>push ebp</code> / <code>sub esp, …</code> を、End Function のところで書いてる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">いいところに気が付いたね。ローカル変数がいくつあるかは、<code>Dim</code> を最後まで読まないと分からない。だから、本体の機械語をいったん <code>gSbTmp</code> によけておいて、<code>End Function</code> に来たときに、入口の命令・本体・出口の命令の順に並べ直しているんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">最後に、できた機械語を <code>_関数名:</code> のラベルを付けて <code>gSbProc</code> に移す。関数の外の文（<code>_main</code>）とは別のところにためておくから、Sub や Function をソースのどこに書いても大丈夫なんだ。</div></div>
+<h2>変数を読み書きする</h2>
+<div class="cap">abcAsm.abp より</div>
+<pre class="code">' ebx = 変数スロットのアドレス（ByRef 引数ならスタック上のポインタ自体の場所）
+Sub EmitAddrVar(idx As Long)
+    If gVarIsGlobal(idx) &lt;&gt; 0 Then
+        EmitAsm("mov ebx, v_" + gVarName(idx))
+    Else
+        EmitAsm("mov ebx, ebp")
+        EmitAsmImm("add ebx, ", gVarOff(idx))
+    End If
+End Sub
+
+' ebx = 実体のアドレス（ByRef ならスロットからポインタを読む）
+Sub EmitAddrOfVar(idx As Long)
+    EmitAddrVar(idx)
+    If gVarIsByRef(idx) &lt;&gt; 0 Then
+        EmitAsm("mov ebx, " + Chr$(CH_LBRACK) + "ebx" + Chr$(CH_RBRACK))
+    End If
+End Sub
+
+' 変数を eax へロード
+Sub EmitLoadVar(idx As Long)
+    EmitAddrOfVar(idx)
+    If gVarIsPtr(idx) &lt;&gt; 0 Or gVarIsStr(idx) &lt;&gt; 0 Or gVarSize(idx) = 4 Then
+        EmitAsmLoadEbx()
+    ElseIf gVarSize(idx) = 1 Then
+        EmitAsm("movzx eax, " + Chr$(CH_LBRACK) + "ebx" + Chr$(CH_RBRACK))
+    ElseIf gVarSize(idx) = 2 Then
+        EmitAsm("movzx eax, word " + Chr$(CH_LBRACK) + "ebx" + Chr$(CH_RBRACK))
+    Else
+        Print "unsupported load size"
+        End
+    End If
+End Sub</pre>
+<table class="t"><tr><th>変数</th><th>アドレス（ebx）</th></tr>
+<tr><td>グローバル</td><td><code>mov ebx, v_名前</code>（.data のラベル。リンカーがアドレスを入れる）</td></tr>
+<tr><td>ローカル・引数</td><td><code>mov ebx, ebp</code> → <code>add ebx, ずれ</code></td></tr>
+<tr><td>ByRef 引数</td><td>上のあと <code>mov ebx, [ebx]</code>（中に入っているアドレスを読む）</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">アドレスを <code>ebx</code> に作ってから、大きさに合わせて <code>mov eax, [ebx]</code>（4 バイト）・<code>movzx eax, [ebx]</code>（1 バイト）・<code>movzx eax, word [ebx]</code>（2 バイト）で読む。Byte と Word の変数も使えるようにしてあるんだね。</div></div>
+<p class="note">ActiveBasic は、Sub の中に Sub を書けません。abc も同じで、入れ子の Sub はエラーにしています。</p>
+
+<div class="nav"><span><a href="../step09/">&lt;&lt; Vol9. abc ― 式を機械語に</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">Vol11. abc ― 文字列と実行時ライブラリー &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

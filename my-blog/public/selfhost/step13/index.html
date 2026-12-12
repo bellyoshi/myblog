@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol13. Phase 0〜10 ― 自分をコンパイルできるまで - ActiveBasic セルフホスト講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActiveBasic セルフホスト講座</a></div>
+<p class="vol">Vol13</p>
+<h1>Phase 0〜10 ― 自分をコンパイルできるまで</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">8000 行のコンパイラーを、いきなり自分でコンパイルするのは無理だよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">だから作者さんは、仕様書（<code>abc-spec.md</code>）にゴールまでの階段を書いた。Phase 0 から 10 まで、1 段ずつ上るんだ。</div></div>
+<table class="t"><tr><th>Phase</th><th>内容</th><th>合格の目じるし</th></tr>
+<tr><td>0</td><td><code>abpc file.abp</code> ＋ MessageBox だけ</td><td><code>hello.abp</code></td></tr>
+<tr><td>1</td><td>空の <code>_main</code></td><td>すぐ終わる exe</td></tr>
+<tr><td>2</td><td><code>Dim</code>（Long）・式・<code>If</code></td><td><code>ExitProcess(式)</code></td></tr>
+<tr><td>3</td><td><code>While</code> <code>For</code>・<code>Sub</code> <code>Function</code></td><td>ループで計算</td></tr>
+<tr><td>4</td><td>配列・ポインター・<code>VarPtr</code></td><td>バッファーの読み書き</td></tr>
+<tr><td>5</td><td>String の実行時ライブラリー</td><td>パスの文字列処理</td></tr>
+<tr><td>6</td><td><code>Type</code>・<code>#include</code>・Windows API の表</td><td><code>coff.abp</code> 相当</td></tr>
+<tr><td>7</td><td><b>abpc が .pj を読む</b></td><td><code>abpc hello.pj</code></td></tr>
+<tr><td>8</td><td><code>abpc abc.pj</code> で abc を作る</td><td>abc の 2 世代が一致</td></tr>
+<tr><td>9</td><td>abassembler と ablinker も</td><td>2 つの道具が自分を作れる</td></tr>
+<tr><td><b>10</b></td><td><b>`abpc abpc.pj` を 2 回</b></td><td><b>最終ゴール</b></td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Phase 7 までは「言語の機能を増やす」段、Phase 8 から先は「自分のソースを通す」段だ。</div></div>
+<h2>Phase ごとのテスト</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">リポジトリの <code>test</code> フォルダーには、Phase ごとの小さなテストがある。1 行目の <code>Expect:</code> が、正しい終了コードだ。今のツール（stage2）で全部動かしてみたよ。</div></div>
+<table class="t"><tr><th>Phase</th><th>テスト</th><th>Expect</th><th>終了コード</th><th>結果</th></tr>
+<tr><td>1</td><td><code>t1</code></td><td>0</td><td>0</td><td>○</td></tr>
+<tr><td>1</td><td><code>t1_exit</code></td><td>42</td><td>42</td><td>○</td></tr>
+<tr><td>2</td><td><code>t2</code></td><td>7</td><td>7</td><td>○</td></tr>
+<tr><td>2</td><td><code>t2_if</code></td><td>10</td><td>10</td><td>○</td></tr>
+<tr><td>3</td><td><code>t3_while</code></td><td>10</td><td>10</td><td>○</td></tr>
+<tr><td>3</td><td><code>t3_for</code></td><td>15</td><td>15</td><td>○</td></tr>
+<tr><td>3</td><td><code>t3_func</code></td><td>7</td><td>7</td><td>○</td></tr>
+<tr><td>4</td><td><code>t4_arr</code></td><td>10</td><td>10</td><td>○</td></tr>
+<tr><td>4</td><td><code>t4_ptr</code></td><td>100</td><td>100</td><td>○</td></tr>
+<tr><td>4</td><td><code>t4_varptr</code></td><td>7</td><td>7</td><td>○</td></tr>
+<tr><td>5</td><td><code>t5_len</code></td><td>2</td><td>2</td><td>○</td></tr>
+<tr><td>5</td><td><code>t5_cat</code></td><td>4</td><td>4</td><td>○</td></tr>
+<tr><td>5</td><td><code>t5_left</code></td><td>72</td><td>72</td><td>○</td></tr>
+<tr><td>5</td><td><code>t5_path</code></td><td>3</td><td>3</td><td>○</td></tr>
+<tr><td>6</td><td><code>t6_sizeof</code></td><td>20</td><td>20</td><td>○</td></tr>
+<tr><td>6</td><td><code>t6_field</code></td><td>332</td><td>76（332 を 256 で割った余り）</td><td>○</td></tr>
+<tr><td>6</td><td><code>t6_include</code></td><td>40</td><td>40</td><td>○</td></tr></table>
+<p class="note">Windows の終了コードは 32 ビットですが、Wine から受け取るときに下の 8 ビットだけになるため、332 は 76 と表示されています。</p>
+<div class="cap">t3_func.abp（テストより）</div>
+<pre class="code">' Expect: 7
+' Phase3: Function Add
+Function Add(a As Long, b As Long) As Long
+    Add = a + b
+End Function
+
+Dim r As Long
+r = Add(3, 4)
+ExitProcess(r)</pre>
+<div class="cap">t6_include.abp（テストより）</div>
+<pre class="code">' Expect: 40
+#console
+#include "..\coff.abp"
+
+ExitProcess(SizeOf(SECTION_HEADER))</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>t6_include</code> は、アセンブラーで使っている <code>coff.abp</code> を <code>#include</code> して、COFF のヘッダーの大きさ（20 バイト）と節の表の 1 つ分（40 バイト）を <code>SizeOf</code> で調べる。道具のソースの部品が、abc で通ることを確かめているんだ。</div></div>
+<h2>Phase 8 の壁</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Phase 7 まではテストが通っても、自分のソースを通そうとすると、次々にエラーが出る。仕様書の Phase 8 の表には、そのとき直したことが並んでいるよ。</div></div>
+<table class="t"><tr><th>直したこと</th><th>どんな問題だったか</th></tr>
+<tr><td><code>FindOp2</code> などの、末尾の <code>)</code> の読み飛ばし</td><td>式の終わりのかっこで演算子を見落とす</td></tr>
+<tr><td>1 行の <code>If … Then 文</code></td><td><code>If x Then Exit Function</code> のような書き方が多い</td></tr>
+<tr><td>引数なしの呼び出し <code>F()</code></td><td><code>Mid$(…, 0)</code> などで必要</td></tr>
+<tr><td><code>ElseIf</code></td><td>長い条件分けで使っている</td></tr>
+<tr><td>Windows の定数を abc に組み込む</td><td><code>MAX_PATH</code> などを <code>Common.abp</code> に書くと、ActiveBasic 4.20 の定義とぶつかる</td></tr>
+<tr><td><code>Print</code> <code>Str$</code> <code>Hex$</code></td><td><code>push [reg]</code> のバグを直して追加</td></tr>
+<tr><td>モジュール変数を .data に置く</td><td>手続きの中からグローバル変数を使う</td></tr>
+<tr><td>abassembler に <code>mov reg, symbol</code></td><td>グローバル変数のアドレスを読む</td></tr>
+<tr><td>結合のとき <code>#include</code> を取りのぞく</td><td>同じ定義が 2 回入らないように</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">自分のソースが、いちばんきびしいテストになるんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう。8000 行もあれば、思いつかなかった書き方がたくさん出てくる。1 つ直すと次の行まで進んで、また止まる。これをくり返して、7 月 27 日の夜、とうとう最後の行まで通ったんだ。</div></div>
+
+<div class="nav"><span><a href="../step12/">&lt;&lt; Vol12. abpc ― プロジェクトを 1 つにまとめる</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step14/">Vol14. 2 つのコンパイラーで動くコードを書く &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol20. まとめ ― 5 万行の歩き方 - ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 のしくみ講座</a></div>
+<p class="vol">Vol20</p>
+<h1>まとめ ― 5 万行の歩き方</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ソースから exe まで、ひととおり歩いてきたね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">うん。最後に、全体をもう一度ながめて、5 万行のソースを自分で読むときのコツをまとめておこう。</div></div>
+<h2>全体の流れ（もう一度）</h2>
+<table class="t"><tr><th>段階</th><th>主な入口</th><th>この講座</th></tr>
+<tr><td>main とオプション</td><td><code>actba64.abp</code> の <code>Main</code></td><td>Vol3</td></tr>
+<tr><td>前処理</td><td><code>CompileFile</code> → <code>PpApplyConditionals</code> → <code>ExpandIncludes</code> → <code>PpPrependDefaults</code></td><td>Vol4</td></tr>
+<tr><td>字句解析</td><td><code>LexTokenize</code></td><td>Vol5</td></tr>
+<tr><td>構文解析</td><td><code>ParseSource</code> → <code>ParseProgram</code> → <code>ParseStmt</code></td><td>Vol6〜8</td></tr>
+<tr><td>型の表</td><td><code>TypeTable</code>（<code>Types*</code>）</td><td>Vol9</td></tr>
+<tr><td>下ろす</td><td><code>AstToIr</code> → <code>LowStmtList</code> → <code>LowStmt</code> / <code>LowExpr</code></td><td>Vol10〜16</td></tr>
+<tr><td>機械語</td><td><code>CompileIrToPe</code> → <code>IrEmitCode</code>（2 回）</td><td>Vol17</td></tr>
+<tr><td>exe を書く</td><td><code>IbFinalize</code>、<code>WritePe64</code> / <code>WritePe32</code> / <code>WriteElf64</code></td><td>Vol18〜19</td></tr></table>
+<h2>読むときのコツ</h2>
+<ol><li><b>名前の頭で探す。</b> <code>Pp*</code> は前処理、<code>Lex*</code> は字句解析、<code>Parse*</code> は構文解析、<code>Low*</code> は下ろす、<code>Cg*</code> と <code>Emit*</code> は機械語、<code>Ib*</code> はインポート、<code>Pe*</code> は exe、<code>Lx*</code> は Linux。</li>
+<li><b>「担当でなければ -2」を覚えておく。</b> <code>LexTokenOne</code>、<code>ParseStmt</code> のように、いくつもの関数に順に聞いていく形がたくさんある。</li>
+<li><b>ポインターではなく番号。</b> トークン、構文木の節、IR、ラベル、型、変数。どれも「のびる配列」と番号で持っている。<code>-1</code> は「無し」。</li>
+<li><b>構文木の欄の約束に気を付ける。</b> <code>For</code> の <code>num</code> は本体、<code>If</code> の <code>extra</code> は Else……と、種類ごとに約束がある（<code>ParseForFill</code> のような「作るところ」を見るのが早い）。</li>
+<li><b>ActiveBasic に合わせるための工夫が多い。</b> <code>Mod</code> の強さ、<code>=&gt;</code>、呼ばれない手続きのエラーなど、「なぜこうなっている？」と思ったら、たいていは ActiveBasic 4.20 / 4.24 と同じにするためだ。コメントに <code>AB 4.20 と同じ</code> と書いてあることが多い。</li>
+<li><b>stage0 のための書き方もある。</b> 1 つずつ足す、Type のメンバーを減らす、など。ActiveBasic 4.20 でもコンパイルできるようにするためだ（Vol2）。</li></ol>
+<h2>テストとドキュメント</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ソースのほかに、たよりになるものが 2 つある。</div></div>
+<div class="cap">run_test2.ps1 より（先頭のコメントの一部）</div>
+<pre class="code"># テスト対象: test\*.abp / test\*.pj のうち ' Target: actba64 があるもの
+#   ' Expect: N        … 終了コード期待値（省略時 0）
+#   ' CompileFail: 1   … コンパイル失敗が期待（.err.txt の部分一致）
+#   ' ExpectErrors: N  … 診断件数（CompileFail 時。省略時は &gt;=1）
+#   ' Gui: 1           … 対話 UI 想定（MessageBox 等）。既定では SKIP（-IncludeGui で有効）
+#                        自動判定: #USEWINDOW=1 / ファイル名 _pe_gui*</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 つめは <code>test</code> フォルダー。700 を超えるテストがあって、1 行目の <code>' Expect: N</code> に、正しい終了コードが書いてある。ある機能がどう動くべきか知りたいときは、テストを探すのが早い。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">2 つめは <code>docs</code> フォルダー。<code>build.md</code>（ビルドとソースの分け方）、<code>string-gc.md</code>（文字列の GC）、<code>coding.md</code>（コーディングの決まり）、<code>language.md</code>（言語の説明）など。この講座でも、ずいぶん助けてもらったよ。</div></div>
+<h2>セルフホストの先に</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">セルフホスト講座の abc は、1 行ずつアセンブリのテキストを書く素朴な作りだったよね。ActBa64 は、ずいぶん立派になったんだ。</div></div>
+<table class="t"><tr><th></th><th>32 ビットのプロトタイプ（abc）</th><th>今の ActBa64</th></tr>
+<tr><td>ソース</td><td>約 1 万 5 千行、4 つの道具</td><td>約 5 万 2 千行、1 つの道具</td></tr>
+<tr><td>しくみ</td><td>1 行ずつアセンブリのテキストへ。式だけ構文木</td><td>前処理 → トークン → 構文木 → IR → 機械語</td></tr>
+<tr><td>出力</td><td>32 ビットの PE（.asm → .obj → .exe）</td><td>64 / 32 ビットの PE、Linux の ELF を直接</td></tr>
+<tr><td>文字列</td><td>借りたメモリを返さない</td><td>GC で片付ける</td></tr>
+<tr><td>言語</td><td>自分を書くのに必要な分</td><td>クラス、Virtual、Int64、ファイル、N88-BASIC、DLL ……</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">でも、根っこは同じだ。「後ろから作る」「自分のソースをいちばんのテストにする」「2 つのコンパイラーで動く書き方を守る」。そして、どの段階も、コンパイラ講座で作った小さなコンパイラーと同じ考え方でできている。5 万行あっても、1 つずつ見れば、知っていることの組み合わせなんだよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">観察用の actba64 で、自分のプログラムも、いろいろのぞいてみたくなった！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">ぜひやってみて。<code>-dumpir</code> で IR を見て、「この文は、こんな IR になるのか」と確かめるのは、いちばんの勉強になるよ。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>Select Case</code> を使ったプログラムを <code>-dumpast</code> と <code>-dumpir</code> で見て、どんな形に下ろされるか調べてみましょう。</li>
+<li><code>Do ... Loop Until</code> と <code>While ... Wend</code> の IR をくらべてみましょう。</li>
+<li><code>-actba32</code> を付けて <code>-dumpcode</code> し、関数の呼び出しが 64 ビットとどうちがうか見てみましょう。</li>
+<li><code>Include\default</code> の中の好きな関数（<code>StrUtils.abp</code> の <code>Lower$</code> など）を探して、読んでみましょう。</li></ul>
+
+<div class="nav"><span><a href="../step19/">&lt;&lt; Vol19. 32 ビットと Linux</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

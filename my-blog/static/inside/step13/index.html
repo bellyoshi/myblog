@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol13. If とループ - ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 のしくみ講座</a></div>
+<p class="vol">Vol13</p>
+<h1>If とループ</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">If や For は、IR だとどうなるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ラベルとジャンプだよ。IR には <code>if</code> も <code>for</code> も無い。あるのは <code>OP_LABEL</code>（ここに名前を付ける）と、<code>OP_JMP</code>（無条件に飛ぶ）、<code>OP_JZ</code> <code>OP_JL</code> <code>OP_JG</code> など（条件で飛ぶ）だけだ。</div></div>
+<h2>If</h2>
+<div class="cap">AstLowerStmt.abp より</div>
+<pre class="code">Function LowStmtIf(ctx As *LowerCtx, idx As Long) As Long
+    Dim nodes As *AstNode
+    Dim ast As *Ast
+    Dim labElse As Long
+    Dim labEnd As Long
+    Dim thenList As Long
+    Dim elseList As Long
+    Dim r As Long
+
+    LowStmtIf = 0
+    ast = ctx-&gt;ast
+    nodes = ast-&gt;nodes
+    thenList = nodes[idx].right
+    elseList = nodes[idx].extra
+    labElse = LowNewLabel(ctx)
+    labEnd = LowNewLabel(ctx)
+    r = LowJumpIfFalse(ctx, nodes[idx].left, labElse)
+    If r = 0 Then Exit Function
+    r = LowStmtList(ctx, thenList)
+    If r = 0 Then Exit Function
+    IrEmit(ctx-&gt;list, OP_JMP, labEnd, 0)
+    IrEmit(ctx-&gt;list, OP_LABEL, labElse, 0)
+    r = LowStmtList(ctx, elseList)
+    If r = 0 Then Exit Function
+    IrEmit(ctx-&gt;list, OP_LABEL, labEnd, 0)
+    LowStmtIf = 1
+End Function</pre>
+<div class="cap">If の形</div>
+<pre class="api">    （条件が成り立たなければ Else へ）  ← LowJumpIfFalse
+    （Then の文）
+    OP_JMP 終わり
+Else:
+    （Else の文）
+終わり:</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">条件を計算して、成り立たなければ <code>Else</code> のラベルへ飛ぶ。<code>Then</code> の文のあとは、<code>Else</code> を飛びこして終わりへ。コンパイラ講座で作ったのと、まったく同じ形だね。</div></div>
+<h2>条件のジャンプ</h2>
+<div class="cap">AstLowerCond.abp より（先頭のコメント）</div>
+<pre class="code">' ===================================================
+'  AstLowerCond - 条件の飛び（If / ElseIf / While / Do の条件）
+'  And / Or / Not は値と同じビット演算（AB 4.24 と同じ）。
+'  式が真偽値（-1 / 0）だけでできているときは結果が同じなので短絡ジャンプにする
+' ===================================================</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ActiveBasic の <code>And</code> と <code>Or</code> は、本当はビットの演算だ。だから <code>If a And b Then</code> は、<code>a</code> と <code>b</code> を両方計算して、ビットの <code>And</code> を取るのが正しい。でも、<code>a</code> も <code>b</code> も比べた結果（-1 か 0）なら、答えは同じなので、短絡（<code>a</code> が偽なら <code>b</code> を計算しない）のジャンプにしている。結果を変えない範囲で、速くしているんだ。</div></div>
+<h2>For</h2>
+<div class="cap">ctrl.abp</div>
+<pre class="code">#console
+Function Square(n As Long) As Long
+    Square = n * n
+End Function
+
+Dim i As Long
+For i = 1 To 3
+    If i Mod 2 = 1 Then
+        Print Square(i)
+    Else
+        Print "even"
+    End If
+Next</pre>
+<div class="cap">IR（モジュールの本体の部分）</div>
+<pre class="cmd">[line 7]
+  OP_MOV_EAX_IMM 1, 0
+  OP_PUSH_RAX 0, 0
+  OP_LEA_RAX_GLOB 1112, 0
+  OP_POP_RCX 0, 0
+  OP_STORE_PTR 0, 0
+  OP_LABEL 3709, 0
+  OP_SUB_RSP 32, 0
+  OP_CALL_LAB 129, 0  &lt;StrCollect&gt;
+  OP_ADD_RSP 32, 0
+  OP_MOV_EAX_IMM 1, 0
+  OP_TEST_EAX 0, 0
+  OP_JL 3711, 0
+  OP_LEA_RAX_GLOB 1112, 0
+  OP_LOAD_PTR 0, 0
+  OP_PUSH_RAX 0, 0
+  OP_MOV_EAX_IMM 3, 0
+  OP_POP_RCX 0, 0
+  OP_CMP_ECX_EAX 0, 0
+  OP_JG 3710, 0
+  OP_JMP 3712, 0
+  OP_LABEL 3711, 0
+  OP_LEA_RAX_GLOB 1112, 0
+  OP_LOAD_PTR 0, 0
+  OP_PUSH_RAX 0, 0
+  OP_MOV_EAX_IMM 3, 0
+  OP_POP_RCX 0, 0
+  OP_CMP_ECX_EAX 0, 0
+  OP_JL 3710, 0
+  OP_LABEL 3712, 0
+[line 8]
+  OP_LEA_RAX_GLOB 1112, 0
+  OP_LOAD_PTR 0, 0
+  OP_PUSH_RAX 0, 0
+  OP_MOV_EAX_IMM 2, 0
+  OP_MOV_ECX_EAX 0, 0
+  OP_POP_RAX 0, 0
+  OP_IDIV_ECX 0, 0
+  OP_MOV_EAX_EDX 0, 0
+  OP_PUSH_RAX 0, 0
+  OP_MOV_EAX_IMM 1, 0
+  OP_POP_RCX 0, 0
+  OP_CMP_ECX_EAX 0, 0
+  OP_JNE 3714, 0
+[line 9]
+  OP_SUB_RSP 32, 0
+  OP_LEA_RAX_GLOB 1112, 0
+  OP_LOAD_PTR 0, 0
+  OP_STORE_RSP_RAX 0, 0
+  OP_LOAD_RSP_RAX 0, 0
+  OP_MOV_RCX_RAX 0, 0
+  OP_CALL_LAB 725, 0  &lt;Square&gt;
+  OP_ADD_RSP 32, 0
+  OP_SUB_RSP 32, 0
+  OP_STORE_RSP_RAX 0, 0
+  OP_LOAD_RSP_RAX 0, 0
+  OP_MOV_RCX_RAX 0, 0
+  OP_CALL_LAB 992, 0  &lt;(rt)Str&gt;
+  OP_ADD_RSP 32, 0
+  OP_SUB_RSP 32, 0
+  OP_STORE_RSP_RAX 0, 0
+  OP_LOAD_RSP_RAX 0, 0
+  OP_MOV_RCX_RAX 0, 0
+  OP_CALL_LAB 77, 0  &lt;BaPrintNum$&gt;
+  OP_ADD_RSP 32, 0
+  OP_SUB_RSP 32, 0
+  OP_STORE_RSP_RAX 0, 0
+  OP_LOAD_RSP_RAX 0, 0
+  OP_MOV_RCX_RAX 0, 0
+  OP_CALL_LAB 3716, 0  &lt;(rt)Print&gt;
+  OP_ADD_RSP 32, 0
+  OP_SUB_RSP 32, 0
+  OP_CALL_LAB 129, 0  &lt;StrCollect&gt;
+  OP_ADD_RSP 32, 0
+[line 8]
+  OP_JMP 3715, 0
+  OP_LABEL 3714, 0
+[line 11]
+  OP_LEA_RAX_STR 0, 4  "even"
+  OP_SUB_RSP 32, 0
+  OP_STORE_RSP_RAX 0, 0
+  OP_LOAD_RSP_RAX 0, 0
+  OP_MOV_RCX_RAX 0, 0
+  OP_CALL_LAB 3716, 0  &lt;(rt)Print&gt;
+  OP_ADD_RSP 32, 0
+  OP_SUB_RSP 32, 0
+  OP_CALL_LAB 129, 0  &lt;StrCollect&gt;
+  OP_ADD_RSP 32, 0
+[line 8]
+  OP_LABEL 3715, 0
+[line 7]
+  OP_LABEL 3713, 0
+  OP_LEA_RAX_GLOB 1112, 0
+  OP_LOAD_PTR 0, 0
+  OP_MOV_ECX 1, 0
+  OP_ADD_EAX_ECX 0, 0
+  OP_PUSH_RAX 0, 0
+  OP_LEA_RAX_GLOB 1112, 0
+  OP_POP_RCX 0, 0
+  OP_STORE_PTR 0, 0
+  OP_JMP 3709, 0
+  OP_LABEL 3710, 0
+  OP_SUB_RSP 32, 0
+  OP_CALL_LAB 129, 0  &lt;StrCollect&gt;
+  OP_ADD_RSP 32, 0
+  OP_MOV_EAX_IMM 0, 0
+  OP_SUB_RSP 32, 0
+  OP_STORE_RSP_RAX 0, 0
+  OP_LOAD_RSP_RAX 0, 0
+  OP_MOV_RCX_RAX 0, 0
+  OP_CALL_API 2, 17452  "ExitProcess"
+  OP_ADD_RSP 32, 0
+  OP_LEAVE 0, 0</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>For i = 1 To 3</code> の IR を、上から読んでみよう。</div></div>
+<ol><li><code>i</code> に 1 を入れる。</li>
+<li><code>OP_LABEL 3709</code>：くりかえしの先頭。毎回、文字列の GC（<code>StrCollect</code>、Vol15）を呼んでいる。</li>
+<li><code>Step</code> の値（1）を調べて、マイナスなら <code>3711</code> へ。プラスなら「<code>i</code> &gt; 3 なら終わり（<code>3710</code>）へ」。</li>
+<li>マイナスのときは「<code>i</code> &lt; 3 なら終わりへ」。<code>Step</code> の符号を<b>実行時に</b>調べて、比べ方を切りかえているんだ。</li>
+<li><code>line 8</code> からが本体。<code>If i Mod 2 = 1</code> は、比べて等しくなければ（<code>OP_JNE</code>）Else の <code>3714</code> へ。</li>
+<li><code>OP_LABEL 3713</code> のあと、<code>i</code> に 1 を足して、先頭の <code>3709</code> へ戻る。</li></ol>
+<div class="cap">AstLowerStmtCtrl.abp より</div>
+<pre class="code">Function LowStmtForCmpStep(ctx As *LowerCtx, vOff As Long, vGlob As Long, limit As Long, stepIdx As Long, labStepNeg As Long, labStepCont As Long, labEnd As Long) As boolean
+    LowStmtForCmpStep = false
+    If LowForIntExpr(ctx, stepIdx) = 0 Then Exit Function
+    If g_forWide &lt;&gt; 0 And TyIs32() &lt;&gt; 0 Then
+        ' Step の符号は上位（edx）の最上位ビット
+        IrEmit(ctx-&gt;list, OP_MOV_EAX_EDX, 0, 0)
+        IrEmit(ctx-&gt;list, OP_TEST_EAX, 0, 0)
+    ElseIf g_forWide &lt;&gt; 0 Then
+        IrEmit(ctx-&gt;list, OP_TEST_RAX, 0, 0)
+    Else
+        IrEmit(ctx-&gt;list, OP_TEST_EAX, 0, 0)
+    End If
+    IrEmit(ctx-&gt;list, OP_JL, labStepNeg, 0)
+    If Not LowForIntRel(ctx, vOff, vGlob, limit, OP_JG, labEnd) Then Exit Function
+    IrEmit(ctx-&gt;list, OP_JMP, labStepCont, 0)
+    IrEmit(ctx-&gt;list, OP_LABEL, labStepNeg, 0)
+    LowStmtForCmpStep = LowForIntRel(ctx, vOff, vGlob, limit, OP_JL, labEnd)
+    IrEmit(ctx-&gt;list, OP_LABEL, labStepCont, 0)
+End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Step 1</code> って書いてあるのに、わざわざ符号を調べるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Step</code> は式でもいいから、一般には実行してみないと符号が分からない。ここでは、<code>Step</code> が数でも同じ IR を出している。最適化をあまりしないで、いつも同じ形のコードを出すのが、ActBa64 の作り方なんだ。そのかわり、まちがえにくい。</div></div>
+<h2>While と Exit</h2>
+<div class="cap">AstLowerStmtCtrl.abp より（LowStmtWhile の中）</div>
+<pre class="code">        labTop = LowNewLabel(ctx)
+        labEnd = LowNewLabel(ctx)
+        saveDo = g_doEndLab
+        saveDoTop = g_doTopLab
+        g_doEndLab = labEnd
+        g_doTopLab = labTop
+        If Not LowStmtDoModes(ctx, idx, labTop, labEnd) Then Exit Function
+        IrEmit(ctx-&gt;list, OP_LABEL, labEnd, 0)
+        g_doEndLab = saveDo
+        g_doTopLab = saveDoTop
+        LowStmtDo = 1
+End Function
+
+Function LowStmtWhile(ctx As *LowerCtx, idx As Long) As Long
+    Dim stackPad(LOW_STACK_PAD - 1) As Byte
+    Dim nodes As *AstNode
+    Dim ast As *Ast
+    Dim offs As *Long
+    Dim labEnd As Long
+    Dim labTop As Long
+    Dim typeTable As *TypeTable
+    Dim typeIdxs As *Long
+    Dim saveWhile As Long
+    Dim saveWhileTop As Long
+    Dim byRefs As *Long
+    Dim types As *Long
+    Dim list As *IrList
+
+    LowStmtWhile = 0
+    ast = ctx-&gt;ast
+    nodes = ast-&gt;nodes
+    typeTable = ast-&gt;types
+    typeIdxs = ctx-&gt;typeIdxs
+    list = ctx-&gt;list
+    offs = ctx-&gt;offs
+    types = ctx-&gt;types
+    byRefs = ctx-&gt;byRefs
+
+        labTop = LowNewLabel(ctx)
+        labEnd = LowNewLabel(ctx)
+        saveWhile = g_whileEndLab
+        saveWhileTop = g_whileTopLab
+        g_whileEndLab = labEnd
+        g_whileTopLab = labTop
+        IrEmit(ctx-&gt;list, OP_LABEL, labTop, 0)
+        LowMaybeLoopStrCollect(ctx, nodes[idx].left, nodes[idx].right, -1)
+        If LowJumpIfFalse(ctx, nodes[idx].left, labEnd) = 0 Then Exit Function
+        If LowStmtList(ctx, nodes[idx].right) = 0 Then Exit Function
+        IrEmit(ctx-&gt;list, OP_JMP, labTop, 0)
+        IrEmit(ctx-&gt;list, OP_LABEL, labEnd, 0)
+        g_whileEndLab = saveWhile
+        g_whileTopLab = saveWhileTop</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>While</code> の先頭と終わりのラベルを <code>g_whileTopLab</code> と <code>g_whileEndLab</code> に入れておくと、本体の中の <code>Exit While</code> は終わりへ、<code>Continue</code> は先頭へ飛ぶだけで済む。入れ子になったときのために、前の値を <code>saveWhile</code> に取っておいて、最後に戻している。</div></div>
+
+<div class="nav"><span><a href="../step12/">&lt;&lt; Vol12. 変数とフレーム</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step14/">Vol14. 関数の呼び出しと Win64 の約束 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

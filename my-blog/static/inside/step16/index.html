@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol16. クラスと vtable - ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 のしくみ講座</a></div>
+<p class="vol">Vol16</p>
+<h1>クラスと vtable</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">クラスのメソッドや Virtual は、どうやって機械語になるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">メソッドは、ふつうの関数になる。ちがうのは、最初の引数に、オブジェクトのアドレス（<code>This</code>）を受け取ることだけだ。</div></div>
+<div class="cap">cls2.abp</div>
+<pre class="code">#console
+Class Animal
+Public
+    Virtual Function Voice() As String
+        Voice = "..."
+    End Function
+End Class
+
+Class Dog
+    Inherits Animal
+Public
+    Override Function Voice() As String
+        Voice = "Wan"
+    End Function
+End Class
+
+Dim a As *Animal
+Dim s As String
+a = New Dog
+s = a-&gt;Voice()
+Print s
+Delete a</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">&gt; cls2.exe
+Wan</pre>
+<div class="cap">Dog の Voice（IR）</div>
+<pre class="cmd">[Function Dog_Voice]
+  OP_LABEL 729, 0  &lt;Dog_Voice&gt;
+  OP_ENTER 8256, 0
+  OP_STORE_LOCAL_ECX -8, 0
+  OP_MOV_EAX_IMM 0, 0
+  OP_STORE_LOCAL -16, 0
+  OP_LEA_RAX_STR 0, 3  "Wan"
+  OP_STORE_LOCAL -16, 0
+  OP_LABEL 3719, 0
+  OP_LOAD_LOCAL -16, 0
+  OP_LEAVE 0, 0</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Dog</code> の <code>Voice</code> は、<code>Dog_Voice</code> という名前の関数になった。入口で <code>rcx</code>（<code>This</code>）を <code>[rbp-8]</code> に写して、戻り値の変数 <code>[rbp-16]</code> に <code>"Wan"</code> を入れて返す。</div></div>
+<h2>vtable</h2>
+<div class="cap">AstLowerVt.abp より（先頭のコメント）</div>
+<pre class="code">' AstLowerVt - ユーザーの vtable（中身のある Virtual / Override）
+'
+' vtable は大域データに置く。隠しメソッド Class__Vt が vtable を埋め、This の先頭（__vptr）に指させる。
+' Class__Vt は Dim / New / メンバ Class で ctor より前に呼ぶ。基底の ctor の中でも、
+' 作っているオブジェクトの Class の Override が呼ばれる。
+' 呼び出しは COM と同じ call [ [This] + slot * ptr ]（LowExprCallMethodInvoke）</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Virtual</code> のメソッドは、「どの関数を呼ぶか」を実行するときに決める。そのために、Class ごとに関数のアドレスの表（<b>vtable</b>）を作り、オブジェクトの先頭に、その表を指すポインター（<code>__vptr</code>）を置く。</div></div>
+<div class="cap">Dog__Vt（IR）</div>
+<pre class="cmd">[Function Dog__Vt]
+  OP_LABEL 730, 0  &lt;Dog__Vt&gt;
+  OP_ENTER 8240, 0
+  OP_STORE_LOCAL_ECX -8, 0
+  OP_LEA_RAX_LAB 729, 0  &lt;Dog_Voice&gt;
+  OP_PUSH_RAX 0, 0
+  OP_LEA_RAX_GLOB 1152, 0
+  OP_POP_RCX 0, 0
+  OP_STORE_PTR 0, 0
+  OP_LEA_RAX_GLOB 1152, 0
+  OP_PUSH_RAX 0, 0
+  OP_LOAD_LOCAL -8, 0
+  OP_POP_RCX 0, 0
+  OP_STORE_PTR 0, 0
+  OP_LABEL 3720, 0
+  OP_LEAVE 0, 0</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">隠しメソッド <code>Dog__Vt</code> が、<code>.data</code> の中の vtable（1152 番地）に <code>Dog_Voice</code> のアドレスを書き、<code>This</code> の先頭に vtable のアドレスを書く。<code>Animal__Vt</code> は同じことを <code>Animal_Voice</code> でする。</div></div>
+<div class="cap">Dog のオブジェクトと vtable</div>
+<pre class="api">オブジェクト（Dog）            .data の vtable（Dog 用）
+┌──────────┐                ┌──────────────┐
+│ __vptr ──┼──────────────→ │ &amp;Dog_Voice    │  スロット 0
+└──────────┘                └──────────────┘</pre>
+<h2>New</h2>
+<div class="cap">a = New Dog（IR）</div>
+<pre class="cmd">[line 19]
+  OP_MOV_EAX_IMM 1, 0
+  OP_STORE_LOCAL -40, 0
+  OP_LOAD_LOCAL -40, 0
+  OP_MOV_ECX 8, 0
+  OP_IMUL_EAX_ECX 0, 0
+  OP_ADD_RAX_IMM 24, 0
+  OP_PUSH_RAX 0, 0
+  OP_SUB_RSP 32, 0
+  OP_CALL_API 2, 17464  "GetProcessHeap"
+  OP_ADD_RSP 32, 0
+  OP_SUB_RSP 32, 0
+  OP_STORE_RSP_RAX 0, 0
+  OP_MOV_EAX_IMM 8, 0
+  OP_STORE_RSP_RAX 8, 0
+  OP_LOAD_RSP_RAX 32, 0
+  OP_STORE_RSP_RAX 16, 0
+  OP_LOAD_RSP_RAX 16, 0
+  OP_MOV_R8_RAX 0, 0
+  OP_LOAD_RSP_RAX 8, 0
+  OP_MOV_RDX_RAX 0, 0
+  OP_LOAD_RSP_RAX 0, 0
+  OP_MOV_RCX_RAX 0, 0
+  OP_CALL_API 2, 17464  "HeapAlloc"
+  OP_ADD_RSP 32, 0
+  OP_POP_RCX 0, 0
+  OP_TEST_EAX 0, 0
+  OP_JZ 3723, 0
+  OP_STORE_LOCAL -32, 0
+  OP_LOAD_LOCAL -40, 0
+  OP_MOV_ECX_EAX 0, 0
+  OP_LOAD_LOCAL -32, 0
+  OP_ADD_RAX_IMM 16, 0
+  OP_STORE_DWORD_RAX_ECX 0, 0
+  OP_MOV_ECX 8, 0
+  OP_LOAD_LOCAL -32, 0
+  OP_STORE_DWORD_RAX_ECX 0, 0
+  OP_LEA_RAX_LAB 732, 0  &lt;Dog_Dtor&gt;
+  OP_XCHG_RAX_RCX 0, 0
+  OP_LOAD_LOCAL -32, 0
+  OP_ADD_RAX_IMM 8, 0
+  OP_STORE_PTR 0, 0
+  OP_LOAD_LOCAL -32, 0
+  OP_ADD_RAX_IMM 24, 0
+  OP_STORE_LOCAL -32, 0
+  OP_MOV_EAX_IMM 0, 0
+  OP_STORE_LOCAL -48, 0
+  OP_LABEL 3724, 0
+  OP_LOAD_LOCAL -48, 0
+  OP_MOV_ECX_EAX 0, 0
+  OP_LOAD_LOCAL -40, 0
+  OP_CMP_ECX_EAX 0, 0
+  OP_JGE 3725, 0
+  OP_LOAD_LOCAL -48, 0
+  OP_MOV_ECX 8, 0
+  OP_IMUL_EAX_ECX 0, 0
+  OP_MOV_ECX_EAX 0, 0
+  OP_LOAD_LOCAL -32, 0
+  OP_ADD_RAX_RCX 0, 0
+  OP_SUB_RSP 32, 0
+  OP_STORE_RSP_RAX 0, 0
+  OP_LOAD_RSP_RAX 0, 0
+  OP_MOV_RCX_RAX 0, 0
+  OP_CALL_LAB 730, 0  &lt;Dog__Vt&gt;
+  OP_ADD_RSP 32, 0
+  OP_LOAD_LOCAL -48, 0
+  OP_MOV_ECX 8, 0
+  OP_IMUL_EAX_ECX 0, 0
+  OP_MOV_ECX_EAX 0, 0
+  OP_LOAD_LOCAL -32, 0
+  OP_ADD_RAX_RCX 0, 0
+  OP_SUB_RSP 32, 0
+  OP_STORE_RSP_RAX 0, 0
+  OP_LOAD_RSP_RAX 0, 0
+  OP_MOV_RCX_RAX 0, 0
+  OP_CALL_LAB 731, 0  &lt;Dog_Ctor&gt;
+  OP_ADD_RSP 32, 0
+  OP_LOAD_LOCAL -48, 0
+  OP_ADD_RAX_IMM 1, 0
+  OP_STORE_LOCAL -48, 0
+  OP_JMP 3724, 0
+  OP_LABEL 3725, 0
+  OP_LOAD_LOCAL -32, 0
+  OP_LABEL 3723, 0
+  OP_PUSH_RAX 0, 0
+  OP_LEA_RAX_GLOB 1112, 0
+  OP_POP_RCX 0, 0
+  OP_STORE_PTR 0, 0</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>New Dog</code> は、長いけど順番に読めば分かる。</div></div>
+<ol><li><code>HeapAlloc</code> で「個数 × 大きさ + 24 バイト」を借りる（<code>New</code> は配列も作れるので、個数を持つ）。</li>
+<li>頭の 24 バイトに、大きさ（8）、デストラクターのアドレス（<code>Dog_Dtor</code>）、個数を書く。</li>
+<li>オブジェクトは頭の 24 バイトのあと。1 つずつ、<code>Dog__Vt</code>（vtable を付ける）、<code>Dog_Ctor</code>（コンストラクター）の順に呼ぶ。</li>
+<li><code>Dog_Ctor</code> は、まず <code>Animal_Ctor</code>（親のコンストラクター）を呼ぶ。</li></ol>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Dog__Vt</code> を、コンストラクターより<b>前</b>に呼ぶのがポイントだ。親のコンストラクターの中で <code>Virtual</code> のメソッドを呼んでも、作っているのは Dog なので、Dog の <code>Voice</code> が呼ばれる。</div></div>
+<h2>Virtual のメソッドを呼ぶ</h2>
+<div class="cap">s = a-&gt;Voice()（IR）</div>
+<pre class="cmd">[line 20]
+  OP_SUB_RSP 32, 0
+  OP_LEA_RAX_GLOB 1112, 0
+  OP_LOAD_PTR 0, 0
+  OP_STORE_RSP_RAX 0, 0
+  OP_MOV_RCX_RAX 0, 0
+  OP_LOAD_PTR 0, 0
+  OP_LOAD_PTR 0, 0
+  OP_API_XMM_ARGS 4, 0
+  OP_CALL_RAX 0, 0
+  OP_ADD_RSP 32, 0
+  OP_PUSH_RAX 0, 0
+  OP_LEA_RAX_GLOB 1120, 0
+  OP_POP_RCX 0, 0
+  OP_STORE_PTR 0, 0</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>a</code> を <code>rcx</code> に入れる（これが <code>This</code>）。それから、<code>a</code> の指す先（<code>__vptr</code>）を読み、さらにその先（vtable のスロット 0）を読むと、関数のアドレスになる。それを <code>call rax</code> で呼ぶ。<code>a</code> が Animal を指していれば <code>Animal_Voice</code>、Dog を指していれば <code>Dog_Voice</code> が呼ばれるわけだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>call [[This] + スロット × 8]</code> という呼び方は、Windows の COM と同じだ。だから ActBa64 は、DirectX 11 のような COM の部品も、同じしくみで呼べるんだよ。</div></div>
+<p class="note">Delete は、頭の 24 バイトから個数とデストラクターのアドレスを読み、後ろの要素から順にデストラクターを呼んでから、HeapFree で返します。</p>
+
+<div class="nav"><span><a href="../step15/">&lt;&lt; Vol15. 文字列と GC</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step17/">Vol17. IR から x64 の機械語へ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

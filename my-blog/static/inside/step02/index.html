@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol2. 自分で自分をコンパイルする - ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 のしくみ講座</a></div>
+<p class="vol">Vol2</p>
+<h1>自分で自分をコンパイルする</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 は ActBa64 でコンパイルされている、って言ったよね。最初の 1 回は？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">セルフホスト講座で見たのと同じだよ。最初の 1 回だけ、ActiveBasic 4.20 を借りる。<code>build.ps1</code> の先頭に、その手順が書いてある。</div></div>
+<div class="cap">src\actba64\build.ps1 より（先頭のコメント）</div>
+<pre class="code"># build.ps1 - actba64 ブートストラップ
+#
+#   stage0: ActiveBasic 4.20 で actba64.pj をビルドした 32bit ホスト
+#           （bin\stage0\actba64.exe。#PLATFORM=32 は AB4.20 用で、出力ターゲットではない）
+#   stage0 -&gt; stage1: stage0 の actba64 で 64bit actba64.exe をビルド（-actba32 なし）
+#   stage1 -&gt; stage2: 自己コンパイル
+#   stage1 vs stage2: バイナリ一致（自己ホスト固定点）</pre>
+<table class="t"><tr><th>世代</th><th>作ったもの</th><th>作ったコンパイラー</th></tr>
+<tr><td>stage0</td><td>32 ビットの actba64.exe</td><td>ActiveBasic 4.20</td></tr>
+<tr><td>stage1</td><td>64 ビットの actba64.exe</td><td>stage0</td></tr>
+<tr><td>stage2</td><td>64 ビットの actba64.exe</td><td>stage1</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">stage1 と stage2 が 1 バイトもちがわなければ合格。セルフホスト講座の 32 ビット版と同じ考え方だね。ちがうのは、ActBa64 は道具が 1 つ（<code>actba64.exe</code>）だけで、アセンブラーもリンカーも持たずに、いきなり exe を書くところだ。</div></div>
+<h2>stage0 の名残り</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">最初の 1 回は ActiveBasic 4.20 でコンパイルするから、今のソースも、<b>4.20 でコンパイルできる書き方</b>を守っている。ソースのあちこちに、そのためのコメントがあるよ。</div></div>
+<div class="cap">PE32PLUS.abp より</div>
+<pre class="code">' PE layout constants (PE32+ / PE32)
+' ASCII-only: AB4.20 reads this via actba64.idx include.</pre>
+<div class="cap">Preproc.abp より</div>
+<pre class="code">' include-once / #USEWINDOW / #n88basic (module Dims: stage0 Type field limit)
+Dim g_ppOnce As *Byte
+Dim g_ppOnceCount As Long
+Dim g_ppOnceCap As Long
+Dim g_ppUseWindow As Long
+Dim g_ppN88Basic As Long</pre>
+<div class="cap">CodeGen32.abp より</div>
+<pre class="code">' AB4.20 は連鎖加算を 16bit 化することがある。
+Function CgAbs32Add(a As DWord, b As DWord) As DWord
+    Dim s As DWord
+    s = a
+    s = s + b
+    CgAbs32Add = s
+End Function</pre>
+<table class="t"><tr><th>コメント</th><th>意味</th></tr>
+<tr><td>stage0 Type field limit</td><td>4.20 は Type のメンバーの数に限りがあるので、表はモジュールの <code>Dim</code> に分けて持つ</td></tr>
+<tr><td>ASCII-only</td><td>4.20 が読むファイルは、日本語のコメントを入れない</td></tr>
+<tr><td>16bit 化</td><td>4.20 は足し算の連鎖を 16 ビットで計算することがあるので、1 つずつ足す</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">セルフホスト講座 Vol14 で見た「2 つのコンパイラーで動くコード」が、5 万行になった今も続いているんだね。</div></div>
+<h2>観察用の actba64 を作る</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">さて、この講座では、ソースを少しだけ書き足した<b>観察用の actba64</b> を使う。まず、ソースをそのままコンパイルできるか確かめよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ActBa64 は <code>-linux</code> を付けると Linux の実行ファイルも作れる。そこで、配布されている <code>actba64.exe</code> で、今のソースを Linux 版にコンパイルした。それで今度は Windows 版を作って、配布物とくらべてみたよ。</div></div>
+<div class="cap">セルフホストの確かめ（Linux の上で）</div>
+<pre class="cmd">&gt; actba64 actba64.pj -linux -o actba64          ' 配布の actba64.exe で Linux 版を作る
+$ ./actba64 actba64.pj -o a1.exe                 ' Linux 版で Windows 版を作る
+$ ./actba64 actba64.pj -linux -o lx2             ' Linux 版で Linux 版を作る
+$ cmp a1.exe actba64.exe                         ' 配布の actba64.exe とくらべる
+（ちがいなし。どちらも 2,365,952 バイト）
+$ cmp lx2 actba64                                ' Linux 版どうしをくらべる
+（ちがいなし。どちらも 2,066,350 バイト）</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">配布の actba64.exe が、今のソースからできる actba64.exe と、ぴったり同じなんだ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう。配布物は、ソースの「不動点」になっている。Linux 版も、自分自身をコンパイルすると自分と同じものになった。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">この Linux 版に、トークン・構文木・IR・機械語を表示する仕掛けを足したのが、観察用の actba64 だ。足したのは <code>ObsDump.abp</code> という 1 つのファイルと、何か所かの呼び出しだけ。出てくる exe は、元の actba64 とまったく同じだよ。</div></div>
+<table class="t"><tr><th>オプション</th><th>表示するもの</th><th>使う回</th></tr>
+<tr><td><code>-dumpsrc</code></td><td>前処理のあとのソースを <code>obs_full.abp</code> に書く</td><td>Vol4</td></tr>
+<tr><td><code>-dumptok</code></td><td>トークン（ユーザーのソースの分だけ）</td><td>Vol5</td></tr>
+<tr><td><code>-dumpast</code></td><td>構文木</td><td>Vol8 ほか</td></tr>
+<tr><td><code>-dumpir</code></td><td>IR（ユーザーのソースと手続きの分だけ）</td><td>Vol11 ほか</td></tr>
+<tr><td><code>-dumpcode</code></td><td>IR と、それぞれの機械語</td><td>Vol17 ほか</td></tr>
+<tr><td><code>-dumpmap</code></td><td>ユーザーの手続きの .text の中の場所</td><td>Vol17</td></tr></table>
+<p class="dl">サンプル プロジェクト: <a href="obs.zip">obs.zip</a>（ObsDump.abp、obs.diff）</p>
+<p class="note">obs.zip は、観察用に足した <code>ObsDump.abp</code> と、元のソースへの変更（diff）です。ActBa64 の本体には入っていません。</p>
+
+<div class="nav"><span><a href="../step01/">&lt;&lt; Vol1. ActBa64 の地図</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step03/">Vol3. 入口 ― コマンドラインから CompileInput まで &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

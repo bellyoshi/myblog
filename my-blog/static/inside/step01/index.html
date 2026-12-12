@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol1. ActBa64 の地図 - ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 のしくみ講座</a></div>
+<p class="vol">Vol1</p>
+<h1>ActBa64 の地図</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">バク、ActBa64 って、どんなしくみで動いているの？　コンパイラ講座で 2 つもコンパイラーを作ったけど、ActBa64 は、もっと大きいんでしょう？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">うん。今の ActBa64 のソースは、<b>211 個のファイルで、全部で 5 万 1760 行</b>ある。それが全部 ActiveBasic で書かれていて、ActBa64 自身でコンパイルされているんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">5 万行！？　どこから読めばいいのか、分からないよ……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">大丈夫。大きく見えても、やっていることは、コンパイラ講座で作ったものと同じ順番なんだ。この講座では、その順番に沿って、ソースの中を歩いていこう。</div></div>
+<h2>ソースから exe まで</h2>
+<div class="flow">
+<div>ソース（.abp / .pj）</div>
+<div>↓ 前処理（Preproc*）　#ifdef、#include、既定のヘッダーをつなげて 1 本のソースに</div>
+<div>↓ 字句解析（Lexer*）　文字をトークンに</div>
+<div>↓ 構文解析（Parser*）　トークンを構文木（AST）に</div>
+<div>↓ 下ろす（AstLower*）　構文木を中間表現（IR）に</div>
+<div>↓ 機械語にする（CodeGen* / Emitter*）　IR を x64（または i386）の機械語に</div>
+<div>↓ exe を書く（PeWriter / ImportBuilder / ElfWriter）</div>
+<div>exe（Windows の PE32+ / PE32、Linux の ELF）</div>
+</div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">コンパイラ講座パート2 のミニPascal と比べると、「構文木」と「機械語」のあいだに<b>中間表現（IR）</b>がはさまっているのが大きなちがいだ。これがあるから、1 本のコンパイラーで 64 ビット・32 ビット・Linux の 3 種類の exe を出せるんだよ。</div></div>
+<h2>いちばん上の流れ</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">この流れは、<code>Compiler.abp</code> にそのまま書いてある。まずは、ソースを IR にする関数だ。</div></div>
+<div class="cap">Compiler.abp より</div>
+<pre class="code">' 戻り値 true : 正常終了  false : エラーあり
+Function CompSourceToIr(src As *Byte, ByRef ast As *Ast, ByRef list As *IrList, ByRef subsystem As Long) As boolean
+    CompSourceToIr = false
+    AccReset()
+    g_compileStrict = PpSourceHasStrict(src)
+    ast = AstCreate(AST_MAX_NODES)
+    If ast = NULL Then
+        Print "error: " + Tr$(1085, "out of memory (ast)")
+        Exit Function
+    End If
+    If Not CompParse(src, ast) Then
+        AstFree(ast)
+        ast = NULL
+        Exit Function
+    End If
+    list = IrCreate(IR_MAX_OPS)
+    If list = NULL Then
+        Print "error: " + Tr$(1086, "out of memory (ir)")
+        AstFree(ast)
+        ast = NULL
+        Exit Function
+    End If
+    subsystem = IMAGE_SUBSYSTEM_WINDOWS_CUI
+    If Not AstToIr(ast, list, subsystem) Then
+        If DiagErrorCount() &gt; 0 Then
+            DiagPrintAll()
+            DiagPrintSummary()
+        Else
+            Print "error: " + Tr$(1087, "codegen failed (AstToIr)")
+        End If
+        IrFree(list)
+        AstFree(ast)
+        list = NULL
+        ast = NULL
+        Exit Function
+    End If
+    If DiagWarnCount() &gt; 0 Then
+        DiagPrintAll()
+        DiagPrintSummary()
+    End If
+    CompSourceToIr = true
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>CompParse</code> で構文木を作り、<code>AstToIr</code> で IR にする。エラーや警告は、そのつど表示せずに <code>Diag</code> にためておいて、最後にまとめて出すんだ。</div></div>
+<div class="cap">Compiler.abp より</div>
+<pre class="code">Function CompileSource(src As *Byte, outPath As *Byte, useWindow As Long) As Long
+    Dim ast As *Ast
+    Dim list As *IrList
+    Dim subsystem As Long
+
+    CompileSource = 0
+    If Not CompSourceToIr(src, ast, list, subsystem) Then Exit Function
+    If useWindow &lt;&gt; 0 Or CompWantGui() &lt;&gt; 0 Then subsystem = IMAGE_SUBSYSTEM_WINDOWS_GUI
+    If ResPrepareFromPp() = 0 Then
+        IrFree(list)
+        AstFree(ast)
+        Exit Function
+    End If
+    If CompileIrToPe(list, outPath, subsystem) &lt;&gt; 0 Then
+        CompileSource = DbgWrite(src, outPath)
+    End If
+    ResClear()
+    IrFree(list)
+    AstFree(ast)
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">IR ができたら <code>CompileIrToPe</code> で機械語にして、exe に書く。ここが後半の入口だね。</div></div>
+<h2>ファイルの地図</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">211 個のファイルは、名前の頭で役目が分かるようになっている。行数を数えてみたよ。</div></div>
+<table class="t"><tr><th>役目</th><th>ファイル名の頭</th><th>ファイル数</th><th>行数</th></tr>
+<tr><td>前処理</td><td><code>Preproc*</code></td><td>13</td><td>3,017</td></tr>
+<tr><td>字句解析</td><td><code>Lexer*</code></td><td>5</td><td>1,434</td></tr>
+<tr><td>構文解析</td><td><code>Parser*</code> <code>Ast.abp</code> <code>ArrParse</code></td><td>59</td><td>14,524</td></tr>
+<tr><td>型の表</td><td><code>Types*</code> <code>Class*</code></td><td>9</td><td>1,636</td></tr>
+<tr><td>下ろす（AST → IR）</td><td><code>AstLower*</code> <code>StrGc*</code> ほか</td><td>74</td><td>20,418</td></tr>
+<tr><td>中間表現</td><td><code>IR.abp</code></td><td>1</td><td>417</td></tr>
+<tr><td>機械語</td><td><code>CodeGen*</code> <code>Emitter*</code></td><td>9</td><td>3,245</td></tr>
+<tr><td>exe を書く</td><td><code>Pe*</code> <code>ImportBuilder*</code> <code>Res*</code></td><td>9</td><td>2,386</td></tr>
+<tr><td>Linux</td><td><code>Elf*</code> <code>Linux*</code></td><td>9</td><td>1,336</td></tr>
+<tr><td>デバッグ情報</td><td><code>DbgInfo*</code></td><td>7</td><td>1,088</td></tr>
+<tr><td>全体の流れ</td><td><code>actba64.abp</code> <code>Compiler*</code> <code>Diag</code> <code>Lang</code></td><td>6</td><td>1,007</td></tr>
+<tr><td>共通の道具</td><td><code>Utils</code> <code>common\*</code> ほか</td><td>10</td><td>1,252</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">「下ろす」がいちばん大きいんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。ActiveBasic の文や式は種類がとても多い。<code>Print</code>、<code>Input</code>、ファイル、文字列、クラス、ポインター……。それを 1 つずつ IR の命令の並びに直すのが「下ろす」の仕事だから、どうしても大きくなる。構文解析とあわせて、全体の 7 割だ。</div></div>
+<h2>1 つの手続きは 10 行まで</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ファイルが 211 個もあるのには理由がある。ActBa64 には、コーディングの決まり（<code>docs\coding.md</code>）があるんだ。</div></div>
+<ul><li>1 つのファイルは、できれば 400 行以下、多くても 1000 行まで。</li>
+<li>1 つの <code>Function</code> / <code>Sub</code> は 10 行以内。長くなったら、手続きを分ける。</li>
+<li>手続きの名前は、役目が分かる頭を付ける（<code>Parse*</code>、<code>Low*</code>、<code>Pp*</code> など）。</li></ul>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">だから、ソースの中には、短い手続きがたくさん並んでいる。上の <code>CompSourceToIr</code> も、ほとんどが「失敗したら片付けて抜ける」処理で、仕事そのものは <code>CompParse</code> と <code>AstToIr</code> の 2 つの呼び出しだけだ。</div></div>
+<p class="note">ファイルはたくさんありますが、<code>actba64.pj</code> の <code>#SOURCE</code> の順に 1 本につなげてコンパイルするので、名前は全部 1 つの空間にあります。ファイルを分けているのは、読みやすくするためです。</p>
+<h2>この講座の歩き方</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">この講座では、ソースを読むだけでなく、中で何が起きているかを<b>目で見る</b>ことにした。ActBa64 のソースに、トークン・構文木・IR・機械語を表示する小さな仕掛けを足して、観察用の actba64 を作ったんだ（Vol2 で説明するよ）。</div></div>
+<div class="cap">add.abp</div>
+<pre class="code">#console
+Dim a As Long
+a = 1 + 2 * 3
+Print a</pre>
+<div class="cap">観察用の actba64 で、3 行のプログラムの構文木を表示したところ</div>
+<pre class="cmd">---- AST（構文木） ----
+[line 2]
+  AST_DIM "a"
+[line 3]
+  AST_ASSIGN
+    L: AST_VAR "a"
+    R: AST_NUM 7
+[line 4]
+  AST_PRINT
+    R: AST_ARG
+      L: AST_VAR "a"</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">こんなふうに、コンパイラーの中の様子を 1 段ずつのぞいていくよ。</div></div>
+
+<div class="nav"><span></span><span><a href="../">目次へ戻る</a></span><span><a href="../step02/">Vol2. 自分で自分をコンパイルする &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

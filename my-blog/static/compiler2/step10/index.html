@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol10. 型と型検査 - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol10</p>
+<h1>型と型検査</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ミニBASIC には、整数しかなかったよね。型があると、何がうれしいの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">2 つあるよ。1 つは、まちがいをコンパイルのときに見つけられること。<code>if</code> の条件に数を書いたり、文字に数を足したりしたら、動かす前に教えてあげられる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">もう 1 つは、機械語を決められること。<code>writeln(x)</code> の <code>x</code> が integer なら数字にして書く、char なら 1 文字書く、boolean なら TRUE か FALSE と書く。型が分かっていないと、どの機械語にすればいいか決まらないんだ。</div></div>
+<h2>型の表</h2>
+<div class="cap">parse.abp より</div>
+<pre class="code">' ===== 型の表 =====
+Const K_INT = 1
+Const K_BOOL = 2
+Const K_CHAR = 3
+Const K_STR = 4       ' 文字列（write の中と const だけで使える）
+Const K_ARRAY = 5
+Const K_RECORD = 6
+Const T_INT = 1       ' 決まっている型の番号
+Const T_BOOL = 2
+Const T_CHAR = 3
+Const T_STR = 4
+Const MAX_TYPE = 1000
+Dim tyKind[MAX_TYPE] As Long, tySize[MAX_TYPE] As Long
+Dim tyLo[MAX_TYPE] As Int64, tyHi[MAX_TYPE] As Int64  ' 配列の添字の範囲
+Dim tyIndex[MAX_TYPE] As Long, tyElem[MAX_TYPE] As Long   ' 添字の型・要素の型
+Dim tyFields[MAX_TYPE] As Long    ' レコードの最初のフィールド
+Dim tyName[MAX_TYPE] As String    ' type で付けた名前（配列とレコード）
+Dim tyCount As Long</pre>
+<div class="cap">parse.abp より</div>
+<pre class="code">Function NewType(kind As Long, size As Long) As Long
+	tyCount = tyCount + 1
+	tyKind[tyCount] = kind
+	tySize[tyCount] = size
+	tyLo[tyCount] = 0 : tyHi[tyCount] = 0
+	tyIndex[tyCount] = 0 : tyElem[tyCount] = 0 : tyFields[tyCount] = 0 : tyName[tyCount] = ""
+	NewType = tyCount
+End Function
+
+' 数や文字のように、順番のある型か
+Function IsOrdinal(t As Long) As Long
+	IsOrdinal = (tyKind[t] = K_INT Or tyKind[t] = K_BOOL Or tyKind[t] = K_CHAR)
+End Function
+
+Function TypeName(t As Long) As String
+	If tyName[t] &lt;&gt; "" Then
+		TypeName = tyName[t]
+		Exit Function
+	End If
+	Select Case tyKind[t]
+		Case K_INT : TypeName = "integer"
+		Case K_BOOL : TypeName = "boolean"
+		Case K_CHAR : TypeName = "char"
+		Case K_STR : TypeName = "文字列"
+		Case K_ARRAY : TypeName = "array[" + RangeText(t) + "] of " + TypeName(tyElem[t])
+		Case K_RECORD : TypeName = "record"
+	End Select
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">型も、記号表と同じように表にしておく。1 番が integer、2 番が boolean、3 番が char、4 番が文字列で、<code>InitSymbols</code> が最初に作るよ。配列やレコードは、宣言を読むたびに新しく作る（Vol11）。どの型も、大きさ（<code>tySize</code>）を持っている。ミニPascal では、integer も boolean も char も 8 バイトにしたよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">char なのに 8 バイト？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">1 バイトで足りるけど、ぜんぶ 8 バイトにしておくと、機械語が「8 バイト読む」「8 バイト書く」だけで済むんだ。メモリは少しむだになるけど、そのぶんコンパイラーが簡単になる。</div></div>
+<h2>式の型</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">構文木の節を作るとき、その式の型を <code>ndType</code> に入れておく。下の節の型が分かれば、上の節の型も決まるよ。</div></div>
+<table class="t"><tr><th>節</th><th>型</th></tr>
+<tr><td>数 <code>12</code></td><td>integer</td></tr>
+<tr><td><code>'a'</code></td><td>char</td></tr>
+<tr><td><code>true</code></td><td>boolean</td></tr>
+<tr><td>変数</td><td>宣言した型</td></tr>
+<tr><td><code>+ - * div mod</code></td><td>integer（左右も integer でないといけない）</td></tr>
+<tr><td><code>and or not</code></td><td>boolean（左右も boolean）</td></tr>
+<tr><td><code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code></td><td>boolean（左右は同じ型）</td></tr>
+<tr><td><code>ord(x)</code></td><td>integer（x は integer・boolean・char）</td></tr>
+<tr><td><code>chr(n)</code></td><td>char（n は integer）</td></tr>
+<tr><td><code>odd(n)</code></td><td>boolean</td></tr>
+<tr><td><code>abs(n)</code> <code>sqr(n)</code></td><td>integer</td></tr>
+<tr><td><code>succ(x)</code> <code>pred(x)</code></td><td>x と同じ型</td></tr>
+<tr><td>関数の呼び出し</td><td>関数の答えの型</td></tr></table>
+<h2>調べる</h2>
+<div class="cap">parse.abp より</div>
+<pre class="code">' 型が合っているか確かめる
+Sub CheckType(nd As Long, t As Long, what As String)
+	If ndType[nd] &lt;&gt; t Then FailAt(nd, what + "は " + TypeName(t) + " でなければいけません（" + TypeName(ndType[nd]) + " です）")
+End Sub
+
+Sub CheckAssign(dest As Long, e As Long)
+	If ndType[e] = T_STR Then FailAt(e, "文字列は変数に入れられません（write でだけ使えます）")
+	If ndType[dest] &lt;&gt; ndType[e] Then FailAt(e, "型が合わないので := できません（" + TypeName(ndType[dest]) + " に " + TypeName(ndType[e]) + "）")
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>CheckType</code> は、式の型が決まった型でなければ、その式の場所でエラーにする。<code>CheckAssign</code> は <code>:=</code> の左と右の型が同じかを調べるよ。</div></div>
+<h2>いろいろ試してみよう</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">こんな宣言をしておいて、本体に 1 行だけ書いたプログラムを、いくつもコンパイルしてみよう。</div></div>
+<div class="cap">試したプログラム</div>
+<pre class="code">program T;
+var n: integer; ch: char; ok: boolean; a: array[1..3] of integer;
+begin
+  （ここに 1 行）
+end.</pre>
+<table class="t"><tr><th>書いた 1 行</th><th>コンパイラーの答え</th></tr>
+<tr><td><code>n := 'x'</code></td><td>エラー（4 行 8 文字目）: 型が合わないので := できません（integer に char）</td></tr>
+<tr><td><code>ch := 65</code></td><td>エラー（4 行 9 文字目）: 型が合わないので := できません（char に integer）</td></tr>
+<tr><td><code>ch := chr(65)</code></td><td>OK</td></tr>
+<tr><td><code>n := ord(ch) + 1</code></td><td>OK</td></tr>
+<tr><td><code>n := ch + 1</code></td><td>エラー（4 行 8 文字目）: + の左は integer でなければいけません（char です）</td></tr>
+<tr><td><code>ch := succ(ch)</code></td><td>OK</td></tr>
+<tr><td><code>ok := n</code></td><td>エラー（4 行 9 文字目）: 型が合わないので := できません（boolean に integer）</td></tr>
+<tr><td><code>ok := n &lt;&gt; 0</code></td><td>OK</td></tr>
+<tr><td><code>while n do n := n - 1</code></td><td>エラー（4 行 9 文字目）: while の条件は boolean でなければいけません（integer です）</td></tr>
+<tr><td><code>if ch = 1 then n := 1</code></td><td>エラー（4 行 9 文字目）: 型のちがうものは比べられません（char と integer）</td></tr>
+<tr><td><code>n := -ok</code></td><td>エラー（4 行 9 文字目）: - の後ろは integer でなければいけません（boolean です）</td></tr>
+<tr><td><code>ok := odd(n) or (ch &gt; 'm')</code></td><td>OK</td></tr>
+<tr><td><code>writeln(a)</code></td><td>エラー（4 行 11 文字目）: write で書けるのは integer・boolean・char・文字列です</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">文字に 1 を足すのもだめなんだ。BASIC なら <code>Chr$(Asc(c) + 1)</code> って書くところだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Pascal でも同じで、<code>chr(ord(ch) + 1)</code> と書くか、<code>succ(ch)</code> を使う。型をはっきりさせるかわりに、型を変える道具がそろっているんだ。</div></div>
+<h2>同じ形でも、ちがう型</h2>
+<div class="cap">types1.pas</div>
+<pre class="code">program Types;
+type
+  row = array[1..3] of integer;
+  line = array[1..3] of integer;
+var
+  a, b: row;
+  c: line;
+begin
+  a := b;
+  c := a
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? types1.pas
+エラー（10 行 8 文字目）: 型が合わないので := できません（line に row）</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>row</code> と <code>line</code> は、どっちも <code>array[1..3] of integer</code> なのに！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">Pascal では、型は<b>名前</b>で区別するんだ（名前の同値）。<code>row</code> と <code>line</code> は、形が同じでも別の型。<code>a</code> と <code>b</code> は同じ <code>row</code> だから、<code>a := b</code> は OK なんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">コンパイラーから見ると、<code>type</code> を読むたびに <code>NewType</code> で新しい型を作っていて、型が同じかどうかは型の番号をくらべているだけなんだよ。<code>var x, y: array[1..3] of integer;</code> のように 1 つの宣言に並べた変数は、同じ番号の型になる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">エラーの文で <code>row</code> や <code>line</code> と型の名前を出せるように、<code>type</code> で名前を付けたとき、その名前を <code>tyName</code> に覚えておくんだ。</div></div>
+<div class="cap">parse.abp より</div>
+<pre class="code">Sub ParseTypeDecls()
+	Dim name As String, s As Long, t As Long, at As Long
+	While tkKind[pos] = TK_ID
+		at = pos
+		name = ExpectId()
+		Expect("=")
+		t = ParseType()
+		declTok = at
+		s = NewSym(name, S_TYPE, t)
+		declTok = 0
+		' 配列とレコードには、はじめて付けた名前を覚えておく（エラーのときに使う）
+		If tyKind[t] &gt;= K_ARRAY And tyName[t] = "" Then tyName[t] = name
+		Expect(";")
+	Wend
+End Sub</pre>
+<h2>やってみよう</h2>
+<ul><li>表の 1 行ずつを、正しくコンパイルできるように直してみましょう。</li>
+<li><code>types1.pas</code> の <code>c</code> を <code>row</code> 型にすると、エラーが消えることを確かめましょう。</li>
+<li><code>n := maxint + 1</code> はエラーになりません。コンパイラーは、どんな値になるかまでは調べていないからです。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step10_parse.zip">step10_parse.zip</a>（parse.abp、types1.pas）</p>
+
+<div class="nav"><span><a href="../step09/">&lt;&lt; Vol9. 記号表とスコープ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">Vol11. 配列とレコードの型 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

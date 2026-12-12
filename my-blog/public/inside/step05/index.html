@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol5. 字句解析 ― 文字をトークンに - ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 のしくみ講座</a></div>
+<p class="vol">Vol5</p>
+<h1>字句解析 ― 文字をトークンに</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">1 本になったソースを、トークンに分けるんだね。コンパイラ講座でもやった！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>Lexer.abp</code> の最初に、トークンの種類が並んでいる。</div></div>
+<div class="cap">Lexer.abp より</div>
+<pre class="code">Const TK_EOF = 0
+Const TK_IDENT = 1
+Const TK_STRING = 2
+Const TK_LPAREN = 3
+Const TK_RPAREN = 4
+Const TK_SEMI = 5
+Const TK_NUMBER = 6
+Const TK_EQ = 7
+Const TK_PLUS = 8
+Const TK_STAR = 9
+Const TK_LT = 10
+Const TK_LE = 11
+Const TK_GT = 12
+Const TK_GE = 13
+Const TK_NE = 14
+Const TK_COMMA = 15
+Const TK_LBRACK = 16
+Const TK_RBRACK = 17
+Const TK_DOT = 18
+Const TK_MINUS = 19
+Const TK_ARROW = 20
+Const TK_AMP = 21
+Const TK_BACKSLASH = 22
+Const TK_FLOAT = 23
+Const TK_SLASH = 24
+Const TK_SHL = 25
+Const TK_SHR = 26
+Const TK_CARET = 27
+Const TK_TILDE = 28
+Const TK_COLON = 29
+Const TK_HASH = 30
+Const TK_ERROR = 99</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">あれ、<code>If</code> や <code>Print</code> みたいなキーワードの種類がないよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">いいところに気が付いたね。ActBa64 の字句解析は、キーワードも変数の名前も、全部 <code>TK_IDENT</code>（名前）にする。どれがキーワードかは、構文解析が文の形を見て決めるんだ。ActiveBasic はキーワードがとても多いし、<code>Line</code> のように命令にも変数名にもなる言葉もある。だから、字句解析では区別しないほうが楽なんだよ。</div></div>
+<h2>1 つのトークン</h2>
+<div class="cap">Lexer.abp より</div>
+<pre class="code">Type Tok
+    kind As Long
+    textSlot As Long
+    num As Long
+    srcLine As Long
+    join As Long
+    ' _ で継続した行は継続元と同じ論理行
+    logLine As Long
+    ' Int64 / QWord の印（LEX_WIDE_I64 / LEX_WIDE_U64、使えば LEX_WIDE_USED を足す）
+    wide As Long
+    ' 64bit の整数リテラル（wide = LEX_NUM_I64）の上位 32 ビット。下位は num
+    numHi As Long
+End Type</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">種類（<code>kind</code>）、文字（<code>textSlot</code> の番号で別の表に入れる）、数の値（<code>num</code>）、そして行番号（<code>srcLine</code>）を持つ。改行のトークンは無い。文の区切りは、この行番号で判断する。<code>_</code> で行を続けたときのために、「論理行」（<code>logLine</code>）も持っているよ。</div></div>
+<h2>読み進めるループ</h2>
+<div class="cap">LexerOp.abp より</div>
+<pre class="code">Function LexTokenize(lx As *Lexer, src As *Byte) As boolean
+    Dim c As Long
+
+    LexTokenize = false
+    lx-&gt;src = src
+    lx-&gt;pos = 0
+    lx-&gt;count = 0
+    lx-&gt;err = 0
+    lx-&gt;srcLine = 1
+    lx-&gt;joinNext = 0
+    lx-&gt;logLine = 0
+    lx-&gt;lastSrcLine = 0
+
+    While src[lx-&gt;pos] &lt;&gt; CH_NUL
+        c = src[lx-&gt;pos]
+        If Not LexAdvanceNewline(lx, c) Then
+            If LexTokenOne(lx, c) = 0 Then Exit Function
+        End If
+    Wend
+
+    LexPush(lx, TK_EOF)
+    If lx-&gt;err &lt;&gt; 0 Then Exit Function
+    LexTokenize = true
+End Function</pre>
+<div class="cap">LexerOp.abp より</div>
+<pre class="code">Function LexTokenOne(lx As *Lexer, c As Long) As Long
+    LexTokenOne = LexTokenSkip(lx, c)
+    If LexTokenOne &lt;&gt; -2 Then Exit Function
+    LexTokenOne = LexTokenWord(lx, c)
+    If LexTokenOne &lt;&gt; -2 Then Exit Function
+    LexTokenOne = LexTokenOp(lx, c)
+End Function
+
+' 空白・コメント・# の行・&amp; の 16 進・\。違えば -2
+Function LexTokenSkip(lx As *Lexer, c As Long) As Long
+    LexTokenSkip = 1
+    If IsHSpace(c) Then lx-&gt;pos = lx-&gt;pos + 1 : Exit Function
+    If c = CH_SQUOTE Then LexSkipEol(lx) : Exit Function
+    If c = CH_SLASH Then LexTokenSkip = LexSkipComment(lx) : Exit Function
+    If c = CH_HASH Then LexHashTok(lx) : Exit Function
+    If c = CH_AMP Then LexTokenSkip = LexHexLit(lx) : Exit Function
+    If c = CH_BSLASH Then LexSimpleOp(lx, TK_BACKSLASH) : Exit Function
+    LexTokenSkip = -2
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 文字見て、まず「読み飛ばすもの」（空白、<code>'</code> のコメント、<code>#</code> の行、<code>&amp;H</code> の 16 進）、次に「言葉」（数・名前・文字列）、最後に「演算子」の順に試す。それぞれの関数は、自分の担当でなければ <code>-2</code> を返して、次に任せる。この「担当でなければ -2」という書き方は、構文解析でもよく出てくるよ。</div></div>
+<h2>観察してみよう</h2>
+<div class="cap">lex.abp</div>
+<pre class="code">#console
+Dim x As Long
+x = &amp;H1F - 3   ' 16 進
+If x =&gt; 20 Then Print "big" Else Print "small"</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">&gt; actba64 lex.abp -dumptok -o lex.exe
+---- tokens ----
+line 2  TK_IDENT  "Dim"
+line 2  TK_IDENT  "x"
+line 2  TK_IDENT  "As"
+line 2  TK_IDENT  "Long"
+line 3  TK_IDENT  "x"
+line 3  TK_EQ
+line 3  TK_NUMBER  31
+line 3  TK_MINUS
+line 3  TK_NUMBER  3
+line 4  TK_IDENT  "If"
+line 4  TK_IDENT  "x"
+line 4  TK_GE
+line 4  TK_NUMBER  20
+line 4  TK_IDENT  "Then"
+line 4  TK_IDENT  "Print"
+line 4  TK_STRING  "big"
+line 4  TK_IDENT  "Else"
+line 4  TK_IDENT  "Print"
+line 4  TK_STRING  "small"
+line 6  TK_EOF</pre>
+<ul><li><code>&amp;H1F</code> は、字句解析の段階で 31 という数になっている（<code>LexHexLit</code>）。</li>
+<li><code>' 16 進</code> のコメントは、トークンにならずに消えた。</li>
+<li><code>=&gt;</code> は <code>&gt;=</code> と同じ <code>TK_GE</code> になる。ActiveBasic と同じだね。</li>
+<li><code>If</code>、<code>Then</code>、<code>Print</code>、<code>Else</code> も、全部 <code>TK_IDENT</code> だ。</li>
+<li>1 行目の <code>#console</code> は指令の行なので、読み飛ばしている。</li></ul>
+<h2>ActiveBasic らしいところ</h2>
+<div class="cap">LexerOp.abp より</div>
+<pre class="code">' =&gt; は &gt;=、=&lt; は &lt;=（ActiveBasic と同じ）。それ以外の = は TK_EQ
+' 間に空白を挟んだ = &gt; / = &lt; も同じ（ActiveBasic は通す。If i = &gt; n Then）
+Sub LexEqOp(lx As *Lexer)
+    Dim n2 As Long
+    Dim k As Long
+    n2 = lx-&gt;src[lx-&gt;pos + 1]
+    If IsHSpace(n2) Then
+        k = lx-&gt;pos + 1
+        While IsHSpace(lx-&gt;src[k])
+            k = k + 1
+        Wend
+        If lx-&gt;src[k] = CH_GREATER Or lx-&gt;src[k] = CH_LESS Then
+            n2 = lx-&gt;src[k]
+            lx-&gt;pos = k - 1
+        End If
+    End If
+    If n2 = CH_GREATER Then LexPush(lx, TK_GE)
+    If n2 = CH_LESS Then LexPush(lx, TK_LE)
+    If n2 = CH_GREATER Or n2 = CH_LESS Then lx-&gt;pos = lx-&gt;pos + 1
+    If n2 &lt;&gt; CH_GREATER And n2 &lt;&gt; CH_LESS Then LexPush(lx, TK_EQ)
+    lx-&gt;pos = lx-&gt;pos + 1
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>= &gt;</code> のように、あいだに空白があっても <code>&gt;=</code> として読む。ActiveBasic 4.20 がそう読むからだ。ActBa64 の目標は「既存の ActiveBasic のプログラムを、ソースを書きかえずに動かす」ことなので、こういう細かい読み方まで合わせているんだよ。</div></div>
+<div class="cap">LexerKwJoin.abp より（先頭のコメント）</div>
+<pre class="code">' LexerKwJoin - 空白なしの複合キーワード（AB 4.20）
+' SelectCase → Select + Case、EndSelect → End + Select、EndIf → End + If、EndSub → End + Sub、EndType → End + Type、EndFunction → End + Function
+' ExitFunction → Exit + Function、ExitSub → Exit + Sub、ExitDo / ExitFor / ExitWhile → Exit + Do / For / While</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>EndIf</code> や <code>ExitFor</code> のように、空白なしで書いたキーワードも、2 つのトークン（<code>End</code> と <code>If</code>）に分ける。これも 4.20 の書き方に合わせたものだ。</div></div>
+<p class="note">-pN88 を付けたときは、N88-BASIC 用の別の字句解析（LexerN88.abp）が、ユーザーのソースを読みます。</p>
+
+<div class="nav"><span><a href="../step04/">&lt;&lt; Vol4. 前処理 ― 1 本のソースにまとめる</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">Vol6. 構文解析 ― 文を読む &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

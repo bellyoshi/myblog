@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol2. ミニPascal の文法 - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol2</p>
+<h1>ミニPascal の文法</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ミニPascal って、どこまで書けるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">コンパイラーを作る前に、どんな言語にするかをはっきり決めておこう。決めたものを「文法」っていうんだ。まずは、ミニPascal で書けるものを、ひととおり使ったプログラムを見てみよう。</div></div>
+<div class="cap">sample.pas</div>
+<pre class="code">program Sample;
+{ ミニPascal でできること }
+const
+  max = 5;
+type
+  scores = array[1..max] of integer;
+  person = record
+    age: integer;
+    initial: char
+  end;
+var
+  s: scores;
+  p: person;
+  i, total: integer;
+  ok: boolean;
+
+function Square(n: integer): integer;
+begin
+  Square := n * n
+end;
+
+procedure AddTo(var sum: integer; n: integer);
+begin
+  sum := sum + n
+end;
+
+begin
+  total := 0;
+  for i := 1 to max do
+  begin
+    s[i] := Square(i);
+    AddTo(total, s[i])
+  end;
+  p.age := 12;
+  p.initial := 'A';
+  ok := (total &gt; 50) and (p.age &lt; 20);
+  writeln('合計 ', total, '  ', ok);
+  case p.initial of
+    'A'..'M': writeln(p.initial, ' は前半');
+    'N'..'Z': writeln(p.initial, ' は後半')
+  end;
+  i := 0;
+  repeat
+    i := i + 1
+  until Square(i) &gt; 30;
+  writeln(i:5, s[max]:5)
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? sample.pas
+sample.exe を作りました（機械語とデータ 2960 バイト、変数 112 バイト）
+&gt; sample.exe
+合計 55  TRUE
+A は前半
+    6   25</pre>
+<table class="t"><tr><th>部分</th><th>書いてあること</th></tr>
+<tr><td><code>program Sample;</code></td><td>プログラムの名前</td></tr>
+<tr><td><code>const</code></td><td>定数。<code>max</code> は 5 という意味になる</td></tr>
+<tr><td><code>type</code></td><td>型に名前を付ける。<code>scores</code> は integer を 5 個並べた配列、<code>person</code> は 2 つのフィールドを持つレコード</td></tr>
+<tr><td><code>var</code></td><td>変数。名前と型を書く</td></tr>
+<tr><td><code>function</code> / <code>procedure</code></td><td>関数と手続き。<code>var sum</code> は、呼んだ側の変数をそのまま書きかえる引数</td></tr>
+<tr><td><code>begin</code> ～ <code>end.</code></td><td>プログラムの本体。最後に <code>.</code></td></tr></table>
+<h2>文法の書き方</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">文法は、日本語で長々と書くより、決まった記号で書いたほうがはっきりする。この講座では、こんな書き方（EBNF という書き方を、少しやさしくしたもの）を使うよ。</div></div>
+<table class="t"><tr><th>書き方</th><th>意味</th><th>例</th></tr>
+<tr><td><code>"begin"</code></td><td>そのとおりに書く文字</td><td><code>"begin"</code> は begin と書く</td></tr>
+<tr><td><code>A B</code></td><td>A のあとに B</td><td><code>"if" 式 "then" 文</code></td></tr>
+<tr><td><code>A | B</code></td><td>A か B のどちらか</td><td><code>"to" | "downto"</code></td></tr>
+<tr><td><code>[ A ]</code></td><td>A は書いても書かなくてもよい</td><td><code>[ "else" 文 ]</code></td></tr>
+<tr><td><code>{ A }</code></td><td>A を 0 回以上くりかえす</td><td><code>文 { ";" 文 }</code> は「文を ; で区切って並べる」</td></tr>
+<tr><td><code>( A )</code></td><td>ひとまとめ</td><td><code>( "+" | "-" ) 項</code></td></tr>
+<tr><td><code>= … .</code></td><td>左の名前は、右のように書く、という決まり</td><td></td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>{ ";" 文 }</code> は「; と文」の組を何回でも、ってことか。</div></div>
+<h2>ミニPascal の文法</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">これがミニPascal のすべてだよ。この講座のコンパイラーは、この決まりを 1 つずつプログラムにしていくんだ。</div></div>
+<div class="cap">ミニPascal の文法</div>
+<pre class="api">プログラム = "program" 名前 [ "(" 名前 { "," 名前 } ")" ] ";" ブロック "." .
+ブロック   = { 定数宣言 | 型宣言 | 変数宣言 | 手続き宣言 | 関数宣言 } 複合文 .
+
+定数宣言   = "const" 名前 "=" 定数 ";" { 名前 "=" 定数 ";" } .
+型宣言     = "type" 名前 "=" 型 ";" { 名前 "=" 型 ";" } .
+変数宣言   = "var" 名前の並び ":" 型 ";" { 名前の並び ":" 型 ";" } .
+名前の並び = 名前 { "," 名前 } .
+手続き宣言 = "procedure" 名前 [ 仮引数 ] ";" ブロック ";" .
+関数宣言   = "function" 名前 [ 仮引数 ] ":" 型の名前 ";" ブロック ";" .
+仮引数     = "(" 引数の組 { ";" 引数の組 } ")" .
+引数の組   = [ "var" ] 名前の並び ":" 型の名前 .
+
+型         = 型の名前 | 配列型 | レコード型 .
+配列型     = "array" "[" 添字 { "," 添字 } "]" "of" 型 .
+添字       = 定数 ".." 定数 | "char" | "boolean" .
+レコード型 = "record" フィールド { ";" フィールド } [ ";" ] "end" .
+フィールド = 名前の並び ":" 型 .
+定数       = [ "+" | "-" ] ( 数 | 文字列 | 定数の名前 ) .
+
+複合文     = "begin" 文 { ";" 文 } "end" .
+文         = [ 代入文 | 手続き呼び出し | 複合文 | if文 | while文
+             | repeat文 | for文 | case文 | write文 | read文 ] .
+代入文     = ( 変数 | 関数の名前 ) ":=" 式 .
+手続き呼び出し = 名前 [ "(" 式 { "," 式 } ")" ] .
+if文       = "if" 式 "then" 文 [ "else" 文 ] .
+while文    = "while" 式 "do" 文 .
+repeat文   = "repeat" 文 { ";" 文 } "until" 式 .
+for文      = "for" 名前 ":=" 式 ( "to" | "downto" ) 式 "do" 文 .
+case文     = "case" 式 "of" 枝 { ";" 枝 } [ ";" ]
+             [ "else" 文 { ";" 文 } ] "end" .
+枝         = ラベル { "," ラベル } ":" 文 .
+ラベル     = 定数 [ ".." 定数 ] .
+write文    = ( "write" | "writeln" ) [ "(" 書くもの { "," 書くもの } ")" ] .
+書くもの   = 式 [ ":" 式 ] .
+read文     = ( "read" | "readln" ) [ "(" 変数 { "," 変数 } ")" ] .
+
+式         = 単純式 [ ( "=" | "&lt;&gt;" | "&lt;" | "&gt;" | "&lt;=" | "&gt;=" ) 単純式 ] .
+単純式     = [ "+" | "-" ] 項 { ( "+" | "-" | "or" ) 項 } .
+項         = 因子 { ( "*" | "div" | "mod" | "and" ) 因子 } .
+因子       = 数 | 文字列 | 定数の名前 | 変数 | 関数の名前 [ "(" 式 { "," 式 } ")" ]
+           | "(" 式 ")" | "not" 因子 .
+変数       = 名前 { "[" 式 { "," 式 } "]" | "." 名前 } .</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>文 = [ … ]</code> だから、文は何も書かなくてもいい（空の文）。だから <code>begin end</code> も、<code>x := 1;</code> のように最後に <code>;</code> が付いているのも正しいんだ。Pascal の <code>;</code> は文の「終わり」じゃなくて、文と文の「区切り」なんだよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">BASIC は 1 行に 1 つの文だったけど、Pascal は改行に意味がないんだね。</div></div>
+<h2>文字の決まり</h2>
+<table class="t"><tr><th>もの</th><th>書き方</th></tr>
+<tr><td>名前</td><td>英字か <code>_</code> で始まり、英字・数字・<code>_</code> が続く。大文字と小文字は区別しない（<code>Sum</code> と <code>sum</code> は同じ）</td></tr>
+<tr><td>数</td><td>数字の並び。<code>0</code>〜<code>9223372036854775807</code>（64 ビット）</td></tr>
+<tr><td>文字列</td><td><code>'abc'</code>。中の <code>'</code> は <code>''</code> と 2 つ書く。1 文字なら char の定数</td></tr>
+<tr><td>コメント</td><td><code>{ … }</code>、<code>(* … *)</code>、<code>//</code> から行の終わりまで</td></tr>
+<tr><td>記号</td><td><code>+ - * = &lt; &gt; ( ) [ ] . , : ;</code> と、2 文字の <code>:= &lt;&gt; &lt;= &gt;= ..</code></td></tr></table>
+<h3>予約語（名前に使えない言葉）</h3>
+<pre class="api">and array begin case const div do downto else end for function if mod not of
+or procedure program record repeat then to type until var while</pre>
+<h3>はじめから用意されている名前</h3>
+<table class="t"><tr><th>種類</th><th>名前</th></tr>
+<tr><td>型</td><td><code>integer</code>（64 ビットの整数）、<code>boolean</code>（true か false）、<code>char</code>（1 バイトの文字）</td></tr>
+<tr><td>定数</td><td><code>true</code>、<code>false</code>、<code>maxint</code>（integer の最大）</td></tr>
+<tr><td>手続き</td><td><code>write</code>、<code>writeln</code>、<code>read</code>、<code>readln</code></td></tr>
+<tr><td>関数</td><td><code>ord</code>（順番の数）、<code>chr</code>（数から文字）、<code>odd</code>（奇数か）、<code>abs</code>（絶対値）、<code>sqr</code>（2 乗）、<code>succ</code>（次）、<code>pred</code>（前）</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>integer</code> や <code>true</code> は予約語じゃなくて、はじめから「宣言してある名前」なんだ。Pascal の決まりでは、自分で同じ名前を宣言しなおすこともできるよ。Vol9 で、名前の表を作るときにくわしく見よう。</div></div>
+<h2>入れなかったもの</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">本物の Pascal には、もっといろいろあるけど、講座で作るには大きすぎるものは入れていないよ。</div></div>
+<table class="t"><tr><th>本物の Pascal</th><th>ミニPascal では</th></tr>
+<tr><td><code>real</code>（小数）</td><td>無し。整数だけ</td></tr>
+<tr><td><code>string</code> 型の変数</td><td>無し。文字列は <code>write</code> と <code>const</code> だけで使える</td></tr>
+<tr><td>ポインター（<code>^</code>）、<code>new</code>、<code>dispose</code></td><td>無し</td></tr>
+<tr><td>集合（<code>set of</code>）、列挙型、部分範囲型</td><td>無し</td></tr>
+<tr><td>ファイル、<code>goto</code>、<code>with</code>、<code>forward</code></td><td>無し</td></tr>
+<tr><td>手続きを引数で渡す</td><td>無し</td></tr>
+<tr><td>配列やレコードを値で渡す引数</td><td>無し。<code>var</code> 引数で渡す</td></tr></table>
+<h2>やってみよう</h2>
+<ul><li><code>sample.pas</code> の <code>max</code> を 10 に変えると、何が表示されるか考えてから動かしてみましょう。</li>
+<li>文法を見て、<code>while i &lt; 10 do i := i + 1;</code> がどの決まりで読めるか、たどってみましょう。</li>
+<li><code>writeln(i:5, s[max]:5)</code> の <code>:5</code> は、文法のどの部分でしょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step02_sample.zip">step02_sample.zip</a>（sample.pas）</p>
+
+<div class="nav"><span><a href="../step01/">&lt;&lt; Vol1. Pascal ってどんな言語？</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step03/">Vol3. 字句解析器を作る &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

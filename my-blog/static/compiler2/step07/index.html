@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol7. 文を読む - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol7</p>
+<h1>文を読む</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">次は文だね。Pascal の文は、<code>begin</code> と <code>end</code> でまとめるんだっけ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。いくつかの文を <code>begin</code> ～ <code>end</code> でくくると、全体で 1 つの文（<b>複合文</b>）になる。<code>if</code> や <code>while</code> の中には文が 1 つしか書けないから、たくさん書きたいときは複合文にするんだ。</div></div>
+<pre class="api">複合文   = "begin" 文 { ";" 文 } "end" .
+文       = [ 代入文 | 手続き呼び出し | 複合文 | if文 | while文
+           | repeat文 | for文 | case文 | write文 | read文 ] .
+if文     = "if" 式 "then" 文 [ "else" 文 ] .
+while文  = "while" 式 "do" 文 .
+repeat文 = "repeat" 文 { ";" 文 } "until" 式 .
+for文    = "for" 名前 ":=" 式 ( "to" | "downto" ) 式 "do" 文 .
+case文   = "case" 式 "of" 枝 { ";" 枝 } [ ";" ] [ "else" 文 { ";" 文 } ] "end" .</pre>
+<h2>文の並び</h2>
+<div class="cap">parse.abp より</div>
+<pre class="code">' ===== 文 =====
+' 文を ; で区切って読み、つないだ先頭を返す
+Function ParseStmtList() As Long
+	Dim first As Long, last As Long, nd As Long
+	first = ParseStatement()
+	last = first
+	While Accept(";")
+		nd = ParseStatement()
+		ndNext[last] = nd
+		last = nd
+	Wend
+	ParseStmtList = first
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">文を 1 つ読んで、<code>;</code> があるあいだ、次の文を読む。<code>;</code> は区切りだから、最後の文のあとには無くていい。もし <code>;</code> があったら、その次に「空の文」があると考えるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">だから <code>x := 1; end</code> でもエラーにならないんだね。</div></div>
+<h2>1 つの文</h2>
+<div class="cap">parse.abp より</div>
+<pre class="code">Function ParseStatement() As Long
+	Dim nd As Long, s As Long, i As Long
+	If Accept("begin") Then
+		nd = NewNode(N_COMPOUND)
+		ndA[nd] = ParseStmtList()
+		If Peek("end") = 0 Then Fail("; か end がありません")
+		pos = pos + 1
+	ElseIf Accept("if") Then
+		nd = NewNode(N_IF)
+		ndA[nd] = ParseExpr()
+		CheckType(ndA[nd], T_BOOL, "if の条件")
+		Expect("then")
+		ndB[nd] = InnerStatement()
+		If Accept("else") Then ndC[nd] = InnerStatement()
+	ElseIf Accept("while") Then
+		nd = NewNode(N_WHILE)
+		ndA[nd] = ParseExpr()
+		CheckType(ndA[nd], T_BOOL, "while の条件")
+		Expect("do")
+		ndB[nd] = InnerStatement()
+	ElseIf Accept("repeat") Then
+		nd = NewNode(N_REPEAT)
+		ndA[nd] = ParseStmtList()
+		If Peek("until") = 0 Then Fail("; か until がありません")
+		pos = pos + 1
+		ndB[nd] = ParseExpr()
+		CheckType(ndB[nd], T_BOOL, "until の条件")
+	ElseIf Accept("for") Then
+		nd = ParseFor()
+	ElseIf Accept("case") Then
+		nd = ParseCase()
+	ElseIf tkKind[pos] = TK_ID Then
+		s = Lookup(tkText[pos])
+		If s = 0 Then Fail(tkText[pos] + " が宣言されていません")
+		Select Case symKind[s]
+			Case S_VAR, S_VARPARAM
+				nd = NewNode(N_ASSIGN)
+				ndA[nd] = ParseDesignator()
+				Expect(":=")
+				ndB[nd] = ParseExpr()
+				CheckAssign(ndA[nd], ndB[nd])
+			Case S_FUNC
+				' 関数の名前に := すると、関数の答えになる
+				For i = 1 To procDepth
+					If procStack[i] = s Then Exit For
+				Next
+				If i &gt; procDepth Then Fail(symName[s] + " の答えは、" + symName[s] + " の中でしか決められません")
+				nd = NewNode(N_ASSIGN)
+				ndA[nd] = NewNode(N_VAR)
+				ndSym[ndA[nd]] = symResult[s]
+				ndType[ndA[nd]] = symType[s]
+				pos = pos + 1
+				Expect(":=")
+				ndB[nd] = ParseExpr()
+				CheckAssign(ndA[nd], ndB[nd])
+			Case S_PROC
+				pos = pos + 1
+				nd = NewNode(N_PCALL)
+				ndSym[nd] = s
+				ndA[nd] = ParseArgs(s)
+			Case S_STDPROC
+				If tkText[pos] = "write" Or tkText[pos] = "writeln" Then
+					nd = ParseWrite()
+				Else
+					nd = ParseRead()
+				End If
+			Case Else
+				Fail(tkText[pos] + " で始まる文は書けません")
+		End Select
+	ElseIf Peek(";") Or Peek("end") Or Peek("until") Or Peek("else") Then
+		nd = NewNode(N_EMPTY)
+	Else
+		Fail("文の始まりではありません: " + tkText[pos])
+	End If
+	ParseStatement = nd
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">最初のトークンで、どの文かが決まる。予約語なら、その文。名前なら記号表で探して、変数なら代入、手続きなら呼び出し、<code>writeln</code> などなら書く文だ。</div></div>
+<table class="t"><tr><th>最初のトークン</th><th>文</th></tr>
+<tr><td><code>begin</code></td><td>複合文（<code>N_COMPOUND</code>）</td></tr>
+<tr><td><code>if</code> <code>while</code> <code>repeat</code> <code>for</code> <code>case</code></td><td>それぞれの文</td></tr>
+<tr><td>変数の名前</td><td>代入文（<code>N_ASSIGN</code>）</td></tr>
+<tr><td>関数の名前</td><td>関数の答えを決める代入（Vol8）</td></tr>
+<tr><td>手続きの名前</td><td>手続き呼び出し（<code>N_PCALL</code>）</td></tr>
+<tr><td><code>write</code> <code>writeln</code> <code>read</code> <code>readln</code></td><td>書く文・読む文（Vol8）</td></tr>
+<tr><td><code>;</code> <code>end</code> <code>until</code> <code>else</code></td><td>空の文（<code>N_EMPTY</code>）</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>then</code> のあとなどで文を読むときは、<code>InnerStatement</code> を通しているね。前の回の <code>InnerFactor</code> と同じで、ActBa64 で自分を呼ぶための工夫だよ。</div></div>
+<div class="cap">parse.abp より</div>
+<pre class="code">' 文の中の文（then の後ろなど）を読む。
+' ActBa64 では、引数のない関数の中で自分の名前を書くと「答えの変数」の意味になるので、
+' ParseStatement の中からは、この関数を通して ParseStatement を呼ぶ
+Function InnerStatement() As Long
+	InnerStatement = ParseStatement()
+End Function</pre>
+<h3>ぶらさがり else</h3>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say"><code>if a then if b then x else y</code> の <code>else</code> は、どちらの <code>if</code> のものだと思う？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">うーん……外側？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Pascal の決まりでは、いちばん近い <code>if</code>、つまり内側の <code>if</code> のものなんだ。<code>ParseStatement</code> は、内側の <code>if</code> を読むときに <code>else</code> を見つけたら、すぐに自分のものにする。だから、何もしなくても決まりどおりになるよ。外側の <code>if</code> に付けたいときは、内側を <code>begin</code> ～ <code>end</code> でくくるんだ。</div></div>
+<h2>for と case</h2>
+<div class="cap">parse.abp より</div>
+<pre class="code">' for 変数 := 式 to|downto 式 do 文
+Function ParseFor() As Long
+	Dim nd As Long, s As Long
+	nd = NewNode(N_FOR)
+	If tkKind[pos] &lt;&gt; TK_ID Then Fail("for の後ろには変数の名前を書きます")
+	s = Lookup(tkText[pos])
+	If s = 0 Then Fail(tkText[pos] + " が宣言されていません")
+	If symKind[s] &lt;&gt; S_VAR Then Fail("for で数えるのは、ふつうの変数です")
+	If IsOrdinal(symType[s]) = 0 Then Fail("for で数える変数は integer・boolean・char です")
+	ndA[nd] = ParseDesignator()
+	Expect(":=")
+	ndB[nd] = ParseExpr()
+	CheckType(ndB[nd], symType[s], "for の始まりの値")
+	If Accept("to") Then
+		ndOp[nd] = "to"
+	Else
+		Expect("downto")
+		ndOp[nd] = "downto"
+	End If
+	ndC[nd] = ParseExpr()
+	CheckType(ndC[nd], symType[s], "for の終わりの値")
+	Expect("do")
+	ndD[nd] = ParseStatement()
+	ParseFor = nd
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>for</code> で数える変数は、ふつうの変数で、integer・boolean・char のどれか。<code>to</code> か <code>downto</code> かは <code>ndOp</code> に覚えておくよ。</div></div>
+<div class="cap">parse.abp より</div>
+<pre class="code">' case 式 of ラベル: 文; … [else 文; …] end
+Function ParseCase() As Long
+	Dim nd As Long, t As Long, arm As Long, lastArm As Long, lab As Long, lastLab As Long, r As Long
+	nd = NewNode(N_CASE)
+	ndA[nd] = ParseExpr()
+	t = ndType[ndA[nd]]
+	If IsOrdinal(t) = 0 Then Fail("case で分けられるのは integer・boolean・char です")
+	Expect("of")
+	While Peek("end") = 0 And Peek("else") = 0
+		arm = NewNode(N_ARM)
+		lastLab = 0
+		Do
+			ParseConstant()
+			If cvType &lt;&gt; t Then Fail("case のラベルの型が合いません")
+			lab = ConstNode(cvVal, t)
+			If Accept("..") Then
+				r = NewNode(N_RANGE)
+				ndA[r] = lab
+				ParseConstant()
+				If cvType &lt;&gt; t Then Fail("case のラベルの型が合いません")
+				ndB[r] = ConstNode(cvVal, t)
+				lab = r
+			End If
+			If lastLab = 0 Then ndA[arm] = lab Else ndNext[lastLab] = lab
+			lastLab = lab
+		Loop While Accept(",")
+		Expect(":")
+		ndB[arm] = ParseStatement()
+		If lastArm = 0 Then ndB[nd] = arm Else ndNext[lastArm] = arm
+		lastArm = arm
+		If Accept(";") = 0 Then Exit While
+	Wend
+	If Accept("else") Then ndC[nd] = ParseStmtList()
+	Expect("end")
+	ParseCase = nd
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>case</code> の枝は「ラベル: 文」。ラベルは定数で、<code>,</code> で区切っていくつも書けるし、<code>'a'..'z'</code> のように範囲も書ける。範囲を書けるのは Free Pascal と同じ決まりだよ。どのラベルにも合わないときのために、<code>else</code> も書ける。</div></div>
+<h2>動かしてみよう</h2>
+<div class="cap">stmt.pas</div>
+<pre class="code">program Stmt;
+var
+  i, n, sum: integer;
+  c: char;
+begin
+  n := 10;
+  if n &gt; 5 then
+    if n &gt; 8 then writeln('とても大きい')
+    else writeln('大きい');
+  sum := 0;
+  i := 1;
+  while i &lt;= n do
+  begin
+    sum := sum + i;
+    i := i + 1
+  end;
+  repeat
+    n := n - 3
+  until n &lt; 0;
+  for c := 'a' to 'c' do write(c);
+  case sum mod 4 of
+    0: writeln('ぴったり');
+    1, 2: writeln('少し');
+  else
+    writeln('?')
+  end
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? stmt.pas
+== 記号表 ==
+0 段 変数 i: integer（グローバル +32）
+0 段 変数 n: integer（グローバル +40）
+0 段 変数 sum: integer（グローバル +48）
+0 段 変数 c: char（グローバル +56）
+グローバル変数 32 バイト
+== program stmt の本体 ==
+begin … end
+  :=
+    n    : integer
+    10
+  if
+    &gt;    : boolean
+      n    : integer
+      5
+  then
+    if
+      &gt;    : boolean
+        n    : integer
+        8
+    then
+      writeln
+        引数
+          'とても大きい'    : 文字列
+    else
+      writeln
+        引数
+          '大きい'    : 文字列
+  :=
+    sum    : integer
+    0
+  :=
+    i    : integer
+    1
+  while
+    &lt;=    : boolean
+      i    : integer
+      n    : integer
+  do
+    begin … end
+      :=
+        sum    : integer
+        +    : integer
+          sum    : integer
+          i    : integer
+      :=
+        i    : integer
+        +    : integer
+          i    : integer
+          1
+  repeat
+    :=
+      n    : integer
+      -    : integer
+        n    : integer
+        3
+  until
+    &lt;    : boolean
+      n    : integer
+      0
+  for（to）
+    c    : char
+    'a'
+    'c'
+  do
+    write
+      引数
+        c    : char
+  case
+    mod    : integer
+      sum    : integer
+      4
+    枝
+      0
+    :
+      writeln
+        引数
+          'ぴったり'    : 文字列
+    枝
+      1
+      2
+    :
+      writeln
+        引数
+          '少し'    : 文字列
+  else
+    writeln
+      引数
+        '?'</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>else</code> が、内側の <code>if</code> のところに付いてる！</div></div>
+<h2>エラー</h2>
+<div class="cap">stmterr.pas</div>
+<pre class="code">program E;
+var x: integer;
+begin
+  x := 1
+  x := 2
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? stmterr.pas
+エラー（5 行 3 文字目）: ; か end がありません</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>x := 1</code> のあとに <code>;</code> を忘れると、次の <code>x</code> を読んだところで「<code>;</code> か <code>end</code> がありません」になる。Pascal を書くと、いちばんよく見るエラーかもしれないね。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>stmt.pas</code> の内側の <code>if</code> を <code>begin</code> ～ <code>end</code> でくくって、<code>else</code> が外側の <code>if</code> に付くことを確かめましょう。</li>
+<li><code>case</code> に <code>5..9: writeln('大')</code> のような範囲の枝を足してみましょう。</li>
+<li><code>for i := 1 to 10 do</code> の <code>i</code> を、まだ宣言していない名前にすると、どうなるでしょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step07_parse.zip">step07_parse.zip</a>（parse.abp、stmt.pas、stmterr.pas）</p>
+
+<div class="nav"><span><a href="../step06/">&lt;&lt; Vol6. 式と演算子の優先順位</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">Vol8. 手続きと関数を読む &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

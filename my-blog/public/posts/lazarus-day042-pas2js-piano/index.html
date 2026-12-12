@@ -5,30 +5,30 @@
     <title>Pas2JSで作る楽器に変身！「Web音階ジェネレーター」 - Day42 | Active Basic By Yoshi 2nd</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="Lazarusチャレンジ42日目。Web Audio APIを叩いて、ボタンを押すとPascalで定義した周波数の音が鳴る「Web音階ジェネレーター」をPas2JSで作成。PascalのCase文で音階（C, D, E...）をスマートに管理し、ピアノの鍵盤イメージで鳴らす。Geminiで骨格・HTML/CSS/PASを取得し、usesにwebaudio追加と「PlayNoteがコンパイルから落ちる」問題をCursorで解決しました。">
-    <meta name="generator" content="Hugo 0.153.4">
+    <meta name="generator" content="Hugo 0.172.0">
     
       <meta name="robots" content="noindex, nofollow">
     
     <link rel="stylesheet" href="/css/retro.css">
     
     <link rel="canonical" href="http://localhost:1313/posts/lazarus-day042-pas2js-piano/"><meta property="og:url" content="http://localhost:1313/posts/lazarus-day042-pas2js-piano/">
-  <meta property="og:site_name" content="Active Basic By Yoshi 2nd">
-  <meta property="og:title" content="Pas2JSで作る楽器に変身！「Web音階ジェネレーター」 - Day42">
-  <meta property="og:description" content="Lazarusチャレンジ42日目。Web Audio APIを叩いて、ボタンを押すとPascalで定義した周波数の音が鳴る「Web音階ジェネレーター」をPas2JSで作成。PascalのCase文で音階（C, D, E...）をスマートに管理し、ピアノの鍵盤イメージで鳴らす。Geminiで骨格・HTML/CSS/PASを取得し、usesにwebaudio追加と「PlayNoteがコンパイルから落ちる」問題をCursorで解決しました。">
-  <meta property="og:locale" content="ja_jp">
-  <meta property="og:type" content="article">
-    <meta property="article:section" content="posts">
-    <meta property="article:published_time" content="2026-02-11T16:00:00+09:00">
-    <meta property="article:modified_time" content="2026-02-11T16:00:00+09:00">
+	<meta property="og:site_name" content="Active Basic By Yoshi 2nd">
+	<meta property="og:title" content="Pas2JSで作る楽器に変身！「Web音階ジェネレーター」 - Day42">
+	<meta property="og:description" content="Lazarusチャレンジ42日目。Web Audio APIを叩いて、ボタンを押すとPascalで定義した周波数の音が鳴る「Web音階ジェネレーター」をPas2JSで作成。PascalのCase文で音階（C, D, E...）をスマートに管理し、ピアノの鍵盤イメージで鳴らす。Geminiで骨格・HTML/CSS/PASを取得し、usesにwebaudio追加と「PlayNoteがコンパイルから落ちる」問題をCursorで解決しました。">
+	<meta property="og:locale" content="ja_jp">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-02-11T16:00:00+09:00">
+		<meta property="article:modified_time" content="2026-02-11T16:00:00+09:00">
 
-  <meta itemprop="name" content="Pas2JSで作る楽器に変身！「Web音階ジェネレーター」 - Day42">
-  <meta itemprop="description" content="Lazarusチャレンジ42日目。Web Audio APIを叩いて、ボタンを押すとPascalで定義した周波数の音が鳴る「Web音階ジェネレーター」をPas2JSで作成。PascalのCase文で音階（C, D, E...）をスマートに管理し、ピアノの鍵盤イメージで鳴らす。Geminiで骨格・HTML/CSS/PASを取得し、usesにwebaudio追加と「PlayNoteがコンパイルから落ちる」問題をCursorで解決しました。">
-  <meta itemprop="datePublished" content="2026-02-11T16:00:00+09:00">
-  <meta itemprop="dateModified" content="2026-02-11T16:00:00+09:00">
-  <meta itemprop="wordCount" content="308">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Pas2JSで作る楽器に変身！「Web音階ジェネレーター」 - Day42">
-  <meta name="twitter:description" content="Lazarusチャレンジ42日目。Web Audio APIを叩いて、ボタンを押すとPascalで定義した周波数の音が鳴る「Web音階ジェネレーター」をPas2JSで作成。PascalのCase文で音階（C, D, E...）をスマートに管理し、ピアノの鍵盤イメージで鳴らす。Geminiで骨格・HTML/CSS/PASを取得し、usesにwebaudio追加と「PlayNoteがコンパイルから落ちる」問題をCursorで解決しました。">
+	<meta itemprop="name" content="Pas2JSで作る楽器に変身！「Web音階ジェネレーター」 - Day42">
+	<meta itemprop="description" content="Lazarusチャレンジ42日目。Web Audio APIを叩いて、ボタンを押すとPascalで定義した周波数の音が鳴る「Web音階ジェネレーター」をPas2JSで作成。PascalのCase文で音階（C, D, E...）をスマートに管理し、ピアノの鍵盤イメージで鳴らす。Geminiで骨格・HTML/CSS/PASを取得し、usesにwebaudio追加と「PlayNoteがコンパイルから落ちる」問題をCursorで解決しました。">
+	<meta itemprop="datePublished" content="2026-02-11T16:00:00+09:00">
+	<meta itemprop="dateModified" content="2026-02-11T16:00:00+09:00">
+	<meta itemprop="wordCount" content="308">
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="Pas2JSで作る楽器に変身！「Web音階ジェネレーター」 - Day42">
+	<meta name="twitter:description" content="Lazarusチャレンジ42日目。Web Audio APIを叩いて、ボタンを押すとPascalで定義した周波数の音が鳴る「Web音階ジェネレーター」をPas2JSで作成。PascalのCase文で音階（C, D, E...）をスマートに管理し、ピアノの鍵盤イメージで鳴らす。Geminiで骨格・HTML/CSS/PASを取得し、usesにwebaudio追加と「PlayNoteがコンパイルから落ちる」問題をCursorで解決しました。">
 
   </head>
   <body>
@@ -415,30 +415,30 @@
 <li><strong>ピアノ鍵盤のUI</strong>: HTML/CSS で鍵盤風のボタンを並べ、各ボタンの <code>onclick</code> で Pascal の <code>PlayNote</code> を呼び出して音を鳴らす</li>
 </ul>
 <table>
-  <thead>
-      <tr>
-          <th>音階</th>
-          <th>周波数 (Hz)</th>
-          <th>役割</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td>C4 (ド)</td>
-          <td>261.63</td>
-          <td>基準となるド</td>
-      </tr>
-      <tr>
-          <td>A4 (ラ)</td>
-          <td>440.00</td>
-          <td>調律の基準（時報の音）</td>
-      </tr>
-      <tr>
-          <td>C5 (ド)</td>
-          <td>523.25</td>
-          <td>1オクターブ上</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th>音階</th>
+					<th>周波数 (Hz)</th>
+					<th>役割</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>C4 (ド)</td>
+					<td>261.63</td>
+					<td>基準となるド</td>
+			</tr>
+			<tr>
+					<td>A4 (ラ)</td>
+					<td>440.00</td>
+					<td>調律の基準（時報の音）</td>
+			</tr>
+			<tr>
+					<td>C5 (ド)</td>
+					<td>523.25</td>
+					<td>1オクターブ上</td>
+			</tr>
+	</tbody>
 </table>
 <h2 id="gemini-でやったこと">Gemini でやったこと</h2>
 <p>まず <strong>Gemini</strong> に次のようなプロンプトを出して、設計とベースコードを取得しました。</p>
@@ -448,7 +448,7 @@
 <p>Gemini からは、<strong>TNote と case 文による NoteToFreq</strong>、<strong>Web Audio API（AudioContext / OscillatorNode / GainNode）との連携案</strong>、<strong>エンベロープや波形（sine / square / sawtooth）のアドバイス</strong>が返ってきました。続けて「<strong>htmlとcssとpasを出すように</strong>」とプロンプトし、コピー＆貼り付け用のコードを出力させています。Cursor は課金利用だが $20 で足りなくなるため、ベース部分は Gemini に任せる方針です。</p>
 <h2 id="コンパイルが通らない--cursor-にスイッチ">コンパイルが通らない → Cursor にスイッチ</h2>
 <p>Gemini からもらったコードで、次のコマンドを実行すると <strong>コンパイルエラー</strong>になりました。</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>pas2js .<span style="color:#ae81ff">\p</span>roject.pas -Tbrowser <span style="color:#e6db74">&#34;-Jirtl.js&#34;</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>pas2js .<span style="color:#ae81ff">\p</span>roject.pas -Tbrowser <span style="color:#e6db74">&#34;-Jirtl.js&#34;</span>
 </span></span></code></pre></div><p>Cursor を起動し、「<strong>pas2js .\project.pas -Tbrowser &quot;-Jirtl.js&quot; 実行とプロンプト</strong>」でコンパイル完了を依頼しました。このとき <strong>uses に <code>webaudio</code> が含まれていなかった</strong>ため、Pas2js が Web Audio API 用の正しいコードを生成せず、無駄なコードが混ざっていました。<strong>作業を中断して自分で uses に <code>webaudio</code> を追加</strong>し、再度同じコマンドでコンパイルを実行する。
 最初usesにwebaudioがなかったため、無駄なコードを吐き出しました。
 それでいったんCursorの作業をとめ自分でusesの修正をし再度プロンプトすると、いくつかの修正の後 <strong>コンパイルは完了</strong>しました。</p>
@@ -482,7 +482,7 @@ end;
 <li><strong>波形</strong>: sine（基本）、square / sawtooth に変えるとファミコン風の音にも変更可能</li>
 </ul>
 <h2 id="コンパイル方法pas2js">コンパイル方法（Pas2JS）</h2>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>pas2js project.pas -Tbrowser -Jirtl.js
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>pas2js project.pas -Tbrowser -Jirtl.js
 </span></span></code></pre></div><p><code>index.html</code> から生成された <code>project.js</code> を読み込み、<code>rtl.run()</code> でプログラムを開始します。<strong>uses に <code>web</code> と <code>webaudio</code></strong> を入れておくことがポイントです。</p>
 <h2 id="まとめgemini-と-cursor-の役割">まとめ：Gemini と Cursor の役割</h2>
 <ul>

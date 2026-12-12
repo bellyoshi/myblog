@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol15. 式と代入 - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol15</p>
+<h1>式と代入</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">いよいよ Pascal の式を機械語にするんだね！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">やり方はパート1 と同じ「スタック マシン」だよ。式の値を計算したら、スタックに <code>push</code> する。2 項演算は、2 つ <code>pop</code> して計算して、答えを <code>push</code> する。</div></div>
+<table class="t"><tr><th>レジスター</th><th>この講座での使いみち</th></tr>
+<tr><td>rax</td><td>計算に使う（左の値、答え）</td></tr>
+<tr><td>rcx</td><td>計算に使う（右の値）</td></tr>
+<tr><td>rdx</td><td>割り算の余りなど</td></tr>
+<tr><td>rbx</td><td>グローバル変数の場所。ずっと変えない</td></tr>
+<tr><td>rbp</td><td>いま動いている手続きの場所（Vol18）</td></tr>
+<tr><td>rsp</td><td>スタックのいちばん上</td></tr></table>
+<h2>変数の場所</h2>
+<div class="cap">mpc.abp より</div>
+<pre class="code">' 変数 s のアドレスを rax に入れる
+Sub GenVarAddr(s As Long)
+	Dim base As Long
+	If symLevel[s] = 0 Then
+		AsmLea(RAX, RBX, symOfs[s])      ' グローバル: rbx から
+		Exit Sub
+	End If
+	If symLevel[s] = curLevel Then
+		base = RBP                       ' 自分のローカル変数・引数
+	Else
+		GenFrameOf(symLevel[s])          ' 外側の手続きの変数
+		base = RAX
+	End If
+	If symKind[s] = S_VARPARAM Then
+		AsmLoad(RAX, base, symOfs[s])    ' var 引数には、アドレスが入っている
+	Else
+		AsmLea(RAX, base, symOfs[s])
+	End If
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">今回はグローバル変数だけを考えよう。グローバル変数は「rbx + 場所」にあるから、<code>lea rax, [rbx+場所]</code> でアドレスが rax に入る。下のほうのローカル変数や var 引数は、Vol18 と Vol19 で見るよ。</div></div>
+<h2>式</h2>
+<div class="cap">mpc.abp より</div>
+<pre class="code">' 式の値をスタックに積む
+Sub GenExpr(nd As Long)
+	Dim lb As Long
+	Select Case ndKind[nd]
+		Case N_CONST
+			AsmMovRI(RAX, ndVal[nd])
+			AsmPush(RAX)
+		Case N_VAR
+			GenVarAddr(ndSym[nd])
+			AsmLoad(RAX, RAX, 0)
+			AsmPush(RAX)
+		Case N_INDEX, N_FIELD
+			GenAddr(nd)
+			AsmPop(RAX)
+			AsmLoad(RAX, RAX, 0)
+			AsmPush(RAX)
+		Case N_UNARY
+			GenExpr(ndA[nd])
+			AsmPop(RAX)
+			If ndOp[nd] = "-" Then
+				AsmNeg(RAX)
+			Else
+				AsmOpI("xor", RAX, 1)            ' not: 0 と 1 を入れかえる
+			End If
+			AsmPush(RAX)
+		Case N_BIN
+			GenExpr(ndA[nd])
+			GenExpr(ndB[nd])
+			AsmPop(RCX)                          ' 右
+			AsmPop(RAX)                          ' 左
+			Select Case ndOp[nd]
+				Case "+" : AsmOp("add", RAX, RCX)
+				Case "-" : AsmOp("sub", RAX, RCX)
+				Case "*" : AsmImul(RAX, RCX)
+				Case "and" : AsmOp("and", RAX, RCX)
+				Case "or" : AsmOp("or", RAX, RCX)
+				Case "div", "mod"
+					AsmOp("test", RCX, RCX)
+					GenCheck(CC_NE, ERR_DIV0, ndLine[nd])
+					AsmCqo()
+					AsmIdiv(RCX)
+					If ndOp[nd] = "mod" Then AsmMovRR(RAX, RDX)
+				Case Else
+					AsmOp("cmp", RAX, RCX)
+					AsmSetccRax(CondCode(ndOp[nd]))
+			End Select
+			AsmPush(RAX)
+		Case N_CALL
+			GenCall(ndSym[nd], ndA[nd])
+			AsmPush(RAX)                         ' 関数の答えは rax に返ってくる
+		Case N_STDF
+			GenExpr(ndA[nd])
+			AsmPop(RAX)
+			Select Case ndOp[nd]
+				Case "chr"
+					AsmOpI("cmp", RAX, 256)
+					GenCheck(CC_B, ERR_CHR, ndLine[nd])
+				Case "odd"
+					AsmOpI("and", RAX, 1)
+				Case "abs"
+					lb = NewLabel()
+					AsmOp("test", RAX, RAX)
+					AsmJcc(CC_NS, lb)
+					AsmNeg(RAX)
+					PlaceLabel(lb)
+				Case "sqr"
+					AsmImul(RAX, RAX)
+				Case "succ"
+					AsmOpI("add", RAX, 1)
+				Case "pred"
+					AsmOpI("sub", RAX, 1)
+			End Select
+			AsmPush(RAX)
+	End Select
+End Sub</pre>
+<table class="t"><tr><th>節</th><th>機械語</th></tr>
+<tr><td>定数</td><td><code>mov rax, 値</code> → <code>push rax</code></td></tr>
+<tr><td>変数</td><td>アドレスを rax に → <code>mov rax, [rax]</code> → <code>push rax</code></td></tr>
+<tr><td><code>-</code></td><td><code>pop rax</code> → <code>neg rax</code> → <code>push rax</code></td></tr>
+<tr><td><code>not</code></td><td><code>pop rax</code> → <code>xor rax, 1</code> → <code>push rax</code></td></tr>
+<tr><td><code>+ - *</code></td><td>左右を計算 → <code>pop rcx</code>（右）→ <code>pop rax</code>（左）→ <code>add</code>・<code>sub</code>・<code>imul</code> → <code>push rax</code></td></tr>
+<tr><td><code>div</code> <code>mod</code></td><td>0 で割っていないか調べる → <code>cqo</code> → <code>idiv rcx</code>。商は rax、余りは rdx</td></tr>
+<tr><td><code>and</code> <code>or</code></td><td><code>and rax, rcx</code>・<code>or rax, rcx</code></td></tr>
+<tr><td>比べる</td><td><code>cmp rax, rcx</code> → 条件で al を 0 か 1 に → <code>movzx rax, al</code></td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>not</code> が <code>xor rax, 1</code> なのはなぜ？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ミニPascal では、false を 0、true を 1 にしている。<code>xor 1</code> は、いちばん下のビットだけを反転させるから、0 と 1 が入れかわるんだ。パート1 のミニBASIC は、正しいときを -1 にしていたね。Pascal では <code>ord(true)</code> が 1 になる決まりだから、1 にしたよ。</div></div>
+<div class="cap">mpc.abp より</div>
+<pre class="code">Function CondCode(op As String) As Long
+	Select Case op
+		Case "=" : CondCode = CC_E
+		Case "&lt;&gt;" : CondCode = CC_NE
+		Case "&lt;" : CondCode = CC_L
+		Case "&gt;" : CondCode = CC_G
+		Case "&lt;=" : CondCode = CC_LE
+		Case "&gt;=" : CondCode = CC_GE
+	End Select
+End Function</pre>
+<h2>0 で割ったら</h2>
+<div class="cap">mpc.abp より</div>
+<pre class="code">' 実行時エラーの検査。cc が成り立てば先へ進み、成り立たなければエラーにする
+Sub GenCheck(ccOk As Long, kind As Long, lno As Long)
+	Dim ok As Long
+	ok = NewLabel()
+	AsmJcc(ccOk, ok)
+	AsmMovRI(RCX, kind)
+	AsmMovRI(RDX, lno)
+	AsmCall(rtError)
+	PlaceLabel(ok)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>idiv</code> で 0 で割ると、CPU が例外を起こしてプログラムが止まってしまう。だから、割る前に <code>test rcx, rcx</code> で 0 か調べて、0 なら実行時エラーにするよ。条件が成り立てば先へ飛び、成り立たなければ、エラーの種類と行番号を入れて <code>rt_error</code> を呼ぶ。<code>GenCheck</code> は、配列の範囲を調べるとき（Vol21）にも使うんだ。</div></div>
+<h2>代入</h2>
+<div class="cap">mpc.abp より（GenStmt の中）</div>
+<pre class="code">		Case N_ASSIGN
+			t = ndType[ndA[nd]]
+			If IsOrdinal(t) Then
+				GenExpr(ndB[nd])
+				GenAddr(ndA[nd])
+				AsmPop(RCX)                      ' 入れる場所
+				AsmPop(RAX)                      ' 値
+				AsmStore(RCX, 0, RAX)</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">右の値を計算して積み、左のアドレスを計算して積む。そして、アドレスを rcx、値を rax に取り出して、<code>mov [rcx], rax</code> で書きこむよ。</div></div>
+<h2>機械語を見てみよう</h2>
+<div class="cap">mini.pas</div>
+<pre class="code">program Mini;
+var
+  a, b, x: integer;
+begin
+  a := 3;
+  b := 4;
+  x := a + b * 2;
+  writeln(x)
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? mini.pas
+mini.exe を作りました（機械語とデータ 1792 バイト、変数 56 バイト）
+&gt; mini.exe
+11</pre>
+<div class="cap">mini.exe の本体（writeln の前まで）</div>
+<pre class="code">0054: 48 C7 C0 03 00 00 00    mov rax, 3
+005B: 50                      push rax
+005C: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+0063: 50                      push rax
+0064: 59                      pop rcx
+0065: 58                      pop rax
+0066: 48 89 81 00 00 00 00    mov qword [rcx+0], rax
+006D: 48 C7 C0 04 00 00 00    mov rax, 4
+0074: 50                      push rax
+0075: 48 8D 83 28 00 00 00    lea rax, [rbx+40]
+007C: 50                      push rax
+007D: 59                      pop rcx
+007E: 58                      pop rax
+007F: 48 89 81 00 00 00 00    mov qword [rcx+0], rax
+0086: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+008D: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+0094: 50                      push rax
+0095: 48 8D 83 28 00 00 00    lea rax, [rbx+40]
+009C: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+00A3: 50                      push rax
+00A4: 48 C7 C0 02 00 00 00    mov rax, 2
+00AB: 50                      push rax
+00AC: 59                      pop rcx
+00AD: 58                      pop rax
+00AE: 48 0F AF C1             imul rax, rcx
+00B2: 50                      push rax
+00B3: 59                      pop rcx
+00B4: 58                      pop rax
+00B5: 48 01 C8                add rax, rcx
+00B8: 50                      push rax
+00B9: 48 8D 83 30 00 00 00    lea rax, [rbx+48]
+00C0: 50                      push rax
+00C1: 59                      pop rcx
+00C2: 58                      pop rax
+00C3: 48 89 81 00 00 00 00    mov qword [rcx+0], rax
+00CA: 48 8D 83 30 00 00 00    lea rax, [rbx+48]
+00D1: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+00D8: 50                      push rax
+00D9: 48 C7 C2 00 00 00 00    mov rdx, 0
+00E0: 59                      pop rcx</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>x := a + b * 2</code> は、<code>a</code> を積んで、<code>b</code> を積んで、<code>2</code> を積んで、かけて、足して……。木を下からたどった順番だ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう。左の子、右の子、自分の順に機械語にしていく。だから、木のかたちが、そのまま計算の順番になるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>push rax</code> のすぐあとに <code>pop rcx</code> があったり、ちょっと遠回りだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">そうだね。本物のコンパイラーは、こういうところを短くする（最適化）。でもまずは、どんな式でも同じやり方で正しく計算できることが大事なんだ。Vol25 で、どう短くできるか考えよう。</div></div>
+<h2>動かしてみよう</h2>
+<div class="cap">calc.pas</div>
+<pre class="code">program Calc;
+var
+  a, b, c: integer;
+  ok: boolean;
+begin
+  a := 17;
+  b := 5;
+  c := (a + b) * (a - b) div 3;
+  ok := (c &gt; 100) or not (a = b);
+  writeln(c, ' ', a mod b, ' ', ok);
+  b := 0;
+  writeln(a div b)
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? calc.pas
+calc.exe を作りました（機械語とデータ 2240 バイト、変数 64 バイト）
+&gt; calc.exe
+88 2 TRUE
+
+実行時エラー（12 行目）: 0 で割りました</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>(17 + 5) * (17 - 5) div 3</code> は 88。最後の行は 0 で割っているから、実行時エラーになって、12 行目だと教えてくれる。エラーの前に改行しているのは、書きかけの行があっても、メッセージが見やすいようにするためだよ。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>x := a + b * 2</code> を <code>x := (a + b) * 2</code> にすると、機械語の順番がどう変わるか確かめましょう。</li>
+<li><code>ok := a &lt; b</code> の機械語を見て、<code>setl</code> が使われていることを確かめましょう。</li>
+<li><code>a mod b</code> を、マイナスの数（<code>-17 mod 5</code>）で試してみましょう。答えは割られる数と同じ符号になります。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step15_mpc.zip">step15_mpc.zip</a>（mpc.abp、mini.pas、calc.pas）</p>
+
+<div class="nav"><span><a href="../step14/">&lt;&lt; Vol14. write と writeln</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step16/">Vol16. if・while・repeat &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

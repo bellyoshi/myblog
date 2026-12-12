@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol15. 文字列と GC - ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 のしくみ講座</a></div>
+<p class="vol">Vol15</p>
+<h1>文字列と GC</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">文字列は、どうやって持っているの？　セルフホスト講座の abc は、借りたメモリを返さなかったよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">ActBa64 は返す。<b>ガーベージ コレクション（GC）</b>で、使わなくなった文字列をまとめて片付けるんだ。説明が <code>docs\string-gc.md</code> にくわしく書いてあるよ。</div></div>
+<h2>文字列の形</h2>
+<div class="cap">文字列の形（docs\string-gc.md より）</div>
+<pre class="api">HeapAlloc が返す場所
+┌────────────┬──────────────────┬────┐
+│ 4 バイトの頭 │  文字のバイト列     │ 0  │
+└────────────┴──────────────────┴────┘
+                ↑
+                String の変数が指すのはここ（頭の 4 バイトあと）
+頭: 最上位のビット = ヒープの印、残りの 31 ビット = 長さ</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">String の変数には、文字の並びの<b>先頭のアドレス</b>が入る。その直前の 4 バイトに長さがある。だから <code>Len(s)</code> は、文字を数えずに、頭を読むだけで分かる。途中に <code>Chr$(0)</code> があっても大丈夫だ。</div></div>
+<h2>代入はポインターの写しだけ</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>t = s</code> のような代入は、ポインターを写すだけで、文字列はコピーしない。連結や <code>Left$</code> のたびに新しい文字列を作るけど、古いものをすぐには返さない。<code>t</code> のように、同じ文字列を別の変数が指しているかもしれないからね。</div></div>
+<div class="cap">Include\default\StringGc.abp より（先頭のコメント）</div>
+<pre class="code">' StringGc.abp — String ヒープ GC（default 常時読込）
+'
+' 公開: StrHeapAlloc / StrGcMarkPrecise / StrGcMarkCons / StrCollect
+' 組込（コンパイラ注入）: StrGcRegion / StrGcGlobals / StrGcUserBssSize /
+'   StrGcInRange / GcMarkUserBss / GcMarkStack
+'
+' BSS レイアウトはコンパイラの GC_HDR_* と一致（docs/string-gc.md）。
+' 見出しは各 8 バイト枠（32/64 共通）。blocks[]（8 バイト枠）と marks[]（1 バイト）は
+' ヒープに置き、満ちたら StrGcGrow が倍にする（数の上限は無い）。
+' conservative 走査（BSS/スタック）は IR スタブ（stdcall 安定・軽量）。</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">おもしろいのは、GC の本体が<b>ActiveBasic で書かれたヘッダー</b>（<code>Include\default\StringGc.abp</code>）にあることだ。コンパイラーは、GC に必要な「手がかり」だけを用意する。</div></div>
+<div class="cap">Include\default\StringGc.abp より</div>
+<pre class="code">Function StrHeapAlloc(nbytes As Long) As VoidPtr
+    Dim heap As HANDLE
+    Dim base As VoidPtr
+    Dim n As Long
+
+    StrHeapAlloc = 0
+    heap = GetProcessHeap()
+    base = HeapAlloc(heap, 0, nbytes)
+    If base = 0 Then Exit Function
+    n = StrGcGetCount()
+    If n &gt;= StrGcHdrLong(STRGC_HDR_CAP) Then StrGcGrow()
+    If n &lt; StrGcHdrLong(STRGC_HDR_CAP) Then
+        StrGcSetBlock(n, base)
+        StrGcSetCount(n + 1)
+        StrGcWiden(base, nbytes)
+    End If
+    StrHeapAlloc = base
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">文字列を作るときは、<code>HeapAlloc</code> で借りて、その場所を <code>blocks[]</code> という表に登録しておく。</div></div>
+<div class="cap">Include\default\StringGc.abp より</div>
+<pre class="code">Sub StrCollect()
+    StrGcMarkPrecRoots()
+    GcMarkUserBss()
+    GcMarkStack()
+    StrGcSweep()
+    StrGcClearMarks()
+End Sub</pre>
+<ol><li><b>しるしを付ける（マーク）。</b> 今使われている文字列に、しるしを付ける。グローバル変数の String は場所が分かっているので、正確に（precise）。さらに、グローバル変数の領域全体とスタック全体を見て、文字列のアドレスに<b>見える</b>値にも（conservative）。</li>
+<li><b>掃除する（スイープ）。</b> <code>blocks[]</code> のうち、しるしの無い文字列を <code>HeapFree</code> で返す。</li>
+<li>しるしを消して、次に備える。</li></ol>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">「アドレスに見える値」って？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">スタックには、ローカル変数や、式の途中で <code>push</code> した値などが混ざっている。どれが文字列か、正確には分からない。そこで、「文字列のある範囲を指している値は、全部文字列かもしれない」と考えて、しるしを付ける。安全なほうにまちがえるわけだね。これを<b>保守的（conservative）な GC</b> と言う。ただの数がたまたま文字列のアドレスと同じだと、その文字列は片付けられずに残るけど、まちがって片付けることはない。</div></div>
+<h2>いつ片付ける？</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Vol11〜13 の IR に、<code>OP_CALL_LAB ... &lt;StrCollect&gt;</code> がたくさん出てきたね。<code>Print</code> のあとや、ループの先頭などに、コンパイラーが <code>StrCollect</code> の呼び出しを入れている。この場所を<b>セーフポイント</b>と言う。式の途中のように、文字列が <code>rax</code> にしかない場所では呼ばないようにしているんだ。</div></div>
+<div class="cap">str.abp</div>
+<pre class="code">#console
+Dim s As String, t As String, i As Long
+s = "ab" + Chr$(0) + "cd"
+Print Len(s)
+t = s
+For i = 1 To 100000
+    s = s + "x"
+    s = Left$(s, 5)
+Next
+Print Len(s), Len(t)
+Print StrGcGetCount()</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">&gt; str.exe
+5
+5	5
+6</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>s = s + "x"</code> と <code>Left$</code> で、ループの中で 20 万回も文字列を作っている。でも、最後に <code>blocks[]</code> に残っている文字列は 6 個だけだ。<code>t</code> が指す <code>"ab" + Chr$(0) + "cd"</code> も、ちゃんと残っている。</div></div>
+<p class="note">StrGcGetCount は、Include\default\StringGc.abp の中の関数です。ふだんのプログラムで使うものではありませんが、ここでは GC の様子を見るために呼びました。</p>
+<h2>コンパイラーの手伝い</h2>
+<table class="t"><tr><th>コンパイラーがすること</th><th>どこ</th></tr>
+<tr><td>グローバル変数の String の場所の表（precise ルート）を作る</td><td><code>AstLowerApi.abp</code> <code>AstLowerStrQuery.abp</code></td></tr>
+<tr><td>.data の最後に GC の表の場所（<code>GC_REGION_SIZE</code> バイト）を足す</td><td><code>AstToIrBindMod</code>（Vol10）</td></tr>
+<tr><td>セーフポイントで <code>StrCollect</code> を呼ぶ</td><td><code>AstLowerRt.abp</code></td></tr>
+<tr><td>スタックや .data を調べる小さな関数を、IR で用意する</td><td><code>StrGcRt.abp</code></td></tr>
+<tr><td>ローカル変数を 0 で初期化する（ゴミを文字列とまちがえないように）</td><td><code>AstToIrCaptureParams</code>（Vol12）</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">スタックのいちばん底は、Windows では <code>gs:[8]</code>（スレッドの情報）から読む。Linux にはそれが無いので、プログラムの入口で <code>rsp</code> を保存しておいて使う。出力先によって、IR の <code>OP_MOV_RAX_GS8</code> の機械語が変わるんだ。</div></div>
+
+<div class="nav"><span><a href="../step14/">&lt;&lt; Vol14. 関数の呼び出しと Win64 の約束</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step16/">Vol16. クラスと vtable &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

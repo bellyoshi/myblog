@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol23. read と readln - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol23</p>
+<h1>read と readln</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">最後は入力だね。ミニBASIC には無かったけど、これがあると、ゲームも作れそう！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Pascal の入力は <code>read</code> と <code>readln</code> だよ。</div></div>
+<table class="t"><tr><th>書き方</th><th>すること</th></tr>
+<tr><td><code>read(x)</code></td><td>空白と改行を飛ばして、数を 1 つ読む（x が integer のとき）</td></tr>
+<tr><td><code>read(c)</code></td><td>1 文字読む（c が char のとき）</td></tr>
+<tr><td><code>readln(x)</code></td><td>数を読んで、その行の残りを読み飛ばす</td></tr>
+<tr><td><code>readln</code></td><td>行の残りを読み飛ばすだけ</td></tr>
+<tr><td><code>read(a, b, c)</code></td><td>左から順に読む</td></tr></table>
+<h2>1 文字ずつ読む</h2>
+<div class="cap">mpc.abp より（GenRuntime の中）</div>
+<pre class="code">	' --- rt_getc(): 1 バイト読んで rax に。終わりなら -1
+	PlaceLabel(rtGetc)
+	lb1 = NewLabel() : lb2 = NewLabel() : lb3 = NewLabel()
+	EnterAligned(64)
+	AsmLoad(RAX, RBX, G_PEEK)
+	AsmOpI("cmp", RAX, -2)
+	AsmJcc(CC_E, lb1)
+	AsmMovRI(RCX, -2)                    ' 読みもどした文字を使う
+	AsmStore(RBX, G_PEEK, RCX)
+	AsmJmp(lb3)
+	PlaceLabel(lb1)
+	AsmLoad(RCX, RBX, G_HIN)             ' ReadFile(ハンドル, [rsp+48], 1, [rsp+40], 0)
+	AsmLea(RDX, RSP, 48)
+	AsmMovRI(R8, 1)
+	AsmLea(R9, RSP, 40)
+	AsmMovRI(RAX, 0)
+	AsmStore(RSP, 32, RAX)
+	AsmStore(RSP, 40, RAX)
+	AsmCallIndirect(impLabel[IMP_READFILE])
+	AsmLoad(RAX, RSP, 40)
+	AsmOp("test", RAX, RAX)
+	AsmJcc(CC_E, lb2)
+	AsmLoadByte(RAX, RSP, 48)
+	AsmJmp(lb3)
+	PlaceLabel(lb2)
+	AsmMovRI(RAX, -1)
+	PlaceLabel(lb3)
+	LeaveRet()</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">いちばん下の道具は <code>rt_getc</code>。<code>ReadFile</code> で 1 バイト読んで rax に返す。読めなかったら（入力が終わったら）-1 だよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>[rbx+16]</code> の「読みもどした文字」って何？</div></div>
+<div class="cap">mpc.abp より（GenRuntime の中）</div>
+<pre class="code">	' --- rt_ungetc(rcx): 1 文字読みもどす
+	PlaceLabel(rtUngetc)
+	AsmStore(RBX, G_PEEK, RCX)
+	AsmRet(0)</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">数を読むとき、<code>123 456</code> の <code>123</code> を読み終わったと分かるのは、次の空白を読んだときなんだ。でも、その空白は次の <code>read</code> のためにとっておきたい。だから、読みすぎた 1 文字を <code>[rbx+16]</code> に「読みもどして」おく。次の <code>rt_getc</code> は、まずそこを見るんだ。-2 なら「何も無い」という印だよ。</div></div>
+<h2>数を読む</h2>
+<div class="cap">mpc.abp より（GenRuntime の中）</div>
+<pre class="code">	' --- rt_rint(rcx = 行番号): 数を読んで rax に
+	PlaceLabel(rtRInt)
+	lb1 = NewLabel() : lb2 = NewLabel() : lb3 = NewLabel() : lb4 = NewLabel()
+	AsmPush(RBP)
+	AsmMovRR(RBP, RSP)
+	AsmOpI("sub", RSP, 32)
+	AsmStore(RBP, -32, RCX)              ' [rbp-32] 行番号
+	AsmMovRI(RAX, 0)
+	AsmStore(RBP, -8, RAX)               ' [rbp-8]  値
+	AsmStore(RBP, -16, RAX)              ' [rbp-16] マイナスなら 1
+	AsmStore(RBP, -24, RAX)              ' [rbp-24] 読んだ数字の数
+	PlaceLabel(lb1)                      ' 空白と改行を読み飛ばす
+	AsmCall(rtGetc)
+	AsmOpI("cmp", RAX, 32) : AsmJcc(CC_E, lb1)
+	AsmOpI("cmp", RAX, 9) : AsmJcc(CC_E, lb1)
+	AsmOpI("cmp", RAX, 13) : AsmJcc(CC_E, lb1)
+	AsmOpI("cmp", RAX, 10) : AsmJcc(CC_E, lb1)
+	AsmOpI("cmp", RAX, Asc("-"))
+	AsmJcc(CC_NE, lb2)
+	AsmMovRI(RCX, 1)
+	AsmStore(RBP, -16, RCX)
+	AsmCall(rtGetc)
+	PlaceLabel(lb2)                      ' 数字が続くあいだ、10 倍して足す
+	AsmOpI("cmp", RAX, Asc("0")) : AsmJcc(CC_L, lb3)
+	AsmOpI("cmp", RAX, Asc("9")) : AsmJcc(CC_G, lb3)
+	AsmOpI("sub", RAX, Asc("0"))
+	AsmLoad(RCX, RBP, -8)
+	AsmImulI(RCX, 10)
+	AsmOp("add", RCX, RAX)
+	AsmStore(RBP, -8, RCX)
+	AsmLoad(RCX, RBP, -24)
+	AsmOpI("add", RCX, 1)
+	AsmStore(RBP, -24, RCX)
+	AsmCall(rtGetc)
+	AsmJmp(lb2)
+	PlaceLabel(lb3)
+	AsmMovRR(RCX, RAX)                   ' 数字でない文字は、読みもどしておく
+	AsmCall(rtUngetc)
+	AsmLoad(RCX, RBP, -24)
+	AsmOp("test", RCX, RCX)
+	AsmJcc(CC_NE, lb4)
+	AsmMovRI(RCX, ERR_READ)              ' 数字が 1 つも無かった
+	AsmLoad(RDX, RBP, -32)
+	AsmCall(rtError)
+	PlaceLabel(lb4)
+	lb1 = NewLabel()
+	AsmLoad(RAX, RBP, -8)
+	AsmLoad(RCX, RBP, -16)
+	AsmOp("test", RCX, RCX)
+	AsmJcc(CC_E, lb1)
+	AsmNeg(RAX)
+	PlaceLabel(lb1)
+	AsmMovRR(RSP, RBP)
+	AsmPop(RBP)
+	AsmRet(0)</pre>
+<ol><li>空白・タブ・改行を読み飛ばす。</li>
+<li><code>-</code> なら、マイナスの印を付けて、次の文字へ。</li>
+<li>数字が続くあいだ、10 倍して足す（字句解析の数と同じ）。</li>
+<li>数字でない文字は、読みもどしておく。</li>
+<li>数字が 1 つも無かったら、実行時エラー「数が読めません」。</li></ol>
+<div class="cap">mpc.abp より（GenRuntime の中）</div>
+<pre class="code">	' --- rt_rchar(): 1 文字読む（CR は飛ばす）
+	PlaceLabel(rtRChar)
+	lb1 = NewLabel()
+	PlaceLabel(lb1)
+	AsmCall(rtGetc)
+	AsmOpI("cmp", RAX, 13)
+	AsmJcc(CC_E, lb1)
+	AsmRet(0)
+
+	' --- rt_rln(): 行の終わりまで読み飛ばす
+	PlaceLabel(rtRLn)
+	lb1 = NewLabel() : lb2 = NewLabel()
+	PlaceLabel(lb1)
+	AsmCall(rtGetc)
+	AsmOpI("cmp", RAX, 10) : AsmJcc(CC_E, lb2)
+	AsmOpI("cmp", RAX, -1) : AsmJcc(CC_E, lb2)
+	AsmJmp(lb1)
+	PlaceLabel(lb2)
+	AsmRet(0)</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Windows の改行は 13, 10 の 2 バイト。<code>rt_rchar</code> は 13 を飛ばすから、行の終わりでは 10 が読めるよ。</div></div>
+<h2>read を機械語にする</h2>
+<div class="cap">mpc.abp より（GenStmt の中）</div>
+<pre class="code">		Case N_READ
+			a = ndA[nd]
+			While a &lt;&gt; 0
+				GenAddr(a)
+				If ndType[a] = T_INT Then
+					AsmMovRI(RCX, ndLine[nd])
+					AsmCall(rtRInt)
+				Else
+					AsmCall(rtRChar)
+				End If
+				AsmPop(RCX)
+				AsmStore(RCX, 0, RAX)
+				a = ndNext[a]
+			Wend
+			If ndOp[nd] = "readln" Then AsmCall(rtRLn)</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">変数のアドレスを積んでから読み、<code>pop rcx</code> → <code>mov [rcx], rax</code> で入れる。integer なら、エラーのときのために行番号も渡しているよ。</div></div>
+<h2>動かしてみよう</h2>
+<div class="cap">sumup.pas</div>
+<pre class="code">program SumUp;
+var
+  x, sum: integer;
+begin
+  sum := 0;
+  writeln('数を入れてください（0 で終わり）');
+  read(x);
+  while x &lt;&gt; 0 do
+  begin
+    sum := sum + x;
+    read(x)
+  end;
+  writeln('合計 ', sum)
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? sumup.pas
+sumup.exe を作りました（機械語とデータ 1968 バイト、変数 48 バイト）
+&gt; sumup.exe
+数を入れてください（0 で終わり）
+3 5 8
+-2 0
+合計 14</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">1 行に数をいくつ書いても、何行に分けてもいい。<code>read</code> は空白と改行を区切りとして読むからね。</div></div>
+<h3>readln と、聞きながら読む</h3>
+<div class="cap">stats.pas</div>
+<pre class="code">program Stats;
+{ 数をいくつか読んで、合計・平均・最大・最小を出す }
+var
+  n, x, sum, max, min, count: integer;
+begin
+  write('いくつ入力しますか? ');
+  readln(n);
+  sum := 0;
+  count := 0;
+  while count &lt; n do
+  begin
+    write(count + 1, ' 個目: ');
+    readln(x);
+    if count = 0 then
+    begin
+      max := x;
+      min := x
+    end
+    else
+    begin
+      if x &gt; max then max := x;
+      if x &lt; min then min := x
+    end;
+    sum := sum + x;
+    count := count + 1
+  end;
+  writeln('合計 ', sum);
+  if n &gt; 0 then
+  begin
+    writeln('平均 ', sum div n, ' あまり ', sum mod n);
+    writeln('最大 ', max, '  最小 ', min)
+  end
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? stats.pas
+stats.exe を作りました（機械語とデータ 2816 バイト、変数 80 バイト）
+&gt; stats.exe
+いくつ入力しますか? 5
+1 個目: 72
+2 個目: 85
+3 個目: -3
+4 個目: 100
+5 個目: 64
+合計 318
+平均 63 あまり 3
+最大 100  最小 -3</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>write</code> で聞いて、改行しないまま <code>readln</code> で読む。<code>readln</code> は数を読んだあと行の残りを捨てるから、次の質問は新しい行から読めるよ。</div></div>
+<h3>数でないものを入れたら</h3>
+<div class="cap">実行したところ</div>
+<pre class="cmd">&gt; sumup.exe
+数を入れてください（0 で終わり）
+abc
+
+実行時エラー（7 行目）: 数が読めません</pre>
+<h3>ファイルから読む</h3>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>read</code> は「標準入力」から読むから、<code>&lt;</code> でファイルを入力にすることもできるよ。</div></div>
+<div class="cap">data.txt</div>
+<pre class="code">10 20 30
+40 0</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">&gt; sumup.exe &lt; data.txt
+数を入れてください（0 で終わり）
+合計 100</pre>
+<h2>やってみよう</h2>
+<ul><li><code>sumup.pas</code> を、入力した数の最大と最小も出すように書きかえましょう。</li>
+<li><code>read(c)</code> で 1 文字ずつ読んで、<code>.</code> が来るまでに何文字あったか数えるプログラムを作ってみましょう。</li>
+<li><code>stats.pas</code> で、数のかわりに文字を入れると、何行目のエラーになるでしょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step23_mpc.zip">step23_mpc.zip</a>（mpc.abp、sumup.pas、stats.pas、data.txt）</p>
+
+<div class="nav"><span><a href="../step22/">&lt;&lt; Vol22. レコード</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step24/">Vol24. ミニPascal で書いてみる &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

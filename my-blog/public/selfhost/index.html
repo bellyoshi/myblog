@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ActiveBasic セルフホスト講座</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a></div>
+<h1>ActiveBasic セルフホスト講座 ― ActiveBasic で ActiveBasic のコンパイラーを作った話</h1>
+<p>ActBa64 が生まれる前、作者は ActiveBasic 4.20 で、ActiveBasic を 32 ビットの機械語にするコンパイラー・アセンブラー・リンカーを作りました。そして作り始めてから 5 日目に、そのコンパイラーで自分自身をコンパイルできるようになりました（セルフホスト）。この講座では、<a href="https://github.com/bellyoshi/Actba64-prototype">Actba64-prototype</a> リポジトリに残っている 32 ビット版のソースを読みながら、その道のりをたどります。</p>
+<div class="cast">
+<figure><img src="../basic/img/akutoba_one.jpg" alt="あくとばちゃん"><figcaption><b>あくとばちゃん</b>　2 つのコンパイラーを作った。「コンパイラーが自分をコンパイルする」と聞いて、目を丸くしている。</figcaption></figure>
+<figure><img src="../basic/img/baku_one.jpg" alt="バクとビット"><figcaption><b>バク</b>　BASIC を一瞬で機械語にする、機械仕掛けのハチ。ActBa64 の生い立ちをよく知っている。</figcaption></figure>
+</div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ActiveBasic のコンパイラーを、ActiveBasic で書いて、それを自分でコンパイルしたの！？</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">そう。それがセルフホストだ。リンカー・アセンブラー・コンパイラー・ビルドの司令塔の 4 つの道具を作って、5 日目の夜に「self build complete!」とコミットしたんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">どうやったらそんなことができるの？</div></div>
+<div class="talk b"><div class="who"><img src="../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">道具を 1 つずつ読んで、最後に、ぼくたちの手で本当にセルフホストを再現してみよう。</div></div>
+<div class="toc">
+<div><h2>はじめに</h2><ol class="menu" start="1">
+<li><a href="step01/">セルフホストってなに？</a></li>
+<li><a href="step02/">1 週間の記録</a></li>
+</ol></div>
+<div><h2>道具編</h2><ol class="menu" start="3">
+<li><a href="step03/">4 つの道具</a></li>
+<li><a href="step04/">32 ビットの機械語と呼び出しの約束</a></li>
+<li><a href="step05/">ablinker ― COFF から exe へ</a></li>
+<li><a href="step06/">abassembler ― 1 行ずつ機械語に</a></li>
+<li><a href="step07/">abassembler ― ラベルと COFF</a></li>
+<li><a href="step08/">abc ― 1 行ずつコンパイルする</a></li>
+<li><a href="step09/">abc ― 式を機械語に</a></li>
+<li><a href="step10/">abc ― Sub と Function</a></li>
+<li><a href="step11/">abc ― 文字列と実行時ライブラリー</a></li>
+<li><a href="step12/">abpc ― プロジェクトを 1 つにまとめる</a></li>
+</ol></div>
+<div><h2>セルフホスト編</h2><ol class="menu" start="13">
+<li><a href="step13/">Phase 0〜10 ― 自分をコンパイルできるまで</a></li>
+<li><a href="step14/">2 つのコンパイラーで動くコードを書く</a></li>
+<li><a href="step15/">stage0 → stage1 → stage2</a></li>
+</ol></div>
+<div><h2>おわりに</h2><ol class="menu" start="16">
+<li><a href="step16/">そして 64 ビットへ</a></li>
+</ol></div>
+</div>
+<h2>この講座について</h2>
+<ul><li><a href="../compiler/">コンパイラ講座</a>（パート1）か <a href="../compiler2/">パート2</a> を読んでいると分かりやすいですが、必要なことはもう一度説明しています。</li>
+<li>ソースは <a href="https://github.com/bellyoshi/Actba64-prototype">Actba64-prototype</a> の <code>actba32</code> フォルダーをもとに、今の ActBa64 で stage0 を作れるように 3 か所を直したものを使います（直したところは Vol14）。<a href="actba32-selfhost.zip">actba32-selfhost.zip</a> でダウンロードできます。引用では、文字化けしたコメントなど、一部を省いたところがあります。</li>
+<li>「実行したところ」は、このソースから実際に作った 32 ビットのツール（stage2）を動かした出力です。stage0 は ActBa64 の 32 ビット出力（<code>-actba32</code>）で作り、Wine の上で動かしました。</li>
+<li>作るものも、作る道具も、32 ビット（x86）の Windows 用です。</li></ul>
+<div class="foot">
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../js/copy.js"></script>
+</body>
+</html>

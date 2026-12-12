@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol12. abpc ― プロジェクトを 1 つにまとめる - ActiveBasic セルフホスト講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActiveBasic セルフホスト講座</a></div>
+<p class="vol">Vol12</p>
+<h1>abpc ― プロジェクトを 1 つにまとめる</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">abc も abassembler も ablinker も、ソースを 1 つしか受け取らないよね。でも abc のソースは 13 個のファイルに分かれてる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そこで司令塔の <b>abpc</b> の出番だ。ActiveBasic のプロジェクト ファイル（.pj）を読んで、ソースを 1 つのファイルにつなげてから、3 つの道具を順に呼ぶんだ。</div></div>
+<div class="cap">abc.pj</div>
+<pre class="code">' ActiveBasic Project file.
+#VERSION=9
+#MODULETYPE=0
+#NAME=abc
+#PLATFORM=32
+#USEWINDOW=0
+#OPTION=&amp;H00000000
+#OUTPUT_RELEASE=.\bin\stage0\abc.exe
+#OUTPUT_DEBUG=.\bin\stage0\abc_debug.exe
+#RESOURCE=0
+#ABC_SOURCE=StrCompat.abp
+#SOURCE
+abc.abp
+CharUtils.abp
+Utils.abp
+Common.abp
+FileIO.abp
+StringBuffer.abp
+abcGlobals.abp
+abcTime.abp
+abcAsm.abp
+abcLexer.abp
+abcParser.abp
+abcEmit.abp
+abcCompile.abp</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>#SOURCE</code> の下に並んだファイルを、上から順につなげる。<code>#OUTPUT_RELEASE</code> は、できた exe を置く場所だ。ActiveBasic 4.20 の IDE で開くのと同じ .pj をそのまま読めるから、IDE でも abpc でも、同じプロジェクトをビルドできる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>#ABC_SOURCE=StrCompat.abp</code> の行は、この講座のソースで足したものだ。abpc は、ここに書いたファイルを <code>#SOURCE</code> のファイルの<b>前に</b>つなげる。ActBa64 はこの行を読まないから、ActBa64 でビルドするときは使われない。なぜこんな行が要るのかは、Vol14 で説明するよ。</div></div>
+<div class="cap">abpc.abp より（ParseProject の中。.pj の 1 行を読むところ）</div>
+<pre class="code">                        ElseIf key = "#abc_source" Then
+                            ' abc でビルドするときだけ使うソース（ActBa64 は読まない）
+                            If gNAbcSources &gt;= MAX_SOURCES Then
+                                Print "too many #ABC_SOURCE files"
+                                Exit Function
+                            End If
+                            gAbcSources(gNAbcSources) = value
+                            gNAbcSources = gNAbcSources + 1</pre>
+<h2>ソースをつなげる</h2>
+<div class="cap">abpc.abp より</div>
+<pre class="code">Function CombineSources() As Long
+    Dim i As Long
+    Dim combined As String
+
+    CombineSources = 0
+    SbClear(VarPtr(gSbCombine))
+    gNIncSeen = 0
+    gExpandOk = 1
+    gCombinedAbp = ""
+    ' Include/default を先頭へ（ソースに明示 #include 不要）
+    If AppendDefaultIncludes() = 0 Then Exit Function
+    ' #SOURCE を順に展開。#include は once
+    For i = 0 To gNSources - 1
+        If AppendSourceChunk(gSources(i)) = 0 Then Exit Function
+    Next
+    If gExpandOk = 0 Then Exit Function
+
+    combined = JoinPath$(gProjDir, gProjName + "_combined.abp")
+    If WriteAll(StrPtr(combined), SbData(VarPtr(gSbCombine)), SbLen(VarPtr(gSbCombine))) = 0 Then
+        Print "cannot write: " + combined
+        Exit Function
+    End If
+    gCombinedAbp = combined
+    CombineSources = 1
+End Function
+
+Function AppendSourceChunk(srcName As String) As Long
+    Dim srcPath As String
+    AppendSourceChunk = 0
+    srcPath = JoinPath$(gProjDir, srcName)
+    If FileExists(srcPath) = 0 Then
+        Print "missing source: " + srcPath
+        Exit Function
+    End If
+    ' 既に展開済みソースは #include 展開をスキップ（once）
+    If FindIncSeen(srcPath) &lt;&gt; 0 Then
+        AppendSourceChunk = 1
+        Exit Function
+    End If
+    SbAppendStr(VarPtr(gSbCombine), "' ---- ")
+    SbAppendStr(VarPtr(gSbCombine), srcName)
+    SbAppendStr(VarPtr(gSbCombine), " ----")
+    SbAppendCRLF(VarPtr(gSbCombine))
+    If ExpandFileInto(VarPtr(gSbCombine), srcPath) = 0 Then Exit Function
+    If gExpandOk = 0 Then Exit Function
+    AppendSourceChunk = 1
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">つなげるとき、<code>#include</code> も中身に置きかえる。同じファイルを 2 回入れないように、一度入れたファイルを覚えておくよ（<code>FindIncSeen</code>）。先頭には、<code>Include\default</code> の <code>WinTypes.sbp</code> などの、Windows の型と定数を入れておく。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ファイルを分けてコンパイルして、あとでリンクするんじゃないんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">仕様書にも「初期は結合を推奨」と書いてある。ファイルごとに .obj を作ってリンカーでつなぐほうが本格的だけど、そのためにはリンカーが .obj を何個も読めないといけない。まずは全部つなげて 1 回でコンパイルするほうが、早くセルフホストにたどり着けるからね。</div></div>
+<h2>道具を呼ぶ</h2>
+<div class="cap">abpc.abp より（BuildOne のはじめ）</div>
+<pre class="code">Function BuildOne(abpPath As String, exePath As String) As Long
+    Dim base As String
+    Dim asmPath As String
+    Dim objPath As String
+    Dim srcPath As String
+
+    BuildOne = 0
+    If PrepareAbp(abpPath) = 0 Then
+        Print "error: prepare/include failed for: " + abpPath
+        Exit Function
+    End If
+    srcPath = gPreparedAbp
+    If EnsureParentDir(exePath) = 0 Then
+        Print "error: output directory missing for: " + exePath
+        Exit Function
+    End If
+
+    base = BaseName$(srcPath)
+    asmPath = base + ".asm"
+    objPath = base + ".obj"
+
+    Print "abpc: " + abpPath + " -&gt; " + exePath
+
+    DeleteFile(StrPtr(asmPath))
+    If RunTool("abc.exe", srcPath, asmPath) = 0 Then
+        Print "error: failed to launch abc.exe"
+        Exit Function
+    End If
+    If FileExists(asmPath) = 0 Then
+        Print "error: abc produced no .asm (compile failed or silent exit)"
+        Print "  expected: " + asmPath
+        Print "  input:    " + srcPath
+        Print "  hint: run the &gt;&gt; command above manually; if abc prints nothing,"
+        ……</pre>
+<div class="cap">abpc.abp より（RunTool の後半）</div>
+<pre class="code">    ZeroMem(cmdBuf, MAX_CMDLINE)
+    lstrcpy(cmdBuf, StrPtr(cmdStr))
+
+    ZeroMem(VarPtr(si), SizeOf(STARTUPINFO))
+    si.cb = SizeOf(STARTUPINFO)
+
+    sa.nLength = SizeOf(SECURITY_ATTRIBUTES)
+    sa.lpSecurityDescriptor = 0
+    sa.bInheritHandle = 0
+
+    ZeroMem(VarPtr(pi), SizeOf(PROCESS_INFORMATION))
+
+    ' AB420: CreateProcess takes ByRef STARTUPINFO / PROCESS_INFORMATION / SECURITY_ATTRIBUTES
+    ' (passing VarPtr(...) yields "invalid identifier" on AB420)
+    ok = CreateProcess(NULL, cmdBuf, sa, sa, 0, 0, NULL, NULL, si, pi)
+    If ok = 0 Then
+        Print "error: CreateProcess failed for: " + toolPath
+        Print "  cmd: " + cmdStr
+        RunTool = 0
+        Exit Function
+    End If
+
+    WaitForSingleObject(pi.hProcess, INFINITE)
+    CloseHandle(pi.hThread)
+    CloseHandle(pi.hProcess)
+    RunTool = 1</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">道具は <code>CreateProcess</code> で起動して、<code>WaitForSingleObject</code> で終わるのを待つ。終わったら、できるはずのファイルができているかを調べて、次の道具へ進むんだ。</div></div>
+<h2>動かしてみよう</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">2 つのソースに分かれたテスト（<code>t7.pj</code>）を、abpc でビルドしてみよう。</div></div>
+<div class="cap">t7.pj（#SOURCE のところ）</div>
+<pre class="code">#SOURCE
+t7_lib.abp
+t7_main.abp</pre>
+<div class="cap">t7_lib.abp</div>
+<pre class="code">' Phase7 multi-source lib
+Type Point
+    x As Long
+    y As Long
+End Type
+Const MAGIC = 42</pre>
+<div class="cap">t7_main.abp</div>
+<pre class="code">' Expect: 50
+' Phase7 main (uses t7_lib via .pj combine)
+ExitProcess(SizeOf(Point) + MAGIC)</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">&gt; abpc t7.pj
+project: t7.pj
+  sources: 2
+    t7_lib.abp
+    t7_main.abp
+  output: t7.exe
+abpc: t7_combined.abp -&gt; t7.exe
+&gt;&gt; .\abc.exe t7_combined.abp t7_combined.asm
+loaded bytes=4537
+OK: t7_combined.abp -&gt; t7_combined.asm (295 bytes)
+&gt;&gt; .\abassembler.exe t7_combined.asm t7_combined.obj
+OK: t7_combined.asm -&gt; t7_combined.obj
+text=27  data=1  relocs=2  syms=3  obj=221
+&gt;&gt; .\ablinker.exe t7_combined.obj t7.exe
+imports: 1  dlls: 1
+  kernel32.dll!ExitProcess
+entry: _main val=0 RVA=4096
+calloc out size=2560
+out alloc ok
+headers ok
+OK: t7_combined.obj -&gt; t7.exe
+size=2560 sections=3
+OK: t7_combined.abp -&gt; t7.exe
+&gt; t7.exe
+（終了コード 50）</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Point</code> は 8 バイト、<code>MAGIC</code> は 42。足して 50 になった。<code>t7_main.abp</code> で、<code>t7_lib.abp</code> の Type と Const が使えているね。</div></div>
+<p class="note">「&gt;&gt;」の行が、abpc が呼んだ道具のコマンドです。abpc は、自分と同じフォルダーにある abc.exe・abassembler.exe・ablinker.exe を呼びます。</p>
+
+<div class="nav"><span><a href="../step11/">&lt;&lt; Vol11. abc ― 文字列と実行時ライブラリー</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">Vol13. Phase 0〜10 ― 自分をコンパイルできるまで &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

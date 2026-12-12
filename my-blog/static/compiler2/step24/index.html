@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol24. ミニPascal で書いてみる - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol24</p>
+<h1>ミニPascal で書いてみる</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">コンパイラーが完成した！　何か大きなプログラムを書いてみたい！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">いいね。ミニPascal で書ける、ちょっと本格的なプログラムを 5 つ用意したよ。どれも、<code>mpc.abp</code> でコンパイルして、そのまま動くんだ。</div></div>
+<h2>エラトステネスのふるい</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">2 から順に、素数の倍数を消していく。boolean の配列を使うよ。</div></div>
+<div class="cap">sieve.pas</div>
+<pre class="code">program Sieve;
+{ エラトステネスのふるいで、1000 までの素数を探す }
+const
+  n = 1000;
+var
+  prime: array[2..n] of boolean;
+  i, j, count: integer;
+begin
+  for i := 2 to n do prime[i] := true;
+  i := 2;
+  while i * i &lt;= n do
+  begin
+    if prime[i] then
+    begin
+      j := i * i;
+      while j &lt;= n do
+      begin
+        prime[j] := false;
+        j := j + i
+      end
+    end;
+    i := i + 1
+  end;
+  count := 0;
+  for i := 2 to n do
+    if prime[i] then
+    begin
+      count := count + 1;
+      if count &lt;= 30 then
+      begin
+        write(i:5);
+        if count mod 10 = 0 then writeln
+      end
+    end;
+  writeln(n, ' までの素数は ', count, ' 個')
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? sieve.pas
+sieve.exe を作りました（機械語とデータ 2896 バイト、変数 8048 バイト）
+&gt; sieve.exe
+    2    3    5    7   11   13   17   19   23   29
+   31   37   41   43   47   53   59   61   67   71
+   73   79   83   89   97  101  103  107  109  113
+1000 までの素数は 168 個</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">変数 8048 バイトのほとんどは、<code>prime</code> の配列だね。</div></div>
+<h2>8 クイーン</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">チェスのクイーンを、たがいに取られないように 8 個置く。1 行ずつ置いて、だめなら戻る「バックトラック」を、再帰で書くよ。斜めに置けるかは、<code>r + c</code> と <code>r - c</code> が同じかどうかで分かる。添字がマイナスになる配列 <code>array[-7..7]</code> が活躍するね。</div></div>
+<div class="cap">queens.pas</div>
+<pre class="code">program Queens;
+{ 8 クイーン: たがいに取られないように 8 個のクイーンを置く }
+const
+  n = 8;
+var
+  col: array[1..n] of integer;       { col[r] = r 行目のクイーンの列 }
+  used: array[1..n] of boolean;      { その列にもう置いたか }
+  up: array[2..16] of boolean;       { 右上がりの斜め  r + c }
+  down: array[-7..7] of boolean;     { 右下がりの斜め  r - c }
+  solutions: integer;
+
+procedure Show;
+var r, c: integer;
+begin
+  for r := 1 to n do
+  begin
+    for c := 1 to n do
+      if col[r] = c then write(' Q') else write(' .');
+    writeln
+  end
+end;
+
+procedure Place(r: integer);
+var c: integer;
+begin
+  for c := 1 to n do
+    if not used[c] and not up[r + c] and not down[r - c] then
+    begin
+      col[r] := c;
+      used[c] := true; up[r + c] := true; down[r - c] := true;
+      if r = n then
+      begin
+        solutions := solutions + 1;
+        if solutions = 1 then Show
+      end
+      else
+        Place(r + 1);
+      used[c] := false; up[r + c] := false; down[r - c] := false
+    end
+end;
+
+begin
+  solutions := 0;
+  Place(1);
+  writeln('答えは全部で ', solutions, ' 通り')
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? queens.pas
+queens.exe を作りました（機械語とデータ 3648 バイト、変数 408 バイト）
+&gt; queens.exe
+ Q . . . . . . .
+ . . . . Q . . .
+ . . . . . . . Q
+ . . . . . Q . .
+ . . Q . . . . .
+ . . . . . . Q .
+ . Q . . . . . .
+ . . . Q . . . .
+答えは全部で 92 通り</pre>
+<h2>ハノイの塔</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">n 枚の円盤を動かすには、上の n-1 枚をよけて、いちばん下を動かして、n-1 枚を戻す。再帰で書くと、そのまま短くなるんだ。</div></div>
+<div class="cap">hanoi.pas</div>
+<pre class="code">program Hanoi;
+{ ハノイの塔: 円盤を 1 枚ずつ動かして、A から C へ移す }
+var
+  moves: integer;
+
+procedure Move(n: integer; from, via, dest: char; show: boolean);
+begin
+  if n &gt; 0 then
+  begin
+    Move(n - 1, from, dest, via, show);
+    moves := moves + 1;
+    if show then writeln(n, ' 番の円盤を ', from, ' から ', dest, ' へ');
+    Move(n - 1, via, from, dest, show)
+  end
+end;
+
+begin
+  moves := 0;
+  Move(3, 'A', 'B', 'C', true);
+  writeln('3 枚で ', moves, ' 回');
+  moves := 0;
+  Move(20, 'A', 'B', 'C', false);
+  writeln('20 枚で ', moves, ' 回')
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? hanoi.pas
+hanoi.exe を作りました（機械語とデータ 2512 バイト、変数 40 バイト）
+&gt; hanoi.exe
+1 番の円盤を A から C へ
+2 番の円盤を A から B へ
+1 番の円盤を C から B へ
+3 番の円盤を A から C へ
+1 番の円盤を B から A へ
+2 番の円盤を B から C へ
+1 番の円盤を A から C へ
+3 枚で 7 回
+20 枚で 1048575 回</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">20 枚だと 1048575 回！　2 の 20 乗ひく 1 だ。</div></div>
+<h2>クイックソート</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">でたらめな数を作って、クイックソートで並べる。でたらめな数は、線形合同法という計算で作っているよ。配列は <code>var</code> 引数で渡して、範囲を分けながら再帰する。</div></div>
+<div class="cap">qsort.pas</div>
+<pre class="code">program QSort;
+{ でたらめな数を 20 個作って、クイックソートで並べる }
+const
+  n = 20;
+type
+  list = array[1..n] of integer;
+var
+  a: list;
+  i, seed: integer;
+
+{ 線形合同法で 0〜999 の数を作る }
+function Random1000: integer;
+begin
+  seed := (seed * 1103515245 + 12345) mod 2147483648;
+  Random1000 := seed div 65536 mod 1000
+end;
+
+procedure Sort(var x: list; lo, hi: integer);
+var i, j, pivot, t: integer;
+begin
+  i := lo;
+  j := hi;
+  pivot := x[(lo + hi) div 2];
+  repeat
+    while x[i] &lt; pivot do i := i + 1;
+    while x[j] &gt; pivot do j := j - 1;
+    if i &lt;= j then
+    begin
+      t := x[i]; x[i] := x[j]; x[j] := t;
+      i := i + 1;
+      j := j - 1
+    end
+  until i &gt; j;
+  if lo &lt; j then Sort(x, lo, j);
+  if i &lt; hi then Sort(x, i, hi)
+end;
+
+procedure Print(var x: list);
+var i: integer;
+begin
+  for i := 1 to n do write(x[i]:4);
+  writeln
+end;
+
+begin
+  seed := 2026;
+  for i := 1 to n do a[i] := Random1000;
+  Print(a);
+  Sort(a, 1, n);
+  Print(a)
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? qsort.pas
+qsort.exe を作りました（機械語とデータ 3840 バイト、変数 208 バイト）
+&gt; qsort.exe
+ 920 958 587 582 544 655 784 325 277 558 520 168 544  46 639 794 250 614 362 428
+  46 168 250 277 325 362 428 520 544 544 558 582 587 614 639 655 784 794 920 958</pre>
+<h2>ライフゲーム</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">マスのまわり 8 マスに生きているマスが 3 つあれば生まれ、2 つか 3 つなら生きのこる。2 次元の boolean 配列と、配列のまるごとコピー（<code>b := nb</code>）を使っているよ。まわりに 1 マスずつ、いつも空のマスを付けておくと、はしのマスも同じ式で数えられるんだ。</div></div>
+<div class="cap">life.pas</div>
+<pre class="code">program Life;
+{ ライフゲーム: グライダーが動いていく }
+const
+  w = 12;      { 横 }
+  h = 8;       { 縦 }
+  w1 = 13;     { まわりに 1 マスずつ、いつも空のマスを付ける }
+  h1 = 9;
+type
+  board = array[0..h1, 0..w1] of boolean;
+var
+  b: board;
+  gen: integer;
+
+procedure Show(var b: board; gen: integer);
+var r, c: integer;
+begin
+  writeln('第 ', gen, ' 世代');
+  for r := 1 to h do
+  begin
+    for c := 1 to w do
+      if b[r, c] then write('#') else write('.');
+    writeln
+  end
+end;
+
+procedure Step(var b: board);
+var nb: board;
+    r, c, dr, dc, n: integer;
+begin
+  nb := b;
+  for r := 1 to h do
+    for c := 1 to w do
+    begin
+      n := 0;
+      for dr := -1 to 1 do
+        for dc := -1 to 1 do
+          if (dr &lt;&gt; 0) or (dc &lt;&gt; 0) then
+            if b[r + dr, c + dc] then n := n + 1;
+      nb[r, c] := (n = 3) or (b[r, c] and (n = 2))
+    end;
+  b := nb
+end;
+
+begin
+  b[1, 2] := true;
+  b[2, 3] := true;
+  b[3, 1] := true; b[3, 2] := true; b[3, 3] := true;
+  for gen := 0 to 4 do
+  begin
+    if gen mod 4 = 0 then Show(b, gen);
+    Step(b)
+  end
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? life.pas
+life.exe を作りました（機械語とデータ 4432 バイト、変数 1160 バイト）
+&gt; life.exe
+第 0 世代
+.#..........
+..#.........
+###.........
+............
+............
+............
+............
+............
+第 4 世代
+............
+..#.........
+...#........
+.###........
+............
+............
+............
+............</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">グライダーが、4 世代で右下に 1 マス動いてる！</div></div>
+<h2>答え合わせ</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">この 5 つのプログラムは、Free Pascal でもコンパイルできる。integer を 64 ビットにして動かすと、どれも同じ結果になったよ。ミニPascal は小さいけれど、ちゃんと Pascal なんだ。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>sieve.pas</code> の <code>n</code> を 100000 にして、素数がいくつあるか数えてみましょう。</li>
+<li><code>queens.pas</code> の <code>n</code> を 6 にしてみましょう（配列の範囲も直す必要があります）。</li>
+<li><code>qsort.pas</code> の <code>seed</code> を変えて、ちがう数で並べてみましょう。</li>
+<li><code>life.pas</code> に、ほかの形（ブリンカーなど）を置いてみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step24_programs.zip">step24_programs.zip</a>（mpc.abp、sieve.pas、queens.pas、hanoi.pas、qsort.pas、life.pas）</p>
+
+<div class="nav"><span><a href="../step23/">&lt;&lt; Vol23. read と readln</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step25/">Vol25. まとめ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

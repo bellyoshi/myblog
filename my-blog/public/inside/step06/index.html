@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol6. 構文解析 ― 文を読む - ActBa64 のしくみ講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 のしくみ講座</a></div>
+<p class="vol">Vol6</p>
+<h1>構文解析 ― 文を読む</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">トークンの列から、構文木を作るんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">うん。入口は <code>ParseSource</code> だ。字句解析をして、<code>Parser</code> という入れものを用意して、<code>ParseProgram</code> を呼ぶ。</div></div>
+<div class="cap">Parser.abp より</div>
+<pre class="code">Type Parser
+    lx As *Lexer
+    ast As *Ast
+    pos As Long
+    err As Long
+    n88Mode As Long
+    classTypeIdx As Long
+    withExprIdx As Long
+End Type</pre>
+<div class="cap">ParserDriver.abp より</div>
+<pre class="code">Function ParseSource(src As *Byte, ast As *Ast) As boolean
+    Dim lx As *Lexer
+    Dim p As Parser
+    Dim errLine As Long
+
+    ParseSource = false
+    DiagReset(src)
+    lx = LexCreate(LEX_MAX_TOKS)
+    If lx = NULL Then
+        DiagError(1, Tr$(1134, "out of memory (lexer)"))
+        DiagPrintAll()
+        DiagPrintSummary()
+        Exit Function
+    End If
+    If Not LexTokenize(lx, src) Then
+        errLine = lx-&gt;srcLine
+        If errLine &lt;= 0 Then errLine = 1
+        DiagError(errLine, LexErrMessage$(lx))
+        DiagPrintAll()
+        DiagPrintSummary()
+        LexFree(lx)
+        Exit Function
+    End If
+
+    p.lx = lx
+    p.ast = ast
+    p.pos = 0
+    p.err = 0
+    p.n88Mode = PpIsN88Basic()
+    p.withExprIdx = -1
+    If ParseProgram(VarPtr(p)) &lt; 0 Then p.err = 1
+    If p.err &lt;&gt; 0 Then ParseNoteSilent(VarPtr(p))
+    If p.err &lt;&gt; 0 Or DiagErrorCount() &gt; 0 Then
+        DiagPrintAll()
+        DiagPrintSummary()
+        LexFree(lx)
+        Exit Function
+    End If
+
+    LexFree(lx)
+    ParseSource = true
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>p.pos</code> が「今読んでいるトークンの番号」だ。構文解析は、この番号を 1 つずつ進めながら、トークンの並びを確かめていく。</div></div>
+<h2>先に読んでおくもの</h2>
+<div class="cap">ParserDriver.abp より</div>
+<pre class="code">' 警告だけなら続ける（エラーの数で判定）
+Function ParseProgram(p As *Parser) As Long
+    Dim nFirst As Long, hadErr As Long
+    ParseProgram = -1
+    ParseProgramInit(p)
+    hadErr = ParseProgramStmts(p, nFirst)
+    If LazyResolve(p) &lt;&gt; 0 Then hadErr = 1
+    ParseWarnWide(p)
+    If hadErr &lt;&gt; 0 Or DiagErrorCount() &gt; 0 Then Exit Function
+    ParseProgram = ParseProgramRoot(p-&gt;ast, nFirst)
+End Function
+
+' 読み始める前の状態と先読み（Type・手続きの順・Const マクロ）
+Sub ParseProgramInit(p As *Parser)
+    p-&gt;classTypeIdx = -1
+    p-&gt;withExprIdx = -1
+    MacReset()
+    LazyReset()
+    g_parseProcDepth = 0
+    ParsePreTypes(p)
+    ParsePreOrder(p)
+    ParsePreMacros(p)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">本体を読む前に、トークンの列をざっと見て、<code>Type</code> や <code>Class</code> の名前を先に登録しておく（<code>ParsePreTypes</code>）。ActiveBasic では、あとで定義する型を前で使えるからだ。</div></div>
+<div class="cap">ParserPreOrder.abp より（先頭のコメント）</div>
+<pre class="code">' ParserPreOrder - Type / Class のブロックを、値で持つフィールドの型（と Inherits の基底）の後ろへ移す
+' 配置は構文解析の時点で決めるので、Class File の path As FilePath のように後ろで定義する型を
+' 値で持つと大きさが分からない。ActiveBasic は通るので、字句の並びでブロックごと後ろへ動かす</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">さらに <code>ParsePreOrder</code> は、<code>Type</code> のブロックを、必要ならトークンの並びごと後ろへ動かす。メンバーの大きさが決まらないと、構造体の配置（Vol9）が決められないからね。トークンの列の段階で並べかえてしまう、という思い切った方法だ。</div></div>
+<h2>文を 1 つ読む</h2>
+<div class="cap">ParserDriver.abp より</div>
+<pre class="code">Function ParseStmt(p As *Parser) As Long
+    Dim n As Long
+    Dim startLine As Long
+
+    ParseStmt = -1
+    startLine = ParseTokLine(p)
+    n = ParseStmtOpen(p)
+    If n &lt;&gt; -2 Then
+        If n &gt;= 0 Then AstSetSrcLine(p-&gt;ast, n, startLine)
+        ParseStmt = n
+        Exit Function
+    End If
+    n = ParseStmtKwCmd(p)
+    If n &lt;&gt; -2 Then
+        If n &gt;= 0 Then AstSetSrcLine(p-&gt;ast, n, startLine)
+        ParseStmt = n
+        Exit Function
+    End If
+    n = ParseStmtKwIoDecl(p)
+    If n &lt;&gt; -2 Then
+        If n &gt;= 0 Then AstSetSrcLine(p-&gt;ast, n, startLine)
+        ParseStmt = n
+        Exit Function
+    End If
+    n = ParseStmtN88(p)
+    If n &lt;&gt; -2 Then
+        If n &gt;= 0 Then AstSetSrcLine(p-&gt;ast, n, startLine)
+        ParseStmt = n
+        Exit Function
+    End If
+    n = ParseStmtKwCtrlProc(p)
+    If n &lt;&gt; -2 Then
+        If n &gt;= 0 Then AstSetSrcLine(p-&gt;ast, n, startLine)
+        ParseStmt = n
+        Exit Function
+    End If
+    If ParseTokKind(p) = TK_DOT Then
+        If p-&gt;withExprIdx &lt; 0 Then
+            ParseFail(p, Tr$(1132, "'.' member access outside With block"))
+            Exit Function
+        End If
+        n = ParseAssignStmt(p)
+        If n &gt;= 0 Then AstSetSrcLine(p-&gt;ast, n, startLine)
+        ParseStmt = n
+        Exit Function
+    End If
+    If ParseTokKind(p) = TK_IDENT Then
+        n = ParseAssignStmt(p)
+        If n &gt;= 0 Then AstSetSrcLine(p-&gt;ast, n, startLine)
+        ParseStmt = n
+        Exit Function
+    End If
+    ParseStmtBadTok(p)
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>ParseStmt</code> は、いろいろな種類の文の読み手に、順番に「あなたの担当？」と聞いていく。担当でなければ <code>-2</code> を返す、と決めてあるんだ。</div></div>
+<table class="t"><tr><th>関数</th><th>担当する文</th></tr>
+<tr><td><code>ParseStmtOpen</code></td><td><code>Open</code> などファイルの文</td></tr>
+<tr><td><code>ParseStmtKwCmd</code></td><td><code>Print</code>、<code>Input</code>、<code>Dim</code>、<code>Const</code>、<code>Exit</code>、<code>End</code> など</td></tr>
+<tr><td><code>ParseStmtKwIoDecl</code></td><td><code>Type</code>、<code>Class</code>、<code>Enum</code>、<code>TypeDef</code> など</td></tr>
+<tr><td><code>ParseStmtN88</code></td><td>N88-BASIC のグラフィック命令（<code>#N88BASIC</code> のとき）</td></tr>
+<tr><td><code>ParseStmtKwCtrlProc</code></td><td><code>If</code>、<code>Select</code>、<code>Do</code>、<code>While</code>、<code>For</code>、<code>With</code>、<code>Function</code>、<code>Sub</code>、<code>Declare</code></td></tr>
+<tr><td><code>ParseAssignStmt</code></td><td>どれでもない名前で始まる文（代入や呼び出し）</td></tr></table>
+<div class="cap">ParserDriver.abp より</div>
+<pre class="code">Function ParseStmtKwLoop(p As *Parser) As Long
+    Dim kw(KW_LEN - 1) As Byte
+
+    ParseStmtKwLoop = -2
+    lstrcpy(VarPtr(kw), "if")
+    If ParseIdentIs(p, VarPtr(kw)) &lt;&gt; 0 Then
+        ParseStmtKwLoop = ParseIfStmt(p)
+        Exit Function
+    End If
+    lstrcpy(VarPtr(kw), "select")
+    If ParseIdentIs(p, VarPtr(kw)) &lt;&gt; 0 Then
+        ParseStmtKwLoop = ParseSelectStmt(p)
+        Exit Function
+    End If
+    lstrcpy(VarPtr(kw), "do")
+    If ParseIdentIs(p, VarPtr(kw)) &lt;&gt; 0 Then
+        ParseStmtKwLoop = ParseDoStmt(p)
+        Exit Function
+    End If
+    lstrcpy(VarPtr(kw), "while")
+    If ParseIdentIs(p, VarPtr(kw)) &lt;&gt; 0 Then
+        ParseStmtKwLoop = ParseWhileStmt(p)
+        Exit Function
+    End If
+    lstrcpy(VarPtr(kw), "for")
+    If ParseIdentIs(p, VarPtr(kw)) &lt;&gt; 0 Then
+        ParseStmtKwLoop = ParseForStmt(p)
+        Exit Function
+    End If
+    lstrcpy(VarPtr(kw), "with")
+    If ParseIdentIs(p, VarPtr(kw)) &lt;&gt; 0 Then
+        ParseStmtKwLoop = ParseWithStmt(p)
+    End If
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">キーワードは、ここで初めて文字としてくらべる（<code>ParseIdentIs</code>）。大文字・小文字は区別しない。</div></div>
+<h2>If 文を読む</h2>
+<div class="cap">ParserCtrl.abp より</div>
+<pre class="code">Function ParseIfStmt(p As *Parser) As Long
+    Dim ast As *Ast
+    Dim nodes As *AstNode
+    Dim nIf As Long
+    Dim cond As Long
+    Dim thenList As Long
+    Dim elseList As Long
+    Dim kThen(KW_SHORT_LEN - 1) As Byte
+    Dim singleLine As Long
+    Dim thenLine As Long
+    Dim ifLine As Long
+
+    ParseIfStmt = -1
+    ifLine = ParseTokLine(p)
+    p-&gt;pos = p-&gt;pos + 1
+    cond = ParseCond(p)
+    If cond &lt; 0 Then Exit Function
+    lstrcpy(VarPtr(kThen), "then")
+    If ParseIdentIs(p, VarPtr(kThen)) = 0 Then
+        DiagError(ifLine, Tr$(1128, "expected 'Then' after condition"))
+        p-&gt;err = 1
+        Exit Function
+    End If
+    thenLine = ParseTokLogLine(p)
+    p-&gt;pos = p-&gt;pos + 1
+    If Not ParseIfThenClause(p, thenLine, thenList, singleLine) Then Exit Function
+    If Not ParseIfEndClause(p, ifLine, thenLine, singleLine, elseList) Then Exit Function
+
+    ast = p-&gt;ast
+    nIf = AstAddNode(ast, AST_IF)
+    If nIf &lt; 0 Then Exit Function
+    nodes = ast-&gt;nodes
+    nodes[nIf].left = cond
+    nodes[nIf].right = thenList
+    nodes[nIf].extra = elseList
+    ParseIfStmt = nIf
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>If</code> を読んだら、条件（<code>ParseCond</code>）、<code>Then</code>、本体、<code>Else</code> の部分……と読み進めて、最後に <code>AST_IF</code> の節を作る。条件を <code>left</code>、<code>Then</code> の本体を <code>right</code>、<code>Else</code> を <code>extra</code> に入れる。1 行の <code>If</code> と、<code>End If</code> で閉じる <code>If</code> は、<code>ParseIfThenClause</code> の中で見分けているよ。</div></div>
+<h2>文の終わり</h2>
+<div class="cap">Parser.abp より</div>
+<pre class="code">' 文を読んだ後。同じ論理行に `:` も無く次の語が続けば、ActiveBasic 4.20 と同じくエラー。
+' -pAB2 は ActiveBasic 2.62 と同じく行の残りを捨てる（`x = 5 Print` の Print は無視）。-pN88 は調べない
+' 戻り値 true : 続けて読んでよい  false : エラー
+Function ParseStmtEnd(p As *Parser) As boolean
+    ParseStmtEnd = true
+    If p-&gt;n88Mode &lt;&gt; 0 Or p-&gt;pos &lt;= 0 Then Exit Function
+    If ParseAtLineBreak(p) &lt;&gt; 0 Or ParseAfterLineNo(p) &lt;&gt; 0 Then Exit Function
+    If CompIsAB2() &lt;&gt; 0 Then
+        ParseSkipLine(p)
+    Else
+        ParseStmtEnd = ParseFailStmtEnd(p)
+    End If
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">改行のトークンが無いので、「文が終わったか」は、次のトークンの行番号が変わったかで判断する（<code>ParseAtLineBreak</code>）。同じ行に <code>:</code> も無く次の語が続いていたら、ActiveBasic 4.20 と同じくエラーにする。</div></div>
+<h2>呼ばれない手続きのエラー</h2>
+<div class="cap">ParserLazyProc.abp より（先頭のコメント）</div>
+<pre class="code">' ParserLazyProc - 構文エラーのある最上位の Function / Sub を、呼ばれていなければ読み飛ばす
+' ActiveBasic 4.20 は呼ばれない手続きをコンパイルしないので、その中の誤りは報告されない。
+' 失敗した手続きは End Function / End Sub まで飛ばし、名前・トークン範囲・診断範囲を覚える。
+' 最後に、その名前が手続きの外のトークンにあれば（呼ばれていれば）エラーのまま、無ければ診断を捨てる。</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">おもしろいのがこれ。ActiveBasic 4.20 は、呼ばれない手続きをコンパイルしない。だから、中に誤りがあっても気付かない。ActBa64 もそれに合わせて、エラーのある手続きを「保留」にしておき、呼ばれていなければエラーを捨てるんだ。</div></div>
+<div class="cap">lazy.abp</div>
+<pre class="code">#console
+Function Broken() As Long
+    Broken = 1 +
+End Function
+
+Print "ok"</pre>
+<div class="cap">lazy2.abp（最後の行だけちがう）</div>
+<pre class="code">#console
+Function Broken() As Long
+    Broken = 1 +
+End Function
+
+Print Broken()</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">&gt; actba64 lazy.abp -o lazy.exe
+&gt; lazy.exe
+ok
+&gt; actba64 lazy2.abp -o lazy2.exe
+error: lazy2.abp(4): 文の終わりが必要です（同じ行に文を続けるときは : で区切ります）
+error: エラー 1 件</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>Broken</code> を呼ばなければ、こわれていてもコンパイルが通るんだ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">古い ActiveBasic のプログラムには、使っていない手続きに誤りが残っているものもある。それを「書きかえずに動かす」ための工夫なんだよ。</div></div>
+
+<div class="nav"><span><a href="../step05/">&lt;&lt; Vol5. 字句解析 ― 文字をトークンに</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">Vol7. 式の構文解析と定数の畳み込み &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

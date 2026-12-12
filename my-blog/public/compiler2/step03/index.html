@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol3. 字句解析器を作る - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol3</p>
+<h1>字句解析器を作る</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">コンパイラーを作るとき、最初にすることは何だっけ？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><b>字句解析</b>だよ。ソースの文字の並びを、意味のあるかたまり（<b>トークン</b>）に分けるんだ。パート1 のミニBASIC でもやったね。</div></div>
+<div class="cap">lex1.pas</div>
+<pre class="code">program Hello;
+{ はじめての ミニPascal }
+var
+  n: integer;
+begin
+  n := 6 * 7;
+  writeln('答えは ', n);  // 42
+  if n &gt;= 40 then writeln('It''s big')
+end.</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">このプログラムを、こんなふうに分けたいんだ。</div></div>
+<pre class="api">[program] [Hello] [;] [var] [n] [:] [integer] [;] [begin] [n] [:=] [6] [*] [7] [;] …</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>{ … }</code> と <code>// 42</code> は？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">コメントは、コンパイラーには関係ないから捨てる。空白と改行も捨てるよ。Pascal では、改行は空白と同じ「区切り」でしかないんだ。</div></div>
+<h2>トークンの種類</h2>
+<table class="t"><tr><th>種類</th><th>例</th><th>メモ</th></tr>
+<tr><td>名前（TK_ID）</td><td><code>hello</code> <code>n</code> <code>integer</code> <code>writeln</code></td><td>小文字にそろえておく</td></tr>
+<tr><td>数（TK_NUM）</td><td><code>6</code> <code>42</code></td><td>値も計算しておく</td></tr>
+<tr><td>文字列（TK_STR）</td><td><code>'答えは '</code></td><td><code>'</code> は取りのぞいて中身だけ</td></tr>
+<tr><td>予約語（TK_KEY）</td><td><code>program</code> <code>begin</code> <code>if</code></td><td>名前のうち、決まった 27 個</td></tr>
+<tr><td>記号（TK_SYM）</td><td><code>:=</code> <code>;</code> <code>*</code> <code>..</code></td><td>1 文字か 2 文字</td></tr>
+<tr><td>おわり（TK_EOF）</td><td></td><td>ソースの最後に 1 つ付ける</td></tr></table>
+<div class="cap">lex.abp より</div>
+<pre class="code">' ===== 字句解析 =====
+Const TK_EOF = 0
+Const TK_ID = 1       ' 名前（小文字にそろえる）
+Const TK_NUM = 2      ' 数
+Const TK_STR = 3      ' 'abc' 文字列・文字
+Const TK_KEY = 4      ' 予約語
+Const TK_SYM = 5      ' 記号
+Const MAX_TOK = 20000
+Dim tkKind[MAX_TOK] As Long, tkText[MAX_TOK] As String, tkNum[MAX_TOK] As Int64
+Dim tkLine[MAX_TOK] As Long, tkCol[MAX_TOK] As Long
+Dim tkCount As Long, pos As Long</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">トークンは、パート1 と同じように配列に並べておく。今回は、エラーのときに「何行目の何文字目」と教えられるように、行（<code>tkLine</code>）と文字の位置（<code>tkCol</code>）も覚えておくよ。</div></div>
+<div class="cap">lex.abp より</div>
+<pre class="code">Sub AddToken(kind As Long, text As String, lno As Long, col As Long)
+	tkCount = tkCount + 1
+	If tkCount &gt; MAX_TOK Then ErrorAt(lno, col, "プログラムが長すぎます")
+	tkKind[tkCount] = kind
+	tkText[tkCount] = text
+	tkLine[tkCount] = lno
+	tkCol[tkCount] = col
+	tkNum[tkCount] = 0
+End Sub</pre>
+<h2>ループの形</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">字句解析は、<code>i</code> 文字目を見て、どの種類のトークンが始まるかを決めて、そのトークンの終わりまで <code>i</code> を進める。これをくりかえすだけだよ。</div></div>
+<div class="cap">lex.abp より（Tokenize の始まり）</div>
+<pre class="code">Sub Tokenize(src As String)
+	Dim i As Long, n As Long, lno As Long, lineTop As Long, col As Long, start As Long, startLine As Long
+	Dim c As String, w As String, v As Int64, d As Long
+	n = Len(src)
+	i = 1
+	lno = 1
+	lineTop = 1
+	tkCount = 0
+	While i &lt;= n
+		c = Mid$(src, i, 1)
+		col = ColumnOf(src, lineTop, i)
+		If c = Chr$(10) Then
+			lno = lno + 1
+			i = i + 1
+			lineTop = i
+		ElseIf c = " " Or c = Chr$(9) Or c = Chr$(13) Then
+			i = i + 1
+		' …（コメント。Vol4 で見る）…</pre>
+<table class="t"><tr><th>変数</th><th>意味</th></tr>
+<tr><td><code>i</code></td><td>いま見ている文字の場所（1 から）</td></tr>
+<tr><td><code>lno</code></td><td>いまの行</td></tr>
+<tr><td><code>lineTop</code></td><td>いまの行の先頭の文字の場所。文字の位置を数えるのに使う</td></tr>
+<tr><td><code>col</code></td><td>トークンが始まる、行の中の位置</td></tr></table>
+<h2>数</h2>
+<div class="cap">lex.abp より（Tokenize の中）</div>
+<pre class="code">		ElseIf IsDigit(c) Then
+			start = i
+			v = 0
+			While i &lt;= n And IsDigit(Mid$(src, i, 1))
+				d = Asc(Mid$(src, i, 1)) - Asc("0")
+				' 64 ビットに入る最大の数は 9223372036854775807
+				If v &gt; 922337203685477580 Or (v = 922337203685477580 And d &gt; 7) Then ErrorAt(lno, col, "数が大きすぎます")
+				v = v * 10 + d
+				i = i + 1
+			Wend
+			AddToken(TK_NUM, Mid$(src, start, i - start), lno, col)
+			tkNum[tkCount] = v</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">数字が続くあいだ、10 倍して足していく。ミニPascal の integer は 64 ビットだから、入る数の最大は 9223372036854775807 だよ。10 倍して足す前に、あふれないか調べているんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>v &gt; 922337203685477580</code> って、最大の数を 10 で割ったもの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">そう。<code>v</code> がそれより大きいと、10 倍した時点であふれる。ちょうど同じなら、足す数字が 7 までなら入る。</div></div>
+<h2>名前と予約語</h2>
+<div class="cap">lex.abp より（Tokenize の中）</div>
+<pre class="code">		ElseIf IsAlpha(c) Then
+			w = ""
+			While i &lt;= n And (IsAlpha(Mid$(src, i, 1)) Or IsDigit(Mid$(src, i, 1)))
+				w = w + Mid$(src, i, 1)
+				i = i + 1
+			Wend
+			w = LowerCase(w)
+			If IsKeyword(w) Then
+				AddToken(TK_KEY, w, lno, col)
+			Else
+				AddToken(TK_ID, w, lno, col)
+			End If</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">名前は、英字か <code>_</code> で始まって、英字・数字・<code>_</code> が続くもの。Pascal は大文字と小文字を区別しないから、ここで小文字にそろえてしまう。こうしておくと、あとで <code>Writeln</code> と <code>writeln</code> を同じ名前としてあつかえるんだ。</div></div>
+<div class="cap">lex.abp より</div>
+<pre class="code">Function IsAlpha(c As String) As Long
+	IsAlpha = (c &gt;= "a" And c &lt;= "z") Or (c &gt;= "A" And c &lt;= "Z") Or c = "_"
+End Function
+
+' 英字を小文字にする（A〜Z の文字コードに 32 を足す）
+Function LowerCase(s As String) As String
+	Dim i As Long, c As Long, r As String
+	For i = 1 To Len(s)
+		c = Asc(Mid$(s, i, 1))
+		If c &gt;= Asc("A") And c &lt;= Asc("Z") Then c = c + 32
+		r = r + Chr$(c)
+	Next
+	LowerCase = r
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">予約語かどうかは、予約語を空白で区切って並べた文字列の中から、前後に空白を付けた言葉を <code>InStr</code> で探して決める。表を作るより、ずっと短く書けるよ。</div></div>
+<div class="cap">lex.abp より</div>
+<pre class="code">Dim keywords As String
+keywords = " and array begin case const div do downto else end for function if mod not of or procedure program record repeat then to type until var while "
+
+Function IsKeyword(w As String) As Long
+	IsKeyword = (InStr(1, keywords, " " + w + " ") &gt; 0)
+End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">前後に空白を付けるのはなぜ？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">付けないと、<code>do</code> を探したとき <code>downto</code> の中の <code>do</code> も見つかってしまうからね。<code>" do "</code> なら、ちゃんと 1 つの言葉だけが見つかる。</div></div>
+<h2>何文字目か</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>Mid$</code> は 1 バイトずつ数える。日本語は UTF-8 で 1 文字 3 バイトだから、バイトで数えると文字の位置がずれてしまう。そこで、UTF-8 の 2 バイト目以降（16 進で 80〜BF）を数えないようにしているよ。</div></div>
+<div class="cap">lex.abp より</div>
+<pre class="code">' 行の頭から何文字目か。日本語（UTF-8 で 2〜4 バイト）も 1 文字に数える
+Function ColumnOf(src As String, lineTop As Long, at As Long) As Long
+	Dim k As Long, b As Long, col As Long
+	col = 1
+	For k = lineTop To at - 1
+		b = Asc(Mid$(src, k, 1))
+		If b &lt; &amp;H80 Or b &gt;= &amp;HC0 Then col = col + 1
+	Next
+	ColumnOf = col
+End Function</pre>
+<h2>動かしてみよう</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>lex.abp</code> は、字句解析をして、トークンを 1 つずつ表示するプログラムだよ。左が「行:文字目」、次がトークンの種類、最後が中身だ。</div></div>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? lex1.pas
+  1:1   予約語 program
+  1:9   名前   hello
+  1:14  記号   ;
+  3:1   予約語 var
+  4:3   名前   n
+  4:4   記号   :
+  4:6   名前   integer
+  4:13  記号   ;
+  5:1   予約語 begin
+  6:3   名前   n
+  6:5   記号   :=
+  6:8   数     6
+  6:10  記号   *
+  6:12  数     7
+  6:13  記号   ;
+  7:3   名前   writeln
+  7:10  記号   (
+  7:11  文字列 答えは 
+  7:17  記号   ,
+  7:19  名前   n
+  7:20  記号   )
+  7:21  記号   ;
+  8:3   予約語 if
+  8:6   名前   n
+  8:8   記号   &gt;=
+  8:11  数     40
+  8:14  予約語 then
+  8:19  名前   writeln
+  8:26  記号   (
+  8:27  文字列 It's big
+  8:38  記号   )
+  9:1   予約語 end
+  9:4   記号   .
+ 10:1   おわり 
+34 個のトークン</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>Hello</code> が <code>hello</code> になってる。<code>'答えは '</code> は 7 行 11 文字目で、そのあとの <code>,</code> は 7 行 17 文字目。日本語もちゃんと 1 文字ずつ数えてる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>'It''s big'</code> が <code>It's big</code> になっているところや、<code>:=</code> が 1 つのトークンになっているところは、次の回で見ていこう。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>Writeln</code> を <code>WRITELN</code> に変えても、同じトークンになることを確かめましょう。</li>
+<li><code>99999999999999999999</code> のような大きな数を書くと、どうなるでしょう。</li>
+<li><code>keywords</code> に <code>return</code> を足すと、<code>return</code> は予約語として表示されます。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step03_lex.zip">step03_lex.zip</a>（lex.abp、lex1.pas）</p>
+
+<div class="nav"><span><a href="../step02/">&lt;&lt; Vol2. ミニPascal の文法</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step04/">Vol4. 記号・文字列・コメント &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

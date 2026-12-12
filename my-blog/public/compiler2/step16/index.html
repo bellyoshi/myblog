@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol16. if・while・repeat - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol16</p>
+<h1>if・while・repeat</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">次は if と while だね。パート1 でもやった、ジャンプを使うやつ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。今回はラベルがあるから、パート1 よりずっと読みやすく書けるよ。</div></div>
+<div class="cap">mpc.abp より</div>
+<pre class="code">' 条件の式を計算して、0（false）なら lb へ飛ぶ
+Sub GenJumpIfFalse(cond As Long, lb As Long)
+	GenExpr(cond)
+	AsmPop(RAX)
+	AsmOp("test", RAX, RAX)
+	AsmJcc(CC_E, lb)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">条件の式を計算して、<code>pop rax</code> → <code>test rax, rax</code> → <code>je ラベル</code>。false（0）ならラベルへ飛ぶ。if も while も repeat も、この関数を使うよ。</div></div>
+<h2>if</h2>
+<div class="cap">mpc.abp より（GenStmt の中）</div>
+<pre class="code">		Case N_IF
+			l1 = NewLabel()
+			GenJumpIfFalse(ndA[nd], l1)
+			GenStmt(ndB[nd])
+			If ndC[nd] &lt;&gt; 0 Then
+				l2 = NewLabel()
+				AsmJmp(l2)
+				PlaceLabel(l1)
+				GenStmt(ndC[nd])
+				PlaceLabel(l2)
+			Else
+				PlaceLabel(l1)
+			End If</pre>
+<div class="flow">
+<div>条件を計算する。false なら「else」へ飛ぶ</div>
+<div>↓ then の文</div>
+<div>↓ 「おわり」へ飛ぶ</div>
+<div>↓ 「else」: else の文</div>
+<div>↓ 「おわり」</div>
+</div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">else が無いときは、false なら then の文を飛びこえるだけだよ。</div></div>
+<h2>while と repeat</h2>
+<div class="cap">mpc.abp より（GenStmt の中）</div>
+<pre class="code">		Case N_WHILE
+			l1 = NewLabel() : l2 = NewLabel()
+			PlaceLabel(l1)
+			GenJumpIfFalse(ndA[nd], l2)
+			GenStmt(ndB[nd])
+			AsmJmp(l1)
+			PlaceLabel(l2)
+		Case N_REPEAT
+			l1 = NewLabel()
+			PlaceLabel(l1)
+			GenList(ndA[nd])
+			GenJumpIfFalse(ndB[nd], l1)          ' false のあいだ、くりかえす</pre>
+<table class="t"><tr><th>while</th><th>repeat</th></tr>
+<tr><td>「はじめ」: 条件が false なら「おわり」へ</td><td>「はじめ」: 文を並べる</td></tr>
+<tr><td>文</td><td>条件が false なら「はじめ」へ</td></tr>
+<tr><td>「はじめ」へ飛ぶ</td><td></td></tr>
+<tr><td>「おわり」</td><td></td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>while</code> は先に条件を調べるから、1 回も動かないことがある。<code>repeat</code> は文のあとに調べるから、かならず 1 回は動く。そして、<code>repeat</code> は条件が <b>true になったら</b>終わるんだ。<code>until</code> は「〜になるまで」という意味だからね。</div></div>
+<h2>機械語を見てみよう</h2>
+<div class="cap">jump.pas</div>
+<pre class="code">program Jump;
+var
+  i: integer;
+begin
+  i := 0;
+  while i &lt; 3 do
+    i := i + 1;
+  if i = 3 then
+    writeln('yes')
+  else
+    writeln('no')
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? jump.pas
+jump.exe を作りました（機械語とデータ 1888 バイト、変数 40 バイト）
+&gt; jump.exe
+yes</pre>
+<div class="cap">jump.exe の本体</div>
+<pre class="code">0054: 48 C7 C0 00 00 00 00    mov rax, 0
+005B: 50                      push rax
+005C: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+0063: 50                      push rax
+0064: 59                      pop rcx
+0065: 58                      pop rax
+0066: 48 89 81 00 00 00 00    mov qword [rcx+0], rax
+006D: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+0074: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+007B: 50                      push rax
+007C: 48 C7 C0 03 00 00 00    mov rax, 3
+0083: 50                      push rax
+0084: 59                      pop rcx
+0085: 58                      pop rax
+0086: 48 39 C8                cmp rax, rcx
+0089: 0F 9C C0                setl al
+008C: 48 0F B6 C0             movzx rax, al
+0090: 50                      push rax
+0091: 58                      pop rax
+0092: 48 85 C0                test rax, rax
+0095: 0F 84 33 00 00 00       je 00CE
+009B: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+00A2: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+00A9: 50                      push rax
+00AA: 48 C7 C0 01 00 00 00    mov rax, 1
+00B1: 50                      push rax
+00B2: 59                      pop rcx
+00B3: 58                      pop rax
+00B4: 48 01 C8                add rax, rcx
+00B7: 50                      push rax
+00B8: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+00BF: 50                      push rax
+00C0: 59                      pop rcx
+00C1: 58                      pop rax
+00C2: 48 89 81 00 00 00 00    mov qword [rcx+0], rax
+00C9: E9 9F FF FF FF          jmp 006D
+00CE: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+00D5: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+00DC: 50                      push rax
+00DD: 48 C7 C0 03 00 00 00    mov rax, 3
+00E4: 50                      push rax
+00E5: 59                      pop rcx
+00E6: 58                      pop rax
+00E7: 48 39 C8                cmp rax, rcx
+00EA: 0F 94 C0                sete al
+00ED: 48 0F B6 C0             movzx rax, al
+00F1: 50                      push rax
+00F2: 58                      pop rax
+00F3: 48 85 C0                test rax, rax
+00F6: 0F 84 24 00 00 00       je 0120
+00FC: 49 C7 C0 00 00 00 00    mov r8, 0
+0103: 48 8D 0D B3 04 00 00    lea rcx, [05BD]（'yes'）
+010A: 48 C7 C2 03 00 00 00    mov rdx, 3
+0111: E8 A2 00 00 00          call 01B8（rt_wstr）
+0116: E8 8B 01 00 00          call 02A6（rt_wln）
+011B: E9 1F 00 00 00          jmp 013F
+0120: 49 C7 C0 00 00 00 00    mov r8, 0
+0127: 48 8D 0D 92 04 00 00    lea rcx, [05C0]（'no'）
+012E: 48 C7 C2 02 00 00 00    mov rdx, 2
+0135: E8 7E 00 00 00          call 01B8（rt_wstr）
+013A: E8 67 01 00 00          call 02A6（rt_wln）
+013F: 48 C7 C1 00 00 00 00    mov rcx, 0</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>jmp 006D</code> は、while の条件のところへ戻ってる。<code>je 00CE</code> は、条件が false のとき、while のあとへ飛んでるんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>i &lt; 3</code> は <code>setl</code> で 0 か 1 にしてから <code>test</code> しているね。比べてすぐ <code>jge</code> で飛べば短くなるけど、どんな条件の式でも同じ形で書けるほうを選んでいるんだ。</div></div>
+<h2>動かしてみよう</h2>
+<div class="cap">collatz.pas</div>
+<pre class="code">program Collatz;
+{ コラッツの問題: 27 から始めて、1 になるまで何回かかるか }
+var
+  n, count, top: integer;
+begin
+  n := 27;
+  count := 0;
+  top := n;
+  while n &lt;&gt; 1 do
+  begin
+    if odd(n) then
+      n := n * 3 + 1
+    else
+      n := n div 2;
+    if n &gt; top then top := n;
+    count := count + 1
+  end;
+  writeln(count, ' 回、いちばん大きいのは ', top)
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? collatz.pas
+collatz.exe を作りました（機械語とデータ 2208 バイト、変数 56 バイト）
+&gt; collatz.exe
+111 回、いちばん大きいのは 9232</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">パート1 のミニBASIC で作った collatz と同じ答え！</div></div>
+<div class="cap">digits.pas</div>
+<pre class="code">program Digits;
+{ 数が何けたか数える }
+var
+  n, d: integer;
+begin
+  n := 2026;
+  d := 0;
+  repeat
+    d := d + 1;
+    n := n div 10
+  until n = 0;
+  writeln(d, ' けた')
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? digits.pas
+digits.exe を作りました（機械語とデータ 1920 バイト、変数 48 バイト）
+&gt; digits.exe
+4 けた</pre>
+<h2>やってみよう</h2>
+<ul><li><code>collatz.pas</code> を、27 以外の数で試してみましょう。</li>
+<li><code>digits.pas</code> の <code>n</code> を 0 にすると、何けたと出るでしょう。<code>while</code> で書きなおすと、どう変わるでしょう。</li>
+<li><code>if i = 3 then … else …</code> の機械語で、<code>then</code> の文のあとの <code>jmp</code> がどこへ飛んでいるか確かめましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step16_mpc.zip">step16_mpc.zip</a>（mpc.abp、jump.pas、collatz.pas、digits.pas）</p>
+
+<div class="nav"><span><a href="../step15/">&lt;&lt; Vol15. 式と代入</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step17/">Vol17. for と case &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

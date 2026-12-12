@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol20. 入れ子の手続きと静的リンク - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol20</p>
+<h1>入れ子の手続きと静的リンク</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">Pascal って、手続きの中に手続きが書けるんだよね。ActBa64 にはないから、ふしぎな感じ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">これが Pascal らしいところなんだ。内側の手続きから、外側の手続きのローカル変数が使える。</div></div>
+<div class="cap">nest.pas</div>
+<pre class="code">program Nest;
+
+function SumDigits(n: integer): integer;
+var
+  acc: integer;
+
+  procedure Add(d: integer);
+  begin
+    acc := acc + d
+  end;
+
+  procedure Walk(m: integer);
+  begin
+    if m &gt; 0 then
+    begin
+      Add(m mod 10);
+      Walk(m div 10)
+    end
+  end;
+
+begin
+  acc := 0;
+  Walk(n);
+  SumDigits := acc
+end;
+
+begin
+  writeln(SumDigits(2026));
+  writeln(SumDigits(987654321))
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? nest.pas
+nest.exe を作りました（機械語とデータ 2128 バイト、変数 32 バイト）
+&gt; nest.exe
+10
+45</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say"><code>Add</code> は、<code>SumDigits</code> のローカル変数 <code>acc</code> に足している。でも <code>Add</code> を呼んでいるのは <code>Walk</code> だね。<code>Add</code> が動いているとき、<code>acc</code> はどこにあると思う？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>SumDigits</code> のフレームの中……でも、<code>Add</code> の rbp は <code>Add</code> のフレームを指しているから、rbp からじゃ届かないよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう。<code>SumDigits</code> のフレームの場所を、どうにかして知る必要がある。そのために使うのが、Vol18 で積んでいた<b>静的リンク</b>なんだ。</div></div>
+<h2>静的リンク</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">手続きを呼ぶとき、「その手続きを宣言した手続き」のフレームの場所（rbp）を、静的リンクとして渡す。<code>Add</code> も <code>Walk</code> も <code>SumDigits</code> の中で宣言したから、どこから呼んでも、静的リンクは <code>SumDigits</code> のフレームだ。</div></div>
+<div class="cap">SumDigits(2026) が Add(6) を呼んでいるとき</div>
+<pre class="api">スタック（上が新しい）
+  Add(6)          [rbp+16] 静的リンク → SumDigits のフレーム
+  Walk(6)         [rbp+16] 静的リンク → SumDigits のフレーム
+  Walk(26)        [rbp+16] 静的リンク → SumDigits のフレーム
+  Walk(202)       [rbp+16] 静的リンク → SumDigits のフレーム
+  Walk(2026)      [rbp+16] 静的リンク → SumDigits のフレーム
+  SumDigits(2026) 答えは [rbp-8]、acc は [rbp-16]
+  本体</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">呼んだ順につながる「呼んだ側の rbp」（<code>[rbp+0]</code>）を<b>動的リンク</b>、ソースに書いた入れ子の順につながるほうを<b>静的リンク</b>っていうよ。<code>Walk</code> が再帰しても、静的リンクはいつも <code>SumDigits</code> を指している。だから <code>acc</code> はいつも同じ 1 つなんだ。</div></div>
+<h2>外側の変数</h2>
+<div class="cap">mpc.abp より</div>
+<pre class="code">' d 段目の手続きのフレーム（rbp）を rax に入れる。静的リンクをたどる
+Sub GenFrameOf(d As Long)
+	Dim i As Long
+	AsmLoad(RAX, RBP, 16)                ' 1 つ外の段のフレーム
+	For i = 1 To curLevel - 1 - d
+		AsmLoad(RAX, RAX, 16)            ' もう 1 つ外へ
+	Next
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">段が <code>curLevel</code> の手続きから、<code>d</code> 段の手続きのフレームを探すには、静的リンクを <code>curLevel - d</code> 回たどればいい。1 回目は <code>[rbp+16]</code>、2 回目からは、たどった先のフレームの <code>[rax+16]</code> だよ。</div></div>
+<div class="cap">mpc.abp より（GenVarAddr）</div>
+<pre class="code">' 変数 s のアドレスを rax に入れる
+Sub GenVarAddr(s As Long)
+	Dim base As Long
+	If symLevel[s] = 0 Then
+		AsmLea(RAX, RBX, symOfs[s])      ' グローバル: rbx から
+		Exit Sub
+	End If
+	If symLevel[s] = curLevel Then
+		base = RBP                       ' 自分のローカル変数・引数
+	Else
+		GenFrameOf(symLevel[s])          ' 外側の手続きの変数
+		base = RAX
+	End If
+	If symKind[s] = S_VARPARAM Then
+		AsmLoad(RAX, base, symOfs[s])    ' var 引数には、アドレスが入っている
+	Else
+		AsmLea(RAX, base, symOfs[s])
+	End If
+End Sub</pre>
+<table class="t"><tr><th>変数の段</th><th>アドレスの作り方</th></tr>
+<tr><td>0（グローバル）</td><td><code>lea rax, [rbx+場所]</code></td></tr>
+<tr><td>自分と同じ段</td><td><code>lea rax, [rbp+場所]</code></td></tr>
+<tr><td>外側の段</td><td>静的リンクをたどって rax に → <code>lea rax, [rax+場所]</code></td></tr></table>
+<h2>静的リンクを渡す</h2>
+<div class="cap">mpc.abp より（GenCall の後半）</div>
+<pre class="code">	' 静的リンク: 呼ぶ手続きを宣言した段のフレーム
+	If symLevel[p] = 0 Then
+		AsmMovRI(RAX, 0)
+		AsmPush(RAX)
+	ElseIf symLevel[p] = curLevel Then
+		AsmPush(RBP)
+	Else
+		GenFrameOf(symLevel[p])
+		AsmPush(RAX)
+	End If
+	AsmCall(symLabel[p])</pre>
+<table class="t"><tr><th>呼ぶ手続き</th><th>渡す静的リンク</th></tr>
+<tr><td>いちばん外で宣言した手続き</td><td>0（使わない。グローバル変数は rbx で届く）</td></tr>
+<tr><td>自分の中で宣言した手続き（<code>SumDigits</code> → <code>Walk</code>）</td><td>自分の rbp</td></tr>
+<tr><td>外側で宣言した手続き（<code>Walk</code> → <code>Add</code>、<code>Walk</code> → <code>Walk</code>）</td><td>静的リンクをたどったフレーム</td></tr></table>
+<div class="cap">nest.exe の Add</div>
+<pre class="code">      add:
+0127: 55                      push rbp
+0128: 48 89 E5                mov rbp, rsp
+012B: 48 8B 85 10 00 00 00    mov rax, qword [rbp+16]
+0132: 48 8D 80 F0 FF FF FF    lea rax, [rax-16]
+0139: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+0140: 50                      push rax
+0141: 48 8D 85 18 00 00 00    lea rax, [rbp+24]
+0148: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+014F: 50                      push rax
+0150: 59                      pop rcx
+0151: 58                      pop rax
+0152: 48 01 C8                add rax, rcx
+0155: 50                      push rax
+0156: 48 8B 85 10 00 00 00    mov rax, qword [rbp+16]
+015D: 48 8D 80 F0 FF FF FF    lea rax, [rax-16]
+0164: 50                      push rax
+0165: 59                      pop rcx
+0166: 58                      pop rax
+0167: 48 89 81 00 00 00 00    mov qword [rcx+0], rax
+016E: 48 89 EC                mov rsp, rbp
+0171: 5D                      pop rbp
+0172: C2 10 00                ret 16</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>mov rax, [rbp+16]</code> で静的リンク（<code>SumDigits</code> のフレーム）を取り出して、<code>lea rax, [rax-16]</code> で <code>acc</code> のアドレスにしている。<code>SumDigits</code> のフレームでは、<code>[rbp-8]</code> が関数の答え、<code>[rbp-16]</code> が <code>acc</code> だからね。</div></div>
+<div class="cap">nest.exe の Walk</div>
+<pre class="code">      walk:
+0175: 55                      push rbp
+0176: 48 89 E5                mov rbp, rsp
+0179: 48 8D 85 18 00 00 00    lea rax, [rbp+24]
+0180: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+0187: 50                      push rax
+0188: 48 C7 C0 00 00 00 00    mov rax, 0
+018F: 50                      push rax
+0190: 59                      pop rcx
+0191: 58                      pop rax
+0192: 48 39 C8                cmp rax, rcx
+0195: 0F 9F C0                setg al
+0198: 48 0F B6 C0             movzx rax, al
+019C: 50                      push rax
+019D: 58                      pop rax
+019E: 48 85 C0                test rax, rax
+01A1: 0F 84 93 00 00 00       je 023A
+01A7: 48 8D 85 18 00 00 00    lea rax, [rbp+24]
+01AE: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+01B5: 50                      push rax
+01B6: 48 C7 C0 0A 00 00 00    mov rax, 10
+01BD: 50                      push rax
+01BE: 59                      pop rcx
+01BF: 58                      pop rax
+01C0: 48 85 C9                test rcx, rcx
+01C3: 0F 85 13 00 00 00       jne 01DC
+01C9: 48 C7 C1 02 00 00 00    mov rcx, 2
+01D0: 48 C7 C2 10 00 00 00    mov rdx, 16
+01D7: E8 DA 03 00 00          call 05B6（rt_error）
+01DC: 48 99                   cqo
+01DE: 48 F7 F9                idiv rcx
+01E1: 48 89 D0                mov rax, rdx
+01E4: 50                      push rax
+01E5: 48 8B 85 10 00 00 00    mov rax, qword [rbp+16]
+01EC: 50                      push rax
+01ED: E8 35 FF FF FF          call 0127（add）
+01F2: 48 8D 85 18 00 00 00    lea rax, [rbp+24]
+01F9: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+0200: 50                      push rax
+0201: 48 C7 C0 0A 00 00 00    mov rax, 10
+0208: 50                      push rax
+0209: 59                      pop rcx
+020A: 58                      pop rax
+020B: 48 85 C9                test rcx, rcx
+020E: 0F 85 13 00 00 00       jne 0227
+0214: 48 C7 C1 02 00 00 00    mov rcx, 2
+021B: 48 C7 C2 11 00 00 00    mov rdx, 17
+0222: E8 8F 03 00 00          call 05B6（rt_error）
+0227: 48 99                   cqo
+0229: 48 F7 F9                idiv rcx
+022C: 50                      push rax
+022D: 48 8B 85 10 00 00 00    mov rax, qword [rbp+16]
+0234: 50                      push rax
+0235: E8 3B FF FF FF          call 0175（walk）
+023A: 48 89 EC                mov rsp, rbp
+023D: 5D                      pop rbp
+023E: C2 10 00                ret 16</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>Add</code> を呼ぶ前と <code>Walk</code> を呼ぶ前に、<code>mov rax, [rbp+16]</code> → <code>push rax</code> がある。自分の静的リンクを、そのまま渡しているんだね。</div></div>
+<h2>もっと深く</h2>
+<div class="cap">deep.pas</div>
+<pre class="code">program Deep;
+var
+  total: integer;
+
+procedure A(p: integer);
+var va: integer;
+
+  procedure B(q: integer);
+  var vb: integer;
+
+    procedure C;
+    begin
+      total := total + va * 100 + vb * 10 + p + q
+    end;
+
+  begin
+    vb := q;
+    C;
+    if q &gt; 0 then B(q - 1)
+  end;
+
+begin
+  va := p;
+  B(2)
+end;
+
+begin
+  total := 0;
+  A(5);
+  writeln(total)
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? deep.pas
+deep.exe を作りました（機械語とデータ 2160 バイト、変数 40 バイト）
+&gt; deep.exe
+1548</pre>
+<div class="cap">deep.exe の C（はじめのほう）</div>
+<pre class="code">      c:
+019E: 55                      push rbp
+019F: 48 89 E5                mov rbp, rsp
+01A2: 48 8D 83 20 00 00 00    lea rax, [rbx+32]
+01A9: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+01B0: 50                      push rax
+01B1: 48 8B 85 10 00 00 00    mov rax, qword [rbp+16]
+01B8: 48 8B 80 10 00 00 00    mov rax, qword [rax+16]
+01BF: 48 8D 80 F8 FF FF FF    lea rax, [rax-8]
+01C6: 48 8B 80 00 00 00 00    mov rax, qword [rax+0]
+01CD: 50                      push rax
+01CE: 48 C7 C0 64 00 00 00    mov rax, 100
+01D5: 50                      push rax
+01D6: 59                      pop rcx
+01D7: 58                      pop rax
+01D8: 48 0F AF C1             imul rax, rcx
+01DC: 50                      push rax
+01DD: 59                      pop rcx
+01DE: 58                      pop rax
+01DF: 48 01 C8                add rax, rcx</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say"><code>C</code> は 3 段目。<code>va</code> は 1 段目の <code>A</code> の変数だから、静的リンクを 2 回たどっている（<code>mov rax, [rbp+16]</code> → <code>mov rax, [rax+16]</code>）。<code>vb</code> は 2 段目の <code>B</code> の変数だから 1 回だね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">答えを確かめよう。<code>B(2)</code>、<code>B(1)</code>、<code>B(0)</code> のそれぞれで <code>C</code> が 1 回ずつ呼ばれる。<code>va</code> は 5、<code>p</code> も 5、<code>vb</code> は <code>q</code> と同じだから、q = 2 のとき 500 + 20 + 5 + 2 = 527、q = 1 のとき 516、q = 0 のとき 505。合わせて 1548 だね。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>Walk</code> の中に、さらに手続きを宣言して、<code>acc</code> と <code>m</code> の両方を使ってみましょう。</li>
+<li><code>deep.pas</code> の <code>C</code> の中で <code>p</code> を書きかえると、<code>A</code> の <code>p</code> も変わることを確かめましょう（値の引数も、フレームの中の変数です）。</li>
+<li>グローバル変数を使う手続きの機械語に、静的リンクをたどる命令が無いことを確かめましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step20_mpc.zip">step20_mpc.zip</a>（mpc.abp、nest.pas、deep.pas）</p>
+
+<div class="nav"><span><a href="../step19/">&lt;&lt; Vol19. var 引数</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step21/">Vol21. 配列と範囲チェック &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

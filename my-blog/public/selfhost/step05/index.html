@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol5. ablinker ― COFF から exe へ - ActiveBasic セルフホスト講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActiveBasic セルフホスト講座</a></div>
+<p class="vol">Vol5</p>
+<h1>ablinker ― COFF から exe へ</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">最初に作ったのはリンカーだったよね。リンカーって、何をするんだっけ？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">アセンブラーが作る .obj は、まだ「どこに置かれるか」が決まっていない機械語なんだ。リンカーは、置く場所を決めて、穴になっているアドレスを埋めて、Windows が読める exe（PE 形式）にする。くわしいことは<a href="/posts/actba64-day001-linker-first/">開発記 Day1</a>と<a href="/posts/actba64-day002-coffdump/">Day2</a>にもあるよ。</div></div>
+<div class="flow">
+<div>.obj（COFF）を読む　<code>.text</code> <code>.data</code>、リロケーション、シンボル</div>
+<div>↓ <code>extern</code> の名前（<code>_ExitProcess@4</code> など）から、使う DLL の関数を集める</div>
+<div>↓ <code>.idata</code>（インポート表と IAT と、関数へ飛ぶ小さな機械語）を作る</div>
+<div>↓ 置く場所（RVA）を決めて、リロケーションの穴を埋める</div>
+<div>↓ PE ヘッダーを書いて、<code>.text</code> <code>.data</code> <code>.idata</code> を並べて書き出す</div>
+</div>
+<h2>どこに置くか</h2>
+<div class="cap">ablinker.abp より</div>
+<pre class="code">Const IMAGE_BASE = &amp;H00400000
+Const TEXT_RVA = &amp;H00001000
+Const SECTION_ALIGN = &amp;H1000
+Const FILE_ALIGN = &amp;H200
+Const SIZEOF_HEADERS = &amp;H400
+Const E_LFANEW = &amp;H80</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">exe は 0x400000 に読み込まれる決まりにした。<code>.text</code> は 0x1000（RVA）から、セクションはメモリで 4 KB、ファイルで 512 バイトずつ区切る。だから square.exe の <code>.text</code> は 0x401000、<code>.data</code> は 0x402000 になっていたんだ。</div></div>
+<h2>リロケーションを埋める</h2>
+<div class="cap">ablinker.abp より</div>
+<pre class="code">Sub ApplyRelocPtr(codeBuf As *Byte, patchOffset As Long, relType As Long, targetAddr As Long, currentRVA As Long)
+    Dim relativeOffset As Long
+    Dim absAddr As Long
+    Dim addend As Long
+    If relType = IMAGE_REL_I386_REL32 Then
+        relativeOffset = targetAddr - (IMAGE_BASE + currentRVA + patchOffset + 4)
+        MoveBytes(codeBuf, patchOffset, VarPtr(relativeOffset), 0, 4)
+    ElseIf relType = IMAGE_REL_I386_DIR32 Then
+        MoveBytes(VarPtr(addend), 0, codeBuf, patchOffset, 4)
+        absAddr = addend + targetAddr
+        MoveBytes(codeBuf, patchOffset, VarPtr(absAddr), 0, 4)
+    End If
+End Sub</pre>
+<table class="t"><tr><th>種類</th><th>使うところ</th><th>埋める値</th></tr>
+<tr><td><code>REL32</code></td><td><code>call _Square</code></td><td>飛び先までの距離（次の命令の場所からの差）</td></tr>
+<tr><td><code>DIR32</code></td><td><code>mov ebx, v_i</code> <code>push str_0</code></td><td>変数や文字列の本当のアドレス（0x402000 など）</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">.obj の中では、<code>call</code> の 4 バイトや、変数のアドレスの 4 バイトは 0 のまま空いている。リロケーションの表に「この場所に、このシンボルのアドレスを入れて」と書いてあるから、それを 1 つずつ埋めていくんだ。</div></div>
+<div class="cap">objdump で見た square.obj のリロケーション（はじめ）</div>
+<pre class="code">RELOCATION RECORDS FOR [.text]:
+OFFSET   TYPE              VALUE
+00000042 DISP32            _lstrlenA@4
+0000008c DISP32            _GetProcessHeap@0
+00000096 DISP32            _HeapAlloc@12
+000000ce dir32             str_empty
+000000e2 dir32             str_empty
+000000e9 DISP32            _lstrlenA@4
+000000f1 DISP32            _lstrlenA@4</pre>
+<h2>DLL の関数</h2>
+<div class="cap">ablinker.abp より</div>
+<pre class="code">' _ExitProcess@4 -&gt; ExitProcess
+Function Undecorate$(sym As String) As String
+    Dim s As String
+    Dim i As Long
+    Dim p As *Byte
+    s = sym
+    If Len(s) &gt; 0 Then
+        p = StrPtr(s)
+        If p[0] = CH_UNDER Then
+            s = MakeStr(p + 1)
+        End If
+    End If
+    i = InStr(1, s, "@")
+    If i &gt; 0 Then
+        s = Left$(s, i - 1)
+    End If
+    Undecorate$ = s
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>_ExitProcess@4</code> から <code>_</code> と <code>@4</code> を取ると、DLL の中の本当の名前 <code>ExitProcess</code> になる。その名前がどの DLL にあるかは、表で決めているよ。</div></div>
+<div class="cap">ablinker.abp より（はじめの部分）</div>
+<pre class="code">Function LookupDll$(funcName As String) As String
+    If funcName = "MessageBoxA" Or funcName = "MessageBoxW" Or funcName = "wsprintfA" Then
+        LookupDll$ = "user32.dll"
+    ElseIf funcName = "CreateWindowExA" Or funcName = "DefWindowProcA" Or funcName = "SendMessageA" Then
+        LookupDll$ = "user32.dll"
+    ……
+    Else
+        LookupDll$ = "kernel32.dll"
+    End If
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">知らない名前は「unresolved external」でエラーにする。<code>IsKnownApi</code> に、使ってよい API の名前を並べてあるんだ。</div></div>
+<h3>関数へ飛ぶ小さな機械語</h3>
+<div class="cap">ablinker.abp より（BuildAutoIdata の中）</div>
+<pre class="code">                ' jmp dword ptr [IAT_abs]
+                iatAbs = IMAGE_BASE + gImpIatRva(impIndex)
+                p[gImpThunkRva(impIndex) - gIdataRva] = &amp;HFF
+                p[gImpThunkRva(impIndex) - gIdataRva + 1] = &amp;H25
+                PutDword(p, gImpThunkRva(impIndex) - gIdataRva + 2, iatAbs)</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say"><code>call _lstrlenA@4</code> は、<code>call</code> の飛び先を「<code>.idata</code> の中の <code>jmp [IAT]</code>」にする。<code>FF 25 アドレス</code> は「そのアドレスに書いてある場所へ飛べ」という命令。Windows が exe を読み込むと、IAT に本当の <code>lstrlenA</code> のアドレスを書いてくれるから、そこへ飛べるんだ。</div></div>
+<div class="cap">objdump で見た square.exe の .idata の一部</div>
+<pre class="code">  403100:	ff 25 50 30 40 00    	jmp    DWORD PTR ds:0x403050
+  403108:	ff 25 54 30 40 00    	jmp    DWORD PTR ds:0x403054
+  403110:	ff 25 58 30 40 00    	jmp    DWORD PTR ds:0x403058
+  403118:	ff 25 5c 30 40 00    	jmp    DWORD PTR ds:0x40305c
+  403120:	ff 25 60 30 40 00    	jmp    DWORD PTR ds:0x403060
+  403128:	ff 25 64 30 40 00    	jmp    DWORD PTR ds:0x403064
+  403130:	ff 25 68 30 40 00    	jmp    DWORD PTR ds:0x403068
+  403138:	ff 25 6c 30 40 00    	jmp    DWORD PTR ds:0x40306c
+  403140:	ff 25 70 30 40 00    	jmp    DWORD PTR ds:0x403070</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">パート1 では <code>call [IAT]</code> で直接呼んでいたけど、ここでは 1 回 <code>jmp</code> をはさんでいるんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">そう。こうすると、コンパイラーは API も自分の関数も、同じ <code>call 名前</code> で呼べる。区別はリンカーにまかせられるんだ。</div></div>
+<h2>リンカーの苦労</h2>
+<div class="cap">ablinker.abp より</div>
+<pre class="code">' 大容量 CopyMem で outBuf に結合すると AV になるため、
+' ヘッダだけ組み立てて WriteFile でセクションを順書きする
+' ※ a+b+c+d を1式で書くと 16bit 中間演算で outSize が壊れることがある
+outSize = SIZEOF_HEADERS</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">リンカーのソースには、こういうメモがたくさんある。ActiveBasic 4.20 で書いたプログラムが、大きなメモリのコピーで落ちたり、長い式の計算がおかしくなったりしたので、書き方を変えてよけたんだ。Vol14 でまとめて見よう。</div></div>
+
+<div class="nav"><span><a href="../step04/">&lt;&lt; Vol4. 32 ビットの機械語と呼び出しの約束</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">Vol6. abassembler ― 1 行ずつ機械語に &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章は、Actba64-prototype の記録をもとに書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

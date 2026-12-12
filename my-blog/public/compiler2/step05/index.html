@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol5. 再帰下降で読む ― プログラムと宣言 - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol5</p>
+<h1>再帰下降で読む ― プログラムと宣言</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">トークンに分けられたから、次は構文解析だね。パート1 と同じやり方？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">そう、<b>再帰下降構文解析</b>だよ。文法の決まり 1 つに、関数を 1 つ作る。決まりの右側に書いてあるとおりに、トークンを読んだり、ほかの決まりの関数を呼んだりするんだ。</div></div>
+<div class="cap">Vol2 の文法より</div>
+<pre class="api">プログラム = "program" 名前 [ "(" 名前 { "," 名前 } ")" ] ";" ブロック "." .
+ブロック   = { 定数宣言 | 型宣言 | 変数宣言 | 手続き宣言 | 関数宣言 } 複合文 .</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">たとえば「プログラム」の決まりは、<code>program</code> を読んで、名前を読んで、<code>;</code> を読んで、「ブロック」を読んで、<code>.</code> を読む。これを、そのまま関数にするよ。</div></div>
+<div class="cap">parse.abp より</div>
+<pre class="code">Function ParseProgram() As Long
+	Dim body As Long
+	Expect("program")
+	progName = ExpectId()
+	' program p(input, output); の ( ) は読み飛ばす
+	If Accept("(") Then
+		Do
+			ExpectId()
+		Loop While Accept(",")
+		Expect(")")
+	End If
+	Expect(";")
+	body = ParseBlock()
+	Expect(".")
+	If tkKind[pos] &lt;&gt; TK_EOF Then Fail("end. のあとに何か書いてあります")
+	ParseProgram = body
+End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">文法とほとんど同じ形！　<code>[ … ]</code> は <code>If Accept(…)</code>、<code>{ … }</code> は <code>Do … Loop While</code> になってる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">文法の記号と、プログラムの形の対応を覚えておくと、どんな文法でも同じように書けるよ。</div></div>
+<table class="t"><tr><th>文法</th><th>プログラム</th></tr>
+<tr><td><code>"program"</code>（決まった言葉）</td><td><code>Expect("program")</code></td></tr>
+<tr><td><code>名前</code></td><td><code>ExpectId()</code></td></tr>
+<tr><td><code>[ A ]</code></td><td><code>If Accept(A の最初) Then …</code></td></tr>
+<tr><td><code>{ A }</code></td><td><code>While Peek(A の最初) … Wend</code> や <code>Do … Loop While Accept(",")</code></td></tr>
+<tr><td><code>A | B</code></td><td><code>If Peek(A の最初) Then … ElseIf Peek(B の最初) Then …</code></td></tr>
+<tr><td>ほかの決まり</td><td>その決まりの関数を呼ぶ</td></tr></table>
+<h2>トークンを読む道具</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">構文解析では、いま見ているトークンの番号を <code>pos</code> に入れておく。トークンを読む関数を 4 つ用意したよ。</div></div>
+<div class="cap">parse.abp より</div>
+<pre class="code">' ===== トークンを読む道具 =====
+Function Peek(text As String) As Long
+	Peek = (tkKind[pos] = TK_SYM Or tkKind[pos] = TK_KEY) And tkText[pos] = text
+End Function
+
+' text なら読み進めて 1 を返す
+Function Accept(text As String) As Long
+	If Peek(text) Then
+		pos = pos + 1
+		Accept = 1
+	Else
+		Accept = 0
+	End If
+End Function
+
+Sub Expect(text As String)
+	If Peek(text) = 0 Then Fail(text + " がありません")
+	pos = pos + 1
+End Sub
+
+Function ExpectId() As String
+	If tkKind[pos] &lt;&gt; TK_ID Then Fail("名前がありません")
+	ExpectId = tkText[pos]
+	pos = pos + 1
+End Function</pre>
+<table class="t"><tr><th>関数</th><th>すること</th></tr>
+<tr><td><code>Peek(t)</code></td><td>いまのトークンが <code>t</code> か調べるだけ。進まない</td></tr>
+<tr><td><code>Accept(t)</code></td><td><code>t</code> なら 1 つ進んで 1 を返す。ちがえば何もせず 0</td></tr>
+<tr><td><code>Expect(t)</code></td><td><code>t</code> でなければエラー。<code>t</code> なら 1 つ進む</td></tr>
+<tr><td><code>ExpectId()</code></td><td>名前でなければエラー。名前なら、その名前を返して進む</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say"><code>Peek</code> は記号と予約語だけを見ているところに注意してね。文字列の <code>';'</code> は記号の <code>;</code> とはちがうものだからね。</div></div>
+<div class="cap">parse.abp より</div>
+<pre class="code">' いま読んでいるトークンの場所でエラーにする
+Sub Fail(msg As String)
+	ErrorAt(tkLine[pos], tkCol[pos], msg)
+End Sub</pre>
+<h2>ブロック</h2>
+<div class="cap">parse.abp より</div>
+<pre class="code">' 宣言を読んで、最後に begin … end を読む
+Function ParseBlock() As Long
+	Dim done As Long
+	Do
+		If Accept("const") Then
+			ParseConstDecls()
+		ElseIf Accept("type") Then
+			ParseTypeDecls()
+		ElseIf Accept("var") Then
+			ParseVarDecls()
+		ElseIf Accept("procedure") Then
+			ParseProcDecl(0)
+		ElseIf Accept("function") Then
+			ParseProcDecl(1)
+		Else
+			Exit Do
+		End If
+	Loop
+	If Peek("begin") = 0 Then Fail("begin がありません")
+	ParseBlock = ParseStatement()
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">本物の Pascal では、<code>const</code> → <code>type</code> → <code>var</code> → 手続き、の順で書く決まりだけど、ミニPascal では Free Pascal と同じように、何回でも、どんな順でも書けるようにしたよ。最後に <code>begin</code> が来たら、本体の文を読むんだ。</div></div>
+<h2>定数と変数の宣言</h2>
+<div class="cap">parse.abp より</div>
+<pre class="code">' ===== 宣言 =====
+Sub ParseConstDecls()
+	Dim name As String, s As Long, at As Long
+	While tkKind[pos] = TK_ID
+		at = pos
+		name = ExpectId()
+		Expect("=")
+		ParseConstant()
+		declTok = at
+		s = NewSym(name, S_CONST, cvType)
+		declTok = 0
+		symVal[s] = cvVal
+		symStr[s] = cvStr
+		Expect(";")
+	Wend
+End Sub
+
+Sub ParseVarDecls()
+	Dim names[50] As String, at[50] As Long, cnt As Long, i As Long, t As Long, s As Long
+	While tkKind[pos] = TK_ID
+		cnt = 0
+		Do
+			cnt = cnt + 1
+			If cnt &gt; 50 Then Fail("名前が多すぎます")
+			at[cnt] = pos
+			names[cnt] = ExpectId()
+		Loop While Accept(",")
+		Expect(":")
+		t = ParseType()
+		For i = 1 To cnt
+			declTok = at[i]
+			s = NewSym(names[i], S_VAR, t)
+			declTok = 0
+			AllocVar(s)
+		Next
+		Expect(";")
+	Wend
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>count, total: integer;</code> のように、名前を <code>,</code> で区切って並べられるから、まず名前を配列にためておく。型を読んだら、ためておいた名前を 1 つずつ登録するよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>NewSym</code> とか <code>AllocVar</code> って何？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">名前を「記号表」に登録する関数と、変数の置き場所を決める関数だよ。Vol9 でくわしく見るから、今は「名前を覚えておくところ」と思っておいて。<code>declTok</code> には名前のトークンの番号を入れておく。同じ名前を 2 回宣言したとき、その名前の場所でエラーを出すためなんだ。</div></div>
+<h3>定数</h3>
+<div class="cap">parse.abp より</div>
+<pre class="code">' 定数を 1 つ読む。数・'a'・定数の名前。前に + - を付けてもよい
+Sub ParseConstant()
+	Dim sign As Long, s As Long
+	sign = 0
+	If Accept("-") Then
+		sign = -1
+	ElseIf Accept("+") Then
+		sign = 1
+	End If
+	cvStr = ""
+	If tkKind[pos] = TK_NUM Then
+		cvVal = tkNum[pos]
+		cvType = T_INT
+		pos = pos + 1
+	ElseIf tkKind[pos] = TK_STR Then
+		cvStr = tkText[pos]
+		If Len(cvStr) = 1 Then
+			cvVal = Asc(cvStr)
+			cvType = T_CHAR
+		Else
+			cvType = T_STR
+		End If
+		pos = pos + 1
+	ElseIf tkKind[pos] = TK_ID Then
+		s = Lookup(tkText[pos])
+		If s = 0 Then Fail(tkText[pos] + " が宣言されていません")
+		If symKind[s] &lt;&gt; S_CONST Then Fail(tkText[pos] + " は定数ではありません")
+		cvVal = symVal[s]
+		cvType = symType[s]
+		cvStr = symStr[s]
+		pos = pos + 1
+	Else
+		Fail("定数がありません")
+	End If
+	If sign &lt;&gt; 0 Then
+		If cvType &lt;&gt; T_INT Then Fail("+ と - は integer の定数にしか付けられません")
+		If sign &lt; 0 Then cvVal = -cvVal
+	End If
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">定数は、数・文字列・定数の名前のどれか。前に <code>-</code> を付けてもいい。読んだ値と型は、<code>cvVal</code> <code>cvType</code> <code>cvStr</code> に入れて返すよ。<code>'A'</code> のように 1 文字の文字列は char の定数になる。</div></div>
+<h2>parse.abp</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">構文解析をして、作った記号表と構文木を表示するのが <code>parse.abp</code> だよ。Vol11 までは、このプログラムを使う。</div></div>
+<table class="t"><tr><th>部分</th><th>中身</th><th>説明する回</th></tr>
+<tr><td>字句解析</td><td><code>Tokenize</code> など。<code>lex.abp</code> と同じ</td><td>Vol3・4</td></tr>
+<tr><td>記号表と型</td><td><code>NewSym</code> <code>Lookup</code> <code>NewType</code> など</td><td>Vol9〜11</td></tr>
+<tr><td>構文解析（宣言）</td><td><code>ParseProgram</code> <code>ParseBlock</code> <code>ParseType</code> など</td><td>Vol5・8・11</td></tr>
+<tr><td>構文解析（式）</td><td><code>ParseExpr</code> <code>ParseFactor</code> など</td><td>Vol6</td></tr>
+<tr><td>構文解析（文）</td><td><code>ParseStatement</code> <code>ParseFor</code> など</td><td>Vol7・8</td></tr>
+<tr><td>表示</td><td><code>DumpSymbols</code> <code>DumpNode</code></td><td>このあと</td></tr>
+<tr><td>本体</td><td>ファイルを読んで、上を順に呼ぶ</td><td></td></tr></table>
+<div class="cap">parse.abp より（本体）</div>
+<pre class="code">Dim fname As String, src As String, prog As Long, s As Long
+Input "ミニPascal のファイル名"; fname
+src = LoadText(fname)
+If src = "" Then
+	Print fname + " が読めません"
+	End
+End If
+Tokenize(src)
+InitSymbols()
+pos = 1
+prog = ParseProgram()
+Print "== 記号表 =="
+DumpSymbols()
+For s = scopeTop[0] To symCount
+	If symKind[s] = S_PROC Or symKind[s] = S_FUNC Then
+		Print "== " + symName[s] + " の本体 =="
+		DumpNode(symBody[s], 0)
+	End If
+Next
+Print "== program " + progName + " の本体 =="
+DumpNode(prog, 0)</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? decl.pas
+== 記号表 ==
+0 段 定数 size = 10
+0 段 定数 first = 'A'
+0 段 定数 hi = 'こんにちは'
+0 段 変数 count: integer（グローバル +32）
+0 段 変数 total: integer（グローバル +40）
+0 段 変数 done: boolean（グローバル +48）
+0 段 変数 letter: char（グローバル +56）
+グローバル変数 32 バイト
+== program decl の本体 ==
+begin … end
+  writeln
+    引数
+      'こんにちは'    : 文字列</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">記号表には、宣言した名前が並んでいる。変数には「グローバル +32」のように場所が決まっているね。その下が、本体の構文木だよ。右の <code>: 文字列</code> は式の型。これも Vol10 で説明するね。</div></div>
+<h2>エラー</h2>
+<div class="cap">declerr1.pas</div>
+<pre class="code">program E
+var x: integer;
+begin
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? declerr1.pas
+エラー（2 行 1 文字目）: ; がありません</pre>
+<div class="cap">declerr2.pas</div>
+<pre class="code">program E;
+var x, : integer;
+begin
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? declerr2.pas
+エラー（2 行 8 文字目）: 名前がありません</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">1 つめは、<code>;</code> が無いのに、次の行の <code>var</code> の場所でエラーになってる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>program E</code> のあとに <code>;</code> があるはずなのに、来たのが <code>var</code> だった、ということなんだ。「無いもの」は、次のトークンを見たときに初めて分かるからね。</div></div>
+<h2>やってみよう</h2>
+<ul><li><code>decl.pas</code> に <code>type</code> の宣言を足して、記号表に何が出るか見てみましょう（Vol11 でくわしく見ます）。</li>
+<li><code>program Decl(input, output);</code> のように、名前のあとに <code>( )</code> を書いても読めることを確かめましょう。</li>
+<li><code>ParseBlock</code> の <code>Do</code> ～ <code>Loop</code> の中を、どの順にどの宣言が来ても読めることを、<code>const</code> と <code>var</code> を入れかえて確かめましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step05_parse.zip">step05_parse.zip</a>（parse.abp、decl.pas、declerr1.pas、declerr2.pas）</p>
+
+<div class="nav"><span><a href="../step04/">&lt;&lt; Vol4. 記号・文字列・コメント</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">Vol6. 式と演算子の優先順位 &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol8. 手続きと関数を読む - ActBa64 コンパイラ講座 パート2</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 コンパイラ講座 パート2</a></div>
+<p class="vol">Vol8</p>
+<h1>手続きと関数を読む</h1>
+
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">ミニBASIC に無かった、手続きと関数だ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">Pascal では、値を返さないサブルーチンを<b>手続き</b>（<code>procedure</code>）、値を返すものを<b>関数</b>（<code>function</code>）っていうんだ。BASIC の <code>Sub</code> と <code>Function</code> と同じだね。</div></div>
+<div class="cap">proc.pas</div>
+<pre class="code">program Proc;
+var
+  total: integer;
+
+procedure Line(n: integer; c: char);
+var i: integer;
+begin
+  for i := 1 to n do write(c);
+  writeln
+end;
+
+function Max(a, b: integer): integer;
+begin
+  if a &gt; b then Max := a else Max := b
+end;
+
+procedure Add(var sum: integer; x: integer);
+begin
+  sum := sum + x
+end;
+
+begin
+  total := 0;
+  Add(total, Max(3, 7));
+  Line(5, '*');
+  writeln('total = ', total:4)
+end.</pre>
+<pre class="api">手続き宣言 = "procedure" 名前 [ 仮引数 ] ";" ブロック ";" .
+関数宣言   = "function" 名前 [ 仮引数 ] ":" 型の名前 ";" ブロック ";" .
+仮引数     = "(" 引数の組 { ";" 引数の組 } ")" .
+引数の組   = [ "var" ] 名前の並び ":" 型の名前 .</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">手続きの中身は「ブロック」、つまりプログラムと同じ形なんだ。だから手続きの中にも <code>const</code> や <code>var</code> が書けるし、手続きの中に手続きも書ける（Vol20）。</div></div>
+<table class="t"><tr><th>書き方</th><th>意味</th></tr>
+<tr><td><code>n: integer</code></td><td>値の引数。呼ぶ側の値をコピーして受け取る</td></tr>
+<tr><td><code>var sum: integer</code></td><td>var 引数。呼ぶ側の変数そのものを受け取る（Vol19）</td></tr>
+<tr><td><code>a, b: integer</code></td><td>同じ型の引数は <code>,</code> で並べられる</td></tr>
+<tr><td><code>(n: integer; c: char)</code></td><td>型のちがう引数は <code>;</code> で区切る</td></tr>
+<tr><td><code>: integer</code>（関数）</td><td>答えの型</td></tr>
+<tr><td><code>Max := a</code></td><td>関数の名前に代入すると、それが答えになる</td></tr></table>
+<h2>宣言を読む</h2>
+<div class="cap">parse.abp より</div>
+<pre class="code">Sub ParseProcDecl(isFunc As Long)
+	Dim name As String, p As Long, kind As Long, s As Long, last As Long, n As Long
+	Dim names[50] As String, at[50] As Long, cnt As Long, i As Long, isVar As Long, t As Long, rt As Long
+	declTok = pos
+	name = ExpectId()
+	If isFunc Then kind = S_FUNC Else kind = S_PROC
+	p = NewSym(name, kind, 0)
+	declTok = 0
+	OpenScope()
+	' 引数
+	If Accept("(") Then
+		Do
+			isVar = Accept("var")
+			cnt = 0
+			Do
+				cnt = cnt + 1
+				If cnt &gt; 50 Then Fail("名前が多すぎます")
+				at[cnt] = pos
+				names[cnt] = ExpectId()
+			Loop While Accept(",")
+			Expect(":")
+			If tkKind[pos] &lt;&gt; TK_ID Then Fail("引数の型は、型の名前で書きます")
+			t = ParseType()
+			If isVar = 0 And IsOrdinal(t) = 0 Then Fail("配列とレコードは var 引数にしてください")
+			For i = 1 To cnt
+				declTok = at[i]
+				If isVar Then s = NewSym(names[i], S_VARPARAM, t) Else s = NewSym(names[i], S_VAR, t)
+				declTok = 0
+				If last = 0 Then symParams[p] = s Else symNext[last] = s
+				last = s
+				n = n + 1
+			Next
+		Loop While Accept(";")
+		Expect(")")
+	End If
+	symNParams[p] = n
+	' 引数の場所: 最後の引数が [rbp+24]、その前が [rbp+32] …
+	s = symParams[p]
+	For i = 1 To n
+		symOfs[s] = 16 + 8 * (n - i + 1)
+		s = symNext[s]
+	Next
+	' 関数の答えの型と、答えを入れておくローカル変数
+	If isFunc Then
+		Expect(":")
+		rt = ParseType()
+		If IsOrdinal(rt) = 0 Then Fail("関数の答えは integer・boolean・char です")
+		symType[p] = rt
+		s = NewSym("(" + name + " の答え)", S_VAR, rt)
+		AllocVar(s)
+		symResult[p] = s
+	End If
+	Expect(";")
+	procDepth = procDepth + 1
+	procStack[procDepth] = p
+	symBody[p] = ParseBlock()
+	procDepth = procDepth - 1
+	symFrame[p] = frameSize[level]
+	CloseScope()
+	Expect(";")
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">順番に見ていこう。</div></div>
+<ol><li>手続きの名前を、今の段に登録する（<code>NewSym</code>）。中から自分を呼べる（再帰できる）ように、中身を読む前に登録するよ。</li>
+<li><code>OpenScope</code> で 1 段内側に入る。ここから先の名前は、この手続きの中だけのもの（Vol9）。</li>
+<li>引数を読んで登録する。引数は <code>symNext</code> でつないでおく。</li>
+<li>引数の場所を決める。最後の引数が <code>rbp+24</code>、その前が <code>rbp+32</code> …。これは Vol18 で、機械語にするときに使う。</li>
+<li>関数なら、答えの型を読んで、答えを入れておくローカル変数を作っておく。名前は <code>(max の答え)</code> のように、プログラムでは書けない名前にする。</li>
+<li>本体の「ブロック」を読む。読んでいるあいだ、いま作っている手続きを <code>procStack</code> に積んでおく。</li>
+<li><code>CloseScope</code> で段を出る。</li></ol>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バク</span></div><div class="say">配列やレコードを値の引数にすると、大きなものをまるごとコピーしないといけない。ミニPascal では、それは <code>var</code> 引数で渡す決まりにしたよ。</div></div>
+<h2>呼び出しを読む</h2>
+<div class="cap">parse.abp より</div>
+<pre class="code">' 手続き・関数の引数を読む。引数の式をつないだ先頭を返す
+Function ParseArgs(p As Long) As Long
+	Dim first As Long, last As Long, prm As Long, a As Long, i As Long
+	prm = symParams[p]
+	If symNParams[p] = 0 Then
+		If Peek("(") Then Fail(symName[p] + " には引数がありません")
+		ParseArgs = 0
+		Exit Function
+	End If
+	Expect("(")
+	For i = 1 To symNParams[p]
+		If i &gt; 1 Then Expect(",")
+		a = ParseExpr()
+		If symKind[prm] = S_VARPARAM And IsDesignator(a) = 0 Then FailAt(a, symName[prm] + " は var 引数なので、変数を渡します")
+		If ndType[a] &lt;&gt; symType[prm] Then FailAt(a, symName[prm] + " の型が合いません（" + TypeName(symType[prm]) + " を渡します）")
+		If first = 0 Then first = a Else ndNext[last] = a
+		last = a
+		prm = symNext[prm]
+	Next
+	If Peek(",") Then Fail("引数が多すぎます")
+	Expect(")")
+	ParseArgs = first
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">引数の数と型が、宣言と合っているかを 1 つずつ調べる。<code>var</code> 引数には変数を渡さないといけないから、<code>1 + 2</code> のような式を渡したらエラーにするよ。</div></div>
+<h3>関数の答え</h3>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>ParseStatement</code> の、関数の名前で始まる文のところをもう一度見てみよう。</div></div>
+<div class="cap">parse.abp より（ParseStatement の中）</div>
+<pre class="code">			Case S_FUNC
+				' 関数の名前に := すると、関数の答えになる
+				For i = 1 To procDepth
+					If procStack[i] = s Then Exit For
+				Next
+				If i &gt; procDepth Then Fail(symName[s] + " の答えは、" + symName[s] + " の中でしか決められません")
+				nd = NewNode(N_ASSIGN)
+				ndA[nd] = NewNode(N_VAR)
+				ndSym[ndA[nd]] = symResult[s]
+				ndType[ndA[nd]] = symType[s]
+				pos = pos + 1
+				Expect(":=")
+				ndB[nd] = ParseExpr()
+				CheckAssign(ndA[nd], ndB[nd])</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バク</span></div><div class="say">関数の名前に <code>:=</code> するのは、その関数の中だけで許される。<code>procStack</code> に積んである関数なら OK だ。そして、ほんとうは関数の答えを入れておくローカル変数に代入する構文木にしてしまうんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">式の中で <code>Max(3, 7)</code> と書いたときは、関数を呼ぶ節になるんだよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バク</span></div><div class="say">そう。同じ名前でも、<code>:=</code> の左にあるか、式の中にあるかで意味が変わるんだ。</div></div>
+<h2>write と read</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>write</code> や <code>readln</code> は、引数の数も型も決まっていない、特別な手続きなんだ。だから専用の関数で読むよ。</div></div>
+<div class="cap">parse.abp より</div>
+<pre class="code">' write(式[:桁], …)  writeln(…)
+Function ParseWrite() As Long
+	Dim nd As Long, w As Long, last As Long, t As Long
+	nd = NewNode(N_WRITE)
+	ndOp[nd] = tkText[pos]
+	pos = pos + 1
+	If Accept("(") Then
+		Do
+			w = NewNode(N_WARG)
+			ndA[w] = ParseExpr()
+			t = ndType[ndA[w]]
+			If t &lt;&gt; T_INT And t &lt;&gt; T_BOOL And t &lt;&gt; T_CHAR And t &lt;&gt; T_STR Then FailAt(ndA[w], "write で書けるのは integer・boolean・char・文字列です")
+			If Accept(":") Then
+				ndB[w] = ParseExpr()
+				CheckType(ndB[w], T_INT, "桁数")
+			End If
+			If last = 0 Then ndA[nd] = w Else ndNext[last] = w
+			last = w
+		Loop While Accept(",")
+		Expect(")")
+	ElseIf ndOp[nd] = "write" Then
+		Fail("write には ( ) で引数を書きます")
+	End If
+	ParseWrite = nd
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say"><code>total:4</code> の <code>:4</code> は桁数。4 桁より短ければ、左に空白を入れて右にそろえる。<code>read</code> は変数を並べるだけだね。</div></div>
+<div class="cap">parse.abp より</div>
+<pre class="code">' read(変数, …)  readln(…)
+Function ParseRead() As Long
+	Dim nd As Long, a As Long, last As Long
+	nd = NewNode(N_READ)
+	ndOp[nd] = tkText[pos]
+	pos = pos + 1
+	If Accept("(") Then
+		Do
+			If tkKind[pos] &lt;&gt; TK_ID Then Fail("read には変数を書きます")
+			If Lookup(tkText[pos]) = 0 Then Fail(tkText[pos] + " が宣言されていません")
+			If symKind[Lookup(tkText[pos])] &lt;&gt; S_VAR And symKind[Lookup(tkText[pos])] &lt;&gt; S_VARPARAM Then Fail("read には変数を書きます")
+			a = ParseDesignator()
+			If ndType[a] &lt;&gt; T_INT And ndType[a] &lt;&gt; T_CHAR Then Fail("read で読めるのは integer と char です")
+			If last = 0 Then ndA[nd] = a Else ndNext[last] = a
+			last = a
+		Loop While Accept(",")
+		Expect(")")
+	ElseIf ndOp[nd] = "read" Then
+		Fail("read には ( ) で変数を書きます")
+	End If
+	ParseRead = nd
+End Function</pre>
+<h2>動かしてみよう</h2>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? proc.pas
+== 記号表 ==
+0 段 変数 total: integer（グローバル +32）
+0 段 手続き line（引数 2 個、ローカル 8 バイト）
+  1 段 変数 n: integer（rbp+32）
+  1 段 変数 c: char（rbp+24）
+  1 段 変数 i: integer（rbp-8）
+0 段 関数 max（引数 2 個、ローカル 8 バイト）
+  1 段 変数 a: integer（rbp+32）
+  1 段 変数 b: integer（rbp+24）
+  1 段 変数 (max の答え): integer（rbp-8）
+0 段 手続き add（引数 2 個、ローカル 0 バイト）
+  1 段 var引数 sum: integer（rbp+32）
+  1 段 変数 x: integer（rbp+24）
+グローバル変数 8 バイト
+== line の本体 ==
+begin … end
+  for（to）
+    i    : integer
+    1
+    n    : integer
+  do
+    write
+      引数
+        c    : char
+  writeln
+== max の本体 ==
+begin … end
+  if
+    &gt;    : boolean
+      a    : integer
+      b    : integer
+  then
+    :=
+      (max の答え)    : integer
+      a    : integer
+  else
+    :=
+      (max の答え)    : integer
+      b    : integer
+== add の本体 ==
+begin … end
+  :=
+    sum    : integer
+    +    : integer
+      sum    : integer
+      x    : integer
+== program proc の本体 ==
+begin … end
+  :=
+    total    : integer
+    0
+  add( )
+    total    : integer
+    max( )    : integer
+      3
+      7
+  line( )
+    5
+    '*'
+  writeln
+    引数
+      'total = '    : 文字列
+    引数
+      total    : integer
+      4</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">手続きの中の変数は「1 段」で、場所が <code>rbp</code> から数えた数になってる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バク</span></div><div class="say">グローバル変数は「グローバル +32」、手続きの引数は <code>rbp+24</code> のようにプラス、ローカル変数は <code>rbp-8</code> のようにマイナスだね。この数の意味は Vol18 で分かるよ。</div></div>
+<h2>エラー</h2>
+<div class="cap">procerr1.pas</div>
+<pre class="code">program E;
+procedure P(a: integer; var b: integer);
+begin
+end;
+begin
+  P(1, 2)
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? procerr1.pas
+エラー（6 行 8 文字目）: b は var 引数なので、変数を渡します</pre>
+<div class="cap">procerr2.pas</div>
+<pre class="code">program E;
+var x: integer;
+function F(n: integer): integer;
+begin
+  F := n * 2
+end;
+begin
+  x := F(1, 2)
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? procerr2.pas
+エラー（8 行 11 文字目）: 引数が多すぎます</pre>
+<div class="cap">procerr3.pas</div>
+<pre class="code">program E;
+function F: integer;
+begin
+  F := 1
+end;
+begin
+  F := 2
+end.</pre>
+<div class="cap">実行したところ</div>
+<pre class="cmd">ミニPascal のファイル名? procerr3.pas
+エラー（7 行 3 文字目）: f の答えは、f の中でしか決められません</pre>
+<h2>やってみよう</h2>
+<ul><li><code>Max</code> を 3 つの数の最大を返す <code>Max3(a, b, c)</code> に書きかえてみましょう。</li>
+<li><code>Line</code> の <code>c: char</code> を <code>var c: char</code> にして、<code>Line(5, '*')</code> がエラーになることを確かめましょう。</li>
+<li><code>writeln(total:4)</code> の <code>4</code> を、式（<code>2 + 3</code> など）にしても読めることを確かめましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step08_parse.zip">step08_parse.zip</a>（parse.abp、proc.pas、procerr1.pas〜procerr3.pas）</p>
+
+<div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. 文を読む</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. 記号表とスコープ &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バク
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>
