@@ -12,8 +12,15 @@
 <p class="vol">Vol11</p>
 <h1>くらべる記号と Else</h1>
 
-<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>If toshi &gt;= 20 Then Print "おとなですね"</code><br />ですね！</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ですね！　今日は、くらべる記号をぜんぶ見て、それから「そうでなければ」を書くよ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>Input "年は"; toshi</code> で受け取って、<code>If toshi &gt;= 20 Then</code> の中に <code>Print "おとなですね"</code>！</div></div>
+<div class="cap">前の回の答え（otona.abp）</div><pre class="code">#console
+Dim toshi As Long
+Input "年は"; toshi
+If toshi &gt;= 20 Then
+    Print "おとなですね"
+End If</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">いいね、「おとなですね」がちゃんと出た！　<code>&gt;=</code> だから、ちょうど 20 のときも出るんだよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">次は、くらべる記号をぜんぶ見て、それから「そうでなければ」を書こう。</div></div>
 <h2>くらべる記号</h2>
 <table class="t"><tr><th>記号</th><th>意味</th><th><code>ho</code> が 100 のとき</th></tr>
 <tr><td><code>ho = 100</code></td><td>100 と同じ</td><td>合う</td></tr>
