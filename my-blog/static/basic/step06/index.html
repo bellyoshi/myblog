@@ -14,10 +14,23 @@
 
 <div class="talk a"><div class="who"><img src="../img/a_crying.png" alt=""><span>あくとば</span></div><div class="say">月から季節を出したいんだけど、<code>ElseIf</code> が 12 個も並んじゃう……。</div></div>
 <div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">1 つの値が「1 のとき」「2 のとき」…と分かれるときは、<code>Select Case</code> のほうがすっきり書けるよ。</div></div>
+<h2>Select Case の形</h2>
+<pre class="api">Select Case 調べる値
+    Case 値1
+        値1 のときにすること
+    Case 値2, 値3, 値4
+        値2・値3・値4 のどれかのときにすること
+    Case Else
+        どの Case にも当てはまらないときにすること
+End Select</pre>
+<ul><li>上の <code>Case</code> から順に比べ、最初に当てはまった所だけを実行します。</li>
+<li><code>Case</code> の値は <code>,</code> で区切っていくつでも並べられます。</li>
+<li><code>Case Else</code> は最後に書きます。無くてもかまいません。</li>
+<li>文字列も調べられます（<code>Case "はい", "yes"</code>）。</li></ul>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">月から季節を出してみよう。3・4・5 月が春、のように、<code>Case</code> に月を 3 つずつ並べるよ。</div></div>
 <div class="cap">kisetsu.abp</div><pre class="code">#console
-' 月から季節と、その月の日数を出す
+' 月から季節を出す
 Dim month As Long
-Dim days As Long
 
 Input "何月ですか（1〜12）"; month
 
@@ -33,7 +46,18 @@ Select Case month
     Case Else
         Print "1 から 12 までの数を入れてください。"
         End
-End Select
+End Select</pre>
+<div class="cap">実行したところ</div><pre class="cmd">何月ですか（1〜12）? 11
+11 月は 秋 です。</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">範囲の外の月が打たれたときは、<code>Case Else</code> でメッセージを出して、<code>End</code> でプログラムを終えているよ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say">13 って打ったら、「1 から 12 までの数を入れてください。」って出た！</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">次は、その月の日数を出してみよう。</div></div>
+<div class="cap">nissuu.abp</div><pre class="code">#console
+' 月から、その月の日数を出す
+Dim month As Long
+Dim days As Long
+
+Input "何月ですか（1〜12）"; month
 
 Select Case month
     Case 2
@@ -45,22 +69,8 @@ Select Case month
 End Select
 Print "日数は"; days; "日です（2 月はうるう年なら 29 日）。"</pre>
 <div class="cap">実行したところ</div><pre class="cmd">何月ですか（1〜12）? 11
-11 月は 秋 です。
 日数は 30 日です（2 月はうるう年なら 29 日）。</pre>
-<h2>Select Case の形</h2>
-<pre class="api">Select Case 調べる値
-    Case 値1
-        値1 のときにすること
-    Case 値2, 値3, 値4
-        値2・値3・値4 のどれかのときにすること
-    Case Else
-        どの Case にも当てはまらないときにすること
-End Select</pre>
-<ul><li>上の <code>Case</code> から順に比べ、最初に当てはまった所だけを実行します。</li>
-<li><code>Case</code> の値は <code>,</code> で区切っていくつでも並べられます。</li>
-<li><code>Case Else</code> は最後に書きます。無くてもかまいません。</li>
-<li>文字列も調べられます（<code>Case "はい", "yes"</code>）。</li></ul>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">サンプルでは、範囲の外の月が打たれたとき <code>Case Else</code> でメッセージを出して、<code>End</code> でプログラムを終えているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">30 日の月と 2 月だけを <code>Case</code> に書いて、残りの 31 日の月は <code>Case Else</code> にまとめているよ。7 個の月を並べなくてすむんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、点数が「60 以上」みたいなのも <code>Case</code> で書ける？</div></div>
 <div class="talk b"><div class="who"><img src="../img/b_troubled.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 の <code>Case</code> に書けるのは、値と、それを <code>,</code> で並べたものだけなんだ。範囲で分けたいときは、<code>If</code> と <code>ElseIf</code> を使ってね。</div></div>
 <h2>If とどちらを使う？</h2>
@@ -69,7 +79,7 @@ End Select</pre>
 <h2>やってみよう</h2>
 <ul><li>0〜6 の数を受け取って、0 なら「日曜」、1 なら「月曜」…と曜日を出してみましょう。</li>
 <li>メニューを出して「1: あいさつ　2: 時刻　3: 終わる」のどれかを選ばせ、選んだものに合わせて何かを出してみましょう。</li></ul>
-<p class="dl">サンプル プロジェクト: <a href="step06_kisetsu.zip">step06_kisetsu.zip</a>（kisetsu.abp）</p>
+<p class="dl">サンプル プロジェクト: <a href="step06_kisetsu.zip">step06_kisetsu.zip</a>（kisetsu.abp、nissuu.abp）</p>
 
 <div class="nav"><span><a href="../step05/">&lt;&lt; Vol5. If で分ける</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">Vol7. For でくり返す &gt;&gt;</a></span></div>
 <div class="foot">
