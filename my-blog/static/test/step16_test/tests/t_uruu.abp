@@ -1,0 +1,9 @@
+#console
+#include "..\assert.sbp"
+#include "..\uruu.sbp"
+
+Assert(1, Uruu(2024), "2024 年")
+Assert(0, Uruu(2023), "2023 年")
+Assert(0, Uruu(1900), "1900 年")
+Assert(1, Uruu(2000), "2000 年")
+AssertEnd()

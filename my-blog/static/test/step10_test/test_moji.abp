@@ -1,0 +1,9 @@
+#console
+#include "assert.sbp"
+#include "haba.sbp"
+#include "moji.sbp"
+
+' バグ: 「昼寝中 Zzz」のあとに「目をさました！」を同じ場所に書くと、
+'       前の文字が残る。2 つの幅がそろっていること
+Assert(Haba(UsagiMoji$(2)), Haba(UsagiMoji$(1)), "昼寝中と目をさましたの幅")
+AssertEnd()

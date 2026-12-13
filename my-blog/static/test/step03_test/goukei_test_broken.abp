@@ -1,0 +1,21 @@
+#console
+' 1 から n までを足す
+Function Goukei(n As Long) As Long
+    Dim i As Long, s As Long
+    s = 0
+    For i = 1 To n - 1
+        s = s + i
+    Next
+    Goukei = s
+End Function
+
+' expected（こうなるはず）と actual（本当の値）をくらべる
+Sub Assert(expected As Long, actual As Long, msg As String)
+    If expected = actual Then Exit Sub
+    Print "NG: " & msg & "  期待 " & Str$(expected) & "  実際 " & Str$(actual)
+End Sub
+
+Assert(55, Goukei(10), "Goukei(10)")
+Assert(5050, Goukei(100), "Goukei(100)")
+Assert(1, Goukei(1), "Goukei(1)")
+Print "おわり"

@@ -1,0 +1,4 @@
+' heikin.sbp - 3 つの数の平均
+Function Heikin(a As Double, b As Double, c As Double) As Double
+    Heikin = (a + b + c) / 3
+End Function

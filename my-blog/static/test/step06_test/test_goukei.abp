@@ -1,0 +1,10 @@
+#console
+#include "assert.sbp"
+#include "goukei.sbp"
+
+Assert(55, Goukei(10), "Goukei(10)")
+Assert(1, Goukei(1), "Goukei(1)")
+Assert(0, Goukei(0), "Goukei(0)")
+Assert(0, Goukei(-5), "Goukei(-5)")
+Assert(2147450880, Goukei(65535), "Goukei(65535)")
+AssertEnd()

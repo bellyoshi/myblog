@@ -1,0 +1,16 @@
+' haba.sbp - 画面に出したときの幅（半角 1 つで 1、全角 1 つで 2）
+'   String の中は UTF-8。&H80 より小さいバイトは半角 1 文字。
+'   &HC0 から上のバイトは全角の文字の始まり。&H80〜&HBF は文字の続きなので数えない
+Function Haba(s As String) As Long
+    Dim i As Long, c As Long, w As Long
+    w = 0
+    For i = 0 To Len(s) - 1
+        c = s[i]
+        If c < &H80 Then
+            w = w + 1
+        ElseIf c >= &HC0 Then
+            w = w + 2
+        End If
+    Next
+    Haba = w
+End Function

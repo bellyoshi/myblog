@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol8. 小数は = でくらべない（Double の誤差） - ActBa64 講座 テスト編</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 講座 テスト編</a></div>
+<p class="vol">Vol8</p>
+<h1>小数は = でくらべない（Double の誤差）</h1>
+
+<div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>Hyouji$("", 50)</code> は「 50点」にした。名前がないときに空白から始まるのは変かな、とも思ったけど、まずは今の動きをテストにしておいたよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">いい考えだね。今どう動くかをテストにしておけば、あとで変えたときに気づける。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">今日は小数。<code>Double</code> の話だよ。これを動かしてみて。</div></div>
+<div class="cap">zero.abp</div><pre class="code">#console
+Dim d As Double
+d = 0.1 + 0.2
+Print d
+If d = 0.3 Then
+    Print "0.3 と同じ"
+Else
+    Print "0.3 とちがう"
+End If
+Print d - 0.3</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 zero.abp -o zero.exe
+PS&gt; .\zero.exe
+0.3
+0.3 とちがう
+5.55111512312578E-17</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">0.3 って出てるのに、「0.3 とちがう」！？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">下の行は 5.55111512312578E-17……0.0000000000000000555 くらい。ほんの少しだけずれてるんだ。</div></div>
+<h2>どうしてずれるのか</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Double</code> は、数を 2 進数で持っている。0.1 は 2 進数だと 0.000110011001100…… と終わらない数になるから、どこかで切ってしまう。0.1 も 0.2 も少しずつずれていて、足すとそのずれが見えるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Print</code> は 15 けたくらいまで丸めて出すから、0.3 に見える。でも <code>=</code> は 1 ビットでもちがうと「ちがう」になる。</div></div>
+<h2>平均のテスト</h2>
+<div class="cap">heikin.sbp</div><pre class="code">' heikin.sbp - 3 つの数の平均
+Function Heikin(a As Double, b As Double, c As Double) As Double
+    Heikin = (a + b + c) / 3
+End Function</pre>
+<div class="cap">test_heikin1.abp</div><pre class="code">#console
+#include "heikin.sbp"
+Print Heikin(0.1, 0.2, 0.3)
+If Heikin(0.1, 0.2, 0.3) &lt;&gt; 0.2 Then Print "NG: Heikin(0.1, 0.2, 0.3)"</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 test_heikin1.abp -o test_heikin.exe
+PS&gt; .\test_heikin.exe
+0.2
+NG: Heikin(0.1, 0.2, 0.3)</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_sad.png" alt=""><span>ロクヨン</span></div><div class="say">0.2 って出てるのに NG……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">だから、小数は <code>=</code> でくらべない。「差がとても小さければ同じ」とみなすんだ。その「とても小さい」を<b>誤差</b>っていうよ。</div></div>
+<h2>AssertNear</h2>
+<div class="cap">assert.sbp</div><pre class="code">' assert.sbp - テストの道具（色と件数つき）
+Declare Function SetConsoleTextAttribute Lib "kernel32.dll" (ByVal hOut As HANDLE, ByVal attr As Word) As Long
+
+Const ASSERT_GREEN = 10
+Const ASSERT_RED = 12
+Const ASSERT_GRAY = 7
+
+Dim AssertCount As Long      ' くらべた数
+Dim AssertFails As Long      ' NG の数
+
+Sub AssertColor(c As Long)
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), c)
+End Sub
+
+' expected（こうなるはず）と actual（本当の値）をくらべる
+Sub Assert(expected As Long, actual As Long, msg As String)
+    AssertCount = AssertCount + 1
+    If expected = actual Then Exit Sub
+    AssertFails = AssertFails + 1
+    AssertColor(ASSERT_RED)
+    Print "NG: " &amp; msg &amp; "  期待 " &amp; Str$(expected) &amp; "  実際 " &amp; Str$(actual)
+    AssertColor(ASSERT_GRAY)
+End Sub
+
+' 最後に呼ぶ。件数を出して、NG の数を終了コードにする
+Sub AssertEnd()
+    If AssertFails = 0 Then
+        AssertColor(ASSERT_GREEN)
+        Print "OK: " &amp; Str$(AssertCount) &amp; " 件"
+    Else
+        AssertColor(ASSERT_RED)
+        Print "NG: " &amp; Str$(AssertCount) &amp; " 件中 " &amp; Str$(AssertFails) &amp; " 件"
+    End If
+    AssertColor(ASSERT_GRAY)
+    ExitProcess(AssertFails)
+End Sub
+
+' 文字列をくらべる。ちがったら、両方を「」でかこんで長さも出す
+Sub AssertStr(expected As String, actual As String, msg As String)
+    AssertCount = AssertCount + 1
+    If expected = actual Then Exit Sub
+    AssertFails = AssertFails + 1
+    AssertColor(ASSERT_RED)
+    Print "NG: " &amp; msg
+    Print "  期待 「" &amp; expected &amp; "」 長さ " &amp; Str$(Len(expected))
+    Print "  実際 「" &amp; actual &amp; "」 長さ " &amp; Str$(Len(actual))
+    AssertColor(ASSERT_GRAY)
+End Sub
+
+' 小数をくらべる。差が gosa より小さければ同じとみなす
+Sub AssertNear(expected As Double, actual As Double, gosa As Double, msg As String)
+    AssertCount = AssertCount + 1
+    If Abs(expected - actual) &lt; gosa Then Exit Sub
+    AssertFails = AssertFails + 1
+    AssertColor(ASSERT_RED)
+    Print "NG: " &amp; msg &amp; "  期待 " &amp; StrD$(expected) &amp; "  実際 " &amp; StrD$(actual)
+    AssertColor(ASSERT_GRAY)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Abs(expected - actual) &lt; gosa</code>。差の大きさ（<code>Abs</code> はマイナスを取った値）が gosa より小さければ OK。</div></div>
+<div class="cap">test_heikin2.abp</div><pre class="code">#console
+#include "assert.sbp"
+#include "heikin.sbp"
+
+AssertNear(2, Heikin(1, 2, 3), 0.000001, "Heikin(1, 2, 3)")
+AssertNear(0.2, Heikin(0.1, 0.2, 0.3), 0.000001, "Heikin(0.1, 0.2, 0.3)")
+AssertNear(1.3333333, Heikin(1, 1, 2), 0.000001, "Heikin(1, 1, 2)")
+AssertEnd()</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 test_heikin2.abp -o test_heikin.exe
+PS&gt; .\test_heikin.exe
+OK: 3 件</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">1.3333333 と書いても、差は 0.00000003 くらいだから OK なんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。答えを全部のけたまで書かなくていい。どこまで合っていればいいかを、gosa で決めるんだ。</div></div>
+<h2>わざと壊す</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>/ 3</code> を <code>/ 2</code> にしてみよう。</div></div>
+<div class="cap">heikin_broken.sbp を使ったとき</div><pre class="cmd">PS&gt; actba64 test_heikin3.abp -o test_heikin.exe
+PS&gt; .\test_heikin.exe
+NG: Heikin(1, 2, 3)  期待 2  実際 3
+NG: Heikin(0.1, 0.2, 0.3)  期待 0.2  実際 0.3
+NG: Heikin(1, 1, 2)  期待 1.3333333  実際 2
+NG: 3 件中 3 件</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">ちゃんと 3 つとも NG！</div></div>
+<h2>gosa の決め方</h2>
+<ul><li>答えの大きさに合わせる。1 くらいの数なら 0.000001 くらい</li><li>大きすぎると、まちがいを見のがす（gosa を 1 にしたら、上の 3 つの NG のうち 2 つが OK になってしまう）</li><li>お金のように、ずれてはいけないものは、小数を使わず <code>Long</code> で円や銭を数える</li></ul>
+<div class="memo"><b>ノート</b>　Double は = でくらべない。差が gosa より小さければ同じとみなす（AssertNear）。お金は Long で。</div>
+<h2>やってみよう</h2>
+<ul><li><code>AssertNear(0.3, 0.1 + 0.2, 0.000001, "0.1 + 0.2")</code> を足して、OK になるのを確かめましょう。</li><li>gosa を 1 にして、わざと壊した heikin_broken.sbp で動かしてみましょう。どれが OK になってしまうでしょう。</li></ul>
+<p class="dl">サンプル: <a href="step08_test.zip">step08_test.zip</a>（assert.sbp、zero.abp、heikin.sbp、test_heikin1.abp、test_heikin2.abp、heikin_broken.sbp）</p>
+
+<div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. 文字列をくらべる（AssertStr）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. 先にテストを書く（うるう年を赤から緑へ） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: バクスビー、あくとばちゃん、ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

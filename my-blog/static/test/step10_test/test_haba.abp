@@ -1,0 +1,9 @@
+#console
+#include "assert.sbp"
+#include "haba.sbp"
+
+Assert(3, Haba("Zzz"), "Haba(""Zzz"")")
+Assert(2, Haba("亀"), "Haba(""亀"")")
+Assert(6, Haba("亀 Zzz"), "Haba(""亀 Zzz"")")
+Assert(0, Haba(""), "Haba("""")")
+AssertEnd()

@@ -1,0 +1,9 @@
+#console
+#include "assert.sbp"
+#include "saikoro.sbp"
+
+Assert(1, Saikoro(0), "r = 0")
+Assert(1, Saikoro(0.1), "r = 0.1")
+Assert(4, Saikoro(0.5), "r = 0.5")
+Assert(6, Saikoro(0.99999), "r = 0.99999")
+AssertEnd()

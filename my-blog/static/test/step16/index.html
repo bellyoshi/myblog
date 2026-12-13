@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol16. 毎回だれかが回してくれる（CI。卒業） - ActBa64 講座 テスト編</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 講座 テスト編</a></div>
+<p class="vol">Vol16</p>
+<h1>毎回だれかが回してくれる（CI。卒業）</h1>
+
+<div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。unittest で、エディターの字下げのテストを見つけた。<code>If a = 1 Then</code> はブロックを開く行で、<code>If a Then b = 1</code> みたいな 1 行の If は開かない、って確かめてた。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ProjectEditor の、Enter を押したときの自動字下げだね。1 行で終わる If では字下げしない、っていう境い目もちゃんと確かめてる。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ねえバクスビー。テストは便利だけど、<b>回すのを忘れたら</b>意味がないよね。わたし、きっと忘れる。</div></div>
+<div class="talk t"><div class="who"><img src="../img/bit_wink.png" alt=""><span>ビット</span></div><div class="say">ダイジョウブ。ActBa64 デハ、ワタシガ マイカイ マワシテイマス。</div></div>
+<h2>CI</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 は GitHub に置いてある。GitHub には、<b>GitHub Actions</b> という、変更を送るたびに決めた手順を動かしてくれるしくみがあるんだ。こういうのを <b>CI</b>（継続的インテグレーション）っていう。</div></div>
+<div class="talk t"><div class="who"><img src="../img/bit_serious.png" alt=""><span>ビット</span></div><div class="say">ActBa64 ガ GitHub ニ ヘンコウヲ オクルト、ワタシガ ヤルコトハ コレ デス。</div></div>
+<div class="cap">.github\workflows\ci.yml（ActBa64）</div><pre class="code">name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      # ブートストラップ（stage0）に使うリリース。ActiveBasic 4.20 は CI に置けないため
+      BOOTSTRAP_TAG: v0.1.9
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download bootstrap compiler
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "bootstrap"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          gh release download $env:BOOTSTRAP_TAG -R $env:GITHUB_REPOSITORY -p "*.zip" -D $dir
+          Get-ChildItem -LiteralPath $dir -Filter *.zip | ForEach-Object {
+            Expand-Archive -LiteralPath $_.FullName -DestinationPath (Join-Path $dir "x") -Force
+          }
+          $exe = Get-ChildItem -LiteralPath (Join-Path $dir "x") -Recurse -Filter actba64.exe | Select-Object -First 1
+          if ($null -eq $exe) { throw "actba64.exe not found in $env:BOOTSTRAP_TAG" }
+          "BOOTSTRAP_EXE=$($exe.FullName)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Build and test
+        shell: pwsh
+        run: .\ci.ps1 -Bootstrap $env:BOOTSTRAP_EXE</pre>
+<p>最後の <code>.\ci.ps1</code> が、Vol15 で見たことを順に全部やります。ステージ 0 から 2 までのビルド、自分で自分をコンパイルして同じになるかの確認、unittest、test を 64 ビットと 32 ビットで、それにデバッガーのテストです。</p>
+<div class="talk t"><div class="who"><img src="../img/bit_victory.png" alt=""><span>ビット</span></div><div class="say">12 ガツ 12 ニチノ ワタシノ キロク デス。</div></div>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; gh run list --workflow CI --limit 3
+completed success Merge pull request #59 from bellyoshi/code-completion CI main push 49035592753 10m19s 2026-12-12T22:39:41Z
+completed success v0.3.0: ProjectEditor の貼り付けを速くする・samples/rts と samples/rpg CI code-completion pull_request 49035489616 9m25s 2026-12-12T22:38:36Z
+completed success Merge pull request #58 from bellyoshi/code-completion CI main push 48431702884 11m42s 2026-12-09T23:34:09Z</pre>
+<div class="cap">CI のログ（Merge pull request #59）から、見出しと結果の行だけ</div><pre class="cmd">##### build stage0 -&gt; stage1 -&gt; stage2 #####
+##### fixed point: stage2 -&gt; stage3 #####
+stage2: A2C0CC5A8A3FDC1868ED9EA6568AEF2AC25E566AC5C54B025699E40647B58F2D
+stage3: A2C0CC5A8A3FDC1868ED9EA6568AEF2AC25E566AC5C54B025699E40647B58F2D
+MATCH
+##### release set (rc.exe, ProjectEditor) with stage2 #####
+##### unit tests #####
+正常終了
+##### debugger unit tests (dbgtest) #####
+正常終了
+##### integration tests (64bit) #####
+Summary: 664 passed, 0 failed, 53 skipped (total 717)
+  skipped: 31 no Target, 5 pj-covered, 17 gui (-IncludeGui)
+##### integration tests (-actba32) #####
+Summary: 654 passed, 0 failed, 63 skipped (total 717)
+  skipped: 31 no Target, 5 pj-covered, 17 gui (-IncludeGui), 10 Skip32
+##### debugger tests (abdbg) #####
+Summary: 18 passed, 0 failed
+##### debugger tests (abdbg, -actba32) #####
+Summary: 18 passed, 0 failed</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">一つも NG がない！　それに、stage2 と stage3 の数が、Vol15 であくとばちゃんの PC で出した数と同じ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">同じソースから、別の機械で作っても 1 バイトもちがわない。これも、うれしいテストの結果だね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">10 分ちょっと……。わたしが手で回したら、一日がかりだ。</div></div>
+<h2>自分のテストを CI で回す</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ぼくたちの tests\ も、同じように回せる。Vol14 のフォルダーを GitHub のリポジトリーにして、このファイルを足すんだ。</div></div>
+<div class="cap">.github\workflows\test.yml</div><pre class="code"># .github/workflows/test.yml - push のたびに tests\ を全部回す
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ActBa64 を取ってくる
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.3.0 -R bellyoshi/ActBa64 -p "*.zip" -D actba
+          Expand-Archive actba\*.zip -DestinationPath actba\x
+          $exe = Get-ChildItem actba\x -Recurse -Filter actba64.exe | Select-Object -First 1
+          $exe.DirectoryName | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      - name: テストを回す
+        shell: pwsh
+        run: .\runtests.ps1</pre>
+<ul><li><code>on:</code> …… いつ動かすか。push（変更を送った）と pull_request</li><li><code>runs-on: windows-latest</code> …… Windows の機械を借りる。ActBa64 は Windows の exe だからね</li><li><code>gh release download</code> …… ActBa64 のリリースから zip を取ってきて展開し、actba64.exe のフォルダーを PATH に足す</li><li><code>.\runtests.ps1</code> …… Vol14 のランナー。NG があれば終了コードが 0 でなくなり、GitHub がその回を「失敗」として赤い × を付ける</li></ul>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">ランナーの終了コードの約束が、ここで効いてくるんだ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">取ってきて、展開して、PATH に足して、ランナーを回すところは、手元でも確かめられる。</div></div>
+<div class="cap">actba\ に actba0.3.0.zip を置いて</div><pre class="cmd">PS&gt; Expand-Archive actba\*.zip -DestinationPath actba\x
+PS&gt; $exe = Get-ChildItem actba\x -Recurse -Filter actba64.exe | Select-Object -First 1
+PS&gt; $env:PATH = $exe.DirectoryName + ";" + $env:PATH
+PS&gt; .\runtests.ps1
+OK  t_endif.abp
+OK  t_goukei.abp
+OK  t_moji.abp
+OK  t_owari.abp
+OK  t_ryoukin.abp
+OK  t_saikoro.abp
+OK  t_then.abp
+OK  t_uruu.abp
+----
+OK 8 本、NG 0 本
+PS&gt; $LASTEXITCODE
+0</pre>
+<p class="note">GitHub Actions のファイルは、GitHub の上で動いたときに初めて全部が確かめられます。上の手元の確認では、zip を取ってくる <code>gh release download</code> の代わりに、同じ zip を置いて動かしました。</p>
+<h2>卒業</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">これでテスト編はおしまい。ふり返ろう。</div></div>
+<div class="flow"><div>Vol1〜4 …… 答えを先に書いて、機械にくらべさせる。Assert、色、件数、終了コード</div><div>Vol5〜8 …… 計算を関数に出す。境い目をねらう。文字列は「」と長さ、小数は誤差で</div><div>Vol9〜12 …… 先にテストを書く。バグはテストにして残す。乱数は外から渡す。出力は丸ごとくらべる</div><div>Vol13〜16 …… ランナーで全部回す。エラーの文も見張る。CI で毎回回す</div></div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">ぼく、レースのテストを tests\ に入れて、GitHub に置くよ。もう「昼寝中」は残らない！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">わたしも、これまでの講座で作ったものに、テストを書いてみる。……まずは計算を関数に出すところからだね。</div></div>
+<div class="talk t"><div class="who"><img src="../img/bit_victory.png" alt=""><span>ビット</span></div><div class="say">ワタシモ、アシタモ マワシマス。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バクスビー</span></div><div class="say">動いた、じゃなくて、合ってる、を確かめる。二人とも、卒業おめでとう！</div></div>
+<div class="memo"><b>ノート</b>　CI は、変更を送るたびにテストを回してくれる。約束は、ここでも終了コード。</div>
+<h2>やってみよう</h2>
+<ul><li>Vol14 のフォルダーを自分の GitHub のリポジトリーにして、test.yml を置き、Actions のタブで緑のチェックが付くのを見てみましょう。</li><li>わざと NG になるテストを push して、赤い × が付くのを確かめましょう。そのあと直して、緑に戻しましょう。</li></ul>
+<p class="dl">サンプル: <a href="step16_test.zip">step16_test.zip</a>（.github/workflows/test.yml、runtests.ps1、assert.sbp、goukei.sbp、ryoukin.sbp、uruu.sbp、saikoro.sbp、haba.sbp、moji.sbp、tests/t_goukei.abp、tests/t_moji.abp、tests/t_owari.abp、tests/t_ryoukin.abp、tests/t_saikoro.abp、tests/t_uruu.abp、tests/t_endif.abp、tests/t_endif.err.txt、tests/t_then.abp、tests/t_then.err.txt）</p>
+
+<div class="nav"><span><a href="../step15/">&lt;&lt; Vol15. ActBa64 自身のテストを見に行く</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: バクスビー、あくとばちゃん、ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

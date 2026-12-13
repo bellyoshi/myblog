@@ -1,0 +1,8 @@
+#console
+#include "assert.sbp"
+#include "heikin.sbp"
+
+AssertNear(2, Heikin(1, 2, 3), 0.000001, "Heikin(1, 2, 3)")
+AssertNear(0.2, Heikin(0.1, 0.2, 0.3), 0.000001, "Heikin(0.1, 0.2, 0.3)")
+AssertNear(1.3333333, Heikin(1, 1, 2), 0.000001, "Heikin(1, 1, 2)")
+AssertEnd()

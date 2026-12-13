@@ -1,0 +1,6 @@
+' assert.sbp - テストの道具
+' expected（こうなるはず）と actual（本当の値）をくらべる
+Sub Assert(expected As Long, actual As Long, msg As String)
+    If expected = actual Then Exit Sub
+    Print "NG: " & msg & "  期待 " & Str$(expected) & "  実際 " & Str$(actual)
+End Sub

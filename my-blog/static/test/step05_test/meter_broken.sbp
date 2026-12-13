@@ -1,0 +1,4 @@
+' meter.sbp - 歩数を m にする（1 歩 15 cm。1 m に足りない分は切り捨て）
+Function Meter(ho As Long) As Long
+    Meter = ho * 15 \ 10
+End Function
