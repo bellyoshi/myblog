@@ -87,7 +87,7 @@ Print "答え:"; f()</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">最後に <code>pop rcx</code> をしたのは？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">積んだまま <code>ret</code> すると大変なんだ。<code>ret</code> は「スタックのいちばん上に書いてある番地へ戻る」命令だから（Vol10）。お皿を残したままだと、お皿の値を番地だと思って跳んで、落ちる。だから、積んだ数だけ必ず下ろす。</div></div>
 <h2>(7 + 5) * 3 をもう一度</h2>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">コンパイラ講座 Vol8 の 48 バイトだ！　……今なら、全部読める。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><a href="../../compiler/step08/">コンパイラ講座 Vol8</a> の 48 バイトだ！　……今なら、全部読める。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ヨミアゲマス。7 ヲ ツム。5 ヲ ツム。2 ツ オロシテ タス。12 ヲ ツム。3 ヲ ツム。2 ツ オロシテ カケル。36 ヲ ツム。オロシテ コタエ。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>48 B8</code> は 64 ビットの数を rax へ（Vol3）、<code>50</code> は push rax、<code>59</code> と <code>58</code> は pop rcx と pop rax、<code>48 01 C8</code> は add rax, rcx（Vol5）、<code>48 0F AF C1</code> は imul rax, rcx（Vol6。<code>C1</code> は reg が rax、rm が rcx）。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_crying.png" alt=""><span>あくとば</span></div><div class="say">……ほんとに、全部分かる。写しただけだったのに。</div></div>

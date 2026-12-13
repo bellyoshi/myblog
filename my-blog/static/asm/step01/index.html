@@ -12,7 +12,7 @@
 <p class="vol">Vol1</p>
 <h1>機械語ってなに？</h1>
 
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">コンパイラ講座の Vol8 で、48 バイトの機械語を写したら 36 が出たの。でも、なんで 36 になるのか、分からないまま。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><a href="../../compiler/step08/">コンパイラ講座の Vol8</a> で、48 バイトの機械語を写したら 36 が出たの。でも、なんで 36 になるのか、分からないまま。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">じゃあ、もっと短いところから始めよう。CPU が読めるのは、バイトの列だけ。BASIC の <code>Print</code> も <code>For</code> も、最後はコンパイラがバイトの列に直してる。そのバイトの列が<b>機械語</b>だよ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">いちばん短い機械語って、どれくらい？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">「42 を返して戻る」なら、6 バイト。</div></div>
@@ -116,7 +116,7 @@ Print "答え:"; f()</pre>
 <li>objdump が入っているか確かめる。ふつうの PowerShell で：<pre class="cmd">wsl objdump --version</pre><code>GNU objdump (GNU Binutils for Ubuntu) …</code> と出れば OK。「command not found」と出たら、次のコマンドで入れる（パスワードを聞かれたら、3. で決めたもの）。<pre class="cmd">wsl sudo apt install binutils</pre></li>
 </ol>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>wsl</code> を前に付けると、Windows のまま Linux のコマンドが使えるの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。PowerShell でサンプルのフォルダーに移って、<code>wsl objdump</code> を打てば、そのフォルダーのファイルを読んでくれる。発表会の発表 12 で、Linux 用の exe を動かしたのと同じ WSL だよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。PowerShell でサンプルのフォルダーに移って、<code>wsl objdump</code> を打てば、そのフォルダーのファイルを読んでくれる。<a href="../../diff/step13/">発表会の発表 13</a> で、Linux 用の exe を動かしたのと同じ WSL だよ。</div></div>
 <div class="cap">objdump で答え合わせ（WSL）</div><pre class="cmd obj">&gt; wsl objdump -D -b binary -m i386:x86-64 -M intel yonjuuni.bin
 
 yonjuuni.bin:     file format binary

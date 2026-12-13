@@ -106,7 +106,7 @@ Disassembly of section .data:
    3:   48 01 d0                add    rax,rdx
    6:   c3                      ret</pre>
 <h2>コンパイラ講座の答え合わせ</h2>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ねえ、コンパイラ講座 Vol8 の「やってみよう」に、<code>sub rax, rcx</code>（<code>48 29 C8</code>）ってあった！　今なら読める。<code>29</code> は sub、<code>C8</code> は reg が rcx で rm が rax。rax から rcx を引く！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ねえ、<a href="../../compiler/step08/">コンパイラ講座 Vol8</a> の「やってみよう」に、<code>sub rax, rcx</code>（<code>48 29 C8</code>）ってあった！　今なら読める。<code>29</code> は sub、<code>C8</code> は reg が rcx で rm が rax。rax から rcx を引く！</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バクスビー</span></div><div class="say">正解！　これで、コンパイラ講座の <code>48 01 C8</code> も <code>48 29 C8</code> も、読めるようになったね。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>RegReg(&H89, REG_DX, REG_AX, …)</code> にすると、f の答えは b になります。<code>mov rax, rdx</code> のバイトを予想してから確かめましょう（<code>48 89 D0</code>）。</li>

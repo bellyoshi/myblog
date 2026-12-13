@@ -61,7 +61,7 @@ Print "答え:"; kotae</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">いい所に気がついた。この機械語は BASIC から <code>f()</code> で call されてる。call が戻る番地（8 バイト）を積んだから、機械語の最初では rsp は「16 の倍数 − 8」。そこから 40（= 32 + 8）減らすと、ちょうど 16 の倍数になって、しかも 32 バイトの空き地もできる。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">32 だけ減らしたら？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">16 の倍数からずれたまま呼ぶことになる。それでも動くことは多いけど、Windows の API の中には、ずれていると落ちるものがあるんだ。約束は守ろう。最後の <code>add rsp, 40</code> で元に戻してから <code>ret</code>。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">発表会の発表 8（cdecl）や、コンパイラ講座の Vol10 の <code>Print</code> の呼び出しも、この約束の上にできているよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say"><a href="../../diff/step08/">発表会の発表 8</a>（cdecl）や、<a href="../../compiler/step10/">コンパイラ講座の Vol10</a> の <code>Print</code> の呼び出しも、この約束の上にできているよ。</div></div>
 <h2>やってみよう</h2>
 <ul><li>引数を 2 つ取る BASIC の関数を作って、rcx と rdx（<code>BA</code> + 4 バイト）に入れてから呼んでみましょう。</li></ul>
 <p class="dl">サンプル: <a href="step10_yobu.zip">step10_yobu.zip</a>（kikai.sbp、yobu.abp）</p>

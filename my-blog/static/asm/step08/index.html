@@ -104,7 +104,7 @@ Disassembly of section .data:
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。バイトの中は「-11」、objdump は計算して「位置 &HA」で見せてくれる。どっちも同じ場所。</div></div>
 <h2>前へ跳ぶときは、あとから書き直す</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">2 つ目の「大きいほう」は、<code>7D 00</code> で書いてから <code>7D 03</code> に直してる。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">前へ跳ぶときは、跳ぶ先がまだ書かれていないから、何バイト先か分からない。だから、とりあえず 0 を書いて、跳ぶ先を書いたあとで戻って直すんだ。コンパイラ講座の Vol11 で <code>Patch4</code> を使ったのは、このためだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">前へ跳ぶときは、跳ぶ先がまだ書かれていないから、何バイト先か分からない。だから、とりあえず 0 を書いて、跳ぶ先を書いたあとで戻って直すんだ。<a href="../../compiler/step11/">コンパイラ講座の Vol11</a> で <code>Patch4</code> を使ったのは、このためだよ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>If</code> の <code>Then</code> の中身の長さが、書いてみるまで分からないからだね！</div></div>
 <table class="t"><tr><th>バイト（rel8）</th><th>名前</th><th>跳ぶとき（cmp a, b のあと）</th></tr>
 <tr><td>74</td><td>je</td><td>a = b</td></tr>
