@@ -7,7 +7,9 @@
     "font-family:inherit;line-height:1.6;color:#e6e9ef;background:rgba(255,255,255,.12);" +
     "border:1px solid rgba(255,255,255,.35);border-radius:4px;cursor:pointer;opacity:.75}" +
     ".codewrap .copybtn:hover{opacity:1;background:rgba(255,255,255,.22)}" +
-    ".codewrap .copybtn.done{background:#2f7d4f;border-color:#2f7d4f;opacity:1}";
+    ".codewrap .copybtn.done{background:#2f7d4f;border-color:#2f7d4f;opacity:1}" +
+    "pre.code details.fold summary{cursor:pointer;color:#9fb3c8;list-style-position:inside}" +
+    "pre.code details.fold[open] summary{margin-bottom:.2em}";
   document.head.appendChild(css);
 
   function copyText(text) {
@@ -35,6 +37,15 @@
     });
   }
 
+  // 折りたたみ（details）の見出しはコピーしない。見出しのところで改行する
+  function codeText(pre) {
+    var c = pre.cloneNode(true);
+    c.querySelectorAll("summary").forEach(function (s) {
+      s.parentNode.replaceChild(document.createTextNode("\n"), s);
+    });
+    return c.textContent;
+  }
+
   document.querySelectorAll("pre.code").forEach(function (pre) {
     var wrap = document.createElement("div");
     wrap.className = "codewrap";
@@ -45,7 +56,7 @@
     btn.className = "copybtn";
     btn.textContent = "コピー";
     btn.addEventListener("click", function () {
-      copyText(pre.textContent).then(function () {
+      copyText(codeText(pre)).then(function () {
         btn.textContent = "コピーしました";
         btn.classList.add("done");
         setTimeout(function () {

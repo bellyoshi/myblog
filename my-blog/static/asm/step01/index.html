@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol1. 機械語ってなに？ - ActBa64 機械語講座</title>
-<link rel="stylesheet" href="../style.css?v=1">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -30,8 +30,7 @@ End If
 
 ' 機械語を書く場所（実行してよいメモリー）と、次に書く位置
 Dim code As *Byte, cp As Long, meiFrom As Long
-code = VirtualAlloc(0, 4096, MEM_COMMIT Or MEM_RESERVE, PAGE_EXECUTE_READWRITE)
-
+code = VirtualAlloc(0, 4096, MEM_COMMIT Or MEM_RESERVE, PAGE_EXECUTE_READWRITE)<details class="fold"><summary>つづきを見る（あと 49 行）</summary>
 ' 1 バイト書く
 Sub Emit1(b As Long)
 	code[cp] = b And &amp;HFF
@@ -79,10 +78,73 @@ Sub Hozon(fname As String)
 	h = CreateFile(fname, GENERIC_WRITE, 0, ByVal 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0)
 	WriteFile(h, code, cp, written, ByVal 0)
 	CloseHandle(h)
-End Sub</pre>
+End Sub</details></pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>VirtualAlloc</code> って、何？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ふつうの変数の場所には、機械語を書いても動かせないんだ。Windows が「ここはデータの場所だから、実行しちゃだめ」って守ってる。<code>VirtualAlloc</code> に <code>PAGE_EXECUTE_READWRITE</code>（読む・書く・実行する）を付けて頼むと、機械語を書いて動かしてよい場所を 4096 バイトもらえる。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Emit1</code> で 1 バイト書く。<code>Mei</code>（命令の「名」）は、書いたバイトと命令の名前を 1 行に並べて出す。あとで答え合わせができるように、<code>Hozon</code> でファイルにも保存できる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">残りは、小さな <code>Sub</code> が並んでいるだけだよ。1 つずつ見ていこう。</div></div>
+<div class="cap">kikai.sbp より</div><pre class="code">' 1 バイト書く
+Sub Emit1(b As Long)
+	code[cp] = b And &amp;HFF
+	cp = cp + 1
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Emit1</code> は、もらった場所 <code>code</code> の <code>cp</code> 番目に 1 バイト書いて、<code>cp</code> を 1 つ進める。<code>cp</code> は「次に書く位置」で、はじめは 0 だよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>code[cp]</code> って、配列みたい。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say"><code>code</code> は <code>*Byte</code> のポインタ（<a href="../../basic/step16/">基本講座 Vol16</a>）。<code>code[0]</code> が 1 バイト目、<code>code[1]</code> が 2 バイト目。<code>And &amp;HFF</code> は、1 バイトに入る 0〜255 の分だけを残すためだよ。</div></div>
+<div class="cap">kikai.sbp より</div><pre class="code">' 4 バイトの数を、下の桁のバイトから書く
+Sub Emit4(v As Long)
+	Emit1(v) : Emit1(v &gt;&gt; 8) : Emit1(v &gt;&gt; 16) : Emit1(v &gt;&gt; 24)
+End Sub
+
+' 8 バイトの数を、下の桁のバイトから書く
+Sub Emit8(v As Int64)
+	Dim i As Long
+	For i = 0 To 7
+		Emit1((v &gt;&gt; (i * 8)) And &amp;HFF)
+	Next
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Emit4</code> は、4 バイトの数を 1 バイトずつ、4 回に分けて <code>Emit1</code> で書く。<code>v &gt;&gt; 8</code> は「8 ビット右へずらす」で、下の 1 バイトを捨てて、次のバイトを下へ持ってくるんだ。<code>Emit8</code> は 8 バイト版で、あとの回で使うよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">「下の桁のバイトから」書くの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。それが 42 のあとの <code>00 00 00</code> のわけなんだけど、くわしくは次の Vol2 で。</div></div>
+<div class="cap">kikai.sbp より</div><pre class="code">' 1 バイトを 2 けたの 16 進数に
+Function Hex2(b As Long) As String
+	Hex2 = Right$("0" + Hex$(b And &amp;HFF), 2)
+End Function
+
+' 前の Mei のあとに書いたバイトと、その命令の名前を 1 行に出す
+Sub Mei(s As String)
+	Dim i As Long, t As String
+	For i = meiFrom To cp - 1
+		t = t + Hex2(code[i]) + " "
+	Next
+	If Len(t) &lt; 33 Then t = t + Space$(33 - Len(t))
+	Print "  " + t + s
+	meiFrom = cp
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Mei</code>（命令の「名」）は、前の <code>Mei</code> のあとに書いたバイトを、<code>Hex2</code> で 2 けたの 16 進数にして並べて、命令の名前といっしょに 1 行で出す。<code>meiFrom</code> は「前の <code>Mei</code> が終わった位置」だよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_serious.png" alt=""><span>あくとば</span></div><div class="say"><code>Space$(33 - Len(t))</code> は？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">バイトの部分を 33 文字にそろえているんだ。そうすると、右の名前の列がまっすぐにそろうよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Mei("mov eax, 42")</code> の名前をまちがえたら、ちがう命令になっちゃう？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">ならないよ。<code>Mei("名前")</code> はコメントのようなもので、人間があとで読めるように名前を出しているだけ。<code>Mei</code> は <code>code</code> に何も書かないから、名前をまちがえても、実行には関係ないんだ。CPU が読むのは、<code>Emit1</code> や <code>Emit4</code> で書いたバイトだけだよ。</div></div>
+<div class="cap">kikai.sbp より</div><pre class="code">' 書き直したいときに、最初から書き直す
+Sub KakiNaoshi()
+	cp = 0
+	meiFrom = 0
+End Sub
+
+' 書いた機械語を、そのままファイルに保存する（objdump で答え合わせをするため）
+Sub Hozon(fname As String)
+	Dim h As HANDLE, written As DWord
+	h = CreateFile(fname, GENERIC_WRITE, 0, ByVal 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0)
+	WriteFile(h, code, cp, written, ByVal 0)
+	CloseHandle(h)
+End Sub</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>KakiNaoshi</code> は、<code>cp</code> と <code>meiFrom</code> を 0 に戻す。次の <code>Emit1</code> は、また先頭から書くことになるね。<code>Hozon</code> は、書いた <code>cp</code> バイトを、そのままファイルに保存する。あとで objdump で答え合わせをするためだよ。</div></div>
+<table class="t"><tr><th>道具</th><th>すること</th></tr>
+<tr><td><code>Emit1(b)</code></td><td>1 バイト書く</td></tr>
+<tr><td><code>Emit4(v)</code> / <code>Emit8(v)</code></td><td>4 バイト / 8 バイトの数を、下の桁のバイトから書く</td></tr>
+<tr><td><code>Mei("名前")</code></td><td>書いたバイトと命令の名前を 1 行に出す（人間が読むため。実行には関係ない）</td></tr>
+<tr><td><code>KakiNaoshi()</code></td><td>最初から書き直す</td></tr>
+<tr><td><code>Hozon("ファイル名")</code></td><td>書いたバイトをファイルに保存する</td></tr></table>
 <h2>42 を返す機械語</h2>
 <div class="cap">yonjuuni.abp</div><pre class="code">' 42 を返すだけの機械語を書いて、呼んでみる
 #include "kikai.sbp"
@@ -108,13 +170,16 @@ Print "答え:"; f()</pre>
 <h2>objdump で答え合わせ</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">書いたバイトが本当に <code>mov eax, 42</code> なのか、確かめる道具もある。<b>objdump</b> っていう、バイトを命令の名前に直してくれるプログラム。サンプルが保存した <code>yonjuuni.bin</code> を読ませると……</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">まって、わたしのパソコン、objdump が入ってない！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">こうやって入れるよ。objdump は Linux の道具だから、Windows の中で Linux を動かす <b>WSL</b> を使うんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">大丈夫。objdump は、このあとの回でも答え合わせに出てくるけど、出てきた結果はいつもページに載せてあるよ。だから、入れなくても読み進められるんだ。いまは入れないなら、<a href="#yattemiyou">「やってみよう」へ飛ばして</a>もいいよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">入れるなら、こうするよ。objdump は Linux の道具だから、Windows の中で Linux を動かす <b>WSL</b> を使うんだ。</div></div>
+<details class="howto"><summary>objdump の入れ方（WSL）</summary>
 <ol>
 <li>スタートメニューで「PowerShell」を右クリックして、「管理者として実行」。</li>
 <li>次のコマンドを打って、終わったらパソコンを再起動する（WSL と Ubuntu が入る）。<pre class="cmd">wsl --install</pre></li>
 <li>再起動すると Ubuntu の窓が開くので、ユーザー名とパスワードを決める。</li>
 <li>objdump が入っているか確かめる。ふつうの PowerShell で：<pre class="cmd">wsl objdump --version</pre><code>GNU objdump (GNU Binutils for Ubuntu) …</code> と出れば OK。「command not found」と出たら、次のコマンドで入れる（パスワードを聞かれたら、3. で決めたもの）。<pre class="cmd">wsl sudo apt install binutils</pre></li>
 </ol>
+</details>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>wsl</code> を前に付けると、Windows のまま Linux のコマンドが使えるの？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。PowerShell でサンプルのフォルダーに移って、<code>wsl objdump</code> を打てば、そのフォルダーのファイルを読んでくれる。<a href="../../diff/step13/">発表会の発表 13</a> で、Linux 用の exe を動かしたのと同じ WSL だよ。</div></div>
 <div class="cap">objdump で答え合わせ（WSL）</div><pre class="cmd obj">&gt; wsl objdump -D -b binary -m i386:x86-64 -M intel yonjuuni.bin
@@ -131,7 +196,7 @@ Disassembly of section .data:
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>-b binary</code> は「ただのバイトの列として読んで」、<code>-m i386:x86-64</code> は「x64 の機械語として」、<code>-M intel</code> は「この講座と同じ書き方で」。<code>0x2a</code> は 16 進数の <code>2A</code>、つまり 42。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ちゃんと合ってた！　これなら、まちがえても分かるね。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">この講座のバイトは、全部 objdump で答え合わせしてあるよ。</div></div>
-<h2>やってみよう</h2>
+<h2 id="yattemiyou">やってみよう</h2>
 <ul><li><code>Emit4(42)</code> を <code>Emit4(2026)</code> にして、答えと、出てくる 4 バイトを見てみましょう。</li>
 <li>objdump の答え合わせも、もう一度やってみましょう（<code>0x7ea</code> と出ます）。</li></ul>
 <p class="dl">サンプル: <a href="step01_yonjuuni.zip">step01_yonjuuni.zip</a>（kikai.sbp、yonjuuni.abp）</p>
@@ -141,6 +206,6 @@ Disassembly of section .data:
 この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。機械語の出力は ActBa64 Ver0.2.9 で動かしたもの、答え合わせは GNU objdump 2.46（WSL の Ubuntu）の出力です。<br>キャラクター: あくとばちゃん、バクスビー、ビット
 </div>
 </div>
-<script src="../../js/copy.js"></script>
+<script src="../../js/copy.js?v=2"></script>
 </body>
 </html>
