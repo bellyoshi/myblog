@@ -1,0 +1,68 @@
+#console
+' うさぎと亀のレース
+' 1 コマは 0.05 秒
+'   うさぎ: 3 コマに 1 マス。4 割より先へ行ったら、1 回だけ昼寝する。
+'           亀がゴールの 8 マス手前に来るまで、目をさまさない
+'   亀    : 10 コマに 1 マス。半分より先へ行ったら、1 回だけブースターに火がつく。
+'           ブースター中は 1 コマに 1 マス（20 コマのあいだ）
+Const GOAL = 60
+Dim kame As Long, usagi As Long, koma As Long
+Dim hirune As Long, neta As Long
+Dim booster As Long, tsukatta As Long
+Randomize
+Cls
+Locate GOAL + 2, 1
+Print "ゴール"
+Do
+    koma = koma + 1
+    ' 亀を進める
+    If booster > 0 Then
+        kame = kame + 1
+        booster = booster - 1
+    Else
+        If koma Mod 10 = 0 Then kame = kame + 1
+        If kame >= GOAL / 2 And tsukatta = 0 Then
+            If Rnd() < 0.02 Then
+                booster = 20     ' ブースター点火！
+                tsukatta = 1
+            End If
+        End If
+    End If
+    ' うさぎを進める
+    If hirune = 1 Then
+        If kame >= GOAL - 8 Then hirune = 0    ' 亀に気づいて目をさます
+    Else
+        If koma Mod 3 = 0 Then usagi = usagi + 1
+        If usagi >= GOAL * 4 / 10 And neta = 0 Then
+            If Rnd() < 0.018 Then
+                hirune = 1     ' 昼寝
+                neta = 1
+            End If
+        End If
+    End If
+    ' 描く
+    Locate kame, 3
+    Print "亀"
+    Locate usagi, 5
+    Print "兎"
+    Locate 0, 7
+    If booster > 0 Then
+        Print "ブースター点火！"
+    Else
+        Print "                "
+    End If
+    Locate 0, 8
+    If hirune = 1 Then
+        Print "うさぎは昼寝中 Zzz    "
+    ElseIf neta = 1 Then
+        Print "うさぎが目をさました！"
+    End If
+    Sleep(50)
+    If kame >= GOAL Or usagi >= GOAL Then Exit Do
+Loop
+Locate 0, 10
+If kame >= GOAL Then
+    Print "亀の勝ち！"
+Else
+    Print "うさぎの勝ち……"
+End If
