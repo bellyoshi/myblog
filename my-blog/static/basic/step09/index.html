@@ -67,7 +67,7 @@ End Sub</pre>
 <div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>ShowTitle</code> と <code>ShowBar</code> は、中で <code>DrawRule</code> を呼んでいるよ。「線を引く」という小さな部品を作っておくと、見出しにも棒グラフにも使い回せるんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">線の長さや文字を変えたくなっても、呼び方を変えるだけでいいんだね！</div></div>
 <h2>Sub の中の変数</h2>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>DrawRule</code> の中で <code>Dim</code> した <code>i</code> は、その <code>Sub</code> の中だけで使える変数だよ。呼ばれるたびに新しく作られて、<code>End Sub</code> で消えるんだ。別の <code>Sub</code> に同じ名前の変数があっても、ぶつからないよ（くわしくは Vol11 で）。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>DrawRule</code> の中で <code>Dim</code> した <code>i</code> は、その <code>Sub</code> の中だけで使える変数だよ。呼ばれるたびに新しく作られて、<code>End Sub</code> で消えるんだ。別の <code>Sub</code> に同じ名前の変数があっても、ぶつからないよ（くわしくは <a href="../step11/">Vol11</a> で）。</div></div>
 <div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">途中で <code>Sub</code> を終わりたいときは <code>Exit Sub</code> と書いてね。</div></div>
 <h2>やってみよう</h2>
 <ul><li>名前を受け取って「〇〇さん、こんにちは」と出す <code>Sub Hello(name As String)</code> を作り、3 人ぶん呼んでみましょう。</li>

@@ -15,60 +15,17 @@
 <div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say">毎月 3000 円ずつ貯金したら、何か月で 2 万円になるかな？</div></div>
 <div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">それは何回くり返すか前もって分からないね。<code>For</code> は回数が決まっているくり返しだったけど、「たまるまで」「1 になるまで」のようなときは <code>While</code> や <code>Do</code> を使うよ。</div></div>
 <div class="cap">chokin.abp</div><pre class="code">#console
-' While と Do でくり返す
-Dim money As Long, weeks As Long
-Dim n As Long, steps As Long
-Dim score As Long, total As Long, count As Long
-
 ' 毎週 300 円ずつ貯めて、5000 円のゲームが買えるのは何週目？
+Dim money As Long, weeks As Long
+
 money = 0
 weeks = 0
 While money &lt; 5000
     money = money + 300
     weeks = weeks + 1
 Wend
-Print weeks; "週目で"; money; "円になり、ゲームが買えます。"
-Print
-
-' 3n+1 の問題: 偶数なら半分、奇数なら 3 倍して 1 足す。いつか 1 になる？
-Input "1 以上の整数"; n
-steps = 0
-Print Str$(n);
-Do While n &lt;&gt; 1
-    If n Mod 2 = 0 Then
-        n = n \ 2
-    Else
-        n = n * 3 + 1
-    End If
-    steps = steps + 1
-    Print " " + Str$(n);
-Loop
-Print
-Print steps; "回で 1 になりました。"
-Print
-
-' 点数を入れていき、-1 で終わる。少なくとも 1 回は聞くので Do ... Loop
-total = 0
-count = 0
-Do
-    Input "点数（-1 で終わり）"; score
-    If score = -1 Then Exit Do
-    total = total + score
-    count = count + 1
-Loop
-If count &gt; 0 Then Print count; "人の平均は"; total / count; "点です。"</pre>
-<div class="cap">実行したところ</div><pre class="cmd">17 週目で 5100 円になり、ゲームが買えます。
-
-1 以上の整数? 6
-6 3 10 5 16 8 4 2 1
-8 回で 1 になりました。
-
-点数（-1 で終わり）? 72
-点数（-1 で終わり）? 85
-点数（-1 で終わり）? 64
-点数（-1 で終わり）? 70
-点数（-1 で終わり）? -1
-4 人の平均は 72.75 点です。</pre>
+Print weeks; "週目で"; money; "円になり、ゲームが買えます。"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">17 週目で 5100 円になり、ゲームが買えます。</pre>
 <h2>While ... Wend</h2>
 <pre class="api">While 条件
     条件が正しい間、くり返すこと
@@ -82,13 +39,67 @@ Wend</pre>
 <tr><td><code>Do</code> … <code>Loop While 条件</code></td><td>中を 1 回してから調べる。正しい間くり返す</td></tr>
 <tr><td><code>Do</code> … <code>Loop Until 条件</code></td><td>中を 1 回してから調べる。正しくなるまでくり返す</td></tr>
 <tr><td><code>Do</code> … <code>Loop</code></td><td>条件なし。<code>Exit Do</code> で抜ける</td></tr></table>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">サンプルの最後では、点数を聞いて <code>-1</code> なら <code>Exit Do</code> で抜けているよ。「まず聞いてみて、終わりの合図なら抜ける」という形は、入力をくり返すプログラムでよく使うんだ。<code>While</code> の中から抜けるときは <code>Exit While</code> だよ。</div></div>
+<div class="cap">collatz.abp</div><pre class="code">#console
+' 3n+1 の問題: 偶数なら半分、奇数なら 3 倍して 1 足す。いつか 1 になる？
+Dim n As Long, steps As Long
+
+Input "1 以上の整数"; n
+steps = 0
+Print Str$(n);
+Do While n &lt;&gt; 1
+    If n Mod 2 = 0 Then
+        n = n \ 2
+    Else
+        n = n * 3 + 1
+    End If
+    steps = steps + 1
+    Print " " + Str$(n);
+Loop
+Print
+Print steps; "回で 1 になりました。"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">1 以上の整数? 6
+6 3 10 5 16 8 4 2 1
+8 回で 1 になりました。</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">collatz.abp は <code>Do While n &lt;&gt; 1</code> で、n が 1 でない間くり返しているよ。条件をはじめに調べるから、最初に 1 を打ち込むと、中は 1 回も実行されずに「0 回で 1 になりました。」と出るんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">どんな数を入れても、ほんとうに 1 になるの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">調べた数はみんな 1 になったけど、どんな数でもそうなるかは、まだだれにも証明できていないんだ。「コラッツの問題」という有名な問題だよ。</div></div>
+<div class="cap">heikin.abp</div><pre class="code">#console
+' 点数を入れていき、-1 で終わる。少なくとも 1 回は聞くので Do ... Loop
+Dim score As Long, total As Long, count As Long
+
+total = 0
+count = 0
+Do
+    Input "点数（-1 で終わり）"; score
+    If score = -1 Then Exit Do
+    total = total + score
+    count = count + 1
+Loop
+If count &gt; 0 Then Print count; "人の平均は"; total / count; "点です。"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">点数（-1 で終わり）? 72
+点数（-1 で終わり）? 85
+点数（-1 で終わり）? 64
+点数（-1 で終わり）? 70
+点数（-1 で終わり）? -1
+4 人の平均は 72.75 点です。</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">heikin.abp は、条件のない <code>Do</code> … <code>Loop</code> だよ。点数を聞いて、<code>-1</code> なら <code>Exit Do</code> で抜けているんだ。「まず聞いてみて、終わりの合図なら抜ける」という形は、入力をくり返すプログラムでよく使うよ。<code>While</code> の中から抜けるときは <code>Exit While</code> だよ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say"><code>-1</code> も点数に足されちゃわない？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">足す前に <code>If score = -1 Then Exit Do</code> で抜けているから、<code>-1</code> は足されないよ。それに、いきなり <code>-1</code> を打つと <code>count</code> は 0 のまま。0 で割らないように、最後は <code>If count &gt; 0 Then</code> で確かめてから平均を出しているんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">バクスビー、たいへん！　プログラムが止まらなくなっちゃった！</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_panicked.png" alt=""><span>バクスビー</span></div><div class="say">条件がいつまでも正しいままの「無限ループ」だね。コンソールの画面で Ctrl キーを押しながら C を押すと止められるよ。くり返しの中で、条件に使う変数がちゃんと変わっているか確かめてみて。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_panicked.png" alt=""><span>バクスビー</span></div><div class="say">条件がいつまでも正しいままの「無限ループ」だね。たとえば、こんなふうに書いてない？</div></div>
+<div class="cap">まちがい</div><pre class="code">money = 0
+weeks = 0
+While money &lt; 5000
+    weeks = weeks + 1
+Wend</pre>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">あっ、<code>money = money + 300</code> を書き忘れてる……</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">そう。<code>money</code> がずっと 0 のままだから、<code>money &lt; 5000</code> はいつまでも正しくて、<code>Wend</code> から何回戻っても終わらないんだ。くり返しの中で、条件に使う変数がちゃんと変わっているか確かめてね。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">でも、今動いてるのはどうやって止めるの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ProjectEditor から実行したなら、ツールバーの停止ボタン（Shift+F5）で止められるよ。コンソールの画面で Ctrl キーを押しながら C を押しても止まるよ。</div></div>
 <h2>やってみよう</h2>
 <ul><li>数を打ち込んでもらい、0 が打たれるまでの合計を出してみましょう。</li>
 <li>1 万円を、毎年 3% ずつ増える預け方にしたとき、何年で 2 万円をこえるかを出してみましょう。</li></ul>
-<p class="dl">サンプル プロジェクト: <a href="step08_chokin.zip">step08_chokin.zip</a>（chokin.abp）</p>
+<p class="dl">サンプル プロジェクト: <a href="step08_chokin.zip">step08_chokin.zip</a>（chokin.abp、collatz.abp、heikin.abp）</p>
 
 <div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. For でくり返す</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. Sub を作る &gt;&gt;</a></span></div>
 <div class="foot">

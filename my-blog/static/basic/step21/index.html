@@ -197,13 +197,13 @@ Print "おしまい"</pre>
 <li>60 歩までに宝のマスに乗れば成功です。これまでで一番少ない歩数なら、<code>best.txt</code> に残ります。</li></ul>
 <h2>使っているもの</h2>
 <table class="t"><tr><th>ところ</th><th>使っているもの</th><th>回</th></tr>
-<tr><td>マップの岩と、歩いた所</td><td>2 次元の配列 <code>field</code> / <code>seen</code></td><td>Vol14</td></tr>
-<tr><td>自分と宝の位置</td><td><code>Type Pos</code>（x と y）</td><td>Vol15</td></tr>
-<tr><td>宝までの近さ</td><td><code>Function Distance</code>、<code>Abs</code></td><td>Vol10・12</td></tr>
-<tr><td>宝と岩の場所</td><td><code>Randomize</code> と <code>Rnd</code></td><td>Vol12</td></tr>
-<tr><td>キーで分ける</td><td><code>Select Case</code>、<code>Continue Do</code></td><td>Vol6・8</td></tr>
-<tr><td>マスを描く・ヒントを出す</td><td><code>Locate</code>、色</td><td>Vol20</td></tr>
-<tr><td>最高記録</td><td><code>Open</code>、<code>Input #</code>、<code>Print #</code></td><td>Vol17・18</td></tr></table>
+<tr><td>マップの岩と、歩いた所</td><td>2 次元の配列 <code>field</code> / <code>seen</code></td><td><a href="../step14/">Vol14</a></td></tr>
+<tr><td>自分と宝の位置</td><td><code>Type Pos</code>（x と y）</td><td><a href="../step15/">Vol15</a></td></tr>
+<tr><td>宝までの近さ</td><td><code>Function Distance</code>、<code>Abs</code></td><td><a href="../step10/">Vol10</a>・<a href="../step12/">12</a></td></tr>
+<tr><td>宝と岩の場所</td><td><code>Randomize</code> と <code>Rnd</code></td><td><a href="../step12/">Vol12</a></td></tr>
+<tr><td>キーで分ける</td><td><code>Select Case</code>、<code>Continue Do</code></td><td><a href="../step06/">Vol6</a>・<a href="../step08/">8</a></td></tr>
+<tr><td>マスを描く・ヒントを出す</td><td><code>Locate</code>、色</td><td><a href="../step20/">Vol20</a></td></tr>
+<tr><td>最高記録</td><td><code>Open</code>、<code>Input #</code>、<code>Print #</code></td><td><a href="../step17/">Vol17</a>・<a href="../step18/">18</a></td></tr></table>
 <h2>キーを 1 つ受け取る</h2>
 <div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say"><code>Input</code> だと、毎回 Enter を押さないと動かないよね。</div></div>
 <div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">だからゲームの操作には向かないんだ。ここでは、Windows の C ランタイム（<code>msvcrt.dll</code>）にある <code>_getch</code> を <code>Declare</code> して使っているよ。<code>_getch()</code> はキーが 1 つ押されるまで待って、その文字コードを返すんだ。画面にその文字は出ないよ。</div></div>
