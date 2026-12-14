@@ -12,7 +12,7 @@
 <p class="vol">Vol13</p>
 <h1>終わるまでくり返す（Do と Exit Do）</h1>
 
-<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>For i = 2 To 20 Step 2</code>。かけ算は <code>seki = seki * i</code> で、3628800！</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">「2、4、6、……、20 と、2 ずつ出してみましょう」と「1 から 10 までかけ算すると、いくつになるでしょう」の答えは、こうだね。かけ算の結果は 3628800 だ。</div></div>
 <div class="cap">前の回の答え（nizutsu.abp）</div><pre class="code">#console
 Dim i As Long, seki As Long
 For i = 2 To 20 Step 2
@@ -24,7 +24,7 @@ For i = 1 To 10
 Next
 Print "1 から 10 までかけると"; seki</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">よくできました。<code>seki</code> に最初 1 を入れておくのも、ちゃんとできたね。</div></div>
-<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">今日は？</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_excited.png" alt=""><span>ロクヨン</span></div><div class="say">今日は？</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、次は <b>何回くり返すか分からない</b> ときのくり返し。たとえば「合言葉が合うまで、何回でも聞く」。</div></div>
 <div class="cap">aikotoba.abp</div><pre class="code">#console
 Dim kotoba As String
@@ -47,7 +47,7 @@ Print "どうぞ、お入りください"</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Exit Do</code> を使うの。「くり返しから出る」っていう意味。このプログラムでは、<code>kotoba</code> が <code>"かめ"</code> のときに <code>Exit Do</code> して、<code>Loop</code> の下の「どうぞ、お入りください」へ行くよ。</div></div>
 <div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say"><code>If ... Then Exit Do</code> って 1 行で書いてある。<code>End If</code> がないよ？</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Then</code> のうしろに同じ行で 1 つだけ書くときは、<code>End If</code> はいらないの。短く書けるよ。</div></div>
-<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">「カメ」はだめで、「かめ」はいいんだね。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">へえ、そうなんだ。それと、合言葉は「カメ」はだめで、「かめ」はいいんだね。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">カタカナとひらがなは、ちがう文字だからね。</div></div>
 <h2>まちがえたときは：終わらないくり返し</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_serious.png" alt=""><span>あくとば</span></div><div class="say"><code>Exit Do</code> を書き忘れた <code>Do</code> を動かすと、どうなると思う？</div></div>
