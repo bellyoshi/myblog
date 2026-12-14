@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol15. ActBa64 自身のテストを見に行く - ActBa64 講座 テスト編</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 講座 テスト編</a></div>
+<p class="vol">Vol15</p>
+<h1>ActBa64 自身のテストを見に行く</h1>
+
+<div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>Prnit</code> のテストは、.err.txt に「API / 関数 'Prnit' が見つかりません」と書いたら OK。行番号の <code>(4)</code> まで書くと、テストのファイルに 1 行足しただけで NG になっちゃう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。くらべる言葉は、変わってほしくないところだけにするんだ。</div></div>
+<div class="talk t"><div class="who"><img src="../img/bit_smile.png" alt=""><span>ビット</span></div><div class="say">キョウハ ワタシガ アンナイシマス。ActBa64 ノ テストヲ ミニ イキマショウ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 のソースの中だね！</div></div>
+<p>ここからは、GitHub にある ActBa64 のソース（<a href="https://github.com/bellyoshi/ActBa64">bellyoshi/ActBa64</a>）を見ます。ActBa64 を使うだけなら、このソースはいりません。</p>
+<h2>2 しゅるいのテスト</h2>
+<div class="talk t"><div class="who"><img src="../img/bit_serious.png" alt=""><span>ビット</span></div><div class="say">ActBa64 ノ テストハ、フタツノ フォルダーニ アリマス。</div></div>
+<table class="t"><tr><th></th><th>src\unittest</th><th>src\actba64\test</th></tr><tr><td>何をテストする</td><td>関数 1 つ 1 つ（文字列の処理、エディターの字下げ、ELF の頭など）</td><td>コンパイラーそのもの（このソースをコンパイルして、動かすと正しいか）</td></tr><tr><td>形</td><td>Assert を並べたファイルを .pj で 1 つの exe にまとめる</td><td>1 ファイル 1 本。Vol13・14 のランナーと同じ形</td></tr><tr><td>数</td><td>unittest.pj に 78 のソース（テストされる側も入る）。Assert を呼ぶ行が 1,316</td><td>717 本</td></tr><tr><td>ランナー</td><td>rununittest.ps1</td><td>run_test2.ps1</td></tr></table>
+<h2>unittest</h2>
+<div class="talk t"><div class="who"><img src="../img/bit_smile.png" alt=""><span>ビット</span></div><div class="say">unittest ノ Assert ハ、Vol4 ノ Assert ト ホボ オナジ カタチ デス。</div></div>
+<div class="cap">src\unittest\BoolTest.abp</div><pre class="code">#console
+
+Assert(true, (true = true), "true = true")
+Assert(false, (Not true), "Not true")
+Assert(true, (Not false), "Not false")
+Assert(true, (true And true), "true And true")
+Assert(false, (true And false), "true And false")
+Assert(false, (false And true), "false And true")
+Assert(false, (false And false), "false And false")
+Assert(true, (true Or true), "true Or true")
+Assert(true, (true Or false), "true Or false")
+Assert(true, (false Or true), "false Or true")
+Assert(false, (false Or false), "false Or false")
+Assert(2, 1 + 1, "1 + 1")</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say"><code>Assert(2, 1 + 1, "1 + 1")</code>！　ぼくたちの Assert と同じだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 の Assert も、「期待した値、実際の値、名前」の順。NG なら赤で出して、数を数える。</div></div>
+<div class="talk t"><div class="who"><img src="../img/bit_serious.png" alt=""><span>ビット</span></div><div class="say">unittest.pj ハ、78 ノ ソースヲ ヒトツノ exe ニ マトメマス。サイゴノ UnitDone.abp ガ、ケッカヲ ダシマス。</div></div>
+<div class="cap">src\unittest\UnitDone.abp</div><pre class="code">' #SOURCE の最後に置く。失敗が残っていれば異常終了。
+If AssertCp932Skips &gt; 0 Then Print "CP932 でないので飛ばした " &amp; AssertNum$(AssertCp932Skips) &amp; " 件（ANSI コードページ " &amp; AssertNum$(GetACP()) &amp; "）"
+If Not AssertHasFail() Then
+    Print "正常終了"
+    ExitProcess(0)
+End If
+AssertColor(ASSERT_RED)
+Print "失敗 " &amp; AssertNum$(AssertFails)
+AssertColor(ASSERT_GRAY)
+ExitProcess(1)</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">失敗がなければ「正常終了」で 0、あれば 1。Vol4 の <code>AssertEnd</code> と同じ考えだね。</div></div>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; .\src\unittest\rununittest.ps1
+=== compile ===
+=== run ===
+正常終了</pre>
+<p>コンパイルから実行まで、4 秒ほどで終わります。</p>
+<h2>test</h2>
+<div class="talk t"><div class="who"><img src="../img/bit_smile.png" alt=""><span>ビット</span></div><div class="say">test ノ ホウハ、1 ファイル 1 ポン デス。アタマノ コメントガ、ランナーヘノ ヤクソク デス。</div></div>
+<div class="cap">src\actba64\test\t1_exit.abp</div><pre class="code">' Expect: 42
+' Target: actba64
+' Phase1: explicit exit code
+ExitProcess(42)</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say"><code>' Expect: 42</code>！　Vol13 の t_owari.abp と同じ約束だ。</div></div>
+<div class="cap">src\actba64\test\t_class_override_novirt.abp</div><pre class="code">' CompileFail: 1
+' Target: actba64
+#console
+' 親に Virtual が無いのに Override
+
+Class Base
+    Public
+    x As Long
+    Virtual Sub Draw()
+        x = 1
+    End Sub
+End Class
+
+Class Child
+    Inherits Base
+    Public
+    Override Sub Paint()
+        x = 2
+    End Sub
+End Class
+
+Dim c As Child
+ExitProcess(c.x)</pre>
+<div class="cap">src\actba64\test\t_class_override_novirt.err.txt</div><pre class="code">Override: no Virtual 'Paint' in the base class</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">こっちは <code>' CompileFail: 1</code> と .err.txt。Vol14 と同じだ。</div></div>
+<div class="talk t"><div class="who"><img src="../img/bit_smile.png" alt=""><span>ビット</span></div><div class="say"><code>' Target: actba64</code> ハ、コノ ランナーノ タイショウ ト イウ シルシ デス。ウインドウヲ ダス テストハ <code>' Gui: 1</code> デ、フダンハ トバシマス。1 ポンハ 5 ビョウマデ。オワラナケレバ NG デス。</div></div>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; .\src\actba64\run_test2.ps1 -Quiet
+
+Summary: 664 passed, 0 failed, 53 skipped (total 717)
+  skipped: 31 no Target, 5 pj-covered, 17 gui (-IncludeGui)</pre>
+<p>2026 年 12 月 13 日に動かした結果です。717 本のうち 664 本が通り、53 本はとばしました（対象外 31 本、ほかの .pj の中にあるもの 5 本、ウインドウを出すもの 17 本）。終わるまで 6 分半ほどかかりました。</p>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">664 本……。ぼくたちの 8 本とは、けたがちがう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">でも、1 本 1 本は同じ形なんだ。バグを直したら 1 本ふやす（Vol10）。それを数か月続けると、こうなる。</div></div>
+<h2>自分で自分をコンパイルする</h2>
+<div class="talk t"><div class="who"><img src="../img/bit_wink.png" alt=""><span>ビット</span></div><div class="say">モウ ヒトツ、ActBa64 ダケノ テストガ アリマス。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 は、ActBa64 で書かれている。だから、ActBa64 で ActBa64 をコンパイルできるんだ。</div></div>
+<div class="cap">src\actba64 で</div><pre class="cmd">PS&gt; .\bin\stage2\actba64.exe actba64.pj -o $env:TEMP\stage3\actba64.exe
+PS&gt; (Get-FileHash bin\stage2\actba64.exe).Hash
+A2C0CC5A8A3FDC1868ED9EA6568AEF2AC25E566AC5C54B025699E40647B58F2D
+PS&gt; (Get-FileHash $env:TEMP\stage3\actba64.exe).Hash
+A2C0CC5A8A3FDC1868ED9EA6568AEF2AC25E566AC5C54B025699E40647B58F2D</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">2 つの数が、まったく同じ！</div></div>
+<div class="talk t"><div class="who"><img src="../img/bit_smug.png" alt=""><span>ビット</span></div><div class="say">stage2 ハ、ActBa64 ガ ジブンヲ コンパイルシテ デキタ exe デス。ソノ stage2 デ モウイチド ジブンヲ コンパイルスルト、1 バイトモ チガワナイ exe ガ デキマス。コレヲ <b>コテイテン</b>（固定点）ト イイマス。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">もしコンパイラーにバグがあって、出す機械語がおかしかったら、そのコンパイラーで作ったコンパイラーは、どこかちがう機械語を出す。2 つが 1 バイトもちがわないことが、大きなテストになるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">出力くらべ（Vol12）の、いちばん大きいやつだね！</div></div>
+<p class="note">Get-FileHash は、ファイルの中身から 64 けたの数（ハッシュ）を作ります。1 バイトでもちがうと、まったくちがう数になります。</p>
+<div class="memo"><b>ノート</b>　ActBa64 のテストも、Assert・終了コード・' Expect: ・CompileFail・出力くらべでできている。自分で自分をコンパイルして同じ exe ができるかも確かめる。</div>
+<h2>やってみよう</h2>
+<ul><li>ActBa64 のソースを取ってきて、src\unittest の中から、知っている関数のテストを 1 つ探してみましょう。</li><li>src\actba64\test の .err.txt を 1 つ開いて、どんなまちがいのテストか、対になる .abp を読んでみましょう。</li></ul>
+
+<div class="nav"><span><a href="../step14/">&lt;&lt; Vol14. エラーになることをテストする（CompileFail と .err.txt）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step16/">Vol16. 毎回だれかが回してくれる（CI。卒業） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: バクスビー、あくとばちゃん、ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

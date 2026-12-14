@@ -1,0 +1,12 @@
+#console
+#include "..\assert.sbp"
+#include "..\ryoukin.sbp"
+
+Assert(0, Ryoukin(5), "5 才")
+Assert(300, Ryoukin(6), "6 才")
+Assert(300, Ryoukin(12), "12 才")
+Assert(500, Ryoukin(13), "13 才")
+Assert(500, Ryoukin(64), "64 才")
+Assert(300, Ryoukin(65), "65 才")
+Assert(-1, Ryoukin(-1), "-1 才")
+AssertEnd()

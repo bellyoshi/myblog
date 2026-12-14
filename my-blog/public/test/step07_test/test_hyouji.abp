@@ -1,0 +1,8 @@
+#console
+#include "assert.sbp"
+#include "hyouji.sbp"
+
+AssertStr("ロクヨン 80点", Hyouji$("ロクヨン", 80), "Hyouji$ ロクヨン 80")
+AssertStr("あくとば 100点", Hyouji$("あくとば", 100), "Hyouji$ あくとば 100")
+AssertStr("ビット 0点", Hyouji$("ビット", 0), "Hyouji$ ビット 0")
+AssertEnd()

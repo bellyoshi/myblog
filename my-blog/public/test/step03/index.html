@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol3. Assert を作る（期待した値と実際の値） - ActBa64 講座 テスト編</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 講座 テスト編</a></div>
+<p class="vol">Vol3</p>
+<h1>Assert を作る（期待した値と実際の値）</h1>
+
+<div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>If Goukei(1) &lt;&gt; 1 Then</code> で NG を出して <code>ExitProcess(1)</code>。……でも、5 行ずつ増えていくのは大変。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そうだね。同じ形をくり返しているなら、<code>Sub</code> にまとめよう。テストでよく使う名前は <b>Assert</b>（アサート）。「きっとこうなっている、と言い切る」っていう意味だよ。</div></div>
+<div class="cap">goukei_test.abp</div><pre class="code">#console
+' 1 から n までを足す
+Function Goukei(n As Long) As Long
+    Dim i As Long, s As Long
+    s = 0
+    For i = 1 To n
+        s = s + i
+    Next
+    Goukei = s
+End Function
+
+' expected（こうなるはず）と actual（本当の値）をくらべる
+Sub Assert(expected As Long, actual As Long, msg As String)
+    If expected = actual Then Exit Sub
+    Print "NG: " &amp; msg &amp; "  期待 " &amp; Str$(expected) &amp; "  実際 " &amp; Str$(actual)
+End Sub
+
+Assert(55, Goukei(10), "Goukei(10)")
+Assert(5050, Goukei(100), "Goukei(100)")
+Assert(1, Goukei(1), "Goukei(1)")
+Print "おわり"</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 goukei_test.abp -o goukei_test.exe
+PS&gt; .\goukei_test.exe
+おわり</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Assert(55, Goukei(10), "Goukei(10)")</code> ……1 行で 1 つ確かめられる！</div></div>
+<h2>引数の順番</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Assert</code> の引数は 3 つ。</div></div>
+<ul><li><code>expected</code>（期待した値）……こうなるはずの答え</li><li><code>actual</code>（実際の値）……本当に出てきた値</li><li><code>msg</code>……どこのテストか分かる名前</li></ul>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">順番は「期待した値、実際の値」に決めておこう。逆にすると、NG のときの「期待」と「実際」が入れかわって、読んだ人がまちがえる。</div></div>
+<h2>NG のときに何を出すか</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">わざと壊して、NG のときの出力を見てみよう。前の回と同じく、<code>For i = 1 To n - 1</code> にするよ。</div></div>
+<div class="cap">goukei_test_broken.abp</div><pre class="cmd">PS&gt; actba64 goukei_test_broken.abp -o goukei_test.exe
+PS&gt; .\goukei_test.exe
+NG: Goukei(10)  期待 55  実際 45
+NG: Goukei(100)  期待 5050  実際 4950
+NG: Goukei(1)  期待 1  実際 0
+おわり</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">今度は止まらないで 3 つとも NG が出た！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">「期待 55、実際 45」って出るから、どれくらいずれているかも分かるね。1 つずつ少ない……n を足していないんだ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バクスビー</span></div><div class="say">そう。NG の行を読んだだけで、どこが悪いか見当がつく。それがいい Assert だよ。</div></div>
+<p class="note"><code>Print</code> の項目を <code>;</code> でつなぐと、あいだに空白が入ります。NG の行は <code>&amp;</code> と <code>Str$</code> でつないで、空白を自分で決めています。</p>
+<h2>Assert を別のファイルに</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Assert</code> は、これからどのテストでも使う。だから <b>assert.sbp</b> に出しておこう。<code>Goukei</code> も <b>goukei.sbp</b> に分けるよ。</div></div>
+<div class="cap">assert.sbp</div><pre class="code">' assert.sbp - テストの道具
+' expected（こうなるはず）と actual（本当の値）をくらべる
+Sub Assert(expected As Long, actual As Long, msg As String)
+    If expected = actual Then Exit Sub
+    Print "NG: " &amp; msg &amp; "  期待 " &amp; Str$(expected) &amp; "  実際 " &amp; Str$(actual)
+End Sub</pre>
+<div class="cap">goukei.sbp</div><pre class="code">' goukei.sbp - 1 から n までを足す
+Function Goukei(n As Long) As Long
+    Dim i As Long, s As Long
+    s = 0
+    For i = 1 To n
+        s = s + i
+    Next
+    Goukei = s
+End Function</pre>
+<div class="cap">test_goukei.abp</div><pre class="code">#console
+#include "assert.sbp"
+#include "goukei.sbp"
+
+Assert(55, Goukei(10), "Goukei(10)")
+Assert(5050, Goukei(100), "Goukei(100)")
+Assert(1, Goukei(1), "Goukei(1)")
+Print "おわり"</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 test_goukei.abp -o test_goukei.exe
+PS&gt; .\test_goukei.exe
+おわり</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say"><code>#include "assert.sbp"</code> って書けば、どのテストでも <code>Assert</code> が使える！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">テストのファイルが、確かめることだけになってすっきりした。</div></div>
+<h2>わざとまちがえる</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_troubled.png" alt=""><span>バクスビー</span></div><div class="say">一つ気をつけてほしいことがある。<code>Assert(1, Goukei(1))</code> みたいに、3 つめの <code>msg</code> を書き忘れても、ActBa64 はエラーにしないんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">えっ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 では、<code>Sub</code> を呼ぶときに後ろの引数を省くと、0 や空の文字列が入る決まりなんだ。だから NG のときに名前が出ない。msg は必ず書こう。</div></div>
+<div class="memo"><b>ノート</b>　Assert(期待した値, 実際の値, 名前)。NG でも止まらず、期待と実際を並べて出す。Assert は assert.sbp に出して、#include で使う。</div>
+<h2>やってみよう</h2>
+<ul><li><code>Kakeru</code> を kakeru.sbp に出して、test_kakeru.abp から <code>Assert</code> で 3 つ確かめてみましょう。</li><li><code>Assert(1, Goukei(1))</code> と msg を書き忘れて、NG のときに何が出るか見てみましょう。</li></ul>
+<p class="dl">サンプル: <a href="step03_test.zip">step03_test.zip</a>（goukei_test.abp、goukei_test_broken.abp、assert.sbp、goukei.sbp、test_goukei.abp）</p>
+
+<div class="nav"><span><a href="../step02/">&lt;&lt; Vol2. いちばん小さいテスト（If と終了コード）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step04/">Vol4. 赤く出して数える（失敗の件数と終了コード） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: バクスビー、あくとばちゃん、ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

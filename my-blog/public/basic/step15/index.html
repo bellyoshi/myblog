@@ -14,7 +14,46 @@
 
 <div class="talk a"><div class="who"><img src="../img/a_serious.png" alt=""><span>あくとば</span></div><div class="say">お店の在庫表を作りたいの。名前と値段と在庫で、配列を 3 つ作ればいい？</div></div>
 <div class="talk b"><div class="who"><img src="../img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">それでもいいけど、<code>Type</code> で自分の型（構造体）を作ると、組になった値を 1 つの変数にまとめられるよ。</div></div>
-<div class="cap">zaiko.abp</div><pre class="code">#console
+<h2>Type で型を作る</h2>
+<pre class="api">Type 型の名前
+    メンバー1 As 型
+    メンバー2 As 型
+End Type</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">まずは <code>Item</code> 型を作って、商品を 2 つ入れて出してみよう。</div></div>
+<div class="cap">zaiko1.abp</div><pre class="code">#console
+' 構造体（Type）: 関係のある値を 1 つにまとめる
+Type Item
+    name As String
+    price As Long
+    stock As Long
+End Type
+
+Dim shop[1] As Item             ' Item 2 つの配列
+Dim i As Long
+
+shop[0].name = "えんぴつ"
+shop[0].price = 80
+shop[0].stock = 30
+shop[1].name = "けしゴム"
+shop[1].price = 100
+shop[1].stock = 12
+
+For i = 0 To 1
+    Print shop[i].name + "  " + Str$(shop[i].price) + " 円（のこり " + Str$(shop[i].stock) + " 個）"
+Next</pre>
+<div class="cap">実行したところ</div><pre class="cmd">えんぴつ  80 円（のこり 30 個）
+けしゴム  100 円（のこり 12 個）</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">作った型は、<code>Long</code> などと同じように <code>Dim</code> で使えるよ。<code>Dim shop[1] As Item</code> は、<code>Item</code> 2 つの配列。中の値（メンバー）は、<code>shop[0].price</code> のように <code>.</code> でつないで読み書きするんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_sleepy.png" alt=""><span>あくとば</span></div><div class="say"><code>shop[count].</code> を何回も書くのは大変だなあ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">それなら <code>With</code> だよ。</div></div>
+<h2>With でまとめて書く</h2>
+<pre class="api">With shop[count]
+    .name = name
+    .price = price
+End With</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>With</code> から <code>End With</code> の間は、<code>.</code> で始めるだけで <code>shop[count]</code> のメンバーになるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">商品を足す <code>AddItem</code> を <code>With</code> で書いて、1 つの商品を 1 行で出す <code>ShowItem</code> も作ろう。商品は 4 つにするよ。</div></div>
+<div class="cap">zaiko2.abp</div><pre class="code">#console
 ' 構造体（Type）: 関係のある値を 1 つにまとめる
 Type Item
     name As String
@@ -41,7 +80,24 @@ Sub ShowItem(no As Long, ByRef it As Item)
     Print Str$(no) + ". " + it.name + "  " + Str$(it.price) + " 円（のこり " + Str$(it.stock) + " 個）"
 End Sub
 
-' 売る。在庫が足りなければ False
+Dim i As Long
+
+AddItem("えんぴつ", 80, 30)
+AddItem("けしゴム", 100, 12)
+AddItem("ノート", 150, 5)
+AddItem("じょうぎ", 220, 3)
+
+For i = 0 To count - 1
+    ShowItem(i + 1, shop[i])
+Next</pre>
+<div class="cap">実行したところ</div><pre class="cmd">1. えんぴつ  80 円（のこり 30 個）
+2. けしゴム  100 円（のこり 12 個）
+3. ノート  150 円（のこり 5 個）
+4. じょうぎ  220 円（のこり 3 個）</pre>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>AddItem</code> は、<code>count</code> 番目に商品を入れてから <code>count</code> を 1 増やすよ。だから呼ぶたびに、次の場所へ入っていくんだ。</div></div>
+<h2>構造体を Sub に渡す</h2>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">最後に、在庫を減らす <code>Sell</code> と、買い物をくり返す <code>Do</code> を足して完成だよ。</div></div>
+<div class="cap">zaiko.abp で足す・変える所</div><pre class="code">' 売る。在庫が足りなければ False
 Function Sell(ByRef it As Item, n As Long) As Long
     If it.stock &lt; n Then
         Sell = FALSE
@@ -51,12 +107,11 @@ Function Sell(ByRef it As Item, n As Long) As Long
     Sell = TRUE
 End Function
 
+' ……
+
 Dim i As Long, no As Long, n As Long
 
-AddItem("えんぴつ", 80, 30)
-AddItem("けしゴム", 100, 12)
-AddItem("ノート", 150, 5)
-AddItem("じょうぎ", 220, 3)
+' ……
 
 Do
     Print
@@ -95,20 +150,6 @@ Loop</pre>
 3. ノート  150 円（のこり 1 個）
 4. じょうぎ  220 円（のこり 3 個）
 何番を買いますか（0 で終わり）? 0</pre>
-<h2>Type で型を作る</h2>
-<pre class="api">Type 型の名前
-    メンバー1 As 型
-    メンバー2 As 型
-End Type</pre>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">作った型は、<code>Long</code> などと同じように <code>Dim</code> で使えるよ。<code>Dim shop[3] As Item</code> は、<code>Item</code> 4 つの配列。中の値（メンバー）は、<code>shop[0].price</code> のように <code>.</code> でつないで読み書きするんだ。</div></div>
-<h2>With でまとめて書く</h2>
-<pre class="api">With shop[count]
-    .name = name
-    .price = price
-End With</pre>
-<div class="talk a"><div class="who"><img src="../img/a_sleepy.png" alt=""><span>あくとば</span></div><div class="say"><code>shop[count].</code> を何回も書くのは大変だなあ。</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>With</code> から <code>End With</code> の間は、<code>.</code> で始めるだけで <code>shop[count]</code> のメンバーになるよ。</div></div>
-<h2>構造体を Sub に渡す</h2>
 <div class="talk b"><div class="who"><img src="../img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">構造体は <code>ByRef</code> で渡すよ。コピーを作らないから速いし、<code>Sell</code> のように中で書きかえると、呼び出し元の <code>shop[no - 1]</code> の在庫がちゃんと減るんだ。</div></div>
 <div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Sell</code> は売れたら <code>TRUE</code>、売れなければ <code>FALSE</code> を返して、本体の <code>If Sell(...) Then</code> でそれを使っているよ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>= TRUE</code> って書かなくていいの？</div></div>
@@ -118,7 +159,7 @@ End With</pre>
 <h2>やってみよう</h2>
 <ul><li><code>Item</code> に「売れた数」のメンバーを足し、終わるときに商品ごとの売れた数を出してみましょう。</li>
 <li>名前・生まれた年を持つ <code>Type Person</code> を作り、3 人ぶん入れて、年上の順に並べて出してみましょう。</li></ul>
-<p class="dl">サンプル プロジェクト: <a href="step15_zaiko.zip">step15_zaiko.zip</a>（zaiko.abp）</p>
+<p class="dl">サンプル プロジェクト: <a href="step15_zaiko.zip">step15_zaiko.zip</a>（zaiko1.abp、zaiko2.abp、zaiko.abp）</p>
 
 <div class="nav"><span><a href="../step14/">&lt;&lt; Vol14. 配列</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step16/">Vol16. ポインタとメモリ &gt;&gt;</a></span></div>
 <div class="foot">

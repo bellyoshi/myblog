@@ -18,7 +18,7 @@
 <tr><td>00</td><td>rm のレジスターが指すメモリー</td><td><code>[rcx]</code></td></tr>
 <tr><td>01</td><td>そこから 1 バイトの数だけずらした所</td><td><code>[rcx + 8]</code></td></tr>
 <tr><td>10</td><td>そこから 4 バイトの数だけずらした所</td><td><code>[rcx + 200]</code></td></tr>
-<tr><td>11</td><td>レジスターそのもの（Vol5）</td><td><code>rcx</code></td></tr></table>
+<tr><td>11</td><td>レジスターそのもの（<a href="../step05/">Vol5</a>）</td><td><code>rcx</code></td></tr></table>
 <div class="cap">memory.abp</div><pre class="code">' メモリーを読む・書く
 #include "kikai.sbp"
 
@@ -86,13 +86,13 @@ a[2] = 99</pre>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>48 03 01</code>。<code>01</code> ハ <code>00 000 001</code>。mode 00、reg ハ rax、rm ハ rcx。add rax, [rcx] デス。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>03</code> は <code>01</code> と逆で「reg = reg + rm」なんだね。メモリーの数を、rax に足していく。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そのあと <code>add rcx, 8</code> で次の要素へ、<code>dec rdx</code> で残りの数を 1 減らして、0 でなければ（<code>jnz</code>）戻る。</div></div>
-<p class="note"><code>jnz</code>（0 でなければ）は <code>jne</code> の別の名前で、同じ <code>75</code> です。objdump は <code>jne</code> と書きます。<code>48 83 C1 08</code> の <code>83</code> は「rm と 1 バイトの数で計算する」命令で、reg の 3 ビット（<code>C1</code> = <code>11 000 001</code> の 000）が add を表します（Vol6 の <code>F7 /7</code> と同じしくみ。<code>/5</code> なら sub）。</p>
+<p class="note"><code>jnz</code>（0 でなければ）は <code>jne</code> の別の名前で、同じ <code>75</code> です。objdump は <code>jne</code> と書きます。<code>48 83 C1 08</code> の <code>83</code> は「rm と 1 バイトの数で計算する」命令で、reg の 3 ビット（<code>C1</code> = <code>11 000 001</code> の 000）が add を表します（<a href="../step06/">Vol6</a> の <code>F7 /7</code> と同じしくみ。<code>/5</code> なら sub）。</p>
 <h2>ずらして読む・書く</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>48 8B 41 08</code> の <code>41</code> は <code>01 000 001</code>。mode 01 で、あとの 1 バイト <code>08</code> だけずらす。だから rcx + 8、<code>a[1]</code> の 1！</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">200 は 1 バイトでは表せない（-128〜127）から、mode 10 にして 4 バイトで <code>C8 00 00 00</code>。<code>b[25]</code> は先頭から 25 × 8 = 200 バイト先だね。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">最後のは、<code>89</code> だから「rm = reg」で、メモリーに書く。BASIC から見て <code>a[2]</code> が 99 に変わった！</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">機械語から書いたメモリーを、BASIC が読んだんだ。BASIC の配列も、機械語から見ればただのバイトの並びなんだよ。</div></div>
-<p class="note">rm が 100（rsp）のときと、mode 00 で rm が 101（rbp）のときは、特別な意味になります（100 は次にもう 1 バイト「SIB」が続く、00 と 101 は「この命令の場所から何バイト先」）。Vol11 の <code>85 04 24</code> に SIB が出てきます。</p>
+<p class="note">rm が 100（rsp）のときと、mode 00 で rm が 101（rbp）のときは、特別な意味になります（100 は次にもう 1 バイト「SIB」が続く、00 と 101 は「この命令の場所から何バイト先」）。<a href="../step11/">Vol11</a> の <code>85 04 24</code> に SIB が出てきます。</p>
 <h2>やってみよう</h2>
 <ul><li>配列の「いちばん大きい数」を返す機械語を書いてみましょう。<code>cmp rax, [rcx]</code>（<code>48 3B 01</code>）と <code>jge</code> を使います。</li></ul>
 <p class="dl">サンプル: <a href="step09_memory.zip">step09_memory.zip</a>（kikai.sbp、memory.abp）</p>

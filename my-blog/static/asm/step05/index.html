@@ -17,11 +17,11 @@
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>C8</code> ハ <code>11 001 000</code> デス。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">2 ビット・3 ビット・3 ビットに分けて読むんだ。</div></div>
 <table class="t"><tr><th>部分</th><th>ビット</th><th>C8 では</th><th>意味</th></tr>
-<tr><td>mode</td><td>2 ビット</td><td><code>11</code></td><td>レジスターどうし（ほかの値はメモリー。Vol9）</td></tr>
+<tr><td>mode</td><td>2 ビット</td><td><code>11</code></td><td>レジスターどうし（ほかの値はメモリー。<a href="../step09/">Vol9</a>）</td></tr>
 <tr><td>reg</td><td>3 ビット</td><td><code>001</code></td><td>レジスター 1 番 = ecx</td></tr>
 <tr><td>rm</td><td>3 ビット</td><td><code>000</code></td><td>レジスター 0 番 = eax</td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ecx と eax！　<code>add eax, ecx</code> の 2 つが、ちゃんと入ってる！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>01</code> は「rm に reg を足す」っていう命令。だから <code>01 C8</code> は、eax に ecx を足す。<code>48</code> を付けると rax と rcx。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>01</code> は「rm に reg を足す」っていう命令。だから <code>01 C8</code> は、eax に ecx を足す。<code>48</code> を付けると 64 ビットの計算になるから、rax と rcx を足すんだ。</div></div>
 <h2>ModR/M を組み立てる</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">分かったら、自分で組み立てられる。<code>ModRM(mode, reg, rm)</code> を作って、いろいろな命令を作ってみよう。</div></div>
 <div class="cap">modrm.abp</div><pre class="code">' ModR/M のバイトを組み立てて、レジスターどうしの命令を作る
@@ -84,7 +84,7 @@ f(30, 12) = 18
   C3                               ret
 f(30, 12) = 0</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>f(30, 12)</code> の 30 と 12 は、どこから来たの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Windows の 64 ビットの約束で、関数の 1 つ目の引数は rcx、2 つ目は rdx に入って呼ばれるんだ（くわしくは Vol10）。だから <code>mov rax, rcx</code> で 30 を rax に写して、<code>add rax, rdx</code> で 12 を足す。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Windows の 64 ビットの約束で、関数の 1 つ目の引数は rcx、2 つ目は rdx に入って呼ばれるんだ（くわしくは <a href="../step10/">Vol10</a>）。だから <code>mov rax, rcx</code> で 30 を rax に写して、<code>add rax, rdx</code> で 12 を足す。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>48 89 C8</code>。<code>C8</code> ハ <code>11 001 000</code>。reg ガ rcx、rm ガ rax。mov rax, rcx デス。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>89</code> は「rm に reg を写す」なんだね。<code>D0</code> は <code>11 010 000</code>、reg が 2 番の rdx！</div></div>
 <table class="t"><tr><th>命令の番号</th><th>すること</th><th>名前</th></tr>
@@ -92,7 +92,7 @@ f(30, 12) = 0</pre>
 <tr><td><code>29</code></td><td>rm = rm − reg</td><td>sub</td></tr>
 <tr><td><code>31</code></td><td>rm = rm Xor reg</td><td>xor</td></tr>
 <tr><td><code>89</code></td><td>rm = reg</td><td>mov</td></tr>
-<tr><td><code>39</code></td><td>rm と reg を比べる（Vol8）</td><td>cmp</td></tr></table>
+<tr><td><code>39</code></td><td>rm と reg を比べる（<a href="../step08/">Vol8</a>）</td><td>cmp</td></tr></table>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>xor rax, rax</code> は、自分と自分の Xor だから必ず 0。<code>mov rax, 0</code>（10 バイト）より短いから、0 にするときによく使われるんだ。</div></div>
 <div class="cap">objdump で答え合わせ（WSL）</div><pre class="cmd obj">&gt; wsl objdump -D -b binary -m i386:x86-64 -M intel tasu.bin
 

@@ -1,0 +1,17 @@
+#console
+#include "assert.sbp"
+#include "saikoro.sbp"
+
+Dim kazu[6] As Long
+Dim i As Long, me As Long
+RandomizeSeed(64)
+For i = 1 To 6000
+    me = Saikoro(Rnd())
+    AssertRange(1, 6, me, "目が 1〜6")
+    If me >= 1 And me <= 6 Then kazu[me] = kazu[me] + 1
+Next
+' 6000 回ふれば、どの目もだいたい 1000 回
+For me = 1 To 6
+    AssertRange(900, 1100, kazu[me], Str$(me) & " の目の回数")
+Next
+AssertEnd()

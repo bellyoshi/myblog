@@ -104,7 +104,7 @@ Sub Emit8(v As Int64)
 End Sub</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Emit4</code> は、4 バイトの数を 1 バイトずつ、4 回に分けて <code>Emit1</code> で書く。<code>v &gt;&gt; 8</code> は「8 ビット右へずらす」で、下の 1 バイトを捨てて、次のバイトを下へ持ってくるんだ。<code>Emit8</code> は 8 バイト版で、あとの回で使うよ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">「下の桁のバイトから」書くの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。それが 42 のあとの <code>00 00 00</code> のわけなんだけど、くわしくは次の Vol2 で。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。それが 42 のあとの <code>00 00 00</code> のわけなんだけど、くわしくは次の <a href="../step02/">Vol2</a> で。</div></div>
 <div class="cap">kikai.sbp より</div><pre class="code">' 1 バイトを 2 けたの 16 進数に
 Function Hex2(b As Long) As String
 	Hex2 = Right$("0" + Hex$(b And &amp;HFF), 2)
@@ -164,7 +164,7 @@ Print "答え:"; f()</pre>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>B8 2A 00 00 00</code>。mov eax, 42 デス。<code>C3</code>。ret デス。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>B8</code> は「eax（CPU の中の変数）に、あとの 4 バイトの数を入れる」、<code>C3</code> は「呼んだところへ戻る」。戻るとき eax に入っている数が、関数の答えになるんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>2A</code> が 42 なの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">16 進数で <code>2A</code> が 42。<code>00 00 00</code> が後ろに付いてるわけは、次の Vol2 で。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">16 進数で <code>2A</code> が 42。<code>00 00 00</code> が後ろに付いてるわけは、次の <a href="../step02/">Vol2</a> で。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>mov</code> とか <code>ret</code> とかは？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">それは<b>アセンブリ</b>っていう、機械語に付けた名前。人間が読むための名前で、CPU は名前を知らない。バイトだけ読む。この講座では、左にバイト、右に名前を並べて書くよ。</div></div>
 <h2>objdump で答え合わせ</h2>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol9. 先にテストを書く（うるう年を赤から緑へ） - ActBa64 講座 テスト編</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 講座 テスト編</a></div>
+<p class="vol">Vol9</p>
+<h1>先にテストを書く（うるう年を赤から緑へ）</h1>
+
+<div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。gosa を 1 にしたら、平均のテストは 2 つ OK になって、<code>Heikin(1, 2, 3)</code> だけ NG のままだった。差がちょうど 1 で、1 より小さくないから。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">よく見たね。gosa が大きいと、本当のまちがいを見のがすんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">今日は順番を逆にするよ。これまでは、関数を書いてからテストを書いた。今日は<b>テストを先に書く</b>。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">まだない関数のテストを？</div></div>
+<h2>うるう年</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">うるう年かどうかを返す関数 <code>Uruu</code> を作りたい。うるう年なら 1、そうでなければ 0。まずは、知っている答えを書いてみて。</div></div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">2024 年はうるう年。2023 年はちがう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">1900 年はうるう年じゃないって聞いたことがある。2000 年はうるう年。</div></div>
+<div class="cap">test_uruu.abp</div><pre class="code">#console
+#include "assert.sbp"
+#include "uruu.sbp"
+
+' うるう年なら 1、そうでなければ 0
+Assert(1, Uruu(2024), "2024 年")
+Assert(0, Uruu(2023), "2023 年")
+Assert(0, Uruu(1900), "1900 年")
+Assert(1, Uruu(2000), "2000 年")
+AssertEnd()</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">これで「何ができたら完成か」が決まった。じゃあ、まだ uruu.sbp が空のまま、コンパイルしてみよう。</div></div>
+<div class="cap">uruu.sbp が空のとき</div><pre class="cmd">PS&gt; actba64 test_uruu.abp -o test_uruu.exe
+error: test_uruu.abp(6): API / 関数 'Uruu' が見つかりません
+error: test_uruu.abp(7): API / 関数 'Uruu' が見つかりません
+error: test_uruu.abp(8): API / 関数 'Uruu' が見つかりません
+error: test_uruu.abp(9): API / 関数 'Uruu' が見つかりません
+error: コード生成に失敗しました (AstToIr)</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">エラーが 4 つ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">「<code>Uruu</code> が見つかりません」。まだ作っていないからね。これも、テストが教えてくれた「次にすること」だよ。</div></div>
+<h2>赤</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">いちばん小さい形で、まず関数を作る。中身は、いつも 0 を返すだけ。</div></div>
+<div class="cap">uruu.sbp（1 回目）</div><pre class="code">' uruu.sbp - うるう年なら 1
+Function Uruu(y As Long) As Long
+    Uruu = 0
+End Function</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 test_uruu.abp -o test_uruu.exe
+PS&gt; .\test_uruu.exe
+NG: 2024 年  期待 1  実際 0
+NG: 2000 年  期待 1  実際 0
+NG: 4 件中 2 件</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">コンパイルはできた。でも 2 つ NG。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">これが<b>赤</b>。テストが、まだできていないところを指している。</div></div>
+<h2>緑へ</h2>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">4 で割り切れたら、うるう年！</div></div>
+<div class="cap">uruu.sbp（2 回目）</div><pre class="code">' uruu.sbp - うるう年なら 1
+Function Uruu(y As Long) As Long
+    If y Mod 4 = 0 Then
+        Uruu = 1
+    Else
+        Uruu = 0
+    End If
+End Function</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 test_uruu.abp -o test_uruu.exe
+PS&gt; .\test_uruu.exe
+NG: 1900 年  期待 0  実際 1
+NG: 4 件中 1 件</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">2024 年と 2000 年は直った。でも 1900 年が NG になった。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">1900 年は 4 で割り切れるけど、うるう年じゃない。「100 で割り切れる年はちがう」っていう決まりがあるんだ。</div></div>
+<div class="cap">uruu.sbp（3 回目）</div><pre class="code">' uruu.sbp - うるう年なら 1
+Function Uruu(y As Long) As Long
+    If y Mod 100 = 0 Then
+        Uruu = 0
+    ElseIf y Mod 4 = 0 Then
+        Uruu = 1
+    Else
+        Uruu = 0
+    End If
+End Function</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 test_uruu.abp -o test_uruu.exe
+PS&gt; .\test_uruu.exe
+NG: 2000 年  期待 1  実際 0
+NG: 4 件中 1 件</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_sad.png" alt=""><span>ロクヨン</span></div><div class="say">今度は 2000 年が NG！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">2000 年も 100 で割り切れるからね。うるう年の決まりは 3 段なんだ。</div></div>
+<ul><li>4 で割り切れる年は、うるう年</li><li>ただし、100 で割り切れる年は、うるう年ではない</li><li>ただし、400 で割り切れる年は、うるう年</li></ul>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">上の「ただし」ほど強い。だから、いちばん強い 400 から先に調べる。</div></div>
+<div class="cap">uruu.sbp（4 回目）</div><pre class="code">' uruu.sbp - うるう年なら 1
+'   4 で割り切れる年はうるう年。ただし 100 で割り切れる年はちがう。
+'   ただし 400 で割り切れる年はうるう年
+Function Uruu(y As Long) As Long
+    If y Mod 400 = 0 Then
+        Uruu = 1
+    ElseIf y Mod 100 = 0 Then
+        Uruu = 0
+    ElseIf y Mod 4 = 0 Then
+        Uruu = 1
+    Else
+        Uruu = 0
+    End If
+End Function</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 test_uruu.abp -o test_uruu.exe
+PS&gt; .\test_uruu.exe
+OK: 4 件</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">緑！</div></div>
+<h2>赤 → 緑 → きれいにする</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">今日の流れには名前がある。<b>テスト駆動開発</b>（TDD）っていうんだ。</div></div>
+<div class="flow"><div>1. 赤 …… 先にテストを書いて、NG になるのを見る</div><div>2. 緑 …… NG が消えるいちばん小さい変更をする</div><div>3. きれいにする …… テストが緑のまま、読みやすく書き直す</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">4 回目のコメントは、「きれいにする」でつけたんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。テストがあるから、書き直しても、こわれたらすぐ分かる。</div></div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">1 つずつ赤を消していくの、亀講座の「一歩ずつ」と同じだ！</div></div>
+<div class="memo"><b>ノート</b>　先にテストを書く。赤を見てから、緑にするいちばん小さい変更をする。緑のまま、きれいにする。</div>
+<h2>やってみよう</h2>
+<ul><li>2100 年と 2400 年のテストを足してみましょう。先に、答えを予想してから。</li><li>月を受け取って、その月の日数を返す <code>Nissuu(y, m)</code> を、テストを先に書いて作ってみましょう（2 月は <code>Uruu</code> を使います）。</li></ul>
+<p class="dl">サンプル: <a href="step09_test.zip">step09_test.zip</a>（assert.sbp、test_uruu.abp、uruu1.sbp、uruu2.sbp、uruu3.sbp、uruu.sbp）</p>
+
+<div class="nav"><span><a href="../step08/">&lt;&lt; Vol8. 小数は = でくらべない（Double の誤差）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step10/">Vol10. 直したらテストを 1 本ふやす（レースの「昼寝中」バグ） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: バクスビー、あくとばちゃん、ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

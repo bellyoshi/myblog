@@ -1,0 +1,4 @@
+' saikoro.sbp - 0 以上 1 未満の数 r から、サイコロの目（1〜6）を作る
+Function Saikoro(r As Double) As Long
+    Saikoro = Int(r * 6) + 1
+End Function

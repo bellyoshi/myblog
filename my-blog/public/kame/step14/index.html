@@ -13,7 +13,15 @@
 <h1>サイコロをふる（Rnd）</h1>
 
 <div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>Input "ことば"; kotoba</code> して、<code>If kotoba = "おしまい" Then Exit Do</code>、そのあと <code>Print kotoba</code>！</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">正解！　今日は、サイコロをふるよ。</div></div>
+<div class="cap">前の回の答え（oshimai.abp）</div><pre class="code">#console
+Dim kotoba As String
+Do
+    Input "ことば"; kotoba
+    If kotoba = "おしまい" Then Exit Do
+    Print kotoba
+Loop</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">正解！　「おしまい」かどうかを先に調べてから <code>Print</code> するから、「おしまい」は出ないんだね。順番までよく考えたね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">それじゃあ、今回はサイコロをふるよ。</div></div>
 <div class="talk r"><div class="who"><img src="../img/r_excited.png" alt=""><span>ロクヨン</span></div><div class="say">サイコロ？　コンピューターの中に？</div></div>
 <h2>Rnd</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Rnd()</code> は、<b>でたらめな数</b>（乱数）を 1 つ出してくれるの。</div></div>

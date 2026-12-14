@@ -1,0 +1,5 @@
+#console
+' ロクヨンの歩数計（1 歩 15 cm）
+Dim ho As Long
+Input "歩数"; ho
+Print "ロクヨンは" & Str$(ho * 15 \ 100) & " m 歩いた"

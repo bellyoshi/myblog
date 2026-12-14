@@ -12,8 +12,8 @@
 <p class="vol">Vol9</p>
 <h1>まとめた命令を exe にする</h1>
 
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol4 で命令をまとめたら、インタープリターが速くなったよね。コンパイラーでも同じことができる？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">もちろん。Vol4 の <code>Translate</code> でまとめた命令を、機械語にすればいいんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><a href="../step04/">Vol4</a> で命令をまとめたら、インタープリターが速くなったよね。コンパイラーでも同じことができる？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">もちろん。<a href="../step04/">Vol4</a> の <code>Translate</code> でまとめた命令を、機械語にすればいいんだ。</div></div>
 <h2>まとめた命令の機械語</h2>
 <table class="t"><tr><th>まとめた命令</th><th>機械語</th><th>アセンブリ</th></tr>
 <tr><td><code>OP_ADD n</code></td><td><code>80 03 n</code></td><td><code>add byte [ebx], n</code></td></tr>
@@ -23,7 +23,7 @@
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>OP_ADD</code> で -3 を足したいときは？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">1 バイトの足し算は 256 で一回りするから、-3 を足すのと 253 を足すのは同じなんだ。<code>Emit1</code> が <code>And &amp;HFF</code> してくれるから、-3 はそのまま 253（<code>FD</code>）になるよ。</div></div>
 <h2>コンパイラー</h2>
-<p>命令をまとめる所は Vol4 の <code>Translate</code> と同じです。機械語にする所だけを見てみましょう。</p>
+<p>命令をまとめる所は <a href="../step04/">Vol4</a> の <code>Translate</code> と同じです。機械語にする所だけを見てみましょう。</p>
 <div class="cap">bfc2.abp より</div><pre class="code">&#x27; まとめた命令を機械語にする
 Sub GenProgram()
 	Dim i As Long, n As Long, op As Long, tapeFix As Long
@@ -72,7 +72,7 @@ Sub GenProgram()
 	Patch4(tapeFix, cp + SECT_ADDR)
 	bssSize = MEM_SIZE
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say"><code>OP_OPEN</code> では、<code>opArg</code> を「<code>jz</code> の 4 バイトの場所」に書き換えているよ。<code>OP_CLOSE</code> は自分の <code>opArg</code> に対応する <code>[</code> の番号を持っているから、そこから 4 バイトの場所を取り出して、Vol8 と同じように飛び先を書くんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say"><code>OP_OPEN</code> では、<code>opArg</code> を「<code>jz</code> の 4 バイトの場所」に書き換えているよ。<code>OP_CLOSE</code> は自分の <code>opArg</code> に対応する <code>[</code> の番号を持っているから、そこから 4 バイトの場所を取り出して、<a href="../step08/">Vol8</a> と同じように飛び先を書くんだ。</div></div>
 <div class="cap">実行したところ</div><pre class="cmd">&gt; bfc2 hello.bf
 hello.exe を作りました（まとめた命令 40 個、機械語 275 バイト）
 &gt; bfc2 abc.bf
@@ -88,11 +88,11 @@ hi.exe を作りました（まとめた命令 12 個、機械語 81 バイト�
 106.9248</pre>
 <h2>速さくらべ</h2>
 <table class="t"><tr><th>bench.bf を動かすもの</th><th>時間</th></tr>
-<tr><td>Vol3 bfi（インタープリター、ActBa64 で作った exe）</td><td>1703 ミリ秒</td></tr>
-<tr><td>Vol3 bfi（インタープリター、ActiveBasic で作った exe）</td><td>1922 ミリ秒</td></tr>
-<tr><td>Vol4 bfi2（まとめたインタープリター、ActBa64 で作った exe）</td><td>1016 ミリ秒</td></tr>
-<tr><td>Vol4 bfi2（まとめたインタープリター、ActiveBasic で作った exe）</td><td>1391 ミリ秒</td></tr>
-<tr><td>Vol8 bfc で作った bench.exe</td><td>187 ミリ秒</td></tr>
+<tr><td><a href="../step03/">Vol3</a> bfi（インタープリター、ActBa64 で作った exe）</td><td>1703 ミリ秒</td></tr>
+<tr><td><a href="../step03/">Vol3</a> bfi（インタープリター、ActiveBasic で作った exe）</td><td>1922 ミリ秒</td></tr>
+<tr><td><a href="../step04/">Vol4</a> bfi2（まとめたインタープリター、ActBa64 で作った exe）</td><td>1016 ミリ秒</td></tr>
+<tr><td><a href="../step04/">Vol4</a> bfi2（まとめたインタープリター、ActiveBasic で作った exe）</td><td>1391 ミリ秒</td></tr>
+<tr><td><a href="../step08/">Vol8</a> bfc で作った bench.exe</td><td>187 ミリ秒</td></tr>
 <tr><td>Vol9 bfc2 で作った bench.exe</td><td>107 ミリ秒</td></tr></table>
 <p>bench.exe の時間には、exe を起動する時間（hello.exe で 20〜70 ミリ秒ほど）も入っています。</p>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">1.7 秒が 0.1 秒！ 16 倍くらい速くなった！</div></div>

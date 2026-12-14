@@ -85,13 +85,13 @@ Print "答え:"; f()</pre>
 <tr><th>push</th><td>50</td><td>51</td><td>52</td><td>53</td><td>55</td></tr>
 <tr><th>pop</th><td>58</td><td>59</td><td>5A</td><td>5B</td><td>5D</td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">最後に <code>pop rcx</code> をしたのは？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">積んだまま <code>ret</code> すると大変なんだ。<code>ret</code> は「スタックのいちばん上に書いてある番地へ戻る」命令だから（Vol10）。お皿を残したままだと、お皿の値を番地だと思って跳んで、落ちる。だから、積んだ数だけ必ず下ろす。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">積んだまま <code>ret</code> すると大変なんだ。<code>ret</code> は「スタックのいちばん上に書いてある番地へ戻る」命令だから（<a href="../step10/">Vol10</a>）。お皿を残したままだと、お皿の値を番地だと思って跳んで、落ちる。だから、積んだ数だけ必ず下ろす。</div></div>
 <h2>(7 + 5) * 3 をもう一度</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><a href="../../compiler/step08/">コンパイラ講座 Vol8</a> の 48 バイトだ！　……今なら、全部読める。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ヨミアゲマス。7 ヲ ツム。5 ヲ ツム。2 ツ オロシテ タス。12 ヲ ツム。3 ヲ ツム。2 ツ オロシテ カケル。36 ヲ ツム。オロシテ コタエ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>48 B8</code> は 64 ビットの数を rax へ（Vol3）、<code>50</code> は push rax、<code>59</code> と <code>58</code> は pop rcx と pop rax、<code>48 01 C8</code> は add rax, rcx（Vol5）、<code>48 0F AF C1</code> は imul rax, rcx（Vol6。<code>C1</code> は reg が rax、rm が rcx）。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>48 B8</code> は 64 ビットの数を rax へ（<a href="../step03/">Vol3</a>）、<code>50</code> は push rax、<code>59</code> と <code>58</code> は pop rcx と pop rax、<code>48 01 C8</code> は add rax, rcx（<a href="../step05/">Vol5</a>）、<code>48 0F AF C1</code> は imul rax, rcx（<a href="../step06/">Vol6</a>。<code>C1</code> は reg が rax、rm が rcx）。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_crying.png" alt=""><span>あくとば</span></div><div class="say">……ほんとに、全部分かる。写しただけだったのに。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">最後の <code>push rax</code> と <code>pop rax</code> は、なくても同じ答えになるよね。コンパイラ講座のコンパイラは、式を同じ形でしか作れないから、こういうむだが出る。Vol11 では、ActBa64 の機械語にも似たところを見つけるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">最後の <code>push rax</code> と <code>pop rax</code> は、なくても同じ答えになるよね。コンパイラ講座のコンパイラは、式を同じ形でしか作れないから、こういうむだが出る。<a href="../step11/">Vol11</a> では、ActBa64 の機械語にも似たところを見つけるよ。</div></div>
 <h2>やってみよう</h2>
 <ul><li>(7 + 5) * 3 から、むだな <code>push rax</code> / <code>pop rax</code> を消しても 36 になることを確かめましょう。</li>
 <li>2 + 3 + 4 を、push と pop で計算する機械語を書いてみましょう。</li></ul>

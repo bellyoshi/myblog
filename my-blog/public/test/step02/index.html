@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol2. いちばん小さいテスト（If と終了コード） - ActBa64 講座 テスト編</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 講座 テスト編</a></div>
+<p class="vol">Vol2</p>
+<h1>いちばん小さいテスト（If と終了コード）</h1>
+
+<div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>Kakeru(4)</code> は 1 × 2 × 3 × 4 で 24。先に書いておいたから、出てきた数を見てすぐ「合ってる」って分かった！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">いいね。でも、まだ「見て」くらべているよね。今日は、くらべるのも機械にやらせよう。</div></div>
+<h2>If でくらべる</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">答えが分かっているなら、<code>If</code> でくらべられる。ちがったら「NG」と出す。</div></div>
+<div class="cap">goukei_test.abp</div><pre class="code">#console
+' 1 から n までを足す
+Function Goukei(n As Long) As Long
+    Dim i As Long, s As Long
+    s = 0
+    For i = 1 To n
+        s = s + i
+    Next
+    Goukei = s
+End Function
+
+If Goukei(10) &lt;&gt; 55 Then
+    Print "NG: Goukei(10)"
+    ExitProcess(1)
+End If
+If Goukei(100) &lt;&gt; 5050 Then
+    Print "NG: Goukei(100)"
+    ExitProcess(1)
+End If
+Print "OK"</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 goukei_test.abp -o goukei_test.exe
+PS&gt; .\goukei_test.exe
+OK
+PS&gt; $LASTEXITCODE
+0</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>If Goukei(10) &lt;&gt; 55 Then</code> ……「55 じゃなかったら」だね。</div></div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">「OK」しか出ない！　見るのは 1 行だけでいい！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そして大事なのが <code>ExitProcess(1)</code>。プログラムを終わらせて、<b>終了コード</b> 1 を返すんだ。</div></div>
+<h2>終了コード</h2>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">終了コード？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">プログラムは、終わるときに 1 つの数を返す。ふつうは 0 で「うまくいった」。0 でない数は「何かあった」っていう約束なんだ。</div></div>
+<ul><li><code>End</code> や、最後まで来て終わったときは 0</li><li><code>ExitProcess(n)</code> で終わると n</li></ul>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">PowerShell では、さっき動かしたプログラムの終了コードが <code>$LASTEXITCODE</code> に入っている。上の出力の最後の 0 がそれだよ。</div></div>
+<p class="note">コマンド プロンプト（cmd）なら <code>echo %ERRORLEVEL%</code> で見られます。</p>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">画面を見なくても、0 かどうかだけで分かるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。人が読むための「OK」と、機械が読むための終了コード。テストはこの 2 つを出すといいよ。</div></div>
+<h2>わざと壊す</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">テストを書いたら、<b>本当に NG になるか</b>、一度わざと壊して確かめよう。<code>For i = 1 To n</code> を、前の回のまちがいに戻してみて。</div></div>
+<div class="cap">goukei_test_broken.abp</div><pre class="code">#console
+' 1 から n までを足す
+Function Goukei(n As Long) As Long
+    Dim i As Long, s As Long
+    s = 0
+    For i = 1 To n - 1
+        s = s + i
+    Next
+    Goukei = s
+End Function
+
+If Goukei(10) &lt;&gt; 55 Then
+    Print "NG: Goukei(10)"
+    ExitProcess(1)
+End If
+If Goukei(100) &lt;&gt; 5050 Then
+    Print "NG: Goukei(100)"
+    ExitProcess(1)
+End If
+Print "OK"</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 goukei_test_broken.abp -o goukei_test.exe
+PS&gt; .\goukei_test.exe
+NG: Goukei(10)
+PS&gt; $LASTEXITCODE
+1</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">NG が出た！　終了コードも 1！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">でも、<code>Goukei(100)</code> のほうは調べてないよね。<code>ExitProcess(1)</code> で止まっちゃったから。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">よく気づいたね。1 つ目で止まると、ほかがどうなっているか分からない。それは次の回で直そう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">それと、わざと壊すのをさぼると、「いつも OK を出すだけのテスト」に気づけない。<code>&lt;&gt;</code> を <code>=</code> と書きまちがえたテストは、何をしても NG にならないからね。</div></div>
+<div class="memo"><b>ノート</b>　答えとちがったら NG を出して、0 でない終了コードで終わる。テストを書いたら、一度わざと壊して NG になるのを見る。</div>
+<h2>やってみよう</h2>
+<ul><li><code>Goukei(1)</code> が 1 になることを確かめる <code>If</code> を足してみましょう。</li><li>前の回の <code>Kakeru</code> のテストを、同じ形で書いてみましょう。</li></ul>
+<p class="dl">サンプル: <a href="step02_test.zip">step02_test.zip</a>（goukei_test.abp、goukei_test_broken.abp）</p>
+
+<div class="nav"><span><a href="../step01/">&lt;&lt; Vol1. 目で見るテスト、機械が見るテスト</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step03/">Vol3. Assert を作る（期待した値と実際の値） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: バクスビー、あくとばちゃん、ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

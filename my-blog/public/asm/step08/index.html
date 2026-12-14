@@ -104,7 +104,7 @@ Disassembly of section .data:
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。バイトの中は「-11」、objdump は計算して「位置 &HA」で見せてくれる。どっちも同じ場所。</div></div>
 <h2>前へ跳ぶときは、あとから書き直す</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">2 つ目の「大きいほう」は、<code>7D 00</code> で書いてから <code>7D 03</code> に直してる。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">前へ跳ぶときは、跳ぶ先がまだ書かれていないから、何バイト先か分からない。だから、とりあえず 0 を書いて、跳ぶ先を書いたあとで戻って直すんだ。コンパイラ講座の Vol11 で <code>Patch4</code> を使ったのは、このためだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">前へ跳ぶときは、跳ぶ先がまだ書かれていないから、何バイト先か分からない。だから、とりあえず 0 を書いて、跳ぶ先を書いたあとで戻って直すんだ。<a href="../../compiler/step11/">コンパイラ講座の Vol11</a> で <code>Patch4</code> を使ったのは、このためだよ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>If</code> の <code>Then</code> の中身の長さが、書いてみるまで分からないからだね！</div></div>
 <table class="t"><tr><th>バイト（rel8）</th><th>名前</th><th>跳ぶとき（cmp a, b のあと）</th></tr>
 <tr><td>74</td><td>je</td><td>a = b</td></tr>
@@ -114,7 +114,7 @@ Disassembly of section .data:
 <tr><td>7E</td><td>jle</td><td>a ≦ b</td></tr>
 <tr><td>7F</td><td>jg</td><td>a &gt; b</td></tr>
 <tr><td>EB</td><td>jmp</td><td>いつも</td></tr></table>
-<p class="note">ここの跳ぶ命令は、距離が 1 バイト（-128〜127）です。もっと遠くへ跳ぶときは、<code>0F 8E</code>（jle）のような 2 バイトの番号に 4 バイトの距離を付けた形を使います（<code>jmp</code> は <code>E9</code>）。Vol12 の ActBa64 の機械語は、こちらを使っています。</p>
+<p class="note">ここの跳ぶ命令は、距離が 1 バイト（-128〜127）です。もっと遠くへ跳ぶときは、<code>0F 8E</code>（jle）のような 2 バイトの番号に 4 バイトの距離を付けた形を使います（<code>jmp</code> は <code>E9</code>）。<a href="../step12/">Vol12</a> の ActBa64 の機械語は、こちらを使っています。</p>
 <h2>やってみよう</h2>
 <ul><li>1 から n までの「かけ算」（n の階乗）にしてみましょう。rax を 1 から始めて、<code>add</code> を <code>imul rax, rcx</code>（<code>48 0F AF C1</code>）に。跳ぶ距離が 1 バイト変わるので、計算し直しは <code>kyori</code> に任せましょう。f(10) は 3628800。</li></ul>
 <p class="dl">サンプル: <a href="step08_tobu.zip">step08_tobu.zip</a>（kikai.sbp、tobu.abp）</p>

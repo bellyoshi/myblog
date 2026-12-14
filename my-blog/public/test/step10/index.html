@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol10. 直したらテストを 1 本ふやす（レースの「昼寝中」バグ） - ActBa64 講座 テスト編</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 講座 テスト編</a></div>
+<p class="vol">Vol10</p>
+<h1>直したらテストを 1 本ふやす（レースの「昼寝中」バグ）</h1>
+
+<div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。2100 年は 100 で割り切れて 400 で割り切れないから 0、2400 年は 1。予想どおり緑だった。<code>Nissuu</code> も作ったよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">いいね。今日は、Vol1 でロクヨンが言っていたバグの話をしよう。</div></div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">「昼寝中 Zzz」が残るやつ？</div></div>
+<p class="shot"><img src="../../kame/img/race3b.png?v=2" alt="亀講座 Vol17。うさぎは目をさまして走ったのに「うさぎは昼寝中 Zzz」が残っている"></p>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。亀講座では、「昼寝中 Zzz」のうしろに空白を足して、「目をさました！」と同じ長さにそろえて直したよね。</div></div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">うん。同じ場所に書けば、前の文字の上に新しい文字がかぶさって消えるから。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">じゃあ聞くよ。あとでうさぎの台詞を変えたら？</div></div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">……また残るかも。</div></div>
+<h2>バグをテストにする</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">一度出たバグは、また出る。だから、<b>直す前に</b>、そのバグで NG になるテストを書くんだ。これを<b>回帰テスト</b>っていう。直したところに、もう一度「回って帰ってこない」ように見張るテストだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">まずは、うさぎの文字を関数に出す（Vol5 だね）。</div></div>
+<div class="cap">moji.sbp（直す前）</div><pre class="code">' moji.sbp - レースのうさぎの文字
+Function UsagiMoji$(neta As Long) As String
+    If neta = 1 Then
+        UsagiMoji$ = "うさぎは昼寝中 Zzz"
+    Else
+        UsagiMoji$ = "うさぎが目をさました！"
+    End If
+End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">バグは「2 つの文字の<b>画面での幅</b>がちがう」こと。幅をくらべるテストを書けばいいんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">でも、<code>Len</code> はバイトの数だったよね（Vol7）。画面での幅は、半角 1 文字が 1、全角 1 文字が 2。だから、幅を数える関数がいる。</div></div>
+<div class="cap">haba.sbp</div><pre class="code">' haba.sbp - 画面に出したときの幅（半角 1 つで 1、全角 1 つで 2）
+'   String の中は UTF-8。&amp;H80 より小さいバイトは半角 1 文字。
+'   &amp;HC0 から上のバイトは全角の文字の始まり。&amp;H80〜&amp;HBF は文字の続きなので数えない
+Function Haba(s As String) As Long
+    Dim i As Long, c As Long, w As Long
+    w = 0
+    For i = 0 To Len(s) - 1
+        c = s[i]
+        If c &lt; &amp;H80 Then
+            w = w + 1
+        ElseIf c &gt;= &amp;HC0 Then
+            w = w + 2
+        End If
+    Next
+    Haba = w
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">テストの道具を作ったら、その道具もテストする。</div></div>
+<div class="cap">test_haba.abp</div><pre class="code">#console
+#include "assert.sbp"
+#include "haba.sbp"
+
+Assert(3, Haba("Zzz"), "Haba(""Zzz"")")
+Assert(2, Haba("亀"), "Haba(""亀"")")
+Assert(6, Haba("亀 Zzz"), "Haba(""亀 Zzz"")")
+Assert(0, Haba(""), "Haba("""")")
+AssertEnd()</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 test_haba.abp -o test_haba.exe
+PS&gt; .\test_haba.exe
+OK: 4 件</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">「亀 Zzz」は、全角 1 つで 2、空白と Zzz で 4。6 だ。</div></div>
+<h2>赤を見る</h2>
+<div class="cap">test_moji.abp</div><pre class="code">#console
+#include "assert.sbp"
+#include "haba.sbp"
+#include "moji.sbp"
+
+' バグ: 「昼寝中 Zzz」のあとに「目をさました！」を同じ場所に書くと、
+'       前の文字が残る。2 つの幅がそろっていること
+Assert(Haba(UsagiMoji$(2)), Haba(UsagiMoji$(1)), "昼寝中と目をさましたの幅")
+AssertEnd()</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 test_moji.abp -o test_moji.exe
+PS&gt; .\test_moji.exe
+NG: 昼寝中と目をさましたの幅  期待 22  実際 18
+NG: 1 件中 1 件</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">バグがテストになった！　目をさましたは 22、昼寝中は 18。4 つ足りない。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">だから、うしろに半角の空白を 4 つ足すんだね。亀講座で直したのと同じ。</div></div>
+<div class="cap">moji.sbp（直したあと）</div><pre class="code">' moji.sbp - レースのうさぎの文字
+Function UsagiMoji$(neta As Long) As String
+    If neta = 1 Then
+        UsagiMoji$ = "うさぎは昼寝中 Zzz    "
+    Else
+        UsagiMoji$ = "うさぎが目をさました！"
+    End If
+End Function</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 test_moji.abp -o test_moji.exe
+PS&gt; .\test_moji.exe
+OK: 1 件</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">緑！</div></div>
+<h2>そして、台詞を変えたら</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">何か月かたって、ロクヨンがうさぎの台詞を「うさぎはぐっすり昼寝中 Zzz」に変えたとしよう。</div></div>
+<div class="cap">moji.sbp（台詞を変えた）</div><pre class="code">' moji.sbp - レースのうさぎの文字
+Function UsagiMoji$(neta As Long) As String
+    If neta = 1 Then
+        UsagiMoji$ = "うさぎはぐっすり昼寝中 Zzz"
+    Else
+        UsagiMoji$ = "うさぎが目をさました！"
+    End If
+End Function</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 test_moji.abp -o test_moji.exe
+PS&gt; .\test_moji.exe
+NG: 昼寝中と目をさましたの幅  期待 22  実際 26
+NG: 1 件中 1 件</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">また NG！　今度は昼寝中のほうが 4 つ長い。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バクスビー</span></div><div class="say">レースを何十回も見なくても、テストが一瞬で教えてくれた。これが回帰テストの力だよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">このテストは、ずっと残しておくんだね。</div></div>
+<div class="memo"><b>ノート</b>　バグを見つけたら、直す前にそのバグで NG になるテストを書く。直したら緑になるのを見て、テストは残す。</div>
+<h2>やってみよう</h2>
+<ul><li>moji3.sbp の 2 つの台詞を、どちらも幅 26 にそろえて緑にしてみましょう。</li><li>「うさぎがゴールした！」の台詞（<code>UsagiMoji$(3)</code>）を足して、幅のテストを書いてみましょう。</li></ul>
+<p class="dl">サンプル: <a href="step10_test.zip">step10_test.zip</a>（assert.sbp、haba.sbp、test_haba.abp、moji.sbp、moji2.sbp、moji3.sbp、test_moji.abp）</p>
+
+<div class="nav"><span><a href="../step09/">&lt;&lt; Vol9. 先にテストを書く（うるう年を赤から緑へ）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">Vol11. 乱数をテストする（サイコロを外から渡す） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: バクスビー、あくとばちゃん、ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

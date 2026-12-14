@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol12. 出力を丸ごとくらべる（期待する出力ファイル） - ActBa64 講座 テスト編</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 講座 テスト編</a></div>
+<p class="vol">Vol12</p>
+<h1>出力を丸ごとくらべる（期待する出力ファイル）</h1>
+
+<div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。種を 1 にしても、どの目も 900〜1100 に入ってた。昼寝は、種を 64 にして 10000 コマ回したら 166 回だった。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">180 より少し少ないけど、ばらつきの中だね。範囲でくらべるなら、150〜210 くらいにしておくといいよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ねえバクスビー。関数に出せないプログラムもあるよね。<code>Print</code> で 15 行出すだけ、みたいな。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そういうときは、<b>出力を丸ごと</b>くらべる。たとえば、FizzBuzz。</div></div>
+<div class="cap">fizz.abp</div><pre class="code">#console
+' 3 の倍数で Fizz、5 の倍数で Buzz、両方の倍数で FizzBuzz
+Dim i As Long
+For i = 1 To 15
+    If i Mod 15 = 0 Then
+        Print "FizzBuzz"
+    ElseIf i Mod 3 = 0 Then
+        Print "Fizz"
+    ElseIf i Mod 5 = 0 Then
+        Print "Buzz"
+    Else
+        Print i
+    End If
+Next</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 fizz.abp -o fizz.exe
+PS&gt; .\fizz.exe
+1
+2
+Fizz
+4
+Buzz
+Fizz
+7
+8
+Fizz
+Buzz
+11
+Fizz
+13
+14
+FizzBuzz</pre>
+<h2>期待する出力ファイル</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">一度だけ、目でじっくり見て、合っていると確かめる。合っていたら、その出力をファイルに残す。</div></div>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 fizz.abp -o fizz.exe
+PS&gt; .\fizz.exe | Set-Content expect.txt
+PS&gt; Get-Content expect.txt -TotalCount 3
+1
+2
+Fizz</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">これが<b>期待する出力</b>のファイル、expect.txt。次からは、目で見る代わりに、このファイルとくらべるんだ。</div></div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">目で見るのは 1 回だけでいいんだね。</div></div>
+<h2>くらべる</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">くらべるのは PowerShell のスクリプトにしよう。1 行ずつくらべて、ちがう行を出す。</div></div>
+<div class="cap">kurabe.ps1</div><pre class="code"># kurabe.ps1 - fizz.exe の出力を expect.txt と 1 行ずつくらべる
+$got = @(.\fizz.exe)
+$want = @(Get-Content expect.txt)
+$ng = 0
+$n = [Math]::Max($got.Count, $want.Count)
+for ($i = 0; $i -lt $n; $i++) {
+    if ($got[$i] -ne $want[$i]) {
+        Write-Output ("NG: {0} 行目  期待 「{1}」  実際 「{2}」" -f ($i + 1), $want[$i], $got[$i])
+        $ng++
+    }
+}
+if ($ng -eq 0) { Write-Output ("OK: {0} 行" -f $n) }
+exit $ng</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 fizz.abp -o fizz.exe
+PS&gt; .\kurabe.ps1
+OK: 15 行</pre>
+<ul><li><code>@(.\fizz.exe)</code> で、fizz.exe の出力を 1 行ずつの配列にする</li><li><code>Get-Content</code> で、expect.txt を 1 行ずつ読む</li><li>行の数の多いほうまで 1 行ずつくらべて、ちがったら NG</li><li>NG の数を <code>exit</code> で終了コードにする（Assert と同じ約束）</li></ul>
+<h2>わざと壊す</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>If</code> の順番を入れかえて、<code>Mod 3</code> を先に調べるようにしてみよう。</div></div>
+<div class="cap">fizz_broken.abp</div><pre class="code">#console
+' 3 の倍数で Fizz、5 の倍数で Buzz、両方の倍数で FizzBuzz
+Dim i As Long
+For i = 1 To 15
+    If i Mod 3 = 0 Then
+        Print "Fizz"
+    ElseIf i Mod 5 = 0 Then
+        Print "Buzz"
+    ElseIf i Mod 15 = 0 Then
+        Print "FizzBuzz"
+    Else
+        Print i
+    End If
+Next</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 fizz_broken.abp -o fizz.exe
+PS&gt; .\kurabe.ps1
+NG: 15 行目  期待 「FizzBuzz」  実際 「Fizz」
+PS&gt; $LASTEXITCODE
+1</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">15 行目だけ NG！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">15 は 3 でも割り切れるから、先に「Fizz」になって、「FizzBuzz」まで行かないんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">出力をくらべるテストは、何が出るかを全部見張れる。そのかわり、出力を 1 文字変えただけでも NG になる。わざと変えたときは、もう一度目で見て、expect.txt を作り直すんだよ。</div></div>
+<p class="note">このスクリプトは、日本語を含むので UTF-8（BOM 付き）で保存しています。Windows PowerShell 5.1 で BOM のない UTF-8 のスクリプトを動かすと、日本語が化けます。</p>
+<p class="note">「スクリプトの実行が無効になっている」と出るときは、<code>powershell -ExecutionPolicy Bypass -File .\kurabe.ps1</code> のように動かします。</p>
+<div class="memo"><b>ノート</b>　関数に出せない出力は、一度目で確かめて期待する出力ファイルに残し、次からはファイルとくらべる。</div>
+<h2>やってみよう</h2>
+<ul><li>30 まで出すように fizz.abp を変えて、expect.txt を作り直してみましょう。</li><li>出力の最後に 1 行足して、kurabe.ps1 が何行目を NG と言うか見てみましょう。</li></ul>
+<p class="dl">サンプル: <a href="step12_test.zip">step12_test.zip</a>（fizz.abp、expect.txt、kurabe.ps1、fizz_broken.abp）</p>
+
+<div class="nav"><span><a href="../step11/">&lt;&lt; Vol11. 乱数をテストする（サイコロを外から渡す）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">Vol13. テストを全部まとめて回す（PowerShell のランナー） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: バクスビー、あくとばちゃん、ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

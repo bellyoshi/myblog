@@ -83,7 +83,7 @@ Function GenProgram(src As *Byte, n As Long) As Long
 	bssSize = MEM_SIZE
 	GenProgram = 1
 End Function</pre>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol5 の表と同じバイトが、そのまま並んでる！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><a href="../step05/">Vol5</a> の表と同じバイトが、そのまま並んでる！</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">最後に、テープの場所が決まったら、先頭の <code>mov ebx</code> の 4 バイトも書き直しているよ。これも「あとから書く」やり方だね。</div></div>
 <div class="cap">bfc.abp より</div><pre class="code">&#x27; ===== 本体 =====
 Dim fname As String, exeName As String, src As *Byte, dot As Long

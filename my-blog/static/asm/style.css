@@ -67,3 +67,5 @@ pre.ab4 { background: #fdf3ea; color: #5a2a0c; border: 1px solid #e0b48f; }
 .pair figcaption { font-size: 0.85em; color: #555; margin-top: 4px; }
 details.howto { margin: 0.8em 0; padding: 0.4em 0.8em; border: 1px solid #c8d3dc; border-radius: 6px; }
 details.howto summary { cursor: pointer; font-weight: bold; }
+figure.zu { margin: 1em 0; text-align: center; }
+figure.zu figcaption { font-size: 0.85em; color: #666; margin-top: 0.3em; }

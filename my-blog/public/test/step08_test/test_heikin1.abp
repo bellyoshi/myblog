@@ -1,0 +1,4 @@
+#console
+#include "heikin.sbp"
+Print Heikin(0.1, 0.2, 0.3)
+If Heikin(0.1, 0.2, 0.3) <> 0.2 Then Print "NG: Heikin(0.1, 0.2, 0.3)"

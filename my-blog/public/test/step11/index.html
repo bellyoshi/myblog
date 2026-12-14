@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol11. 乱数をテストする（サイコロを外から渡す） - ActBa64 講座 テスト編</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 講座 テスト編</a></div>
+<p class="vol">Vol11</p>
+<h1>乱数をテストする（サイコロを外から渡す）</h1>
+
+<div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。「うさぎはぐっすり昼寝中 Zzz」は 26 だから、「うさぎが目をさました！」のうしろに空白を 4 つ足した。<code>UsagiMoji$(3)</code> も幅 26 にそろえたよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ばっちり。今日は、亀講座のサイコロのテストだよ。</div></div>
+<div class="cap">saikoro_old.abp</div><pre class="code">#console
+Dim i As Long
+Randomize
+For i = 1 To 5
+    Print Int(Rnd() * 6) + 1
+Next</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 saikoro_old.abp -o saikoro_old.exe
+PS&gt; .\saikoro_old.exe
+3
+6
+3
+5
+6
+PS&gt; .\saikoro_old.exe
+6
+5
+1
+3
+3</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">動かすたびに、ちがう目が出る。答えが決まらないから、Assert の「期待」に何を書けばいいの？</div></div>
+<h2>乱数を外から渡す</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Vol5 と同じ考え方をするよ。サイコロの「計算」は、0 以上 1 未満の数を、1〜6 の目にするところ。そこを関数に出して、<code>Rnd()</code> の値は<b>外から渡す</b>。</div></div>
+<div class="cap">saikoro.sbp</div><pre class="code">' saikoro.sbp - 0 以上 1 未満の数 r から、サイコロの目（1〜6）を作る
+Function Saikoro(r As Double) As Long
+    Saikoro = Int(r * 6) + 1
+End Function</pre>
+<div class="cap">test_saikoro1.abp</div><pre class="code">#console
+#include "assert.sbp"
+#include "saikoro.sbp"
+
+Assert(1, Saikoro(0), "r = 0")
+Assert(1, Saikoro(0.1), "r = 0.1")
+Assert(4, Saikoro(0.5), "r = 0.5")
+Assert(6, Saikoro(0.99999), "r = 0.99999")
+AssertEnd()</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 test_saikoro1.abp -o test_saikoro.exe
+PS&gt; .\test_saikoro.exe
+OK: 4 件</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Saikoro(0)</code> はいちばん小さい目の 1、<code>Saikoro(0.99999)</code> はいちばん大きい目の 6。境い目だね。</div></div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">乱数を自分で決めて渡せば、答えも決まる！</div></div>
+<h2>種を決める</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">もう一つの方法が、<b>種</b>を決めること。<code>Rnd()</code> は、本当はでたらめではなく、ある数（種）から決まった計算で次々に数を作っている。<code>Randomize</code> は時刻から種を決めるから、毎回ちがう。<code>RandomizeSeed(n)</code> で種を n に決めると、毎回同じ並びになるんだ。</div></div>
+<div class="cap">tane.abp</div><pre class="code">#console
+Dim i As Long
+Print "1 回目"
+RandomizeSeed(64)
+For i = 1 To 3
+    Print Rnd()
+Next
+Print "2 回目"
+RandomizeSeed(64)
+For i = 1 To 3
+    Print Rnd()
+Next</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 tane.abp -o tane.exe
+PS&gt; .\tane.exe
+1 回目
+0.3655
+0.6462
+0.3758
+2 回目
+0.3655
+0.6462
+0.3758</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">1 回目と 2 回目が、まったく同じ！</div></div>
+<h2>6000 回ふる</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">種を決めれば、「6000 回ふったら、どの目もだいたい 1000 回」も確かめられる。ちょうど 1000 にはならないから、範囲でくらべる <code>AssertRange</code> を assert.sbp に足すよ。</div></div>
+<div class="cap">assert.sbp</div><pre class="code">' assert.sbp - テストの道具（色と件数つき）
+Declare Function SetConsoleTextAttribute Lib "kernel32.dll" (ByVal hOut As HANDLE, ByVal attr As Word) As Long
+
+Const ASSERT_GREEN = 10
+Const ASSERT_RED = 12
+Const ASSERT_GRAY = 7
+
+Dim AssertCount As Long      ' くらべた数
+Dim AssertFails As Long      ' NG の数
+
+Sub AssertColor(c As Long)
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), c)
+End Sub
+
+' expected（こうなるはず）と actual（本当の値）をくらべる
+Sub Assert(expected As Long, actual As Long, msg As String)
+    AssertCount = AssertCount + 1
+    If expected = actual Then Exit Sub
+    AssertFails = AssertFails + 1
+    AssertColor(ASSERT_RED)
+    Print "NG: " &amp; msg &amp; "  期待 " &amp; Str$(expected) &amp; "  実際 " &amp; Str$(actual)
+    AssertColor(ASSERT_GRAY)
+End Sub
+
+' 最後に呼ぶ。件数を出して、NG の数を終了コードにする
+Sub AssertEnd()
+    If AssertFails = 0 Then
+        AssertColor(ASSERT_GREEN)
+        Print "OK: " &amp; Str$(AssertCount) &amp; " 件"
+    Else
+        AssertColor(ASSERT_RED)
+        Print "NG: " &amp; Str$(AssertCount) &amp; " 件中 " &amp; Str$(AssertFails) &amp; " 件"
+    End If
+    AssertColor(ASSERT_GRAY)
+    ExitProcess(AssertFails)
+End Sub
+
+' actual が lo から hi のあいだ（lo と hi も入れる）なら OK
+Sub AssertRange(lo As Long, hi As Long, actual As Long, msg As String)
+    AssertCount = AssertCount + 1
+    If actual &gt;= lo And actual &lt;= hi Then Exit Sub
+    AssertFails = AssertFails + 1
+    AssertColor(ASSERT_RED)
+    Print "NG: " &amp; msg &amp; "  期待 " &amp; Str$(lo) &amp; " から " &amp; Str$(hi) &amp; "  実際 " &amp; Str$(actual)
+    AssertColor(ASSERT_GRAY)
+End Sub</pre>
+<div class="cap">test_saikoro2.abp</div><pre class="code">#console
+#include "assert.sbp"
+#include "saikoro.sbp"
+
+Dim kazu[6] As Long
+Dim i As Long, me As Long
+RandomizeSeed(64)
+For i = 1 To 6000
+    me = Saikoro(Rnd())
+    AssertRange(1, 6, me, "目が 1〜6")
+    If me &gt;= 1 And me &lt;= 6 Then kazu[me] = kazu[me] + 1
+Next
+' 6000 回ふれば、どの目もだいたい 1000 回
+For me = 1 To 6
+    AssertRange(900, 1100, kazu[me], Str$(me) &amp; " の目の回数")
+Next
+AssertEnd()</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 test_saikoro2.abp -o test_saikoro.exe
+PS&gt; .\test_saikoro.exe
+OK: 6006 件</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">6006 件？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ふるたびに「1〜6 か」を確かめて 6000 件、最後に 6 つの目の回数で 6 件。合わせて 6006 件だよ。</div></div>
+<h2>わざと壊す</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Int(r * 6)</code> を <code>Int(r * 5)</code> にしてみよう。目が 1〜5 しか出なくなるまちがいだよ。</div></div>
+<div class="cap">saikoro_broken.sbp を使ったとき</div><pre class="cmd">PS&gt; actba64 test_saikoro3.abp -o test_saikoro.exe
+PS&gt; .\test_saikoro.exe
+NG: 1 の目の回数  期待 900 から 1100  実際 1211
+NG: 2 の目の回数  期待 900 から 1100  実際 1176
+NG: 3 の目の回数  期待 900 から 1100  実際 1260
+NG: 4 の目の回数  期待 900 から 1100  実際 1189
+NG: 5 の目の回数  期待 900 から 1100  実際 1164
+NG: 6 の目の回数  期待 900 から 1100  実際 0
+NG: 6006 件中 6 件</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">6 の目が 0 回！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">1 つずつ確かめる <code>Saikoro(0.5)</code> みたいなテストだと、<code>Int(0.5 * 5) + 1</code> は 3 で、「4 のはず」で NG になるね。でも回数のテストなら、「6 が出ない」っていう、もっと大きなまちがいが一目で分かる。</div></div>
+<p class="note">種を決めたテストは、毎回同じ結果になります。範囲（900〜1100）は、その種で通ることを確かめて決めました。種を変えると、まれに範囲から外れることもあります。</p>
+<div class="memo"><b>ノート</b>　乱数は外から渡すか、RandomizeSeed で種を決める。回数のようにばらつくものは、範囲でくらべる。</div>
+<h2>やってみよう</h2>
+<ul><li><code>RandomizeSeed(64)</code> を <code>RandomizeSeed(1)</code> に変えて、6 つの回数がどう変わるか見てみましょう。</li><li>亀講座のレースのうさぎが昼寝する確率（1 コマで 1.8%）を、種を決めて 10000 コマ回し、だいたい 180 回になるか確かめてみましょう。</li></ul>
+<p class="dl">サンプル: <a href="step11_test.zip">step11_test.zip</a>（assert.sbp、saikoro_old.abp、saikoro.sbp、test_saikoro1.abp、tane.abp、test_saikoro2.abp、saikoro_broken.sbp）</p>
+
+<div class="nav"><span><a href="../step10/">&lt;&lt; Vol10. 直したらテストを 1 本ふやす（レースの「昼寝中」バグ）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step12/">Vol12. 出力を丸ごとくらべる（期待する出力ファイル） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: バクスビー、あくとばちゃん、ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

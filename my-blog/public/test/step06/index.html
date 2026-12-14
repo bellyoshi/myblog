@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol6. 境い目をねらう（0・1・-1・いちばん大きい数） - ActBa64 講座 テスト編</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 講座 テスト編</a></div>
+<p class="vol">Vol6</p>
+<h1>境い目をねらう（0・1・-1・いちばん大きい数）</h1>
+
+<div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>Byou = ho * 2</code>。テストは <code>Assert(200, Byou(100), "Byou(100)")</code>。サイコロは、<code>Rnd</code> から目を作る <code>Int(Rnd() * 6) + 1</code> が計算のところだと思う。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">正解。サイコロは Vol11 でテストするよ。今日は、<b>どんな値を</b>確かめればいいか、の話。</div></div>
+<h2>水族館の入場料</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">年を受け取って、入場料を返す関数だよ。</div></div>
+<div class="cap">ryoukin.sbp</div><pre class="code">' ryoukin.sbp - 水族館の入場料（円）
+'   0〜5 才 0 円、6〜12 才 300 円、13〜64 才 500 円、65 才から 300 円
+'   年がマイナスのときは -1
+Function Ryoukin(nen As Long) As Long
+    If nen &lt; 0 Then
+        Ryoukin = -1
+    ElseIf nen &lt;= 5 Then
+        Ryoukin = 0
+    ElseIf nen &lt;= 12 Then
+        Ryoukin = 300
+    ElseIf nen &lt;= 65 Then
+        Ryoukin = 500
+    Else
+        Ryoukin = 300
+    End If
+End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">5 才まではただ、6〜12 才は 300 円、13〜64 才は 500 円、65 才から 300 円。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">テストを書いてみて。</div></div>
+<div class="cap">test_ryoukin1.abp</div><pre class="code">#console
+#include "assert.sbp"
+#include "ryoukin.sbp"
+
+Assert(0, Ryoukin(3), "3 才")
+Assert(300, Ryoukin(9), "9 才")
+Assert(500, Ryoukin(30), "30 才")
+Assert(300, Ryoukin(80), "80 才")
+AssertEnd()</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 test_ryoukin1.abp -o test_ryoukin.exe
+PS&gt; .\test_ryoukin.exe
+OK: 4 件</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">4 つの料金を全部確かめた。OK！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">……と思うでしょ。でもこの関数には、まちがいが 1 つあるんだ。</div></div>
+<h2>境い目</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">まちがいが起きやすいのは、<b>境い目</b>なんだ。5 才と 6 才、12 才と 13 才、64 才と 65 才。<code>&lt;</code> と <code>&lt;=</code> を取りちがえると、境い目の 1 つだけがずれる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">だから、境い目の<b>両側</b>を確かめる。それから、0 やマイナスみたいな<b>はし</b>も。</div></div>
+<div class="cap">test_ryoukin2.abp</div><pre class="code">#console
+#include "assert.sbp"
+#include "ryoukin.sbp"
+
+' まん中
+Assert(0, Ryoukin(3), "3 才")
+Assert(300, Ryoukin(9), "9 才")
+Assert(500, Ryoukin(30), "30 才")
+Assert(300, Ryoukin(80), "80 才")
+' 境い目の両側
+Assert(0, Ryoukin(5), "5 才")
+Assert(300, Ryoukin(6), "6 才")
+Assert(300, Ryoukin(12), "12 才")
+Assert(500, Ryoukin(13), "13 才")
+Assert(500, Ryoukin(64), "64 才")
+Assert(300, Ryoukin(65), "65 才")
+' はし
+Assert(0, Ryoukin(0), "0 才")
+Assert(-1, Ryoukin(-1), "-1 才")
+Assert(300, Ryoukin(2147483647), "Long のいちばん大きい数")
+AssertEnd()</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 test_ryoukin2.abp -o test_ryoukin.exe
+PS&gt; .\test_ryoukin.exe
+NG: 65 才  期待 300  実際 500
+NG: 13 件中 1 件</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">65 才が 500 円になってる！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>ElseIf nen &lt;= 65 Then</code> だから、65 才も 500 円のほうに入っちゃうんだ。「13〜64 才」なら <code>&lt;= 64</code> だね。</div></div>
+<div class="cap">ryoukin.sbp の 65 を 64 に直したとき</div><pre class="cmd">PS&gt; actba64 test_ryoukin3.abp -o test_ryoukin.exe
+PS&gt; .\test_ryoukin.exe
+OK: 13 件</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">13 件、全部 OK！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">まん中の 3 才や 30 才は、何才にしても同じ道を通る。1 つ確かめれば十分。境い目は、1 つずれるだけで答えが変わる。だから境い目にテストを集めるんだ。</div></div>
+<h2>何を確かめるか</h2>
+<ul><li>境い目の両側（5 と 6、64 と 65）</li><li>0、1、-1</li><li>空の文字列（文字列のとき）</li><li>いちばん大きい数（<code>Long</code> なら 2147483647）</li><li>For なら、1 回も回らないとき、1 回だけ回るとき</li></ul>
+<h2>Goukei の境い目</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">前の Goukei もやってみよう。<code>n</code> が 0 なら <code>For i = 1 To 0</code> は 1 回も回らない。マイナスでも同じ。</div></div>
+<div class="cap">test_goukei.abp</div><pre class="code">#console
+#include "assert.sbp"
+#include "goukei.sbp"
+
+Assert(55, Goukei(10), "Goukei(10)")
+Assert(1, Goukei(1), "Goukei(1)")
+Assert(0, Goukei(0), "Goukei(0)")
+Assert(0, Goukei(-5), "Goukei(-5)")
+Assert(2147450880, Goukei(65535), "Goukei(65535)")
+AssertEnd()</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 test_goukei.abp -o test_goukei.exe
+PS&gt; .\test_goukei.exe
+OK: 5 件</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">65535 までの合計が 2147450880。これ、Long のいちばん大きい数にぎりぎりだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">1 つ増やして 65536 にすると、本当の答えは 2147516416。Long に入らないんだ。</div></div>
+<div class="cap">afure.abp</div><pre class="code">#console
+#include "goukei.sbp"
+Print Goukei(65535)
+Print Goukei(65536)</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 afure.abp -o afure.exe
+PS&gt; .\afure.exe
+2147450880
+-2147450880</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">マイナスになった！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">足し算が Long の上限をこえると、エラーにならずに、マイナスの側にあふれて回るんだ。テストを書くときも気をつけて。期待した値に 2147516416 と書くと、その数字自体も Long に入らなくて、同じようにあふれた値とくらべてしまう。だから、あふれる手前の 65535 までを確かめて、それより大きい n は「使わない」と決めておこう。</div></div>
+<div class="memo"><b>ノート</b>　まちがいは境い目に集まる。境い目の両側と、0・1・-1・いちばん大きい数を確かめる。</div>
+<h2>やってみよう</h2>
+<ul><li>入場料を「3 才まではただ」に変えたとき、どのテストを変えればいいか考えてみましょう。</li><li><code>Meter</code> の境い目（6 歩と 7 歩のほかに、どこがあるか）を探して、テストを足してみましょう。</li></ul>
+<p class="dl">サンプル: <a href="step06_test.zip">step06_test.zip</a>（assert.sbp、ryoukin.sbp、test_ryoukin1.abp、test_ryoukin2.abp、goukei.sbp、test_goukei.abp、afure.abp）</p>
+
+<div class="nav"><span><a href="../step05/">&lt;&lt; Vol5. 関数に切り出す（計算と Print を分ける）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">Vol7. 文字列をくらべる（AssertStr） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: バクスビー、あくとばちゃん、ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

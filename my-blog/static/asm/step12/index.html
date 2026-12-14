@@ -13,7 +13,7 @@
 <h1>For と If の機械語</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>For</code> や <code>If</code> は、どうなってるの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Vol8 の「比べて跳ぶ」が、本物ではどうなっているか見てみよう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><a href="../step08/">Vol8</a> の「比べて跳ぶ」が、本物ではどうなっているか見てみよう。</div></div>
 <div class="cap">nozoku2.abp</div><pre class="code">' For と If が、どんな機械語になるかをのぞく
 Function Goukei(n As Long) As Long
 	Dim i As Long, s As Long
@@ -150,7 +150,7 @@ Disassembly of section .data:
         jmp End If へ
 Else:   Ookii = b
 End If: …</pre>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol8 の「大きいほう」と同じ形！　跳ぶ距離が 4 バイト（<code>0F 8E</code>）なのがちがうだけ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><a href="../step08/">Vol8</a> の「大きいほう」と同じ形！　跳ぶ距離が 4 バイト（<code>0F 8E</code>）なのがちがうだけ。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">中身がどれだけ長くなっても大丈夫なように、ActBa64 はいつも 4 バイトの距離で跳ぶんだ。</div></div>
 <h2>For … Next</h2>
 <div class="cap">objdump で答え合わせ（WSL）</div><pre class="cmd obj">&gt; wsl objdump -D -b binary -m i386:x86-64 -M intel goukei.bin
@@ -222,7 +222,7 @@ Disassembly of section .data:
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">Step が負かどうか、毎回確かめてる！　<code>Step -1</code> のときは「i &lt; n なら終わり」に変わるから？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そのとおり。<code>For</code> は Step の向きで、終わりの比べ方が逆になる。ActBa64 は、Step が式のときも同じ機械語で済むように、毎回確かめているんだ。ここでは Step は 1 だから、<code>jl</code> は一度も跳ばない。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>FF 85 E8 FF FF FF</code>。FF /0。inc デス。メモリーノ i ヲ、ソノママ 1 フヤシマス。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol9 の mode 10（4 バイトずらす）だ。<code>85</code> は <code>10 000 101</code>、rm が rbp で、ずらしが <code>E8 FF FF FF</code>（-24）。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><a href="../step09/">Vol9</a> の mode 10（4 バイトずらす）だ。<code>85</code> は <code>10 000 101</code>、rm が rbp で、ずらしが <code>E8 FF FF FF</code>（-24）。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バクスビー</span></div><div class="say">もう objdump が無くても、バイトから読めるようになってきたね。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>For i = 1 To n Step 2</code> にすると、&H56 の <code>mov eax, 1</code> と、<code>Next</code> の <code>inc</code> がどう変わるか、のぞいてみましょう。</li>

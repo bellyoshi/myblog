@@ -118,9 +118,9 @@ Disassembly of section .data:
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Windows のスタックは、1 ページずつ順番にさわらないと広がらない約束なんだ。いきなり何ページも先を使うと、プログラムが落ちる。だから ActBa64 は、1 ページ下げるたびに、メモリーを読んで「さわって」いる。<b>スタック プローブ</b>っていうんだ。</div></div>
 <h2>2. 引数と答えの変数（&H1F〜&H38）</h2>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>mov [rbp-0x8], rcx</code>。<code>mov [rbp-0x10], rdx</code>。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">引数の a と b！　rcx と rdx で来たのを、rbp の下にしまってる（Vol10 の約束）。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">引数の a と b！　rcx と rdx で来たのを、rbp の下にしまってる（<a href="../step10/">Vol10</a> の約束）。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。<code>[rbp-8]</code> が a、<code>[rbp-16]</code> が b。次の <code>mov eax, 0</code> と <code>mov [rbp-0x18], rax</code> は、関数の答えの変数 <code>Tasu</code> を 0 にしてる。BASIC の関数の答えは、何も入れないと 0 だったよね。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">eax に 0 を入れて、rax を書いてる。Vol3 の「eax に書くと上半分は 0」だ！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">eax に 0 を入れて、rax を書いてる。<a href="../step03/">Vol3</a> の「eax に書くと上半分は 0」だ！</div></div>
 <h2>3. a + b（&H39〜&H52）</h2>
 <pre class="code">mov rax, [rbp-0x8]     ' a を rax に
 push rax               ' 積む（左）
@@ -129,10 +129,10 @@ mov rax, [rbp-0x10]    ' b を rax に（右）
 add rsp, 0x8           ' そろえたのを戻す
 pop rcx                ' 左を rcx に
 add eax, ecx           ' 足す（Long なので 32 ビット）</pre>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">Vol7 のスタックの計算と同じ形！　左を積んで、右を計算して、下ろして足す。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">コンパイラ講座のコンパイラとそっくりでしょ。ちがうのは <code>sub rsp, 8</code> / <code>add rsp, 8</code>。push で rsp が 8 ずれたのを、もう 8 ずらして 16 の倍数に戻している。右の式で API を呼ぶことがあっても、Vol10 の約束が守られるように。ActBa64 のソースにも、そう書いてあるよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><a href="../step07/">Vol7</a> のスタックの計算と同じ形！　左を積んで、右を計算して、下ろして足す。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">コンパイラ講座のコンパイラとそっくりでしょ。ちがうのは <code>sub rsp, 8</code> / <code>add rsp, 8</code>。push で rsp が 8 ずれたのを、もう 8 ずらして 16 の倍数に戻している。右の式で API を呼ぶことがあっても、<a href="../step10/">Vol10</a> の約束が守られるように。ActBa64 のソースにも、そう書いてあるよ。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>01 C8</code>。add eax, ecx。<code>48</code> ガ アリマセン。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Long は 4 バイトだから、32 ビットで足すんだ。Vol4 の「48 なし」が、本物のコンパイラの中に出てきたね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Long は 4 バイトだから、32 ビットで足すんだ。<a href="../step04/">Vol4</a> の「48 なし」が、本物のコンパイラの中に出てきたね。</div></div>
 <h2>4. 出口（&H53〜&H62）</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">足した答えを <code>Tasu</code>（<code>[rbp-0x18]</code>）にしまって、もう一度 rax に読む。最後の <code>leave</code> は「<code>mov rsp, rbp</code> と <code>pop rbp</code>」を 1 バイトでする命令。入り口で下げた rsp も、積んだ rbp も、元に戻して <code>ret</code>。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">しまって、すぐ読むの、むだじゃない？</div></div>

@@ -15,23 +15,23 @@
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">何も出なかったインタープリターから始まって、Brainf*ck を exe にするコンパイラーまでできちゃった。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">よくがんばったね。作ったものを振り返ってみよう。</div></div>
 <table class="t"><tr><th>回</th><th>作ったもの</th><th>覚えたこと</th></tr>
-<tr><td>Vol2</td><td>bf.abp</td><td><code>Sub Main</code> は自分で呼ぶ。大きな配列は関数の外に置く</td></tr>
-<tr><td>Vol3</td><td>bfi.abp</td><td><code>[</code> と <code>]</code> の組を先に調べる。コマンドラインと <code>ReadFile</code> で読む</td></tr>
-<tr><td>Vol4</td><td>bfi2.abp</td><td>同じ命令をまとめる。<code>[-]</code> を 1 つの命令にする</td></tr>
-<tr><td>Vol5</td><td>bfasm.abp</td><td>8 つの命令を、32 ビットの機械語にする。ポインターは ebx</td></tr>
-<tr><td>Vol6</td><td>pe42.abp</td><td>PE32 の形。ImageBase は <code>&amp;H400000</code></td></tr>
-<tr><td>Vol7</td><td>mkhi.abp</td><td>インポート表と IAT。msvcrt.dll の <code>putchar</code> を呼ぶ</td></tr>
-<tr><td>Vol8</td><td>bfc.abp</td><td>ジャンプの飛び先をあとから書く。テープは 0 で埋めたメモリ</td></tr>
-<tr><td>Vol9</td><td>bfc2.abp</td><td>まとめた命令を機械語にする。1.7 秒が 0.1 秒に</td></tr></table>
+<tr><td><a href="../step02/">Vol2</a></td><td>bf.abp</td><td><code>Sub Main</code> は自分で呼ぶ。大きな配列は関数の外に置く</td></tr>
+<tr><td><a href="../step03/">Vol3</a></td><td>bfi.abp</td><td><code>[</code> と <code>]</code> の組を先に調べる。コマンドラインと <code>ReadFile</code> で読む</td></tr>
+<tr><td><a href="../step04/">Vol4</a></td><td>bfi2.abp</td><td>同じ命令をまとめる。<code>[-]</code> を 1 つの命令にする</td></tr>
+<tr><td><a href="../step05/">Vol5</a></td><td>bfasm.abp</td><td>8 つの命令を、32 ビットの機械語にする。ポインターは ebx</td></tr>
+<tr><td><a href="../step06/">Vol6</a></td><td>pe42.abp</td><td>PE32 の形。ImageBase は <code>&amp;H400000</code></td></tr>
+<tr><td><a href="../step07/">Vol7</a></td><td>mkhi.abp</td><td>インポート表と IAT。msvcrt.dll の <code>putchar</code> を呼ぶ</td></tr>
+<tr><td><a href="../step08/">Vol8</a></td><td>bfc.abp</td><td>ジャンプの飛び先をあとから書く。テープは 0 で埋めたメモリ</td></tr>
+<tr><td><a href="../step09/">Vol9</a></td><td>bfc2.abp</td><td>まとめた命令を機械語にする。1.7 秒が 0.1 秒に</td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ミニBASIC のコンパイラーより、ずっと小さかったね。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">命令が 8 つだけで、式も変数も無いからね。でも、読んで、機械語を並べて、飛び先をあとから書いて、PE に包む、という流れはミニBASIC とまったく同じなんだ。ActBa64 もぼくも、BASIC で同じことをしているんだよ。</div></div>
 <h2>ActiveBasic 4.20 で</h2>
 <p>この講座のサンプルは、どれも ActiveBasic でもコンパイルできるように書いてあります。気をつけたのは次の所です。</p>
-<ul><li>関数の中に大きな配列を置かない（Vol2）。</li>
-<li><code>Input</code> の質問の文字列には変数を書かない。<code>Print</code> で先に出す（Vol3）。</li>
-<li>命令の文字コードは <code>Asc("&gt;")</code> ではなく定数にする（Vol3）。</li>
-<li><code>ReadFile</code> と <code>WriteFile</code> の、バイト数を書いてもらう引数には <code>VarPtr</code> を渡す（Vol3）。</li>
-<li>コマンドラインを取る API は、ActBa64 では <code>GetCommandLineA</code>、ActiveBasic では <code>GetCommandLine</code> という名前で宣言されているので、自分で <code>Declare</code> する（Vol3）。</li></ul>
+<ul><li>関数の中に大きな配列を置かない（<a href="../step02/">Vol2</a>）。</li>
+<li><code>Input</code> の質問の文字列には変数を書かない。<code>Print</code> で先に出す（<a href="../step03/">Vol3</a>）。</li>
+<li>命令の文字コードは <code>Asc("&gt;")</code> ではなく定数にする（<a href="../step03/">Vol3</a>）。</li>
+<li><code>ReadFile</code> と <code>WriteFile</code> の、バイト数を書いてもらう引数には <code>VarPtr</code> を渡す（<a href="../step03/">Vol3</a>）。</li>
+<li>コマンドラインを取る API は、ActBa64 では <code>GetCommandLineA</code>、ActiveBasic では <code>GetCommandLine</code> という名前で宣言されているので、自分で <code>Declare</code> する（<a href="../step03/">Vol3</a>）。</li></ul>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActiveBasic で作ったコンパイラーも、同じ exe を作れるのがうれしいな。</div></div>
 <h2>この先へ</h2>
 <ul><li><b>もっと速くする</b>　<code>[-&gt;+&lt;]</code> のような、決まった形のループを 1 つの命令にまとめると、まだまだ速くなります。</li>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol1. 目で見るテスト、機械が見るテスト - ActBa64 講座 テスト編</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 講座 テスト編</a></div>
+<p class="vol">Vol1</p>
+<h1>目で見るテスト、機械が見るテスト</h1>
+
+<div class="talk r"><div class="who"><img src="../../kame/img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">レースができた！　うさぎが目をさましたあとに「昼寝中 Zzz」が残るバグも、ちゃんと直したよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">亀講座の卒業、おめでとう。わたしも先生をやりとげた！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">二人とも、おつかれさま。じゃあ、ちょっと聞いていいかな。ロクヨン、そのバグを直したあと、レースを何回動かした？</div></div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">1 回！　ちゃんと「目をさました！」が出たよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">これから甲羅のマスを増やしたり、うさぎの台詞を変えたりするよね。そのたびに、また何回もレースを見る？</div></div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">……うさぎがなかなか寝ない日もあるから、1 回じゃ見られないかも。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そこで今回の講座。<b>テスト</b>の話をするよ。先生はぼく、バクスビー。二人とも生徒ね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">わたしも生徒なの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">テストは、あくとばちゃんの講座のどこにも出てこなかったからね。</div></div>
+<h2>動いた、は、合ってる？</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">まずは小さな関数から。1 から n までを足す <code>Goukei</code> を作ったよ。動かしてみて。</div></div>
+<div class="cap">goukei.abp</div><pre class="code">#console
+' 1 から n までを足す
+Function Goukei(n As Long) As Long
+    Dim i As Long, s As Long
+    s = 0
+    For i = 1 To n - 1
+        s = s + i
+    Next
+    Goukei = s
+End Function
+
+Print "1 から 10 まで"; Goukei(10)
+Print "1 から 100 まで"; Goukei(100)</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 goukei.abp -o goukei.exe
+PS&gt; .\goukei.exe
+1 から 10 まで 45
+1 から 100 まで 4950</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">動いた！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">動いたね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">合ってる？</div></div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">え……45 と 4950。合ってる……のかな。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">1 から 10 までなら、手で足せる。1 + 2 + 3 + …… + 10 は……55！</div></div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">45 じゃない！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">1 から 100 までなら、(1 + 100) × 100 ÷ 2 で 5050。こっちもちがうね。<code>For i = 1 To n - 1</code> だから、最後の n を足していなかったんだ。</div></div>
+<div class="cap">直したところ: For i = 1 To n</div><pre class="code">#console
+' 1 から n までを足す
+Function Goukei(n As Long) As Long
+    Dim i As Long, s As Long
+    s = 0
+    For i = 1 To n
+        s = s + i
+    Next
+    Goukei = s
+End Function
+
+Print "1 から 10 まで"; Goukei(10)
+Print "1 から 100 まで"; Goukei(100)</pre>
+<div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 goukei2.abp -o goukei2.exe
+PS&gt; .\goukei2.exe
+1 から 10 まで 55
+1 から 100 まで 5050</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_sigh.png" alt=""><span>ロクヨン</span></div><div class="say">4950 なんて、それっぽい数だから、見ただけじゃ気づかなかった……。</div></div>
+<h2>目で見るテストのつらいところ</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">今やったのが「目で見るテスト」。動かして、出てきた数を見て、頭の中の答えとくらべたよね。</div></div>
+<ul><li>答えを毎回、頭の中で計算しないといけない</li><li>それっぽい数だと、まちがいに気づかない</li><li>直したあと、前に確かめたことを、もう一度ぜんぶ見るのは大変</li></ul>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">3 つめはつらいね。Win32 講座で作ったメモ帳なんて、確かめることが何十個もあったもん。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">だから、答えを<b>先に書いておいて</b>、くらべるのは機械にやらせる。それが、この講座でいう「テスト」だよ。</div></div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">「55 になるはず」って書いておけば、ぼくが計算しなくても、機械が「ちがうよ」って言ってくれるんだ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バクスビー</span></div><div class="say">そう。合言葉は「<b>動いた、じゃなくて、合ってる、を確かめる</b>」。</div></div>
+<h2>この講座で使うもの</h2>
+<p>この講座のサンプルは、ActBa64 Ver0.3.0 の <code>actba64.exe</code> でコンパイルして、PowerShell で動かしています。「PS&gt;」で始まる行が打ったコマンドで、その下はそのときの本当の出力です。</p>
+<p><code>actba64</code> を、どのフォルダーからでも呼べるようにしておきます（ActBa64 を展開したフォルダーを、環境変数 PATH に足します）。<code>actba64 ファイル.abp -o ファイル.exe</code> でコンパイルし、<code>.\ファイル.exe</code> で動かします。</p>
+<p class="note">ProjectEditor で書いて動かしてもかまいません。ただ、この講座の後半では、テストをまとめて動かすのに PowerShell を使います。</p>
+<div class="memo"><b>ノート</b>　動いた ≠ 合ってる。答えを先に書いておけば、くらべるのは機械にまかせられる。</div>
+<h2>やってみよう</h2>
+<ul><li><code>Goukei(3)</code> と <code>Goukei(1)</code> の答えを、先に紙に書いてから動かしてみましょう。</li><li>1 から n までの<b>かけ算</b>をする関数（<code>Kakeru(4)</code> は 24）を書いて、答えを先に書いてから確かめてみましょう。</li></ul>
+<p class="dl">サンプル: <a href="step01_test.zip">step01_test.zip</a>（goukei.abp、goukei2.abp）</p>
+
+<div class="nav"><span></span><span><a href="../">目次へ戻る</a></span><span><a href="../step02/">Vol2. いちばん小さいテスト（If と終了コード） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: バクスビー、あくとばちゃん、ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

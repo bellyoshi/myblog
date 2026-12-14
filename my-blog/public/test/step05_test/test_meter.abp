@@ -1,0 +1,9 @@
+#console
+#include "assert.sbp"
+#include "meter.sbp"
+
+Assert(15, Meter(100), "Meter(100)")
+Assert(150, Meter(1000), "Meter(1000)")
+Assert(1, Meter(7), "Meter(7)")       ' 105 cm
+Assert(0, Meter(6), "Meter(6)")       ' 90 cm
+AssertEnd()

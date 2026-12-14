@@ -1,0 +1,9 @@
+' goukei.sbp - 1 から n までを足す
+Function Goukei(n As Long) As Long
+    Dim i As Long, s As Long
+    s = 0
+    For i = 2 To n
+        s = s + i
+    Next
+    Goukei = s
+End Function

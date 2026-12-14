@@ -1,0 +1,4 @@
+' hyouji.sbp - 名前と点数を 1 行にする（例: ロクヨン 80点）
+Function Hyouji$(name As String, ten As Long) As String
+    Hyouji$ = name & "　" & Str$(ten) & "点"
+End Function

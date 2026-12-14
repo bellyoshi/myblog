@@ -1,0 +1,12 @@
+#console
+Dim i As Long
+Print "1 回目"
+RandomizeSeed(64)
+For i = 1 To 3
+    Print Rnd()
+Next
+Print "2 回目"
+RandomizeSeed(64)
+For i = 1 To 3
+    Print Rnd()
+Next

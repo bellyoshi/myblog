@@ -13,7 +13,15 @@
 <h1>数あてゲーム</h1>
 
 <div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>Int(Rnd() * 10) + 1</code> で 1〜10。2 つふるのは、<code>a</code> と <code>b</code> に入れて <code>Print a + b</code>！</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">正解！　今日は、いままで覚えたことを全部使って、<b>ゲーム</b> を作るよ。</div></div>
+<div class="cap">前の回の答え（saikoro10.abp）</div><pre class="code">#console
+Dim a As Long, b As Long
+Randomize
+Print "1〜10 のサイコロ:"; Int(Rnd() * 10) + 1
+a = Int(Rnd() * 6) + 1
+b = Int(Rnd() * 6) + 1
+Print "2 つふると"; a; "と"; b; "で、合計"; a + b</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">正解！　6 を 10 に変えるだけで、1〜10 のサイコロになる。<code>Rnd</code> の使い方は、もうばっちりだね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">ここまで来たら、いままで覚えたことを全部使って、<b>ゲーム</b> が作れるよ。</div></div>
 <div class="talk r"><div class="who"><img src="../img/r_excited.png" alt=""><span>ロクヨン</span></div><div class="say">ゲーム！</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">数あてゲーム。コンピューターが 1〜100 の数を 1 つ考える。ロクヨンが当てる。はずれたら「もっと大きいよ」か「もっと小さいよ」って教えてくれる。何回で当てたかも数える。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">今日は、わたしはヒントだけ。ロクヨンが組み立ててみて。</div></div>
@@ -57,7 +65,7 @@ Print "あたり！"; kaisu; "回で当てたね"</pre>
 <h2>ロクヨンのつまずき</h2>
 <div class="talk r"><div class="who"><img src="../img/r_sad.png" alt=""><span>ロクヨン</span></div><div class="say">……でも、最初に作ったとき、何回やっても答えが同じだったんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">何を書き忘れていたか、分かる？</div></div>
-<div class="talk r"><div class="who"><img src="../img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say"><code>Randomize</code>！　前の回でやったのに。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say"><code>Randomize</code>！　前の回でやったね。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">そういうこと。忘れたことに気がつけたら、もう大丈夫。</div></div>
 <h2>当て方のコツ</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">上の「実行したところ」は、まん中の 50 から聞いて、はんぶんずつしぼっていく当て方なの。そうすると、1〜100 のどの数でも、7 回までに当たるよ。</div></div>

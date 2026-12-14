@@ -939,6 +939,57 @@
     <loc>http://localhost:1313/selfhost/step16/</loc>
   </url>
   <url>
+    <loc>http://localhost:1313/test/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/test/step01/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/test/step02/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/test/step03/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/test/step04/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/test/step05/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/test/step06/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/test/step07/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/test/step08/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/test/step09/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/test/step10/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/test/step11/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/test/step12/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/test/step13/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/test/step14/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/test/step15/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/test/step16/</loc>
+  </url>
+  <url>
     <loc>http://localhost:1313/win32/</loc>
   </url>
   <url>

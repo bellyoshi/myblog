@@ -34,7 +34,7 @@ byte [ebx]     ← そこの 1 バイト</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">32 ビットの <code>inc ebx</code> は 1 バイトで書けるんだ。64 ビットの CPU ではこの 1 バイトの書き方が別の意味（REX という印）に使われているから、2〜3 バイトになるよ。</div></div>
 <p>最初に <code>mov ebx, テープのアドレス</code>（<code>BB</code> + 4 バイト）でポインターをテープの先頭にして、最後は <code>push 0</code> / <code>call [exit]</code> で終わります。</p>
 <h2>機械語を並べてみる</h2>
-<p>Brainf*ck の命令を、上の表の機械語に置き換えて並べるだけのプログラムです。まだ exe は作らず、どんなバイトになるかを表示します。<code>putchar</code> などのアドレスは、Vol7 で作る exe と同じ値にしてあります。</p>
+<p>Brainf*ck の命令を、上の表の機械語に置き換えて並べるだけのプログラムです。まだ exe は作らず、どんなバイトになるかを表示します。<code>putchar</code> などのアドレスは、<a href="../step07/">Vol7</a> で作る exe と同じ値にしてあります。</p>
 <div class="cap">bfasm.abp より</div><pre class="code">&#x27; ===== 本体 =====
 Dim fname As String, src As *Byte, i As Long, c As String
 fname = ArgOrInput(&quot;Brainf*ck のファイル名&quot;)
@@ -121,13 +121,13 @@ Print &quot;全部で &quot; + Str$(nBytes) + &quot; バイト&quot;</pre>
    FF 15 40 10 40 00       call [exit]
 全部で 102 バイト</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Brainf*ck の 1 文字が、機械語の 1 行になってる！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say"><code>jz</code> と <code>jnz</code> の 4 バイトは、まだ 0 のままだね。どれだけ先へ飛ぶかは、間の機械語を全部並べ終わるまで分からないからだよ。Vol8 で、あとから書き込むやり方を作るよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say"><code>jz</code> と <code>jnz</code> の 4 バイトは、まだ 0 のままだね。どれだけ先へ飛ぶかは、間の機械語を全部並べ終わるまで分からないからだよ。<a href="../step08/">Vol8</a> で、あとから書き込むやり方を作るよ。</div></div>
 <h2>32 ビットの call</h2>
 <p><code>FF 15</code> の後ろの 4 バイトは、<code>putchar</code> の本当のアドレスが入っている場所の<b>アドレス</b>です（<code>38 10 40 00</code> は <code>&amp;H401038</code>）。32 ビットではアドレスをそのまま書きます。64 ビットでは「ここから何バイト先」と書く決まりなので、同じ <code>FF 15</code> でも中身の意味が違います。</p>
 <p><code>putchar</code> は、呼んだ側が引数を片付ける決まり（cdecl）なので、呼んだ後で <code>add esp, 4</code> として積んだ 4 バイトを捨てています。</p>
 <h2>やってみよう</h2>
 <ul><li><code>hello.bf</code> を並べると、全部で何バイトになるでしょう。</li>
-<li><code>+</code> が 10 個並ぶと 20 バイトです。<code>add byte [ebx], 10</code>（<code>80 03 0A</code>）なら 3 バイトで済みます。Vol9 でこれを使います。</li></ul>
+<li><code>+</code> が 10 個並ぶと 20 バイトです。<code>add byte [ebx], 10</code>（<code>80 03 0A</code>）なら 3 バイトで済みます。<a href="../step09/">Vol9</a> でこれを使います。</li></ul>
 <p class="dl">サンプル: <a href="step05_bfasm.zip">step05_bfasm.zip</a>（bfasm.abp・hi.bf・hello.bf）</p>
 
 
