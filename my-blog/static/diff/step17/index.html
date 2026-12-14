@@ -83,24 +83,26 @@ print money-syouhin*1.05</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">いいこと。昔のプログラムがちゃんと同じに動くから、昔のバグも同じに出る。ActBa64 が勝手に答えを変えたら、どっちが正しいのか分からなくなっちゃう。それが「互換」っていうことなんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">なるほど……。同じに動くから、安心して直せるんだね。</div></div>
 <h2>閉会</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">今日見せた改善を、もう一度並べるね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">今日の発表を、もう一度並べるね。左が ActiveBasic のやり方、右が ActBa64 で変えたところ。</div></div>
 <table class="t"><tr><th>発表</th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
-<tr><td>1</td><td><code>#console</code> 無しの <code>Print</code> は「無効な識別子です」</td><td>コンソールに出る</td></tr>
-<tr><td>2</td><td><code>MsgBox "HelloWorld"</code> は「パラメータ指定が間違っています」</td><td>窓が出る（hWnd は 0）</td></tr>
-<tr><td>3</td><td>ProjectEditor でコンパイル</td><td>コマンドでもコンパイルできる</td></tr>
-<tr><td>4</td><td>32 ビット（64 ビットは 4.24 なら使えるが、今では入手困難）</td><td>64 ビット（<code>-actba32</code> で 32 ビット）</td></tr>
-<tr><td>5</td><td>Shift_JIS</td><td>UTF-8。窓に世界中の文字</td></tr>
-<tr><td>6</td><td><code>Int64</code> の最大値が <code>9.22337203685478e+018</code></td><td><code>9223372036854775807</code></td></tr>
-<tr><td>7</td><td><code>Virtual</code> / <code>Override</code> は「文法が間違っています」</td><td>使える</td></tr>
-<tr><td>8</td><td>自分の関数に <code>cdecl</code> は「文法が間違っています」</td><td>使える</td></tr>
-<tr><td>9</td><td>お互いに <code>#include</code> で「準備中」のまま固まる</td><td>止まらない</td></tr>
-<tr><td>10</td><td>同じ値の <code>Const</code> で「すでに定義されています」</td><td>通る。<code>As</code> 忘れを警告。<code>-X</code></td></tr>
-<tr><td>11</td><td>関数の中の 256 KB の配列で落ちる</td><td>動く（スタックを 1 ページずつ広げる、予約 8 MB）</td></tr>
-<tr><td>12</td><td>DirectX 9</td><td>DirectX 11（同じ書き方）</td></tr>
-<tr><td>13</td><td>Windows だけ</td><td>Linux でも動く</td></tr>
-<tr><td>14</td><td>―</td><td>N88-BASIC と ActiveBasic 2.62 も読む</td></tr>
-<tr><td>15</td><td>エディターの中のデバッガー</td><td>別のプログラムのデバッガー</td></tr></table>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">昔のプログラムは昔のまま動いて、困ったところだけ直ってる。わたしも、昔のプログラムを探して動かしてみる！</div></div>
+<tr><td>1</td><td><code>#console</code> / <code>#prompt</code> で、使う画面を自分で決める</td><td><code>Print</code> があればコンソールにする</td></tr>
+<tr><td>2</td><td><code>MsgBox</code> は Windows の API と同じ順（<code>hWnd</code> から）</td><td><code>hWnd</code> を省いてもよい</td></tr>
+<tr><td>3</td><td>エディター・コンパイラー・デバッガーが一体</td><td>コマンドでもコンパイルできる</td></tr>
+<tr><td>4</td><td>4.20 から 64 ビットにも対応（当時は 32 ビットがふつう）</td><td>何も付けなければ 64 ビット（<code>-actba32</code> で 32 ビット）</td></tr>
+<tr><td>5</td><td>Shift_JIS（2000 年代の日本語 Windows の標準）</td><td>UTF-8。窓に世界中の文字</td></tr>
+<tr><td>6</td><td><code>Int64</code> の <code>Print</code> が小数の形で出る</td><td>整数のまま出る</td></tr>
+<tr><td>7</td><td><code>Virtual</code> / <code>Override</code> はまだ無い（使う人が vtable で工夫）</td><td>書ける</td></tr>
+<tr><td>8</td><td><code>cdecl</code> は <code>Declare</code> に書ける</td><td>自分の関数にも書ける</td></tr>
+<tr><td>9</td><td>お互いに <code>#include</code> すると「準備中」のまま止まる</td><td>1 回だけ読むので止まらない</td></tr>
+<tr><td>10</td><td>同じ名前の <code>Const</code> はエラー（まちがいに気づける）</td><td>同じ値なら通す。<code>As</code> 忘れを警告。<code>-X</code></td></tr>
+<tr><td>11</td><td>関数の中の 256 KB の配列で落ちる</td><td>1 ページずつ広げるので動く</td></tr>
+<tr><td>12</td><td>DirectX 9（2005 年の最新）</td><td>DirectX 11（同じ書き方）</td></tr>
+<tr><td>13</td><td>Windows の API をそのまま呼べる</td><td>その API を通訳して、Linux でも動く</td></tr>
+<tr><td>14</td><td><code>#prompt</code> で N88-BASIC のような画面</td><td>N88-BASIC と ActiveBasic 2.62 も読む</td></tr>
+<tr><td>15</td><td>エディターと一体のデバッガー（5.0 評価版でブレークポイント）</td><td>別のプログラム <code>abdbg</code>。ブレークポイントも使える</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">昔のプログラムは昔のまま動いて、今のパソコンに合わせるところだけ変わってる。わたしも、昔のプログラムを探して動かしてみる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 が作れたのは、ActiveBasic がしっかりした言葉と道具を作ってくれていたからなんだ。ActBa64 も、ActiveBasic を使って作られているしね。山本大祐さん、ActiveBasic を作ってくれて、ありがとうございました。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">アリガトウ ゴザイマシタ。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_excited.png" alt=""><span>バクスビー</span></div><div class="say">以上で、「ActBa64 は ここを改善したよ発表会」を終わります。ご清聴ありがとうございました！</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_victory.png" alt=""><span>ビット</span></div><div class="say">パチパチパチパチ。</div></div>
 <p class="note">このページのサンプルは、作者のよしさんが 2004 年ごろ「Yoshi's ActiveBasic」（abyoshi.hp.infoseek.co.jp、今はありません）で公開していた「ActiveBasic入門」から、Internet Archive に残っていたものを写しました。<code>syouhi_fixed.abp</code> は、合計の行だけを直したものです。ActiveBasic 4.24 の画面は、これらを Shift_JIS で保存し直して ProjectEditor でビルドしたものです。</p>
@@ -109,7 +111,7 @@ print money-syouhin*1.05</pre>
 
 <div class="nav"><span><a href="../step16/">&lt;&lt; 発表 16. まだ同じところ・まだ足りないところ</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol17 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バクスビー、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol17 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、バクスビー、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

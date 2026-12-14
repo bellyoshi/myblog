@@ -27,6 +27,7 @@ Print N</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">ちがう値なら、ちゃんとエラーにするよ。どっちの値を使えばいいか分からないからね。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">そもそも、なんで同じのを 2 回書くことがあるの？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>MB_OK</code> みたいな Windows の定数は、ActBa64 が最初から用意してる。昔のソースが、自分でも同じ値で書いていることがあるんだ。それでエラーになったら、昔のソースが動かないでしょ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">だからこれは、ActiveBasic がおかしいわけじゃない。同じ名前を 2 回決めたらエラーにするのは、まちがいに気づかせてくれる、きちんとした決まりなんだ。ActBa64 は定数を最初からたくさん用意したから、昔のソースとぶつからないように、同じ値のときだけ通すことにしたんだよ。</div></div>
 <h2>Function の As を忘れたら</h2>
 <div class="cap">half.abp</div><pre class="code">#console
 Function Half(x As Long)
@@ -63,7 +64,7 @@ warning: 警告 1 件
 
 <div class="nav"><span><a href="../step09/">&lt;&lt; 発表 9. #include で固まらない</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step11/">発表 11. 関数の中の大きな配列で落ちない &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol17 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バクスビー、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol17 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、バクスビー、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>
