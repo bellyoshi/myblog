@@ -14,9 +14,9 @@
 
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">発表 15。プログラムを途中で止めて、中をのぞく道具の話。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActiveBasic の「デバッグ実行」？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。ActiveBasic は、エディターの中にデバッガーがあった。ActBa64 のデバッガーは <code>abdbg.exe</code> という、別のプログラムなんだ。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">別のプログラムだと、何がいいの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">デバッグしているプログラムが落ちても、エディターはいっしょに落ちない。それに、コマンドで動かせるから、発表 3 みたいに、スクリプトから使うこともできる。もちろん ProjectEditor からも使えるよ。ブレークポイントを置いて、F5 で動かして、変数を見られる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。ActiveBasic は、エディターの中にデバッガーが入っていた。インストールすればすぐに、止めて、中をのぞけたんだ。ActBa64 のデバッガーは <code>abdbg.exe</code> という、別のプログラムにしたんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">別のプログラムにしたのは、どうして？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">デバッグしているプログラムが落ちても、エディターはいっしょに落ちない。それに、コマンドで動かせるから、発表 3 みたいに、スクリプトから使うこともできる。ProjectEditor からも使えるよ。ブレークポイントを置いて、F5 で動かして、変数を見られる。ActiveBasic 4.24 にはまだ無くて、5.0 の評価版で入ったブレークポイントを、ActBa64 でも使えるようにしたんだ。</div></div>
 <h2>Debug の行で止める</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">今日は、いちばん簡単な止め方を見せるね。<code>Debug</code> と書いた行で止まるんだ。</div></div>
 <div class="cap">debug.abp</div><pre class="code">Dim i As Long
@@ -48,15 +48,16 @@ exit 0</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">止まったところで値を見て、<code>c</code> で続けたら、最後まで動いて <code>total = 15</code>。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Debug</code> を消し忘れたら、ふつうに動かしたときも止まっちゃう？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">大丈夫。デバッガー無しで動かしたときは、<code>Debug</code> の行は何もしない。だから消し忘れても困らないんだ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">クワシクハ <a href="../../debug/">デバッガー講座</a> ヲ ミテクダサイ。</div></div>
 <h2>まとめ</h2>
-<ul><li>ActiveBasic: エディターの中のデバッガー。</li>
+<ul><li>ActiveBasic: エディターと一体のデバッガー。インストールしてすぐ使える。</li>
 <li>ActBa64: <code>-debug</code> でコンパイルして、別のプログラム <code>abdbg.exe</code> で動かす。ProjectEditor からも使える（ブレークポイント、ステップ実行、変数の表示）。</li>
 <li><code>Debug</code> の行は、デバッガーの下でだけ止まる。</li></ul>
 <p class="dl">サンプル: <a href="step15_debug.zip">step15_debug.zip</a>（debug.abp）</p>
 
 <div class="nav"><span><a href="../step14/">&lt;&lt; 発表 14. もっと昔のプログラムも</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step16/">発表 16. まだ同じところ・まだ足りないところ &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol17 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バクスビー、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol17 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、バクスビー、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

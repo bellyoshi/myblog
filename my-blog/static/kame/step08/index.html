@@ -51,8 +51,8 @@ Print "歩いた数:"; ayumi</pre>
 <div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say"><code>+</code> じゃだめなの？</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_serious.png" alt=""><span>あくとば</span></div><div class="say"><code>+</code> は、数と文字をまぜてつなぐことはできないの。いまの ActBa64 では、<code>"歩いた数:" + ayumi</code> と書いてもエラーにならずに、実行したとたんにプログラムが止まってしまう。だから気をつけてね。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>;</code> なら、文字でも数でも、並べて出してくれる。<code>:</code> のうしろに空白が 1 つ入っているでしょ。<code>;</code> で並べると、あいだに空白が入るんだ。</div></div>
-<h2>わざとまちがえる</h2>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">文字をつなぐ <code>+</code> を忘れてみよう。</div></div>
+<h2>まちがえたときは</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">文字をつなぐ <code>+</code> を忘れると、こうなるよ。</div></div>
 <div class="cap">namae.abp</div><pre class="code">#console
 Dim namae As String
 namae = "ロクヨン"
@@ -62,7 +62,7 @@ error: エラー 1 件
 Compile failed. (exit=1)</pre>
 <div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">4 行目で「文の終わりが必要です」？</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 は <code>Print "こんにちは、"</code> まで読んで、「ここで終わりかな」と思ったのに、まだ <code>namae</code> が続いていたから、困ったの。<code>+</code> か <code>;</code> を入れれば直るよ。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">もう 1 つ。<code>String</code> を <code>Strng</code> と書きまちがえてみよう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">もう 1 つ。<code>String</code> を <code>Strng</code> と打ちまちがえたときだよ。</div></div>
 <div class="cap">namae.abp</div><pre class="code">#console
 Dim namae As Strng
 namae = "ロクヨン"
@@ -79,7 +79,7 @@ Compile failed. (exit=1)</pre>
 
 <div class="nav"><span><a href="../step07/">&lt;&lt; Vol7. 数の箱（変数）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step09/">Vol9. キーボードから入れる（Input） &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

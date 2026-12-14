@@ -17,13 +17,13 @@
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">今日は、ちょっとふしぎなテスト。「<b>コンパイルできないこと</b>」を確かめるテストだよ。</div></div>
 <div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">できないことを？</div></div>
 <h2>亀講座のエラーの文</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">亀講座の「わざとまちがえる」には、本物のエラーの文をのせたよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">亀講座の「まちがえたときは」には、本物のエラーの文をのせたよね。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol10 の If では、<code>End If</code> を消すと「'End If' が必要です」、<code>Then</code> を消すと「条件の後ろに 'Then' が必要です」と、もう 1 つのエラー。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">もし ActBa64 が新しくなって、エラーの文が変わったら、亀講座のページは古くなってしまう。それを、ランナーで見張りたい。</div></div>
 <h2>CompileFail</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">こういうテストを書く。1 行目に <code>' CompileFail: 1</code>。</div></div>
 <div class="cap">tests\t_then.abp</div><pre class="code">' CompileFail: 1
-' 亀講座 Vol10 の「わざとまちがえる」。Then がない
+' 亀講座 Vol10 の「まちがえたときは」。Then がない
 #console
 Dim ho As Long
 Input "今日は何歩歩いた"; ho
@@ -146,12 +146,12 @@ OK 6 本、NG 2 本</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">次の回は、ビットに ActBa64 自身のテストを案内してもらおう。</div></div>
 <div class="memo"><b>ノート</b>　CompileFail のテストは、コンパイルが失敗すること、そしてエラーの文に .err.txt の言葉が入っていることを確かめる。くらべるのは一部。</div>
 <h2>やってみよう</h2>
-<ul><li>亀講座のほかの「わざとまちがえる」（たとえば Vol5 の、<code>Print</code> を <code>Prnit</code> と書きまちがえたとき）を、CompileFail のテストにしてみましょう。</li><li>.err.txt に行番号の <code>(4)</code> まで書くとどうなるか、考えてみましょう。</li></ul>
+<ul><li>亀講座のほかの「まちがえたときは」（たとえば Vol5 の、<code>Print</code> を <code>Prnit</code> と書きまちがえたとき）を、CompileFail のテストにしてみましょう。</li><li>.err.txt に行番号の <code>(4)</code> まで書くとどうなるか、考えてみましょう。</li></ul>
 <p class="dl">サンプル: <a href="step14_test.zip">step14_test.zip</a>（runtests.ps1、assert.sbp、goukei.sbp、ryoukin.sbp、uruu.sbp、saikoro.sbp、haba.sbp、moji.sbp、tests/t_goukei.abp、tests/t_moji.abp、tests/t_owari.abp、tests/t_ryoukin.abp、tests/t_saikoro.abp、tests/t_uruu.abp、tests/t_endif.abp、tests/t_endif.err.txt、tests/t_then.abp、tests/t_then.err.txt）</p>
 
 <div class="nav"><span><a href="../step13/">&lt;&lt; Vol13. テストを全部まとめて回す（PowerShell のランナー）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step15/">Vol15. ActBa64 自身のテストを見に行く &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: バクスビー、あくとばちゃん、ロクヨン、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: バクスビー、あくとばちゃん、ロクヨン、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

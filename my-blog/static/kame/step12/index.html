@@ -78,8 +78,8 @@ Print "1 から 100 まで足すと"; goukei</pre>
 <div class="cap">実行したところ</div><pre class="cmd">1 から 100 まで足すと 5050</pre>
 <div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">一瞬で 5050！</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>goukei = goukei + i</code> は、Vol7 の「右を計算して、左の箱に入れる」だね。<code>goukei</code> の箱に、<code>i</code> を 1 つずつ足していってるの。</div></div>
-<h2>わざとまちがえる</h2>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Next</code> を消してみよう。</div></div>
+<h2>まちがえたときは</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Next</code> を書き忘れると、こうなるよ。</div></div>
 <div class="cap">kurikaesu.abp</div><pre class="code">#console
 Dim i As Long
 For i = 1 To 10
@@ -92,7 +92,7 @@ Compile failed. (exit=1)</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">……そうなの。いまの ActBa64 は、<code>Next</code> を忘れると、エラーの行の番号がずれてしまうの。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">こういうときは、<code>For</code> と <code>Next</code> の数を数えてみて。<code>For</code> が 1 つあったら、<code>Next</code> も 1 つ。数が合わなかったら、そこがまちがい。</div></div>
 <div class="talk r"><div class="who"><img src="../img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">行の番号がへんなときは、<code>For</code> と <code>Next</code> を数える。覚えた。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">もう 1 つ。数がへっていくのに、<code>Step -1</code> を書き忘れてみよう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">もう 1 つ。数がへっていくのに、<code>Step -1</code> を書き忘れたときだよ。</div></div>
 <div class="cap">countdown.abp</div><pre class="code">#console
 Dim i As Long
 For i = 3 To 1
@@ -109,7 +109,7 @@ Print "スタート！"</pre>
 
 <div class="nav"><span><a href="../step11/">&lt;&lt; Vol11. くらべる記号と Else</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step13/">Vol13. 終わるまでくり返す（Do と Exit Do） &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

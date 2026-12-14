@@ -41,21 +41,21 @@ PRINT "ゆっくり歩きます"</pre>
 <div class="cap">実行したところ</div><pre class="cmd">ぼくは亀です
 ゆっくり歩きます</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">でも、この講座では <code>Print</code> みたいに、先頭だけ大文字で書くね。読みやすいから。</div></div>
-<h2>わざとまちがえる</h2>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">ここからが今日の本番。わざとまちがえてみよう。2 行目の、最後の <code>"</code> を消して実行してみて。</div></div>
+<h2>まちがえたときは</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">ここからが今日の本番。<code>"</code> を閉じ忘れることって、よくあるの。もし 2 行目の最後の <code>"</code> がなかったら、こんなエラーが出るよ。</div></div>
 <div class="cap">kame.abp</div><pre class="code">#console
 Print "ぼくは亀です
 Print "ゆっくり歩きます"</pre>
-<p class="shot"><img src="../img/pe_err_quote.jpg" alt="最後の &quot; を消して実行したところ。下の Message の欄にエラーが出ている"></p>
+<p class="shot"><img src="../img/pe_err_quote.jpg" alt="最後の &quot; がないまま実行したところ。下の Message の欄にエラーが出ている"></p>
 <div class="cap">Message の欄</div><pre class="err">error: C:\Users\Public\Documents\kame\work\kame.abp(2): 字句解析に失敗しました
 error: エラー 1 件
 Compile failed. (exit=1)</pre>
 <div class="talk r"><div class="who"><img src="../img/r_sad.png" alt=""><span>ロクヨン</span></div><div class="say">失敗したって……。ぼく、怒られてる？</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">怒ってないよ。エラーの文は、<b>どこがおかしいか教えてくれている</b> の。よく見て。<code>kame.abp(2)</code> って書いてあるでしょ。</div></div>
-<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">2 行目！　ぼくが <code>"</code> を消した行だ！</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">2 行目！　<code>"</code> が足りない行だ！</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">そう。<code>(2)</code> は「2 行目」っていう意味。「字句解析に失敗しました」は、「文字の並びが読めませんでした」っていう意味だよ。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>"</code> が閉じていないと、そこから先がずっと「文字」に見えてしまうんだ。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">次は、<code>Print</code> を <code>Prnit</code> と書きまちがえてみよう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">次は、<code>Print</code> を <code>Prnit</code> と打ちまちがえたときだよ。</div></div>
 <div class="cap">kame.abp</div><pre class="code">#console
 Prnit "ぼくは亀です"
 Print "ゆっくり歩きます"</pre>
@@ -73,7 +73,7 @@ Compile failed. (exit=1)</pre>
 
 <div class="nav"><span><a href="../step04/">&lt;&lt; Vol4. 保存する</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">Vol6. 計算させる &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

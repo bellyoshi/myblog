@@ -13,9 +13,9 @@
 <h1>関数の中の大きな配列で落ちない</h1>
 
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">次の発表は何？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バクスビー</span></div><div class="say">スタックのサイズが大きくなったよ。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">スタックのサイズ？ スタックって何？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">関数の中の変数を置いておく場所だよ。関数に入ると、変数の分だけスタックの先を進めて、そこを使う。関数から出ると、元に戻す。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バクスビー</span></div><div class="say">関数の中に、大きな配列を置けるようになったよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">関数の中の配列って、どこに置かれるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">スタックっていう場所だよ。関数の中の変数は、ここに置かれる。関数に入ると、変数の分だけスタックの先を進めて、そこを使う。関数から出ると、元に戻す。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">オサラヲ ツミアゲル ヨウニ、ツカッテハ モドシマス。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、関数の中で大きな配列を作ったら？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">スタックをたくさん使う。ActiveBasic では、それで落ちることがあるんだ。試してみよう。</div></div>
@@ -50,7 +50,7 @@ end</pre>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ActiveBasic ノ exe ノ <code>F</code> ノ イリグチ。</div></div>
 <pre class="cmd">sub  esp, 40000h     ; 256 KB 一気に進める
 push ebp             ; 256 KB 先に、いきなり書く → 落ちる</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">ActiveBasic 4.24 で作った exe の、<code>F</code> の入口の機械語を読んでみた。スタックを 256 KB 一気に進めて、すぐそこに書いている。ガードページは、ずっと手前に置き去りだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">ActiveBasic 4.24 で作った exe の、<code>F</code> の入口の機械語を読んでみた。スタックを 256 KB 一気に進めて、すぐそこに書いている。これだと、ガードページを飛びこえてしまうんだ。</div></div>
 
 <h2>何 KB から落ちる？</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、ページ 1 枚の 4 KB を超えたら落ちるの？</div></div>
@@ -64,10 +64,10 @@ push ebp             ; 256 KB 先に、いきなり書く → 落ちる</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">16 KB までは動いてる。4 KB を超えてもすぐには落ちないんだ。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">スタックは、<code>F</code> を呼ぶ前から少し使われていて、そのぶんはもう使える状態になっている。その先のガードページまでに収まれば動くし、飛びこえれば落ちる。今回は 16 KB と 20 KB のあいだが、その境目だった。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_troubled.png" alt=""><span>ビット</span></div><div class="say">ドコデ オチルカハ、ソレマデニ スタックヲ ドレダケ ツカッテイタカデ カワリマス。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">関数の中から関数を呼んでたら、もっと手前で落ちるかもしれないってこと？ こわい……。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">関数の中から関数を呼んでたら、もっと手前で落ちるかもしれないってこと？ 気をつけないと……。</div></div>
 
 <h2>ActBa64 がしていること</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 は 2 つ直した。1 つめ、関数の入口でスタックを 4 KB ずつ進めて、そのたびに 1 回さわる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 がしていることは 2 つ。1 つめ、関数の入口でスタックを 4 KB ずつ進めて、そのたびに 1 回さわる。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ActBa64 ノ exe ノ <code>F</code> ノ イリグチ。</div></div>
 <pre class="cmd">sub  rsp, 1000h      ; 4 KB 進める
 test [rsp], eax      ; さわる（ガードページが 1 枚先へ）
@@ -75,11 +75,12 @@ sub  rsp, 1000h
 test [rsp], eax
 ……                  ; 256 KB なら 64 回</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">1 ページずつさわるから、ガードページを飛びこさないんだ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。2 つめ、スタックの予約を大きくした。exe の頭（PE ヘッダー）に、スタックをどれだけ予約するかを書く欄がある。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。2 つめ、スタックの予約を多めにした。exe の頭（PE ヘッダー）に、スタックをどれだけ予約するかを書く欄がある。</div></div>
 <table class="t"><tr><th>exe の PE ヘッダー</th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
 <tr><td>スタックの予約（SizeOfStackReserve）</td><td>1 MB</td><td>8 MB</td></tr>
 <tr><td>はじめに使えるようにする分（SizeOfStackCommit）</td><td>4 KB</td><td>4 KB</td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">8 倍！ だから 7.875 MB まで動いたんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">ただ、1 MB は Visual C++ で作った exe と同じ、Windows のふつうの大きさなんだ。ActiveBasic の予約が少なかったわけじゃない。落ちた原因は、入口で 1 ページずつさわっていなかったことだけ。ActBa64 は、大きな配列を置きやすいように、予約を多めにしたんだよ。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">8 MB ちょうどだと、プログラムがもう使っている分と合わせて予約を超えるから、ActBa64 でも落ちる。でも落ち方がちがう。<code>C00000FD</code> は「スタック オーバーフロー」。どこで、なぜ落ちたかが分かる落ち方なんだ。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_victory.png" alt=""><span>ビット</span></div><div class="say">256 KB ノ ハイレツ、ラクラク デス。</div></div>
 
@@ -114,7 +115,7 @@ end</pre>
 
 <div class="nav"><span><a href="../step10/">&lt;&lt; 発表 10. 小さなやさしさ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step12/">発表 12. DirectX 9 から DirectX 11 へ &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol17 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バクスビー、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol17 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、バクスビー、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

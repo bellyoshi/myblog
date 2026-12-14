@@ -5,30 +5,30 @@
     <title>Pas2JSでMarkdownエディタを作成 - Day31 | Active Basic By Yoshi 2nd</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="Lazarusチャレンジ31日目。Pas2JSで左にエディタ・右にプレビューを表示する簡易Markdownエディタを作成しました。外部ライブラリなしで、PascalのParseMarkdownで見出し・強調・リスト・リンク・水平線を実装しています。">
-    <meta name="generator" content="Hugo 0.153.4">
+    <meta name="generator" content="Hugo 0.172.0">
     
       <meta name="robots" content="noindex, nofollow">
     
     <link rel="stylesheet" href="/css/retro.css">
     
     <link rel="canonical" href="http://localhost:1313/posts/lazarus-day031-pas2js-markdown/"><meta property="og:url" content="http://localhost:1313/posts/lazarus-day031-pas2js-markdown/">
-  <meta property="og:site_name" content="Active Basic By Yoshi 2nd">
-  <meta property="og:title" content="Pas2JSでMarkdownエディタを作成 - Day31">
-  <meta property="og:description" content="Lazarusチャレンジ31日目。Pas2JSで左にエディタ・右にプレビューを表示する簡易Markdownエディタを作成しました。外部ライブラリなしで、PascalのParseMarkdownで見出し・強調・リスト・リンク・水平線を実装しています。">
-  <meta property="og:locale" content="ja_jp">
-  <meta property="og:type" content="article">
-    <meta property="article:section" content="posts">
-    <meta property="article:published_time" content="2026-02-01T21:00:00+09:00">
-    <meta property="article:modified_time" content="2026-02-01T21:00:00+09:00">
+	<meta property="og:site_name" content="Active Basic By Yoshi 2nd">
+	<meta property="og:title" content="Pas2JSでMarkdownエディタを作成 - Day31">
+	<meta property="og:description" content="Lazarusチャレンジ31日目。Pas2JSで左にエディタ・右にプレビューを表示する簡易Markdownエディタを作成しました。外部ライブラリなしで、PascalのParseMarkdownで見出し・強調・リスト・リンク・水平線を実装しています。">
+	<meta property="og:locale" content="ja_jp">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-02-01T21:00:00+09:00">
+		<meta property="article:modified_time" content="2026-02-01T21:00:00+09:00">
 
-  <meta itemprop="name" content="Pas2JSでMarkdownエディタを作成 - Day31">
-  <meta itemprop="description" content="Lazarusチャレンジ31日目。Pas2JSで左にエディタ・右にプレビューを表示する簡易Markdownエディタを作成しました。外部ライブラリなしで、PascalのParseMarkdownで見出し・強調・リスト・リンク・水平線を実装しています。">
-  <meta itemprop="datePublished" content="2026-02-01T21:00:00+09:00">
-  <meta itemprop="dateModified" content="2026-02-01T21:00:00+09:00">
-  <meta itemprop="wordCount" content="524">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Pas2JSでMarkdownエディタを作成 - Day31">
-  <meta name="twitter:description" content="Lazarusチャレンジ31日目。Pas2JSで左にエディタ・右にプレビューを表示する簡易Markdownエディタを作成しました。外部ライブラリなしで、PascalのParseMarkdownで見出し・強調・リスト・リンク・水平線を実装しています。">
+	<meta itemprop="name" content="Pas2JSでMarkdownエディタを作成 - Day31">
+	<meta itemprop="description" content="Lazarusチャレンジ31日目。Pas2JSで左にエディタ・右にプレビューを表示する簡易Markdownエディタを作成しました。外部ライブラリなしで、PascalのParseMarkdownで見出し・強調・リスト・リンク・水平線を実装しています。">
+	<meta itemprop="datePublished" content="2026-02-01T21:00:00+09:00">
+	<meta itemprop="dateModified" content="2026-02-01T21:00:00+09:00">
+	<meta itemprop="wordCount" content="524">
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="Pas2JSでMarkdownエディタを作成 - Day31">
+	<meta name="twitter:description" content="Lazarusチャレンジ31日目。Pas2JSで左にエディタ・右にプレビューを表示する簡易Markdownエディタを作成しました。外部ライブラリなしで、PascalのParseMarkdownで見出し・強調・リスト・リンク・水平線を実装しています。">
 
   </head>
   <body>
@@ -436,7 +436,7 @@ Line := TJSString(Line).replace(TJSRegExp.New(&#39;\[(.*?)\]\((.*?)\)&#39;, &#39
 <p>pas2js では、Pascal の <code>string</code> を <code>TJSString(...)</code> で JavaScript の String として扱い、<code>.split()</code> や <code>.replace()</code> が使えます。正規表現は <code>TJSRegExp.New('パターン', 'g')</code> で生成し、<code>$1</code>, <code>$2</code> でキャプチャを参照できます。外部の Markdown ライブラリに頼らずに、Pascal だけで簡易パーサーを書けるポイントです。</p>
 <h3 id="4-html-の読み込みタイミング">4. HTML の読み込みタイミング</h3>
 <p><code>editor.js</code> を head で読み込んでも、body 内の要素はまだ存在しないため、<code>getElementById</code> が失敗することがあります。そのため HTML 側では <code>DOMContentLoaded</code> で DOM の準備ができてから <code>rtl.run()</code> を呼ぶようにしています。</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-html" data-lang="html"><span style="display:flex;"><span>window.addEventListener(&#39;DOMContentLoaded&#39;, function() {
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-html" data-lang="html"><span style="display:flex;"><span>window.addEventListener(&#39;DOMContentLoaded&#39;, function() {
 </span></span><span style="display:flex;"><span>  if (typeof rtl !== &#39;undefined&#39;) {
 </span></span><span style="display:flex;"><span>    rtl.run();
 </span></span><span style="display:flex;"><span>  }
@@ -508,7 +508,7 @@ begin
     EditorElem.oninput := @DoUpdate;
 end.
 </code></pre><h3 id="editorhtml">editor.html</h3>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-html" data-lang="html"><span style="display:flex;"><span><span style="color:#75715e">&lt;!DOCTYPE html&gt;</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-html" data-lang="html"><span style="display:flex;"><span><span style="color:#75715e">&lt;!DOCTYPE html&gt;</span>
 </span></span><span style="display:flex;"><span>&lt;<span style="color:#f92672">html</span> <span style="color:#a6e22e">lang</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;ja&#34;</span>&gt;
 </span></span><span style="display:flex;"><span>&lt;<span style="color:#f92672">head</span>&gt;
 </span></span><span style="display:flex;"><span>    &lt;<span style="color:#f92672">meta</span> <span style="color:#a6e22e">charset</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;utf-8&#34;</span>&gt;
@@ -540,7 +540,7 @@ end.
 </ul>
 <h2 id="コンパイル方法">コンパイル方法</h2>
 <p>Day26〜30 と同様、pas2js でブラウザ向けにコンパイルします。</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>pas2js -Tbrowser editor.pas
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>pas2js -Tbrowser editor.pas
 </span></span></code></pre></div><p><code>editor.js</code> が生成されるので、同じフォルダに <code>editor.html</code> と <code>style.css</code> を置き、ブラウザで <code>editor.html</code> を開いて動作確認します。</p>
 <h2 id="実行結果">実行結果</h2>
 <p>Markdown Editor Screenshot</p>

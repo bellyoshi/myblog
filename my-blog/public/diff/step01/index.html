@@ -27,6 +27,10 @@
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 は、画面への <code>Print</code> を見つけたら「あ、コンソールで使いたいんだな」って、コンソールのプログラムにするんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>#console</code> を書いてある昔のソースは？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">そのまま動くよ。書いても書かなくてもいい。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">でも、ActiveBasic はなんで <code>#console</code> を書かせたの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">窓を出すプログラムで、勝手に黒い画面が出ないようにするためだよ。ActiveBasic は、「黒い画面を使います」と自分で書いたときだけ <code>Print</code> を読み込む。何も書かなければ、窓だけのすっきりしたプログラムになる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 は反対に、<code>Print</code> があればコンソールを出す。そのかわり、窓のプログラムでコンソールを出したくないときは、<code>#USEWINDOW=1</code> を書かないといけない（このページの下で）。どっちを先に決めておくかのちがいで、どっちにも理由があるんだ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">カイタ トオリニ ウゴクノガ ActiveBasic、ミテ キメルノガ ActBa64 デス。</div></div>
 <h2>昔の入門講座から</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">ここで、昔の資料を 1 つ。ActBa64 を作っているよしさんは、20 年くらい前に「Yoshi's ActiveBasic」っていうサイトで、ActiveBasic の入門講座を書いてたんだ。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">ウェブ アーカイブカラ ヒッパッテ キマシタ。2004 ネンノ ページデス。</div></div>
@@ -65,7 +69,7 @@ print 10+6
 
 <div class="nav"><span><a href="../">&lt;&lt; 開会のあいさつ</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step02/">発表 2. MsgBox "HelloWorld" が通る &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol17 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バクスビー、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol17 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、バクスビー、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

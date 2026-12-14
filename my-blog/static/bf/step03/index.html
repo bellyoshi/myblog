@@ -66,7 +66,7 @@ Const CH_LEFT = &amp;H3C    ' &lt;
 Const CH_PLUS = &amp;H2B    ' +
 ……</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">前は <code>Asc("&gt;")</code> って書いてたのに、どうして定数にしたの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">ActiveBasic で作ると、<code>Asc("&gt;")</code> のままではとても遅かったんだ。重いプログラムを動かしたら、2 分たっても 20 個中 4 個しか進まなかったよ。毎回、文字列から文字コードを求めていたんだと思う。定数にしたら、2 秒かからずに終わったよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">ActiveBasic で作ると、<code>Asc("&gt;")</code> のままではとても遅かったんだ。重いプログラムを動かしたら、2 分たっても 20 個中 4 個しか進まなかったよ。定数にしたら、2 秒かからずに終わったよ。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_troubled.png" alt=""><span>バクスビー</span></div><div class="say">名前は、最初は <code>BF_RIGHT</code> にしたんだけど、ActBa64 の Include には同じ名前の定数（DrawEdge で使うもの）があったから、<code>CH_</code> で始めることにしたよ。</div></div>
 <h2>, で 1 文字読む</h2>
 <p><code>,</code> は 1 文字ずつ読みたいので、<code>Input</code> ではなく、標準入力から <code>ReadFile</code> で 1 バイトずつ読みます。Enter キーで入る CR（13）は飛ばして、LF（10）だけを渡します。もう読む物が無いときは 0 にします。</p>
@@ -163,7 +163,7 @@ Akutoba
 
 <div class="nav"><span><a href="../step02/">&lt;&lt; Vol2. 何も出ないインタープリター</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step04/">Vol4. 命令をまとめて速くする &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、バクスビー
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、バクスビー
 </div>
 </div>
 <script src="../../js/copy.js"></script>

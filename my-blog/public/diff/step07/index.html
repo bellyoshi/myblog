@@ -43,11 +43,11 @@ p-&gt;Speak()</pre>
 <div class="cap ab4c">ActiveBasic 4.24 でビルドしたところ</div><pre class="ab4">animal.abp(5) - 文法が間違っています
 animal.abp(5) - "" 無効な識別子です
 animal.abp(12) - 文法が間違っています</pre>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">エラーだらけ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">書けないんだ。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActiveBasic 4.24 には、中身のある <code>Virtual</code> も <code>Override</code> も無いんだ。中身の無い <code>Virtual</code>（宣言だけ）は書けるけど、それは DirectX のような COM の部品を呼ぶためのものだった。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、昔の人はどうしてたの？</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">クラスの先頭にある「呼び先の表」（vtable）を、自分で <code>SetDWord</code> で書きかえる、むずかしい書き方をしてた。番地を <code>DWord</code> で持つから、64 ビットにすると壊れる書き方でもある。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say">そんなことしてたの……。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">クラスの先頭にある「呼び先の表」（vtable）を、自分で <code>SetDWord</code> で書きかえていたんだ。言葉に無いしくみを、使う人たちが自分で作り出した工夫だよ。ただ、番地を <code>DWord</code> で持つから、64 ビットにすると壊れる書き方でもある。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">すごい！　無いものを自分たちで作っちゃったんだ。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 は、その昔の書き方も <code>-actba32</code>（32 ビット）ならそのまま動くようにしてある。でも、新しく書くなら <code>Virtual</code> と <code>Override</code> だね。64 ビットでも 32 ビットでも動くよ。</div></div>
 <h2>まとめ</h2>
 <table class="t"><tr><th></th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
@@ -59,7 +59,7 @@ animal.abp(12) - 文法が間違っています</pre>
 
 <div class="nav"><span><a href="../step06/">&lt;&lt; 発表 6. 大きな数が、ちゃんと出る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step08/">発表 8. cdecl の関数を自分で書ける &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol17 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>キャラクター: あくとばちゃん、バクスビー、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです（Vol1 と Vol17 の 2004 年の入門講座のサンプルは、作者が昔のサイト「Yoshi's ActiveBasic」で公開していたものです）。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、バクスビー、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>

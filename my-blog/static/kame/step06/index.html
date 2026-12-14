@@ -53,16 +53,16 @@ Print 1 + 2 * 3</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">そのとおり。</div></div>
 <div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">ぼくは 1 分で 3 m 歩くんだ。1 時間なら、<code>3 * 60</code> で 180 m。……のろいね。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">のろくていいの。180 m でも、ちゃんと進んでるよ。</div></div>
-<h2>わざとまちがえる</h2>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>*</code> のかわりに、全角の <code>×</code> を書いてみよう。日本語入力で「かける」と打つと出てくるよ。</div></div>
+<h2>まちがえたときは</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>*</code> のかわりに、全角の <code>×</code> を書いてしまうことがあるの。日本語入力で「かける」と打つと出てくるから、まちがえやすいんだ。</div></div>
 <div class="cap">keisan.abp</div><pre class="code">#console
 Print 3 × 60</pre>
 <div class="cap">Message の欄</div><pre class="err">error: C:\Users\Public\Documents\kame\work\keisan.abp(2): 字句解析に失敗しました
 error: エラー 1 件
 Compile failed. (exit=1)</pre>
-<div class="talk r"><div class="who"><img src="../img/r_sad.png" alt=""><span>ロクヨン</span></div><div class="say">2 行目で「字句解析に失敗しました」。前の回の <code>"</code> を消したときと同じ文だ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_sad.png" alt=""><span>ロクヨン</span></div><div class="say">2 行目で「字句解析に失敗しました」。前の回の <code>"</code> が足りなかったときと同じ文だ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 は、知らない文字があると、その行が読めなくなるの。全角の <code>×</code> や、全角のスペースもそう。見た目が似ていても、コンピューターにはちがう文字なんだ。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">もう 1 つ。0 でわってみよう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">もう 1 つ。0 でわってしまったときは、どうなるかな。</div></div>
 <div class="cap">keisan.abp</div><pre class="code">#console
 Print 10 / 0
 Print "まだ動いてる？"</pre>
@@ -78,7 +78,7 @@ Print "まだ動いてる？"</pre>
 
 <div class="nav"><span><a href="../step05/">&lt;&lt; Vol5. 文字を出す（Print）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step07/">Vol7. 数の箱（変数） &gt;&gt;</a></span></div>
 <div class="foot">
-この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
 </div>
 </div>
 <script src="../../js/copy.js"></script>
