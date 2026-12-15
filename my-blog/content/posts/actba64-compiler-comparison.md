@@ -12,9 +12,9 @@ author: "ブログ管理者"
 
 このサイトには、コンパイラーを作る講座が 4 つと、ActBa64 そのものの中を読む講座が 1 つあります。
 
+- [ActBa64 Brainf*ck コンパイラ講座](/bf/)（全10回）… Brainf*ck のコンパイラー **bfc2**
 - [ActBa64 コンパイラ講座](/compiler/)（パート1、全14回）… ミニBASIC のコンパイラー **mbc**
 - [ActBa64 コンパイラ講座 パート2](/compiler2/)（全25回）… ミニPascal のコンパイラー **mpc**
-- [ActBa64 Brainf*ck コンパイラ講座](/bf/)（全10回）… Brainf*ck のコンパイラー **bfc2**
 - [ActiveBasic セルフホスト講座](/selfhost/)（全16回）… ActBa64 の前身、32 ビットの ActiveBasic コンパイラー **abc**
 - [ActBa64 のしくみ講座](/inside/)（全20回）… 今の ActBa64 のコンパイラー **actba64.exe**
 
@@ -22,54 +22,54 @@ author: "ブログ管理者"
 
 ## ひと目でくらべる
 
-| | mbc（パート1） | mpc（パート2） | bfc2（BF） | abc（セルフホスト） | actba64（しくみ） |
+| | bfc2（BF） | mbc（パート1） | mpc（パート2） | abc（セルフホスト） | actba64（しくみ） |
 |---|---|---|---|---|---|
-| 読む言語 | ミニBASIC | ミニPascal | Brainf*ck | ActiveBasic（自分を書ける分） | ActiveBasic（4.20 / 4.24 互換を目標） |
-| 書き出すもの | x64 の exe（PE32+） | x64 の exe（PE32+） | x86 の exe（PE32） | x86 の .asm（テキスト） | x64 の exe（PE32+）。-actba32 で PE32、-linux で ELF |
-| exe になるまで | mbc だけ | mpc だけ | bfc2 だけ | abc → abassembler → ablinker | actba64 だけ |
-| ソースの行数 | 653 行 | 2,439 行 | 368 行 | 7,987 行（13 ファイル） | 約 5 万 2 千行（211 ファイル） |
-| 講座の回数 | 14 回 | 25 回 | 10 回 | 16 回 | 20 回 |
-| 使う DLL の関数 | kernel32: GetStdHandle・WriteFile | kernel32: GetStdHandle・WriteFile・ReadFile・ExitProcess | msvcrt: putchar・getchar・exit | Declare したもの | Declare したもの |
+| 読む言語 | Brainf*ck | ミニBASIC | ミニPascal | ActiveBasic（自分を書ける分） | ActiveBasic（4.20 / 4.24 互換を目標） |
+| 書き出すもの | x86 の exe（PE32） | x64 の exe（PE32+） | x64 の exe（PE32+） | x86 の .asm（テキスト） | x64 の exe（PE32+）。-actba32 で PE32、-linux で ELF |
+| exe になるまで | bfc2 だけ | mbc だけ | mpc だけ | abc → abassembler → ablinker | actba64 だけ |
+| ソースの行数 | 368 行 | 653 行 | 2,439 行 | 7,987 行（13 ファイル） | 約 5 万 2 千行（211 ファイル） |
+| 講座の回数 | 10 回 | 14 回 | 25 回 | 16 回 | 20 回 |
+| 使う DLL の関数 | msvcrt: putchar・getchar・exit | kernel32: GetStdHandle・WriteFile | kernel32: GetStdHandle・WriteFile・ReadFile・ExitProcess | Declare したもの | Declare したもの |
 | 自分をコンパイル | できない | できない | できない | できる（stage1 = stage2） | できる（stage2 = stage3） |
 
 ## 言語のちがい
 
-| | ミニBASIC | ミニPascal | Brainf*ck | abc の ActiveBasic | 今の ActBa64 |
+| | Brainf*ck | ミニBASIC | ミニPascal | abc の ActiveBasic | 今の ActBa64 |
 |---|---|---|---|---|---|
-| 型 | 64 ビット整数だけ | integer（64 ビット）・boolean・char、配列・レコード | 1 バイトのセルだけ | Long・String・Type など | 整数・Double・String・Type・Class・Int64 など |
-| 変数 | a〜z の 26 個 | 名前と型を宣言、ローカル変数も | テープとポインター 1 つ | Dim で宣言 | Dim で宣言 |
-| 制御 | If・While | if・while・repeat・for・case | `[` と `]` | If・For・While など | If・For・While・Do・Select Case など |
-| 手続き | 無し | 手続き・関数（再帰・var 引数・入れ子） | 無し | Sub・Function | Sub・Function・クラスのメソッド（Virtual も） |
-| 文字列 | 無し | write と const だけ | 無し | 借りたメモリを返さない | GC で片付ける |
+| 型 | 1 バイトのセルだけ | 64 ビット整数だけ | integer（64 ビット）・boolean・char、配列・レコード | Long・String・Type など | 整数・Double・String・Type・Class・Int64 など |
+| 変数 | テープとポインター 1 つ | a〜z の 26 個 | 名前と型を宣言、ローカル変数も | Dim で宣言 | Dim で宣言 |
+| 制御 | `[` と `]` | If・While | if・while・repeat・for・case | If・For・While など | If・For・While・Do・Select Case など |
+| 手続き | 無し | 無し | 手続き・関数（再帰・var 引数・入れ子） | Sub・Function | Sub・Function・クラスのメソッド（Virtual も） |
+| 文字列 | 無し | 無し | write と const だけ | 借りたメモリを返さない | GC で片付ける |
 
 ミニBASIC は「コンパイラーのしくみが全部入っている、いちばん小さい言語」、ミニPascal は「型と手続きのある、本物に近い言語」です。Brainf*ck は命令が 8 つしかないので、字句解析も構文解析もほとんど要らず、機械語と exe の形に集中できます。abc は、自分自身をコンパイルできるところまで言語を育てたもの。今の ActBa64 は、そこからクラス・Int64・ファイル・N88-BASIC の命令などまで広げています。
 
 ## しくみのちがい
 
-| | mbc | mpc | bfc2 | abc | actba64 |
+| | bfc2 | mbc | mpc | abc | actba64 |
 |---|---|---|---|---|---|
 | 前処理 | 無し | 無し | 無し | abpc がプロジェクトを 1 本にまとめる | #include・#ifdef などを 1 本にまとめる |
-| 字句解析 | トークンに分ける | トークンに分ける（文字列・コメントも） | 1 文字が 1 命令 | 式だけトークンに分ける | トークンに分ける |
-| 構文解析 | 再帰下降で構文木 | 再帰下降で構文木 | `[` `]` の組を調べる | 1 行ずつ。式だけ構文木 | 再帰下降で構文木 |
-| 意味解析 | 無し（変数は 26 個に決まっている） | 記号表・スコープ・型検査 | 無し | 名前の表 | 型の表（Type と Class）・名前の表 |
-| 中間表現 | 無し（木から直接） | 無し（木から直接） | まとめた命令の列 | .asm のテキスト | IR（スタック マシン） |
-| 機械語の作り方 | 木をたどってスタックに push / pop | 自作のアセンブラー（AsmOp とラベル） | 同じ命令をまとめてから機械語に | 別のアセンブラーで機械語に | IR から機械語を 2 回作る（1 回目で大きさを測る） |
-| 実行時ライブラリー | 数を表示する機械語を直接書く | rt_write〜rt_error（344 行） | putchar などを呼ぶだけ | _rt_ で始まる関数を .asm に書き出す | 実行時の関数と、ActiveBasic で書いた標準の関数（Include\default） |
-| 呼び出しの約束 | （関数が無い） | 自分で決めた形（引数をスタックに積み、静的リンク付き） | cdecl で msvcrt を呼ぶ | stdcall | Win64（引数はレジスター） |
+| 字句解析 | 1 文字が 1 命令 | トークンに分ける | トークンに分ける（文字列・コメントも） | 式だけトークンに分ける | トークンに分ける |
+| 構文解析 | `[` `]` の組を調べる | 再帰下降で構文木 | 再帰下降で構文木 | 1 行ずつ。式だけ構文木 | 再帰下降で構文木 |
+| 意味解析 | 無し | 無し（変数は 26 個に決まっている） | 記号表・スコープ・型検査 | 名前の表 | 型の表（Type と Class）・名前の表 |
+| 中間表現 | まとめた命令の列 | 無し（木から直接） | 無し（木から直接） | .asm のテキスト | IR（スタック マシン） |
+| 機械語の作り方 | 同じ命令をまとめてから機械語に | 木をたどってスタックに push / pop | 自作のアセンブラー（AsmOp とラベル） | 別のアセンブラーで機械語に | IR から機械語を 2 回作る（1 回目で大きさを測る） |
+| 実行時ライブラリー | putchar などを呼ぶだけ | 数を表示する機械語を直接書く | rt_write〜rt_error（344 行） | _rt_ で始まる関数を .asm に書き出す | 実行時の関数と、ActiveBasic で書いた標準の関数（Include\default） |
+| 呼び出しの約束 | cdecl で msvcrt を呼ぶ | （関数が無い） | 自分で決めた形（引数をスタックに積み、静的リンク付き） | stdcall | Win64（引数はレジスター） |
 
 パート1 とパート2 は「構文木を作って、木をたどって機械語を書く」という同じ形で、パート2 はそこに記号表・型・アセンブラー・実行時ライブラリーを足しています。行数がおよそ 4 倍になったのはそのためです。
 
 abc だけは、コンパイラー・アセンブラー・リンカーを別々の道具に分けて、間を .asm と COFF（.obj）のファイルでつないでいます。作者が「後ろ（リンカー）から作って、作ったものをすぐ確かめる」ために選んだ形です。
 
-今の ActBa64 は、パート1・2 の形に**前処理**と**中間表現（IR）**を足したものです。構文木をいったん IR に「下ろして」から機械語にするので、同じ IR から 64 ビットの PE、32 ビットの PE、Linux の ELF を書き分けられます。
+今の ActBa64 は、パート1・2 の形に**前処理**と **中間表現（ＩＲ）** を足したものです。構文木をいったん IR に「下ろして」から機械語にするので、同じ IR から 64 ビットの PE、32 ビットの PE、Linux の ELF を書き分けられます。
 
 ## できる exe
 
 | | 例 | 大きさ |
 |---|---|---|
+| bfc2 | hello.bf | 機械語 275 バイト、ファイル 1,024 バイト |
 | mbc | 50 までの素数 prime.mb | コードとデータ 818 バイト、ファイル 1.5 KB ほど |
 | mpc | 8 クイーン queens.pas | 機械語とデータ 3,648 バイト、ファイル 4.5 KB ほど |
-| bfc2 | hello.bf | 機械語 275 バイト、ファイル 1,024 バイト |
 | abc | abpc（abc の仲間）自身 | 30,208 バイト |
 | actba64 | 式を計算する expr.abp（しくみ講座 Vol19） | 64 ビット 14,336 バイト、32 ビット 9,216 バイト、Linux 33,281 バイト |
 | actba64 | actba64.exe 自身（セルフホスト講座 Vol16、作り始めのころ） | 205,824 バイト |
@@ -80,9 +80,9 @@ abc だけは、コンパイラー・アセンブラー・リンカーを別々�
 
 | | くふう | 結果 |
 |---|---|---|
+| bfc2 | 同じ命令をまとめ、`[-]` を 1 つの命令にする | 1.7 秒 → 0.1 秒 |
 | mbc | インタープリター（Vol7）を JIT（Vol11）にする | 3,078 ミリ秒 → 78 ミリ秒 |
 | mpc | しない（Vol25 で最適化のやり方だけ紹介） | — |
-| bfc2 | 同じ命令をまとめ、`[-]` を 1 つの命令にする | 1.7 秒 → 0.1 秒 |
 | abc | しない（まず自分をコンパイルできることを優先） | — |
 | actba64 | 定数の畳み込み（しくみ講座 Vol7） | `2 * 3` をコンパイルのときに 6 にする |
 
@@ -90,9 +90,9 @@ abc だけは、コンパイラー・アセンブラー・リンカーを別々�
 
 | | ActiveBasic 4 でコンパイル | 書き出すもの |
 |---|---|---|
+| bfc2 | できる（Vol10 に注意点） | ActBa64 で作ったときと同じバイト |
 | mbc | できる（Shift_JIS で保存し直す） | 32 ビットで動いても x64 の exe を書く |
 | mpc | 確かめていない | — |
-| bfc2 | できる（Vol10 に注意点） | ActBa64 で作ったときと同じバイト |
 | abc | 作者は ActiveBasic 4.20 で stage0 を作った | 同じ（stage1 からは自分でコンパイル） |
 | actba64 | 4.20 でもコンパイルできる書き方を守っている（しくみ講座 Vol2） | — |
 
