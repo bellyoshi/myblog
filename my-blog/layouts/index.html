@@ -32,6 +32,17 @@
           <a href="{{ "/index.xml" | relURL }}">RSSフィード</a>
         </div>
       </div>
+      <div class="box pink">
+        <div class="box-title">講座のなかまたち</div>
+        <div class="box-body">
+          <div class="cast-grid">
+            <figure><img src="{{ "/basic/img/a_smile.png" | relURL }}" alt="あくとばちゃん" width="64" height="64"><figcaption>あくとばちゃん<br><small>生徒</small></figcaption></figure>
+            <figure><img src="{{ "/basic/img/b_smile.png" | relURL }}" alt="バクスビー" width="64" height="64"><figcaption>バクスビー<br><small>先生の機械バチ</small></figcaption></figure>
+            <figure><img src="{{ "/basic/img/t_smile.png" | relURL }}" alt="ビット" width="64" height="64"><figcaption>ビット<br><small>相棒のモニター</small></figcaption></figure>
+            <figure><img src="{{ "/kame/img/r_smile.png" | relURL }}" alt="ロクヨン" width="64" height="64"><figcaption>ロクヨン<br><small>機械の亀</small></figcaption></figure>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="col main-col">
@@ -86,17 +97,6 @@
           {{ range $posts.GroupByDate "2006" }}
             <a href="{{ "/posts/" | relURL }}#y{{ .Key }}">{{ .Key }}年</a> ({{ len .Pages }})<br>
           {{ end }}
-        </div>
-      </div>
-      <div class="box blue">
-        <div class="box-title">講座のなかまたち</div>
-        <div class="box-body">
-          <div class="cast-grid">
-            <figure><img src="{{ "/basic/img/a_smile.png" | relURL }}" alt="あくとばちゃん" width="64" height="64"><figcaption>あくとばちゃん<br><small>生徒</small></figcaption></figure>
-            <figure><img src="{{ "/basic/img/b_smile.png" | relURL }}" alt="バクスビー" width="64" height="64"><figcaption>バクスビー<br><small>先生の機械バチ</small></figcaption></figure>
-            <figure><img src="{{ "/basic/img/t_smile.png" | relURL }}" alt="ビット" width="64" height="64"><figcaption>ビット<br><small>相棒のモニター</small></figcaption></figure>
-            <figure><img src="{{ "/kame/img/r_smile.png" | relURL }}" alt="ロクヨン" width="64" height="64"><figcaption>ロクヨン<br><small>機械の亀</small></figcaption></figure>
-          </div>
         </div>
       </div>
     </div>
