@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol19. うさぎと亀のレース（卒業） - 亀でもわかる ActBa64 初心者講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">亀でもわかる ActBa64 初心者講座</a></div>
+<p class="vol">Vol19</p>
+<h1>うさぎと亀のレース（卒業）</h1>
+
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">「年を受け取って、13 以上かつ 19 以下なら『ティーンエイジャーですね』と出してみましょう」と「Vol13 の合言葉のプログラムで、『かめ』でも『カメ』でも入れるようにしてみましょう」の答えは、こうだね。</div></div>
+<div class="cap">前の回の答え（teen.abp）</div><pre class="code">#console
+Dim toshi As Long
+Input "年は"; toshi
+If toshi &gt;= 13 And toshi &lt;= 19 Then
+    Print "ティーンエイジャーですね"
+End If</pre>
+<div class="cap">前の回の答え（aikotoba2.abp）</div><pre class="code">#console
+Dim kotoba As String
+Do
+    Input "合言葉は"; kotoba
+    If kotoba = "かめ" Or kotoba = "カメ" Then Exit Do
+    Print "ちがいます"
+Loop
+Print "どうぞ、お入りください"</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">正解！　<code>toshi</code> を 2 回書いて、<code>And</code> の左と右をどちらも条件にしたね。合言葉は <code>Or</code> で、どちらか合っていれば入れる。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">さあ、最後の回。ロクヨンの <b>うさぎと亀のレース</b> を作ろう！</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_excited.png" alt=""><span>ロクヨン</span></div><div class="say">……うさぎに見せるんだ。</div></div>
+<h2>決まりを決める</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">まず、レースの決まりを日本語で書いてみて。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">えっと……</div></div>
+<ul><li>ゴールは 60 マス先</li><li>時間は「コマ」で数える。1 コマは 0.05 秒</li><li>うさぎは 3 コマに 1 マス進む</li><li>亀（ぼく）は 10 コマに 1 マス進む</li><li>先にゴールしたほうが勝ち</li></ul>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">「3 コマに 1 回」は、<b>割り算の余り</b> で書けるよ。</div></div>
+<table class="t"><tr><th>書いたもの</th><th>意味</th></tr>
+<tr><td><code>koma Mod 3</code></td><td><code>koma</code> を 3 で割った余り。<code>koma</code> が 1, 2, 3, 4, 5, 6 なら、1, 2, 0, 1, 2, 0</td></tr>
+<tr><td><code>koma Mod 3 = 0</code></td><td>余りが 0 になるのは 3 コマに 1 回（3, 6, 9……のとき）</td></tr></table>
+<h2>1 回目</h2>
+<div class="cap">race.abp</div><pre class="code">#console
+' うさぎと亀のレース（1 回目）
+' 1 コマは 0.05 秒
+Const GOAL = 60
+Dim kame As Long, usagi As Long, koma As Long
+Cls
+Locate GOAL + 2, 1
+Print "ゴール"
+Do
+    koma = koma + 1
+    If koma Mod 10 = 0 Then kame = kame + 1    ' 亀は 10 コマに 1 マス
+    If koma Mod 3 = 0 Then usagi = usagi + 1   ' うさぎは 3 コマに 1 マス
+    Locate kame, 3
+    Print "亀"
+    Locate usagi, 5
+    Print "兎"
+    Sleep(50)
+    If kame &gt;= GOAL Or usagi &gt;= GOAL Then Exit Do
+Loop
+Locate 0, 10
+If kame &gt;= GOAL Then
+    Print "亀の勝ち！"
+Else
+    Print "うさぎの勝ち……"
+End If</pre>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say"><code>'</code> ってなんだろう？　それに、日本語を書いたらエラーになるんじゃ？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>'</code> から行の終わりまでは <b>メモ（コメント）</b>。ActBa64 は読まないで飛ばすから、日本語を書いてもエラーにならないよ。あとで読む人のために書いておくの。<code>Const</code> と <code>Or</code> は、<a href="../step17/">Vol17</a> と <a href="../step18/">Vol18</a> でやったね。</div></div>
+<table class="t"><tr><th>書いたもの</th><th>意味</th></tr>
+<tr><td><code>' 亀は 10 コマに 1 マス</code></td><td><code>'</code> から行の終わりまでは、メモ（コメント）。実行されない</td></tr></table>
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">実行してみる！</div></div>
+<p class="shot"><img src="../img/race3a.png" alt="1 回目のレース。うさぎが先にゴールした"></p>
+<div class="talk r"><div class="who"><img src="../img/r_crying.png" alt=""><span>ロクヨン</span></div><div class="say">……うさぎが、ずっと前を走っていって、勝った。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">うさぎは 3 コマに 1 マス、亀は 10 コマに 1 マス。うさぎのほうが 3 倍以上速いもんね。何回やっても同じだよ。<code>Rnd</code> を使っていないから。</div></div>
+<h2>うさぎの昼寝</h2>
+<div class="talk r"><div class="who"><img src="../img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">でも、お話では、うさぎは昼寝をするんだよ！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、決まりを足そう。</div></div>
+<ul><li>うさぎは、4 割（24 マス）より先へ行ったら、ときどき昼寝をする。昼寝は 1 回だけ</li><li>亀がゴールの 8 マス手前に来たら、うさぎは気づいて目をさます</li></ul>
+<div class="cap">race.abp</div><pre class="code">#console
+' うさぎと亀のレース（2 回目：うさぎが昼寝する）
+' 1 コマは 0.05 秒
+Const GOAL = 60
+Dim kame As Long, usagi As Long, koma As Long
+Dim hirune As Long, neta As Long
+Randomize
+Cls
+Locate GOAL + 2, 1
+Print "ゴール"
+Do
+    koma = koma + 1
+    ' 亀を進める
+    If koma Mod 10 = 0 Then kame = kame + 1
+    ' うさぎを進める
+    If hirune = 1 Then
+        If kame &gt;= GOAL - 8 Then hirune = 0    ' 亀に気づいて目をさます
+    Else
+        If koma Mod 3 = 0 Then usagi = usagi + 1
+        If usagi &gt;= GOAL * 4 / 10 And neta = 0 Then
+            If Rnd() &lt; 0.018 Then
+                hirune = 1     ' 昼寝
+                neta = 1
+            End If
+        End If
+    End If
+    ' 描く
+    Locate kame, 3
+    Print "亀"
+    Locate usagi, 5
+    Print "兎"
+    If hirune = 1 Then
+        Locate 0, 8
+        Print "うさぎは昼寝中 Zzz"
+    End If
+    Sleep(50)
+    If kame &gt;= GOAL Or usagi &gt;= GOAL Then Exit Do
+Loop
+Locate 0, 10
+If kame &gt;= GOAL Then
+    Print "亀の勝ち！"
+Else
+    Print "うさぎの勝ち……"
+End If</pre>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say"><code>hirune</code> と <code>neta</code> って何？</div></div>
+<table class="t"><tr><th>書いたもの</th><th>意味</th></tr>
+<tr><td><code>usagi &gt;= GOAL * 4 / 10 And neta = 0</code></td><td><a href="../step18/">Vol18</a> の <code>And</code>（かつ）。24 マスより先にいて、<b>しかも</b> まだ寝ていないとき</td></tr>
+<tr><td><code>hirune</code></td><td>いま寝ているなら 1、起きているなら 0</td></tr>
+<tr><td><code>neta</code></td><td>一度でも寝たら 1。1 になったら、もう寝ない</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">0 と 1 の箱は、「しるし」に使えるの。旗を立てる感じだよ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">実行してみる！</div></div>
+<p class="shot"><img src="../img/race3b.png?v=2" alt="2 回目のレース。亀が勝った。うさぎは目をさまして走ったのに「うさぎは昼寝中 Zzz」が残っている"></p>
+<div class="talk r"><div class="who"><img src="../img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">勝った！　うさぎが寝ているあいだに、ゴールまで来られた！</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">……あれ？　うさぎは起きて走ってきたのに、まだ「昼寝中」って出てる！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">寝ているときに書いた文字は、だれかが消すまで、ずっと画面に残るの。起きたあとは何も書いていないからね。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">じゃあ、起きたら、同じ場所に別の文字を書けばいい！</div></div>
+<div class="cap">直したところ</div><pre class="code">    Locate 0, 8
+    If hirune = 1 Then
+        Print "うさぎは昼寝中 Zzz    "
+    ElseIf neta = 1 Then
+        Print "うさぎが目をさました！"
+    End If</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Locate 0, 8</code> を <code>If</code> の前に出して、どちらのときも同じ場所に書くよ。「昼寝中 Zzz」のうしろに空白を足して、「目をさました！」と同じ長さにそろえておくと、前の文字がきれいに消えるの。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">画面に出したものは、いらなくなったら消す。ゲームを作るときの大事な決まりだよ。</div></div>
+<h2>ロクヨンのひみつ</h2>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">でも、うさぎがなかなか寝てくれない日は、やっぱり負けちゃう……。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">……そうだ！　ぼくのしっぽには、<b>BASIC の推進ノズル</b> がある！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ロケット ブースター！</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_excited.png" alt=""><span>ロクヨン</span></div><div class="say">レースの後半で 1 回だけ、ブースターに火がつく。火がついたら、20 コマのあいだ、1 コマに 1 マス進む！</div></div>
+<div class="cap">亀を進めるところ</div><pre class="code">    ' 亀を進める
+    If booster &gt; 0 Then
+        kame = kame + 1
+        booster = booster - 1
+    Else
+        If koma Mod 10 = 0 Then kame = kame + 1
+        If kame &gt;= GOAL / 2 And tsukatta = 0 Then
+            If Rnd() &lt; 0.02 Then
+                booster = 20     ' ブースター点火！
+                tsukatta = 1
+            End If
+        End If
+    End If</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>booster</code> は「あと何コマ、ブースターが続くか」。0 より大きいあいだは 1 コマに 1 マス進んで、1 つずつへらしていくの。<code>tsukatta</code> は、もう使ったかどうかのしるしだね。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">全部まとめると、こうなる！</div></div>
+<div class="cap">race.abp</div><pre class="code">#console
+' うさぎと亀のレース
+' 1 コマは 0.05 秒
+'   うさぎ: 3 コマに 1 マス。4 割より先へ行ったら、1 回だけ昼寝する。
+'           亀がゴールの 8 マス手前に来るまで、目をさまさない
+'   亀    : 10 コマに 1 マス。半分より先へ行ったら、1 回だけブースターに火がつく。
+'           ブースター中は 1 コマに 1 マス（20 コマのあいだ）
+Const GOAL = 60
+Dim kame As Long, usagi As Long, koma As Long
+Dim hirune As Long, neta As Long
+Dim booster As Long, tsukatta As Long
+Randomize
+Cls
+Locate GOAL + 2, 1
+Print "ゴール"
+Do
+    koma = koma + 1
+    ' 亀を進める
+    If booster &gt; 0 Then
+        kame = kame + 1
+        booster = booster - 1
+    Else
+        If koma Mod 10 = 0 Then kame = kame + 1
+        If kame &gt;= GOAL / 2 And tsukatta = 0 Then
+            If Rnd() &lt; 0.02 Then
+                booster = 20     ' ブースター点火！
+                tsukatta = 1
+            End If
+        End If
+    End If
+    ' うさぎを進める
+    If hirune = 1 Then
+        If kame &gt;= GOAL - 8 Then hirune = 0    ' 亀に気づいて目をさます
+    Else
+        If koma Mod 3 = 0 Then usagi = usagi + 1
+        If usagi &gt;= GOAL * 4 / 10 And neta = 0 Then
+            If Rnd() &lt; 0.018 Then
+                hirune = 1     ' 昼寝
+                neta = 1
+            End If
+        End If
+    End If
+    ' 描く
+    Locate kame, 3
+    Print "亀"
+    Locate usagi, 5
+    Print "兎"
+    Locate 0, 7
+    If booster &gt; 0 Then
+        Print "ブースター点火！"
+    Else
+        Print "                "
+    End If
+    Locate 0, 8
+    If hirune = 1 Then
+        Print "うさぎは昼寝中 Zzz    "
+    ElseIf neta = 1 Then
+        Print "うさぎが目をさました！"
+    End If
+    Sleep(50)
+    If kame &gt;= GOAL Or usagi &gt;= GOAL Then Exit Do
+Loop
+Locate 0, 10
+If kame &gt;= GOAL Then
+    Print "亀の勝ち！"
+Else
+    Print "うさぎの勝ち……"
+End If</pre>
+<p class="shot"><img src="../img/race3_mid.png" alt="レースのとちゅう。うさぎは昼寝中"></p>
+<p class="shot"><img src="../img/race3_win.png" alt="ブースターを足したレース。亀がゴールしたとき、うさぎはまだずっと後ろにいた"></p>
+<div class="talk r"><div class="who"><img src="../img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">また勝った！　ブースターで、ぐんぐん進んだよ！</div></div>
+<h2>1000 回くらべてみる</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">本当に強くなったのか、コンピューターに 1000 回レースをしてもらおう。画面には出さないで、勝った回数だけ数えるんだ。</div></div>
+<div class="cap">kazoeru.abp</div><pre class="code">#console
+' レースを 1000 回して、亀が何回勝つか数える（画面には出さない）
+Const GOAL = 60
+Dim kame As Long, usagi As Long, koma As Long
+Dim hirune As Long, neta As Long
+Dim booster As Long, tsukatta As Long
+Dim i As Long, kachi As Long, kachi2 As Long
+Randomize
+' ブースターなし
+For i = 1 To 1000
+    kame = 0
+    usagi = 0
+    koma = 0
+    hirune = 0
+    neta = 0
+    Do
+        koma = koma + 1
+        If koma Mod 10 = 0 Then kame = kame + 1
+        If hirune = 1 Then
+            If kame &gt;= GOAL - 8 Then hirune = 0
+        Else
+            If koma Mod 3 = 0 Then usagi = usagi + 1
+            If usagi &gt;= GOAL * 4 / 10 And neta = 0 Then
+                If Rnd() &lt; 0.018 Then
+                    hirune = 1
+                    neta = 1
+                End If
+            End If
+        End If
+        If kame &gt;= GOAL Or usagi &gt;= GOAL Then Exit Do
+    Loop
+    If kame &gt;= GOAL Then kachi = kachi + 1
+Next
+' ブースターあり
+For i = 1 To 1000
+    kame = 0
+    usagi = 0
+    koma = 0
+    hirune = 0
+    neta = 0
+    booster = 0
+    tsukatta = 0
+    Do
+        koma = koma + 1
+        If booster &gt; 0 Then
+            kame = kame + 1
+            booster = booster - 1
+        Else
+            If koma Mod 10 = 0 Then kame = kame + 1
+            If kame &gt;= GOAL / 2 And tsukatta = 0 Then
+                If Rnd() &lt; 0.02 Then
+                    booster = 20
+                    tsukatta = 1
+                End If
+            End If
+        End If
+        If hirune = 1 Then
+            If kame &gt;= GOAL - 8 Then hirune = 0
+        Else
+            If koma Mod 3 = 0 Then usagi = usagi + 1
+            If usagi &gt;= GOAL * 4 / 10 And neta = 0 Then
+                If Rnd() &lt; 0.018 Then
+                    hirune = 1
+                    neta = 1
+                End If
+            End If
+        End If
+        If kame &gt;= GOAL Or usagi &gt;= GOAL Then Exit Do
+    Loop
+    If kame &gt;= GOAL Then kachi2 = kachi2 + 1
+Next
+Print "ブースターなし: 1000 回のうち"; kachi; "回 亀の勝ち"
+Print "ブースターあり: 1000 回のうち"; kachi2; "回 亀の勝ち"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">ブースターなし: 1000 回のうち 397 回 亀の勝ち
+ブースターあり: 1000 回のうち 584 回 亀の勝ち</pre>
+<div class="talk r"><div class="who"><img src="../img/r_excited.png" alt=""><span>ロクヨン</span></div><div class="say">ブースターなしだと 1000 回で 397 回なのに、ありだと 584 回！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>For</code> の中に <code>Do</code> が入っているね。1000 回のレースの 1 回 1 回を、<code>Do</code> で走らせているの。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say"><code>Randomize</code> しているから、実行するたびに少しずつ数は変わるよ。それでも、ブースターがあると、亀が 6 割くらい勝つね。うさぎも 4 割は勝つから、いい勝負だ。</div></div>
+<h2>卒業</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ロクヨン、Vol1 からのノートを並べてみよう。</div></div>
+<table class="t"><tr><th>回</th><th>ロクヨンのノート</th></tr>
+<tr><td>Vol1</td><td>プログラムは、上から順に書いた手紙。コンパイラーが訳して exe にする</td></tr>
+<tr><td>Vol2</td><td>zip を展開するだけ。青い画面は「詳細情報」→「実行」</td></tr>
+<tr><td>Vol3</td><td>書く → 「Basic」→「実行（終了後に待機）」</td></tr>
+<tr><td>Vol4</td><td>残したいものは保存。* が付いたら Ctrl + S</td></tr>
+<tr><td>Vol5</td><td>1 行目に #console。Print で出す。エラーは場所を教えてくれる</td></tr>
+<tr><td>Vol6</td><td>" なしで書くと計算。かけ算は *</td></tr>
+<tr><td>Vol7</td><td>Dim で箱を作る。= は右を左に入れる</td></tr>
+<tr><td>Vol8</td><td>文字の箱は As String。"3" + "4" は 34</td></tr>
+<tr><td>Vol9</td><td>Input で受け取る</td></tr>
+<tr><td>Vol10</td><td>If 〜 End If。エラーはいちばん上から直す</td></tr>
+<tr><td>Vol11</td><td>以上は >=。Else は「そうでなければ」</td></tr>
+<tr><td>Vol12</td><td>For 〜 Next で決まった回数</td></tr>
+<tr><td>Vol13</td><td>Do 〜 Loop と Exit Do。止まらなければ Ctrl + C</td></tr>
+<tr><td>Vol14</td><td>Randomize してから Rnd</td></tr>
+<tr><td>Vol15</td><td>組み合わせるとゲームになる</td></tr>
+<tr><td>Vol16</td><td>Locate x, y で好きな所へ</td></tr>
+<tr><td>Vol17</td><td>変わらない数には Const で名前を付ける</td></tr>
+<tr><td>Vol18</td><td>And は「かつ」、Or は「または」</td></tr>
+<tr><td>Vol19</td><td>Mod で「何コマに 1 回」。いらなくなった文字は消す</td></tr></table>
+<div class="talk r"><div class="who"><img src="../img/r_blushing.png" alt=""><span>ロクヨン</span></div><div class="say">19 回で、こんなにたくさん。のろいぼくでも、ここまで来られた。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">のろくないよ。一歩ずつ、一回も休まずに来たんだもん。それって、うさぎと亀のお話の亀と同じだよ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">……ぼくの甲羅の中の設計図、読めるようになる？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 は、ActBa64 自身で書かれているんだ。ロクヨンの甲羅の設計図も BASIC だよ。いつか、コンパイラ講座で読めるようになる。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_excited.png" alt=""><span>ロクヨン</span></div><div class="say">じゃあ、次は何をすればいい？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">次は、<a href="../../basic/">ActBa64 基本講座</a>。配列や Sub、ファイルの読み書きが出てくるよ。わたしも、そこから始めたんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">あのときのあくとばちゃんは、ロクヨンよりあわてんぼうだったなあ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_angry.png" alt=""><span>あくとば</span></div><div class="say">バクスビー！</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">うさぎに見せてくる！　行ってきます！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">行ってらっしゃい。……先生って、生徒よりたくさん勉強するんだね。</div></div>
+<div class="memo"><b>ロクヨンのノート</b>　Mod は割り算の余り。0 と 1 の箱は「しるし」になる。画面の文字は、いらなくなったら消す。決まりを日本語で書いてから、プログラムにする。</div>
+<h2>やってみよう</h2>
+<ul><li>うさぎが気づくのを、ゴールの 8 マス手前から 3 マス手前に変えてみましょう（<code>GOAL - 8</code> を <code>GOAL - 3</code> にする）。1000 回で亀は何回勝つかな。</li><li>3 ばんめの走者（たとえば「蛙」）を足してみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step19_race.zip">step19_race.zip</a>（race.abp（ブースターあり）・kazoeru.abp）</p>
+
+<div class="nav"><span><a href="../step18/">&lt;&lt; Vol18. 「かつ」と「または」（And と Or）</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

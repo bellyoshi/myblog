@@ -36,7 +36,7 @@ Print "また明日"</pre>
 エラー 2 件</pre>
 <div class="cap">PowerShell</div><pre class="cmd">PS&gt; actba64 tests\t_then.abp -o out\t_then.exe
 error: tests\t_then.abp(6): 条件の後ろに 'Then' が必要です
-error: tests\t_then.abp(8): 文の終わりが必要です（同じ行に文を続けるときは : で区切ります）
+error: tests\t_then.abp(8): &quot;If&quot; - &quot;End If&quot; の相互関係が一致しません
 error: エラー 2 件</pre>
 <div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">「条件の後ろに 'Then' が必要です」も「エラー 2 件」も、出ている文の中にある。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。エラーの文には、ファイルの場所（パス）も入るから、行の全部ではなく、<b>一部が入っているか</b>でくらべる。これなら、どのフォルダーで動かしても同じ結果になる。</div></div>
