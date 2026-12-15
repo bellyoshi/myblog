@@ -48,17 +48,6 @@
 
     <div class="col side">
       <div class="box blue">
-        <div class="box-title">Lazarusチャレンジ</div>
-        <div class="box-body">
-          {{ with (sort $lazarus "File.BaseFileName") }}
-            <a href="{{ (index . 0).RelPermalink }}">1日目から読む</a><br>
-            <a href="{{ (index . (sub (len .) 1)).RelPermalink }}">最新の挑戦</a><br>
-            全{{ len . }}回
-          {{ end }}
-          {{ with .Site.GetPage "/posts/survival-report-lazarus-challenge-2025" }}<br><a href="{{ .RelPermalink }}">生存報告</a>{{ end }}
-        </div>
-      </div>
-      <div class="box blue">
         <div class="box-title">ActiveBasic/Actba64</div>
         <div class="box-body">
           <a href="https://docs.actba64.com/">Actba64 ドキュメント</a><br>
@@ -78,6 +67,17 @@
           <a href="{{ "/inside/" | relURL }}">ActBa64 のしくみ講座</a><br>
           <a href="{{ "/kame/" | relURL }}">亀でもわかる ActBa64 初心者講座</a><br>
           <a href="{{ "/test/" | relURL }}">ActBa64 講座 テスト編</a>
+        </div>
+      </div>
+      <div class="box blue">
+        <div class="box-title">Lazarusチャレンジ</div>
+        <div class="box-body">
+          {{ with (sort $lazarus "File.BaseFileName") }}
+            <a href="{{ (index . 0).RelPermalink }}">1日目から読む</a><br>
+            <a href="{{ (index . (sub (len .) 1)).RelPermalink }}">最新の挑戦</a><br>
+            全{{ len . }}回
+          {{ end }}
+          {{ with .Site.GetPage "/posts/survival-report-lazarus-challenge-2025" }}<br><a href="{{ .RelPermalink }}">生存報告</a>{{ end }}
         </div>
       </div>
       <div class="box blue">
