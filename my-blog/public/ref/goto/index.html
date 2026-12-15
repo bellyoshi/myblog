@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoTo / GoSub / Return と *ラベル・行番号 - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 リファレンス</a></div>
+<p class="vol">流れを変える</p>
+<h1>GoTo / GoSub / Return と *ラベル・行番号</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table><tr><th>書式</th><td><pre class="code">*名前            ' ラベル
+100 文           ' 行番号
+GoTo *名前 / GoTo 100
+GoSub *名前 / GoSub 100
+Return</pre></td></tr><tr><th>はたらき</th><td><code>GoTo</code> は飛ぶだけ。<code>GoSub</code> は飛んで、<code>Return</code> で次の行へ戻ってくる。</td></tr><tr><th>注意</th><td>ラベルの名前は大文字と小文字を区別する。<code>GoSub</code> していないのに <code>Return</code> すると、終了コード 1 でプログラムが終わる。</td></tr></table>
+</div>
+<div class="cap">s_goto.abp</div><pre class="code">Dim i As Long
+i = 0
+*again
+i = i + 1
+Print i
+If i &lt; 3 Then GoTo *again
+GoSub *hello
+GoSub 100
+Print &quot;おわり&quot;
+End
+
+*hello
+Print &quot;こんにちは&quot;
+Return
+
+100 Print &quot;行番号 100&quot;
+Return</pre>
+<div class="cap">実行したところ</div><pre class="cmd">1
+2
+3
+こんにちは
+行番号 100
+おわり</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say"><code>*again</code> にもどって、3 回くり返した！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>GoSub</code> のあとは <code>Return</code> で戻ってくるから、「おわり」まで進めたんだ。ラベルの前の <code>End</code> を忘れると、そのまま <code>*hello</code> に落ちていくから気をつけて。</div></div>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

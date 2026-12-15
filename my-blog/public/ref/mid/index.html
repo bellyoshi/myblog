@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Left$ / Mid$ / Right$ - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">文字列の関数</p>
+<h1>Left$ / Mid$ / Right$</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">Left$(s, n)
+Mid$(s, start [, length])
+Right$(s, n)</pre></td></tr>
+<tr><th>はたらき</th><td>文字列 <code>s</code> の一部を取り出す。<code>Left$</code> は左から <code>n</code> バイト、<code>Right$</code> は右から <code>n</code> バイト、<code>Mid$</code> は <code>start</code> バイト目（1 から数える）から <code>length</code> バイト。<code>length</code> を省くと最後まで。</td></tr>
+<tr><th>戻り値</th><td>String</td></tr>
+<tr><th>数える単位</th><td><span class="tag warn">注意</span><b>バイト</b>。日本語は 1 文字 3 バイト（UTF-8）。</td></tr>
+<tr><th>種類</th><td><span class="tag">組み込み</span></td></tr>
+<tr><th>くわしく</th><td><a href="../../basic/step13/">基本講座 Vol13. 文字列の関数</a>、<a href="../../diff/step05/">発表 5. 文字は UTF-8</a></td></tr>
+<tr><th>関連</th><td><code>Len</code>、<code>InStr</code></td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">kiru.abp</div><pre class="code">Dim s As String
+s = "BASIC64"
+Print Left$(s, 5)
+Print Right$(s, 2)
+Print Mid$(s, 2, 3)
+Print Mid$(s, 6)</pre>
+<div class="cap">実行したところ</div><pre class="cmd">BASIC
+64
+ASI
+64</pre>
+
+<div class="cap">kiru3.abp（日本語は 3 バイトずつ）</div><pre class="code">Dim s As String
+s = "ロクヨン"
+Print Mid$(s, 7, 6)
+Print Right$(s, 6)
+Print Left$(s, 3)</pre>
+<div class="cap">実行したところ</div><pre class="cmd">ヨン
+ヨン
+ロ</pre>
+
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say"><code>Mid$(s, 3, 2)</code> にしたら、字にならなかった……。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">3 バイトメト 4 バイトメハ、「ロ」ノ シッポト 「ク」ノ アタマ デス。</div></div>
+
+<h2>はみ出したとき</h2>
+<div class="cap">hamidasu.abp</div><pre class="code">Print "[" + Left$("ABC", 10) + "]"
+Print "[" + Left$("ABC", -1) + "]"
+Print "[" + Mid$("ABC", 0, 2) + "]"
+Print "[" + Mid$("ABC", 5) + "]"
+Print "[" + Right$("ABC", 10) + "]"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">[ABC]
+[ABC]
+[AB]
+[]
+[ABC]</pre>
+<p class="note">エラーにはならず、取れるところだけ返します。<code>Left$</code> の <code>n</code> がマイナスのときは、空ではなく全部が返ります。</p>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>
