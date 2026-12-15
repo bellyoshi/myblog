@@ -16,15 +16,15 @@
         <div class="box-body">
           {{ with .Site.GetPage "/posts/about-this-site" }}<a href="{{ .RelPermalink }}">このサイトは何？</a><br>{{ end }}
           {{ with .Site.GetPage "/posts/actba64-50-questions" }}<a href="{{ .RelPermalink }}">管理人に50の質問</a><br>{{ end }}
-          {{ with .Site.GetPage "/posts/actba64-course-reading-order" }}<a href="{{ .RelPermalink }}">ActBa64 講座の読み順</a><br>{{ end }}
-          <a href="{{ "/posts/" | relURL }}">記事一覧</a>
+          {{ with .Site.GetPage "/posts/actba64-course-reading-order" }}<a href="{{ .RelPermalink }}">ActBa64 講座の読み順</a>{{ end }}
         </div>
       </div>
       <div class="box pink">
         <div class="box-title">記事数</div>
         <div class="box-body">
           <span class="counter">{{ printf "%06d" (len $posts) }}</span><br>
-          <small>(開設から)</small>
+          <small>(開設から)</small><br>
+          <a href="{{ "/posts/" | relURL }}">記事一覧</a>
         </div>
       </div>
       <div class="box pink">
