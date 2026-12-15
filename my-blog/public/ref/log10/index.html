@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log10 / MathE() - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">数・数学の関数</p>
+<h1>Log10 / MathE()</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">Log10(x)
+MathE()</pre></td></tr>
+<tr><th>はたらき</th><td><code>Log10</code> は 10 を底にした対数（常用対数）。<code>MathE()</code> はネイピア数 e（2.718…）。<code>Log</code> は e を底にした対数。</td></tr>
+<tr><th>戻り値</th><td>Double</td></tr>
+<tr><th>なぜ関数？</th><td><code>Const</code> は整数と文字列しか持てないので、小数の定数は関数になっている（<code>MathPi()</code> も同じ）。</td></tr>
+<tr><th>種類</th><td><span class="tag">ライブラリ</span>（<code>Math.abp</code>。自動で読み込まれるので <code>#include</code> はいらない）</td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">log10.abp</div><pre class="code">#console
+Print Log10(1000)
+Print Log10(2)
+Print MathE()
+Print Log(MathE())</pre>
+<div class="cap">実行したところ</div><pre class="cmd">3
+0.301029995663981
+2.71828182845905
+1</pre>
+<p class="note"><code>Log10(1000)</code> は「10 を何回かけると 1000 か」で 3 です。</p>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

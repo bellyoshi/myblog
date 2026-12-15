@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GetWndMsg / SendWndMsg / ShowWnd / WndPos / OwnerWnd - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">-pAB2 のときだけ（ActiveBasic 2.62 互換）</p>
+<h1>GetWndMsg / SendWndMsg / ShowWnd / WndPos / OwnerWnd</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">GetWndMsg hWnd, メッセージ, wParam, lParam
+SendWndMsg hWnd, メッセージ, wParam, lParam [, 戻り値]
+ShowWnd hWnd, 表示のしかた
+WndPos hWnd, x, y, 幅, 高さ
+OwnerWnd()</pre></td></tr>
+<tr><th>はたらき</th><td>ActiveBasic 2.62 の窓の命令。<code>Window</code> のクラスを <code>"NORMAL"</code> にすると、届いたメッセージは待ち行列に積まれ、<code>GetWndMsg</code> で 1 つずつ受け取る。</td></tr>
+<tr><th>閉じるとき</th><td><code>WM_CLOSE</code> が来ても窓は閉じない。プログラムが <code>DelWnd</code> で閉じる。</td></tr>
+<tr><th>SendWndMsg</th><td><code>lParam</code> に文字列の変数を書くと、<code>WM_GETTEXT</code> ではその変数に受け取る。</td></tr>
+<tr><th>種類</th><td><span class="tag">AB2</span>（<code>-pAB2</code> を付けてコンパイルしたとき。<code>Include\AB2</code>）</td></tr>
+<tr><th>関連</th><td><a href="../window/"><code>Window</code> / <code>DelWnd</code></a></td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">ab2wnd.abp</div><pre class="code">Dim hWnd As Long, msg As Long, wp As Long, lp As Long
+Window hWnd, 0, -1, -1, 320, 200, "AB2 の窓", WS_OVERLAPPEDWINDOW Or WS_VISIBLE, "NORMAL"
+Do
+    GetWndMsg hWnd, msg, wp, lp
+    If msg = WM_CLOSE Then Exit Do
+Loop
+DelWnd hWnd</pre>
+<div class="cap">コンパイルのしかた</div><pre class="cmd">&gt; actba64 ab2wnd.abp -pAB2 -o ab2wnd.exe</pre>
+<div class="cap">実行したところ</div><p class="shot"><img src="ab2wnd.png" alt="「AB2 の窓」という見出しの窓"></p>
+<p class="note">窓の × を押すと <code>WM_CLOSE</code> が届いてループをぬけ、<code>DelWnd</code> で窓が消えます。位置の <code>-1</code> は「画面の真ん中」です。</p>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

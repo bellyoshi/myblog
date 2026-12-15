@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forms.sbp - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">Windows</p>
+<h1>Forms.sbp</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">#include &lt;Forms.sbp&gt;
+
+Class Form1
+    Inherits Form
+    ...
+End Class
+
+Dim mainForm As Form1
+Application.Initialize()
+Application.Run(mainForm)</pre></td></tr>
+<tr><th>はたらき</th><td>窓をクラスで書く。<code>Form</code> を引きついで、<code>InitializeComponent</code> で大きさ・見出し・部品を決め、<code>WndProc</code> でメッセージを受ける。</td></tr>
+<tr><th>部品</th><td><code>Button</code>、<code>Label</code>、<code>EditBox</code>、<code>CheckBox</code>、<code>RadioButton</code>、<code>GroupBox</code>、<code>Panel</code>、<code>PictureBox</code>、<code>OpenFileDialog</code>。<code>AddControl</code> でフォームに載せる。</td></tr>
+<tr><th>種類</th><td><span class="tag">ライブラリ</span>（<code>Include\Forms.sbp</code>。<code>#include</code> がいる）</td></tr>
+<tr><th>関連</th><td><a href="../class/"><code>Class</code></a>、<a href="../inherits/"><code>Inherits</code></a>、<a href="../window/"><code>Window</code></a></td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">forms.abp</div><pre class="code">#include &lt;Forms.sbp&gt;
+
+Class Form1
+    Inherits Form
+Public
+    btn As Button
+    lbl As Label
+    count As Long
+Private
+    Override Sub InitializeComponent()
+        Width = 320
+        Height = 200
+        Caption = "Forms のれんしゅう"
+        btn.Left = 20 : btn.Top = 20 : btn.Width = 120 : btn.Height = 32
+        btn.Caption = "押してね"
+        AddControl(btn)
+        lbl.Left = 20 : lbl.Top = 70 : lbl.Width = 260 : lbl.Height = 24
+        lbl.Caption = "まだ 0 回"
+        AddControl(lbl)
+    End Sub
+    Override Function WndProc(msg As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+        If msg = WM_COMMAND And lParam = btn.Handle Then
+            count = count + 1
+            lbl.SetCaption(Str$(count) + " 回 押した")
+        End If
+        WndProc = Super.WndProc(msg, wParam, lParam)
+    End Function
+End Class
+
+Dim mainForm As Form1
+Application.Initialize()
+Application.Run(mainForm)</pre>
+<div class="cap">実行したところ</div><p class="shot"><img src="forms.png" alt="ボタンと「まだ 0 回」の文字がある窓"></p>
+<div class="cap">ボタンを 3 回押したところ</div><p class="shot"><img src="forms3.png" alt="ボタンの下が「3 回 押した」に変わった窓"></p>
+<p class="note">ボタンが押されると、フォームの <code>WndProc</code> に <code>WM_COMMAND</code> が届きます。<code>lParam</code> がボタンの <code>Handle</code> なら、そのボタンです。</p>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

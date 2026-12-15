@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol18. 「かつ」と「または」（And と Or） - 亀でもわかる ActBa64 初心者講座</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">亀でもわかる ActBa64 初心者講座</a></div>
+<p class="vol">Vol18</p>
+<h1>「かつ」と「または」（And と Or）</h1>
+
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">「<code>GOAL</code> を 60 に変えてみましょう」と「<code>Sleep(100)</code> の 100 にも、<code>MATSU</code> という名前を付けてみましょう」の答えは、こうだね。</div></div>
+<div class="cap">前の回の答え（matsu.abp）</div><pre class="code">#console
+Const GOAL = 60
+Const MATSU = 100
+Dim x As Long
+Cls
+Locate GOAL + 2, 5
+Print "ゴール"
+For x = 0 To GOAL
+    Locate x, 5
+    Print "亀"
+    Sleep(MATSU)
+Next
+Locate 0, 7
+Print GOAL; "マス歩いた！"</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">よくできました。待つ時間を変えたくなったら、<code>Const MATSU = 100</code> の 1 行を直せばいいね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">今回は、レースで使う道具の 2 つめ。<b>「かつ」</b> と <b>「または」</b> だよ。</div></div>
+<h2>And は「かつ」</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">遊園地のジェットコースターは、「8 才以上」<b>かつ</b>「身長 120 cm 以上」の人だけ乗れる、としよう。</div></div>
+<div class="cap">noreru.abp</div><pre class="code">#console
+Dim toshi As Long, shinchou As Long
+Input "年は"; toshi
+Input "身長は（cm）"; shinchou
+If toshi &gt;= 8 And shinchou &gt;= 120 Then
+    Print "ジェットコースターに乗れます"
+Else
+    Print "ごめんね、まだ乗れません"
+End If</pre>
+<div class="cap">実行したところ</div><pre class="cmd">年は? 10
+身長は（cm）? 130
+ジェットコースターに乗れます</pre>
+<div class="cap">実行したところ（もう一度）</div><pre class="cmd">年は? 10
+身長は（cm）? 110
+ごめんね、まだ乗れません</pre>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">10 才でも、身長が 110 cm だと乗れない！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>And</code> は、<b>両方とも</b> 合っているときだけ「合っている」になるの。どちらか 1 つでもだめなら、<code>Else</code> のほうへ行くよ。</div></div>
+<h2>Or は「または」</h2>
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">じゃあ、「土曜日<b>または</b>日曜日ならお休み」は？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">それが <code>Or</code>。</div></div>
+<div class="cap">oyasumi.abp</div><pre class="code">#console
+Dim youbi As String
+Input "何曜日"; youbi
+If youbi = "土" Or youbi = "日" Then
+    Print "お休み！"
+Else
+    Print "学校の日"
+End If</pre>
+<div class="cap">実行したところ</div><pre class="cmd">何曜日? 日
+お休み！</pre>
+<div class="cap">実行したところ（もう一度）</div><pre class="cmd">何曜日? 月
+学校の日</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Or</code> は、<b>どちらか 1 つでも</b> 合っていれば「合っている」になるの。</div></div>
+<table class="t"><tr><th></th><th>左の条件</th><th>右の条件</th><th>答え</th></tr>
+<tr><td><code>And</code>（かつ）</td><td>合っている</td><td>合っている</td><td>合っている</td></tr>
+<tr><td><code>And</code>（かつ）</td><td>合っている</td><td>ちがう</td><td>ちがう</td></tr>
+<tr><td><code>Or</code>（または）</td><td>合っている</td><td>ちがう</td><td>合っている</td></tr>
+<tr><td><code>Or</code>（または）</td><td>ちがう</td><td>ちがう</td><td>ちがう</td></tr></table>
+<h2>はんいの外をはじく</h2>
+<div class="talk r"><div class="who"><img src="../img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">Vol15 の数あてゲームで、0 とか 500 とか打たれたら困るな。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">「1 より小さい <b>または</b> 100 より大きい」なら、はんいの外だね。</div></div>
+<div class="cap">hanni.abp</div><pre class="code">#console
+Dim kazu As Long
+Input "1〜100 の数"; kazu
+If kazu &lt; 1 Or kazu &gt; 100 Then
+    Print "1〜100 で打ってね"
+Else
+    Print "OK！"
+End If</pre>
+<div class="cap">実行したところ</div><pre class="cmd">1〜100 の数? 500
+1〜100 で打ってね</pre>
+<div class="cap">実行したところ（もう一度）</div><pre class="cmd">1〜100 の数? 50
+OK！</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">同じことは <code>If kazu &gt;= 1 And kazu &lt;= 100 Then</code> とも書けるよ。こっちは「はんいの中」を調べている。<code>And</code> と <code>Or</code> のどちらでも書けることは、よくあるんだ。</div></div>
+<h2>まちがえたときは</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>And</code> のうしろを短くしすぎると、こうなるよ。</div></div>
+<div class="cap">hanni2.abp</div><pre class="code">#console
+Dim kazu As Long
+Input "1〜10 の数"; kazu
+If kazu &gt;= 1 And &lt;= 10 Then Print "はんいの中"</pre>
+<div class="cap">Message の欄</div><pre class="err">error: C:\Users\Public\Documents\kame\work\hanni2.abp(4): 構文エラー
+error: エラー 1 件
+Compile failed. (exit=1)</pre>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">「1 以上かつ 10 以下」って、ちゃんと書いたのに。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">日本語ならそれで通じるけど、ActBa64 には <code>&lt;= 10</code> が「<b>何が</b> 10 以下なの？」って分からないの。<code>And</code> の左と右は、それぞれ 1 つの条件として読めるように書くんだよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say"><code>kazu &gt;= 1 And kazu &lt;= 10</code>。<code>kazu</code> を 2 回書くのがコツ。</div></div>
+<div class="memo"><b>ロクヨンのノート</b>　And は「かつ」、両方合っていたら。Or は「または」、どちらかが合っていたら。And の左と右は、それぞれ条件をぜんぶ書く。</div>
+<h2>やってみよう</h2>
+<ul><li>年を受け取って、13 以上かつ 19 以下なら「ティーンエイジャーですね」と出してみましょう。</li><li>Vol13 の合言葉のプログラムで、「かめ」でも「カメ」でも入れるようにしてみましょう。</li></ul>
+<p class="dl">サンプル プロジェクト: <a href="step18_katsu.zip">step18_katsu.zip</a>（noreru.abp・oyasumi.abp・hanni.abp）</p>
+
+<div class="nav"><span><a href="../step17/">&lt;&lt; Vol17. 変わらない数に名前を付ける（Const）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step19/">Vol19. うさぎと亀のレース（卒業） &gt;&gt;</a></span></div>
+<div class="foot">
+この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+</body>
+</html>

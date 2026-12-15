@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClipStr$ / SetClipStr / CmdLine$ / CurDir$ - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">-pAB2 のときだけ（ActiveBasic 2.62 互換）</p>
+<h1>ClipStr$ / SetClipStr / CmdLine$ / CurDir$</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">SetClipStr 文字列
+ClipStr$
+CmdLine$
+CurDir$</pre></td></tr>
+<tr><th>はたらき</th><td><code>SetClipStr</code> はクリップボードに文字を入れ、<code>ClipStr$</code> は取り出す。<code>CmdLine$</code> は exe の後ろに書いたコマンドライン、<code>CurDir$</code> はカレント フォルダ（最後に <code>\</code> が付く）。括弧なしで書ける。</td></tr>
+<tr><th>種類</th><td><span class="tag">AB2</span>（<code>-pAB2</code> を付けてコンパイルしたとき。<code>Include\AB2</code>）</td></tr>
+<tr><th>関連</th><td><a href="../chdir/"><code>ChDir</code></a></td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">ab2clip.abp</div><pre class="code">#console
+SetClipStr "ロクヨンのメモ"
+Print ClipStr$
+Print CurDir$
+Print CmdLine$</pre>
+<div class="cap">コンパイルしたところ</div><pre class="cmd">&gt; actba64 ab2clip.abp -pAB2 -o ab2clip.exe</pre>
+<div class="cap">C:\Users\Public\Documents\kame\work で、ab2clip race.abp -fast と実行したところ</div><pre class="cmd">ロクヨンのメモ
+C:\Users\Public\Documents\kame\work\
+race.abp -fast</pre>
+<p class="note"><span class="tag warn">注意</span>実行すると、クリップボードに入っていた文字は「ロクヨンのメモ」に置きかわります。</p>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

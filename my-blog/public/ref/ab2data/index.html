@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data / Read - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">-pAB2 のときだけ（ActiveBasic 2.62 互換）</p>
+<h1>Data / Read</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">Data 項目, 項目, ...
+Read 変数, 変数, ...</pre></td></tr>
+<tr><th>はたらき</th><td><code>Data</code> に並べた値を、<code>Read</code> で前から順に読む。<code>Data</code> はプログラムの最後に書いてもよい（先頭で読んだものとして扱う）。</td></tr>
+<tr><th>変数</th><td><code>$</code> が付いた変数には文字列、ほかは数を読む。</td></tr>
+<tr><th>種類</th><td><span class="tag">AB2</span>（<code>-pAB2</code> を付けてコンパイルしたとき。<code>Include\AB2</code>）</td></tr>
+<tr><th>関連</th><td><a href="../n88data/">N88 の DATA / READ</a></td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">ab2data.abp</div><pre class="code">#console
+Dim name$ As String, koma As Long, i As Long
+For i = 1 To 2
+    Read name$, koma
+    Print name$ + " は " + Str$(koma) + " コマに 1 マス"
+Next
+Data "うさぎ", 3
+Data "かめ", 10</pre>
+<div class="cap">実行したところ</div><pre class="cmd">うさぎ は 3 コマに 1 マス
+かめ は 10 コマに 1 マス</pre>
+<div class="cap">コンパイルのしかた</div><pre class="cmd">&gt; actba64 ab2data.abp -pAB2 -o ab2data.exe</pre>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

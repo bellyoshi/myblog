@@ -42,22 +42,22 @@ ul.api li.u code::after { content: "U8"; display: inline-block; margin-left: 4px
 <tr><td><code>#n88basic / #prompt</code></td><td>N88-BASIC の窓のモード（2 つは同じ）</td><td class="lk"><a href="../win32/step26/">Win32 26</a>　<a href="../diff/step01/">発表1</a></td></tr>
 <tr><td><code>#include &quot;...&quot; / &lt;...&gt;</code></td><td>ほかのファイルを読み込む。同じファイルは 1 回だけ</td><td class="lk"><a href="../diff/step09/">発表9</a></td></tr>
 <tr><td><code>#define / #ifdef / #ifndef / #else / #endif</code></td><td>条件付きコンパイル。_ACTBA64・_WIN64 は最初から定義されている</td><td class="lk"><a href="ifdef/">リファレンス</a></td></tr>
-<tr><td><code>#strict</code></td><td>型の暗黙の変換を warning にする</td><td class="lk"></td></tr>
-<tr><td><code>#resource &quot;file&quot;</code></td><td>ファイルを exe のリソースに埋め込む</td><td class="lk"></td></tr>
+<tr><td><code>#strict</code></td><td>型の暗黙の変換を warning にする</td><td class="lk"><a href="strict/">リファレンス</a></td></tr>
+<tr><td><code>#resource &quot;file&quot;</code></td><td>ファイルを exe のリソースに埋め込む</td><td class="lk"><a href="../win32/step13/">Win32 13</a></td></tr>
 <tr><td><code>#USEWINDOW=0|1</code></td><td>.pj に書く。0 はコンソール、1 は窓のプログラム</td><td class="lk"><a href="../diff/step01/">発表1</a></td></tr>
-<tr><td><code>&#x27; と /* */</code></td><td>コメント</td><td class="lk"></td></tr>
-<tr><td><code>_（行の継続）</code></td><td>行の最後の _ で次の行とつなぐ</td><td class="lk"></td></tr>
-<tr><td><code>:</code></td><td>1 行に文を並べる</td><td class="lk"></td></tr>
+<tr><td><code>&#x27; と /* */</code></td><td>コメント</td><td class="lk"><a href="../basic/step01/">基本01</a>　<a href="../kame/step19/">亀19</a></td></tr>
+<tr><td><code>_（行の継続）</code></td><td>行の最後の _ で次の行とつなぐ</td><td class="lk"><a href="linecont/">リファレンス</a></td></tr>
+<tr><td><code>:</code></td><td>1 行に文を並べる</td><td class="lk"><a href="../basic/step14/">基本14</a></td></tr>
 <tr><td><code>行番号 / *ラベル</code></td><td>GoTo・GoSub の飛び先</td><td class="lk"><a href="goto/">リファレンス</a></td></tr>
-<tr><td><code>Ex&quot;...&quot;</code></td><td>\n や \t が使える文字列</td><td class="lk"></td></tr>
-<tr><td><code>&amp;H</code></td><td>16 進数の書き方</td><td class="lk"></td></tr>
+<tr><td><code>Ex&quot;...&quot;</code></td><td>\n や \t が使える文字列</td><td class="lk"><a href="exstr/">リファレンス</a></td></tr>
+<tr><td><code>&amp;H</code></td><td>16 進数の書き方</td><td class="lk"><a href="hexlit/">リファレンス</a></td></tr>
 </table>
 <h2 id="decl">型・宣言 <small>（19）</small></h2>
 <table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
 <tr><td><code>Dim</code></td><td>変数と配列を作る</td><td class="lk"><a href="../kame/step07/">亀07</a>　<a href="../kame/step08/">亀08</a>　<a href="../basic/step03/">基本03</a></td></tr>
 <tr><td><code>型</code></td><td>Byte / Integer / Long / Single / Double / String など</td><td class="lk"><a href="../basic/step03/">基本03</a></td></tr>
-<tr><td><code>Word / DWord / Int64 / QWord</code></td><td>そのほかの整数の型</td><td class="lk"></td></tr>
-<tr><td><code>Const</code></td><td>定数。Const F(n) = ... の形でマクロも書ける</td><td class="lk"><a href="../basic/step11/">基本11</a></td></tr>
+<tr><td><code>Word / DWord / Int64 / QWord</code></td><td>そのほかの整数の型</td><td class="lk"><a href="inttypes/">リファレンス</a></td></tr>
+<tr><td><code>Const</code></td><td>定数。Const F(n) = ... の形でマクロも書ける</td><td class="lk"><a href="../basic/step11/">基本11</a>　<a href="../kame/step17/">亀17</a></td></tr>
 <tr><td><code>配列</code></td><td>Dim a(N) / a[N]。添字は 0 から</td><td class="lk"><a href="../basic/step14/">基本14</a></td></tr>
 <tr><td><code>Type ... End Type</code></td><td>構造体</td><td class="lk"><a href="../basic/step15/">基本15</a></td></tr>
 <tr><td><code>Sub ... End Sub</code></td><td>値を返さない手続き</td><td class="lk"><a href="../basic/step09/">基本09</a></td></tr>
@@ -72,7 +72,7 @@ ul.api li.u code::after { content: "U8"; display: inline-block; margin-left: 4px
 <tr><td><code>Declare ... Lib</code></td><td>DLL の関数を使う</td><td class="lk"><a href="../basic/step20/">基本20</a>　<a href="#win32api">Win32 API の一覧</a></td></tr>
 <tr><td><code>cdecl</code></td><td>C の呼び出し規約の手続き</td><td class="lk"><a href="../diff/step08/">発表8</a></td></tr>
 <tr><td><code>Export</code></td><td>DLL から関数を出す</td><td class="lk"><a href="../win32/step29/">Win32 29</a></td></tr>
-<tr><td><code>省略できる引数</code></td><td>Function F(a)(b) の 2 つ目の括弧</td><td class="lk"></td></tr>
+<tr><td><code>省略できる引数</code></td><td>Function F(a)(b) の 2 つ目の括弧</td><td class="lk"><a href="optarg/">リファレンス</a></td></tr>
 </table>
 <h2 id="flow">流れを変える <small>（14）</small></h2>
 <table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
@@ -86,10 +86,10 @@ ul.api li.u code::after { content: "U8"; display: inline-block; margin-left: 4px
 <tr><td><code>Continue For / While / Do</code></td><td>くり返しの先頭へ戻る</td><td class="lk"><a href="exitfor/">リファレンス</a></td></tr>
 <tr><td><code>With ... End With</code></td><td>.名前 でメンバを書く</td><td class="lk"><a href="with/">リファレンス</a></td></tr>
 <tr><td><code>GoTo / GoSub / Return</code></td><td>行番号か *ラベルへ飛ぶ</td><td class="lk"><a href="goto/">リファレンス</a></td></tr>
-<tr><td><code>End</code></td><td>プログラムを終える</td><td class="lk"></td></tr>
+<tr><td><code>End</code></td><td>プログラムを終える</td><td class="lk"><a href="../basic/step01/">基本01</a></td></tr>
 <tr><td><code>ExitProcess(n)</code></td><td>終了コードを付けて終える</td><td class="lk"><a href="../test/step02/">テスト02</a></td></tr>
 <tr><td><code>Debug</code></td><td>デバッガーで止まる。exe では何もしない</td><td class="lk"><a href="../debug/">デバッガー講座</a></td></tr>
-<tr><td><code>Let</code></td><td>代入（省いてよい）</td><td class="lk"></td></tr>
+<tr><td><code>Let</code></td><td>代入（省いてよい）</td><td class="lk"><a href="let/">リファレンス</a></td></tr>
 </table>
 <h2 id="op">演算子 <small>（9）</small></h2>
 <table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
@@ -97,11 +97,11 @@ ul.api li.u code::after { content: "U8"; display: inline-block; margin-left: 4px
 <tr><td><code>^</code></td><td>累乗</td><td class="lk"><a href="pow/">リファレンス</a></td></tr>
 <tr><td><code>&amp; / +（文字列）</code></td><td>文字列をつなぐ</td><td class="lk"><a href="concat/">リファレンス</a></td></tr>
 <tr><td><code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code></td><td>くらべる。真は -1、偽は 0</td><td class="lk"><a href="../kame/step11/">亀11</a></td></tr>
-<tr><td><code>And / Or / Xor / Not</code></td><td>ビット演算。If の中でもビット演算になる</td><td class="lk"><a href="andor/">リファレンス</a>　<a href="../win32/step02/">Win32 02</a></td></tr>
+<tr><td><code>And / Or / Xor / Not</code></td><td>ビット演算。If の中でもビット演算になる</td><td class="lk"><a href="andor/">リファレンス</a>　<a href="../kame/step18/">亀18</a>　<a href="../win32/step02/">Win32 02</a></td></tr>
 <tr><td><code>&lt;&lt; / &gt;&gt;</code></td><td>ビットをずらす</td><td class="lk"><a href="shift/">リファレンス</a></td></tr>
 <tr><td><code>As（型を変える）</code></td><td>直前の項だけにかかる。全体は ( ) で囲む</td><td class="lk"><a href="ascast/">リファレンス</a></td></tr>
 <tr><td><code>+= -= *= /= など / ++ / --</code></td><td>代入の短い書き方</td><td class="lk"><a href="assignop/">リファレンス</a></td></tr>
-<tr><td><code>演算の強さ</code></td><td>^ → 単項 - → As → * / \ → Mod → + - &amp; → &lt;&lt; &gt;&gt; → 比較 → Not → And → Or → Xor</td><td class="lk"></td></tr>
+<tr><td><code>演算の強さ</code></td><td>^ → 単項 - → As → * / \ → Mod → + - &amp; → &lt;&lt; &gt;&gt; → 比較 → Not → And → Or → Xor</td><td class="lk"><a href="../basic/step02/">基本02</a></td></tr>
 </table>
 <h2 id="io">画面の入出力 <small>（8）</small></h2>
 <table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
@@ -112,7 +112,7 @@ ul.api li.u code::after { content: "U8"; display: inline-block; margin-left: 4px
 <tr><td><code>Print Using</code></td><td>書式を付けて出す</td><td class="lk"><a href="using/">リファレンス</a></td></tr>
 <tr><td><code>Using$ / UsingStr$</code></td><td>Print Using の文字列版</td><td class="lk"><a href="using/">リファレンス</a></td></tr>
 <tr><td><code>Write</code></td><td>カンマで区切って出す</td><td class="lk"><a href="write/">リファレンス</a></td></tr>
-<tr><td><code>Beep</code></td><td>音を鳴らす</td><td class="lk"></td></tr>
+<tr><td><code>Beep</code></td><td>音を鳴らす</td><td class="lk"><a href="beep/">リファレンス</a></td></tr>
 </table>
 <h2 id="str">文字列の関数 <small>（17）</small></h2>
 <table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
@@ -126,13 +126,13 @@ ul.api li.u code::after { content: "U8"; display: inline-block; margin-left: 4px
 <tr><td><code>Space$ / String$</code></td><td>空白 / 同じ文字列をくり返す</td><td class="lk"><a href="../basic/step13/">基本13</a>　<a href="../basic/step12/">基本12</a></td></tr>
 <tr><td><code>Date$ / Time$</code></td><td>今日の日付 / 今の時刻</td><td class="lk"><a href="../basic/step13/">基本13</a></td></tr>
 <tr><td><code>StrD$ / StrS$</code></td><td>Double / Single → 文字列</td><td class="lk"><a href="strd/">リファレンス</a></td></tr>
-<tr><td><code>StrI64$ / StrU64$</code></td><td>Int64 / QWord → 文字列</td><td class="lk"></td></tr>
-<tr><td><code>InStrCI / StrEqCI / StartsWith / StartsWithCI</code></td><td>大文字・小文字を区別しない比較など</td><td class="lk"></td></tr>
-<tr><td><code>BaseName$ / DirOf$ / FileNameOnly$ / EndsWithExt / ChangeExtension$</code></td><td>パスの文字列を分ける</td><td class="lk"></td></tr>
-<tr><td><code>ZeroString(n)</code></td><td>長さ n の 0 埋めの文字列</td><td class="lk"></td></tr>
-<tr><td><code>_splitpath / strstr</code></td><td>C と同じ形の関数</td><td class="lk"></td></tr>
-<tr><td><code>s[n]</code></td><td>n バイト目（0 から）</td><td class="lk"></td></tr>
-<tr><td><code>StrPtr / MakeStr</code></td><td>文字列 ⇔ ポインタ</td><td class="lk"></td></tr>
+<tr><td><code>StrI64$ / StrU64$</code></td><td>Int64 / QWord → 文字列</td><td class="lk"><a href="stri64/">リファレンス</a></td></tr>
+<tr><td><code>InStrCI / StrEqCI / StartsWith / StartsWithCI</code></td><td>大文字・小文字を区別しない比較など</td><td class="lk"><a href="instrci/">リファレンス</a></td></tr>
+<tr><td><code>BaseName$ / DirOf$ / FileNameOnly$ / EndsWithExt / ChangeExtension$</code></td><td>パスの文字列を分ける</td><td class="lk"><a href="pathstr/">リファレンス</a></td></tr>
+<tr><td><code>ZeroString(n)</code></td><td>長さ n の 0 埋めの文字列</td><td class="lk"><a href="../win32/step09/">Win32 09</a></td></tr>
+<tr><td><code>_splitpath / strstr</code></td><td>C と同じ形の関数</td><td class="lk"><a href="splitpath/">リファレンス</a></td></tr>
+<tr><td><code>s[n]</code></td><td>n バイト目（0 から）</td><td class="lk"><a href="strindex/">リファレンス</a></td></tr>
+<tr><td><code>StrPtr / MakeStr</code></td><td>文字列 ⇔ ポインタ</td><td class="lk"><a href="../directx/step03/">DX 03</a></td></tr>
 </table>
 <h2 id="math">数・数学の関数 <small>（10）</small></h2>
 <table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
@@ -140,12 +140,12 @@ ul.api li.u code::after { content: "U8"; display: inline-block; margin-left: 4px
 <tr><td><code>Sin / Cos / Tan / Atn / Exp / Log / MathPi()</code></td><td>三角関数など（角度はラジアン）</td><td class="lk"><a href="../basic/step12/">基本12</a></td></tr>
 <tr><td><code>Rnd / Randomize</code></td><td>乱数</td><td class="lk"><a href="../kame/step14/">亀14</a>　<a href="../basic/step12/">基本12</a></td></tr>
 <tr><td><code>CInt / CDbl / CSng / CDWord</code></td><td>型を変える。CInt は四捨五入</td><td class="lk"><a href="cint/">リファレンス</a></td></tr>
-<tr><td><code>SinDeg / CosDeg / DegToRad / RadToDeg</code></td><td>度で計算する</td><td class="lk"></td></tr>
-<tr><td><code>Log10 / MathE()</code></td><td>常用対数 / ネイピア数</td><td class="lk"></td></tr>
-<tr><td><code>RandomizeSeed / rand / srand</code></td><td>乱数の種を決める</td><td class="lk"></td></tr>
-<tr><td><code>Min / Max</code></td><td>小さいほう / 大きいほう（Long）</td><td class="lk"></td></tr>
-<tr><td><code>MathDiv / MathMod</code></td><td>整数のわり算</td><td class="lk"></td></tr>
-<tr><td><code>pow / ipow / ldexp / frexp</code></td><td>C と同じ形の関数</td><td class="lk"></td></tr>
+<tr><td><code>SinDeg / CosDeg / DegToRad / RadToDeg</code></td><td>度で計算する</td><td class="lk"><a href="deg/">リファレンス</a></td></tr>
+<tr><td><code>Log10 / MathE()</code></td><td>常用対数 / ネイピア数</td><td class="lk"><a href="log10/">リファレンス</a></td></tr>
+<tr><td><code>RandomizeSeed / rand / srand</code></td><td>乱数の種を決める</td><td class="lk"><a href="../test/step11/">テスト11</a></td></tr>
+<tr><td><code>Min / Max</code></td><td>小さいほう / 大きいほう（Long）</td><td class="lk"><a href="minmax/">リファレンス</a></td></tr>
+<tr><td><code>MathDiv / MathMod</code></td><td>整数のわり算</td><td class="lk"><a href="mathdiv/">リファレンス</a></td></tr>
+<tr><td><code>pow / ipow / ldexp / frexp</code></td><td>C と同じ形の関数</td><td class="lk"><a href="cpow/">リファレンス</a></td></tr>
 </table>
 <h2 id="file">ファイル <small>（8）</small></h2>
 <table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
@@ -155,8 +155,8 @@ ul.api li.u code::after { content: "U8"; display: inline-block; margin-left: 4px
 <tr><td><code>Kill / MkDir</code></td><td>ファイルを消す / フォルダを作る</td><td class="lk"><a href="../basic/step19/">基本19</a></td></tr>
 <tr><td><code>Exec</code></td><td>ほかのプログラムを起動する</td><td class="lk"><a href="../basic/step17/">基本17</a></td></tr>
 <tr><td><code>Write #</code></td><td>カンマで区切って書く</td><td class="lk"><a href="write/">リファレンス</a></td></tr>
-<tr><td><code>Loc</code></td><td>いまの位置</td><td class="lk"></td></tr>
-<tr><td><code>ChDir</code></td><td>カレント フォルダを変える</td><td class="lk"></td></tr>
+<tr><td><code>Loc</code></td><td>いまの位置</td><td class="lk"><a href="loc/">リファレンス</a></td></tr>
+<tr><td><code>ChDir</code></td><td>カレント フォルダを変える</td><td class="lk"><a href="chdir/">リファレンス</a></td></tr>
 </table>
 <h2 id="mem">メモリ・ポインタ <small>（7）</small></h2>
 <table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
@@ -166,30 +166,30 @@ ul.api li.u code::after { content: "U8"; display: inline-block; margin-left: 4px
 <tr><td><code>AddressOf / *Function / *Sub</code></td><td>関数ポインタ</td><td class="lk"><a href="funcptr/">リファレンス</a></td></tr>
 <tr><td><code>realloc / memcpy / FillMemory</code></td><td>メモリを広げる・写す・埋める</td><td class="lk"><a href="memcpy/">リファレンス</a></td></tr>
 <tr><td><code>GetByte / GetWord / GetSingle / GetDouble（Set〜も）</code></td><td>型ごとに読む・書く</td><td class="lk"><a href="getset/">リファレンス</a></td></tr>
-<tr><td><code>ELM(n)</code></td><td>要素数 n の上限（n - 1）</td><td class="lk"></td></tr>
+<tr><td><code>ELM(n)</code></td><td>要素数 n の上限（n - 1）</td><td class="lk"><a href="elm/">リファレンス</a></td></tr>
 </table>
 <h2 id="win">Windows <small>（10）</small></h2>
 <table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
 <tr><td><code>MsgBox</code></td><td>メッセージ ボックス</td><td class="lk"><a href="../diff/step02/">発表2</a></td></tr>
 <tr><td><code>窓・ボタン・メニューなど</code></td><td>RAD ツールで作る窓のプログラム</td><td class="lk"><a href="../win32/step05/">Win32 05</a></td></tr>
 <tr><td><code>Win32 API の一覧</code></td><td>Declare なしで呼べる API</td><td class="lk"><a href="#win32api">リファレンス</a></td></tr>
-<tr><td><code>Window / DelWnd</code></td><td>窓を作る / 消す</td><td class="lk"></td></tr>
-<tr><td><code>InsMenu</code></td><td>メニューに項目を足す</td><td class="lk"></td></tr>
-<tr><td><code>RGB</code></td><td>色の値を作る</td><td class="lk"></td></tr>
-<tr><td><code>LOWORD / HIWORD / LOBYTE / HIBYTE / MAKELONG / MAKEWORD</code></td><td>ビットを分ける・まとめる</td><td class="lk"></td></tr>
-<tr><td><code>MakeIntResource</code></td><td>リソースの番号</td><td class="lk"></td></tr>
-<tr><td><code>GetBasicColor(0..7)</code></td><td>N88 の 8 色の値</td><td class="lk"></td></tr>
-<tr><td><code>Forms.sbp</code></td><td>窓をクラスで書く（Form / Button / Label など）</td><td class="lk"></td></tr>
+<tr><td><code>Window / DelWnd</code></td><td>窓を作る / 消す</td><td class="lk"><a href="window/">リファレンス</a></td></tr>
+<tr><td><code>InsMenu</code></td><td>メニューに項目を足す</td><td class="lk"><a href="insmenu/">リファレンス</a></td></tr>
+<tr><td><code>RGB</code></td><td>色の値を作る</td><td class="lk"><a href="rgb/">リファレンス</a></td></tr>
+<tr><td><code>LOWORD / HIWORD / LOBYTE / HIBYTE / MAKELONG / MAKEWORD</code></td><td>ビットを分ける・まとめる</td><td class="lk"><a href="loword/">リファレンス</a></td></tr>
+<tr><td><code>MakeIntResource</code></td><td>リソースの番号</td><td class="lk"><a href="makeintresource/">リファレンス</a></td></tr>
+<tr><td><code>GetBasicColor(0..7)</code></td><td>N88 の 8 色の値</td><td class="lk"><a href="getbasiccolor/">リファレンス</a></td></tr>
+<tr><td><code>Forms.sbp</code></td><td>窓をクラスで書く（Form / Button / Label など）</td><td class="lk"><a href="forms/">リファレンス</a></td></tr>
 </table>
 <h2 id="n88">N88-BASIC モード（#n88basic） <small>（7）</small></h2>
 <table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
 <tr><td><code>LINE / CIRCLE / PSET / LOCATE / CLS / INKEY$</code></td><td>線・円・点・文字の位置・消す・キー</td><td class="lk"><a href="../win32/step26/">Win32 26</a></td></tr>
-<tr><td><code>PAINT</code></td><td>塗りつぶす</td><td class="lk"></td></tr>
-<tr><td><code>COLOR / COLOR = (番号, &amp;Hgrb)</code></td><td>色 / パレットを変える</td><td class="lk"></td></tr>
-<tr><td><code>Input$(n)</code></td><td>キーを n 文字待つ</td><td class="lk"></td></tr>
-<tr><td><code>Screen / Console</code></td><td>N88 の画面の命令</td><td class="lk"></td></tr>
-<tr><td><code>ColorBlack など / ColorCode</code></td><td>色の値</td><td class="lk"></td></tr>
-<tr><td><code>DATA / READ</code></td><td>-pN88 / -pAB2 のとき</td><td class="lk"></td></tr>
+<tr><td><code>PAINT</code></td><td>塗りつぶす</td><td class="lk"><a href="paint/">リファレンス</a></td></tr>
+<tr><td><code>COLOR / COLOR = (番号, &amp;Hgrb)</code></td><td>色 / パレットを変える</td><td class="lk"><a href="n88color/">リファレンス</a></td></tr>
+<tr><td><code>Input$(n)</code></td><td>キーを n 文字待つ</td><td class="lk"><a href="inputn/">リファレンス</a></td></tr>
+<tr><td><code>Screen / Console</code></td><td>N88 の画面の命令</td><td class="lk"><a href="screen/">リファレンス</a></td></tr>
+<tr><td><code>ColorBlack など / ColorCode</code></td><td>色の値</td><td class="lk"><a href="colorcode/">リファレンス</a></td></tr>
+<tr><td><code>DATA / READ</code></td><td>-pN88 / -pAB2 のとき</td><td class="lk"><a href="n88data/">リファレンス</a></td></tr>
 </table>
 <h2 id="dx">DirectX（Include\d3d11） <small>（13）</small></h2>
 <table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
@@ -202,18 +202,18 @@ ul.api li.u code::after { content: "U8"; display: inline-block; margin-left: 4px
 <tr><td><code>CAudio</code></td><td>WAVE と MIDI</td><td class="lk"><a href="../directx/step11/">DX 11</a>　<a href="../directx/step12/">DX 12</a></td></tr>
 <tr><td><code>CAudio3D / CListener</code></td><td>3D サウンド</td><td class="lk"><a href="../directx/step13/">DX 13</a></td></tr>
 <tr><td><code>CInputKeyboard</code></td><td>キーを読む</td><td class="lk"><a href="../directx/step16/">DX 16</a></td></tr>
-<tr><td><code>dx_SetProjection / dx_SetCamera / dx_SetCullMode</code></td><td>カメラと射影</td><td class="lk"></td></tr>
-<tr><td><code>dx_SetDefaultLight / dx_SetLight など</code></td><td>ライト</td><td class="lk"></td></tr>
-<tr><td><code>CInputMouse</code></td><td>マウスを読む</td><td class="lk"></td></tr>
-<tr><td><code>dx_KeyDown / dx_RestoreDevice / dx_GetDevice</code></td><td>そのほか</td><td class="lk"></td></tr>
+<tr><td><code>dx_SetProjection / dx_SetCamera / dx_SetCullMode</code></td><td>カメラと射影</td><td class="lk"><a href="../directx/step09/">DX 09</a></td></tr>
+<tr><td><code>dx_SetDefaultLight / dx_SetLight など</code></td><td>ライト</td><td class="lk"><a href="../directx/step10/">DX 10</a></td></tr>
+<tr><td><code>CInputMouse</code></td><td>マウスを読む</td><td class="lk"><a href="../diff/step12/">発表12</a></td></tr>
+<tr><td><code>dx_KeyDown / dx_RestoreDevice / dx_GetDevice</code></td><td>そのほか</td><td class="lk"><a href="../directx/step03/">DX 03</a></td></tr>
 </table>
 <h2 id="ab2">-pAB2 のときだけ（ActiveBasic 2.62 互換） <small>（5）</small></h2>
 <table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
-<tr><td><code>GetWndMsg / SendWndMsg / ShowWnd / WndPos / OwnerWnd</code></td><td>窓とメッセージ</td><td class="lk"></td></tr>
-<tr><td><code>ClipStr$ / SetClipStr / CmdLine$ / CurDir$</code></td><td>クリップボード・コマンドライン・フォルダ</td><td class="lk"></td></tr>
-<tr><td><code>KLen / KMid$</code></td><td>文字単位の Len / Mid$</td><td class="lk"></td></tr>
-<tr><td><code>SelectPrinter / LPrint</code></td><td>印刷</td><td class="lk"></td></tr>
-<tr><td><code>Data / Read</code></td><td>データ文</td><td class="lk"></td></tr>
+<tr><td><code>GetWndMsg / SendWndMsg / ShowWnd / WndPos / OwnerWnd</code></td><td>窓とメッセージ</td><td class="lk"><a href="ab2wnd/">リファレンス</a></td></tr>
+<tr><td><code>ClipStr$ / SetClipStr / CmdLine$ / CurDir$</code></td><td>クリップボード・コマンドライン・フォルダ</td><td class="lk"><a href="ab2clip/">リファレンス</a></td></tr>
+<tr><td><code>KLen / KMid$</code></td><td>文字単位の Len / Mid$</td><td class="lk"><a href="kmid/">リファレンス</a></td></tr>
+<tr><td><code>SelectPrinter / LPrint</code></td><td>印刷</td><td class="lk"><a href="lprint/">リファレンス</a></td></tr>
+<tr><td><code>Data / Read</code></td><td>データ文</td><td class="lk"><a href="ab2data/">リファレンス</a></td></tr>
 </table>
 
 <h2 id="win32api">Win32 API <small>（781）</small></h2>

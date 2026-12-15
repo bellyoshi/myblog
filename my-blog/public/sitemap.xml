@@ -3,11 +3,15 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>http://localhost:1313/</loc>
-    <lastmod>2026-12-10T08:00:00+09:00</lastmod>
+    <lastmod>2026-12-15T18:00:00+09:00</lastmod>
   </url>
   <url>
     <loc>http://localhost:1313/posts/</loc>
-    <lastmod>2026-12-10T08:00:00+09:00</lastmod>
+    <lastmod>2026-12-15T18:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/posts/actba64-compiler-comparison/</loc>
+    <lastmod>2026-12-15T18:00:00+09:00</lastmod>
   </url>
   <url>
     <loc>http://localhost:1313/posts/about-this-site/</loc>
@@ -858,6 +862,12 @@
     <loc>http://localhost:1313/kame/step17/</loc>
   </url>
   <url>
+    <loc>http://localhost:1313/kame/step18/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/kame/step19/</loc>
+  </url>
+  <url>
     <loc>http://localhost:1313/question/</loc>
   </url>
   <url>
@@ -891,6 +901,15 @@
     <loc>http://localhost:1313/ref/</loc>
   </url>
   <url>
+    <loc>http://localhost:1313/ref/ab2clip/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/ab2data/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/ab2wnd/</loc>
+  </url>
+  <url>
     <loc>http://localhost:1313/ref/andor/</loc>
   </url>
   <url>
@@ -900,13 +919,31 @@
     <loc>http://localhost:1313/ref/assignop/</loc>
   </url>
   <url>
+    <loc>http://localhost:1313/ref/beep/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/chdir/</loc>
+  </url>
+  <url>
     <loc>http://localhost:1313/ref/cint/</loc>
   </url>
   <url>
     <loc>http://localhost:1313/ref/class/</loc>
   </url>
   <url>
+    <loc>http://localhost:1313/ref/colorcode/</loc>
+  </url>
+  <url>
     <loc>http://localhost:1313/ref/concat/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/cpow/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/deg/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/elm/</loc>
   </url>
   <url>
     <loc>http://localhost:1313/ref/enum/</loc>
@@ -915,7 +952,16 @@
     <loc>http://localhost:1313/ref/exitfor/</loc>
   </url>
   <url>
+    <loc>http://localhost:1313/ref/exstr/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/forms/</loc>
+  </url>
+  <url>
     <loc>http://localhost:1313/ref/funcptr/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/getbasiccolor/</loc>
   </url>
   <url>
     <loc>http://localhost:1313/ref/getset/</loc>
@@ -927,10 +973,52 @@
     <loc>http://localhost:1313/ref/hex/</loc>
   </url>
   <url>
+    <loc>http://localhost:1313/ref/hexlit/</loc>
+  </url>
+  <url>
     <loc>http://localhost:1313/ref/ifdef/</loc>
   </url>
   <url>
     <loc>http://localhost:1313/ref/inherits/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/inputn/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/insmenu/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/instrci/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/inttypes/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/kmid/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/let/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/linecont/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/loc/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/log10/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/loword/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/lprint/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/makeintresource/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/mathdiv/</loc>
   </url>
   <url>
     <loc>http://localhost:1313/ref/memcpy/</loc>
@@ -939,13 +1027,49 @@
     <loc>http://localhost:1313/ref/mid/</loc>
   </url>
   <url>
+    <loc>http://localhost:1313/ref/minmax/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/n88color/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/n88data/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/optarg/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/paint/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/pathstr/</loc>
+  </url>
+  <url>
     <loc>http://localhost:1313/ref/pow/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/rgb/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/screen/</loc>
   </url>
   <url>
     <loc>http://localhost:1313/ref/shift/</loc>
   </url>
   <url>
+    <loc>http://localhost:1313/ref/splitpath/</loc>
+  </url>
+  <url>
     <loc>http://localhost:1313/ref/strd/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/stri64/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/strict/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/strindex/</loc>
   </url>
   <url>
     <loc>http://localhost:1313/ref/typedef/</loc>
@@ -955,6 +1079,9 @@
   </url>
   <url>
     <loc>http://localhost:1313/ref/win32api/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/ref/window/</loc>
   </url>
   <url>
     <loc>http://localhost:1313/ref/with/</loc>

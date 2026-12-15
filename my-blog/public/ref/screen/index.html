@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen / Console - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">N88-BASIC モード（#n88basic）</p>
+<h1>Screen / Console</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">SCREEN モード
+CONSOLE [開始行], [行数], [ファンクション キー], [カラー]</pre></td></tr>
+<tr><th>はたらき</th><td>N88-BASIC の画面の命令。ActBa64 の窓は 640×480 の 1 つだけなので、どちらも窓を出すだけで、モードは覚えておくだけ。昔のプログラムをそのまま動かすためにある。</td></tr>
+<tr><th>種類</th><td><span class="tag">N88</span>（<code>#N88BASIC</code> / <code>#prompt</code>、または <code>-pN88</code> のとき）（<code>Include\N88BASIC\n88screen.abp</code>）</td></tr>
+<tr><th>関連</th><td><code>CLS</code>（1 文字、2 図形、3 両方。どれでも全体を消す）</td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">screen.abp</div><pre class="code">10 REM 赤い円
+20 SCREEN 3:CLS 3
+30 CONSOLE 0,25,0,1
+40 CIRCLE(320,200),100,2
+50 PRINT "SCREEN と CONSOLE"</pre>
+<div class="cap">コンパイルのしかた</div><pre class="cmd">&gt; actba64 screen.abp -pN88 -o screen.exe</pre>
+<div class="cap">実行したところ</div><p class="shot"><img src="screen.png" alt="黒い窓に赤い円と「SCREEN と CONSOLE」の文字"></p>
+<p class="note"><code>-pN88</code> は、行番号の付いた N88-BASIC のソースとして読むオプションです。<code>END</code> の行があると、窓を出したまま待たずに終わります。</p>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>
