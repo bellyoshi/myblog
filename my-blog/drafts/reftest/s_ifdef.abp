@@ -1,0 +1,17 @@
+#define USE_KAME
+#ifdef USE_KAME
+Print "KAME がある"
+#else
+Print "KAME がない"
+#endif
+#ifndef USE_USAGI
+Print "USAGI は定義されていない"
+#endif
+#ifdef _ACTBA64
+Print "ActBa64 でコンパイルした"
+#endif
+#ifdef _WIN64
+Print "64 ビット"
+#else
+Print "32 ビット"
+#endif

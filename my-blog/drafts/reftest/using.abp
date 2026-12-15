@@ -1,0 +1,11 @@
+Print Using "###.##"; 3.14159
+Print Using "#####"; 42
+Print Using "##,###"; 12345
+Print Using "**####"; 42
+Print Using "+###"; 5
+Print Using "###"; 12345
+Print Using "!"; "ActBa64"
+Print Using "&   &"; "ActBa64"
+Print Using "名前:@ 点数:###"; "ロクヨン", 64
+Print Using "###"; 1, 22, 333
+Print Using$("###.#", 2.25)

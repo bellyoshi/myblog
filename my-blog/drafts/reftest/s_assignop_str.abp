@@ -1,0 +1,4 @@
+Dim s As String
+s = "ロク"
+s += "ヨン"
+Print s
