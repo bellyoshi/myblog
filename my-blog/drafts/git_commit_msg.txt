@@ -1,0 +1,9 @@
+ActBa64 リファレンスを追加
+
+- static/ref: 早見表（命令 140 項目と Win32 API 781 個を同じ検索欄でさがせる）
+- 会話で説明するページ: If の中の And/Or、With、Print Using、Class、関数ポインタ
+- 短いページ: Mid$、Hex$/Oct$ ほか 16 ページ
+- ref/win32api は ref/#win32api へ転送
+- drafts/ref-commands.md: 命令一覧と TODO
+- drafts/actba64-bugs.md: 見つけた ActBa64 の不具合
+- drafts/reftest: ページのサンプル（*.abp）と run.bat

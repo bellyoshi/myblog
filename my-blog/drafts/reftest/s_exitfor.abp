@@ -1,0 +1,15 @@
+Dim i As Long
+For i = 1 To 10
+    If i Mod 2 = 0 Then Continue For
+    If i > 7 Then Exit For
+    Print i
+Next
+Print "ぬけたときの i = " + Str$(i)
+
+Dim n As Long
+n = 0
+While n < 5
+    n = n + 1
+    If n = 3 Then Continue While
+    Print n
+Wend

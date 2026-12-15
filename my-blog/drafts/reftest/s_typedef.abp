@@ -1,0 +1,14 @@
+TypeDef SCORE = Long
+TypeDef PBYTE = *Byte
+
+Dim s As SCORE
+s = 64
+Print s
+Print SizeOf(SCORE)
+
+Dim t As String
+Dim p As PBYTE
+t = "ABC"
+p = StrPtr(t)
+Print p[0]
+Print p[1]

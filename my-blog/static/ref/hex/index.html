@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hex$ / Oct$ - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">文字列の関数</p>
+<h1>Hex$ / Oct$</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">Hex$(n)
+Oct$(n)</pre></td></tr>
+<tr><th>はたらき</th><td>数 <code>n</code> を、<code>Hex$</code> は 16 進、<code>Oct$</code> は 8 進の文字列にする。</td></tr>
+<tr><th>引数</th><td><code>n</code>：Long（32 ビットの整数）</td></tr>
+<tr><th>戻り値</th><td>String。英字は大文字。前に <code>&amp;H</code> や 0 は付かない。<code>0</code> は <code>"0"</code>。</td></tr>
+<tr><th>マイナスの数</th><td>32 ビットのビットのまま変換する（<code>Hex$(-1)</code> は <code>"FFFFFFFF"</code>）</td></tr>
+<tr><th>種類</th><td><span class="tag">ライブラリ</span>（<code>StrUtils.abp</code>。自動で読み込まれるので <code>#include</code> はいらない）</td></tr>
+<tr><th>くわしく</th><td><a href="../../basic/step13/">基本講座 Vol13. 文字列の関数</a>（Hex$）</td></tr>
+<tr><th>関連</th><td><code>Str$</code>（10 進）、<code>Val</code>（文字列 → 数）</td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">hex.abp</div><pre class="code">Print Hex$(255)
+Print Hex$(4096)
+Print Hex$(-1)
+Print Oct$(8)
+Print Oct$(64)
+Print Hex$(0)</pre>
+<div class="cap">実行したところ</div><pre class="cmd">FF
+1000
+FFFFFFFF
+10
+100
+0</pre>
+
+<div class="talk r"><div class="who"><img src="../../kame/img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say"><code>Oct$(64)</code> が 100！　ぼくの名前、8 進だと 100 なんだ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smug.png" alt=""><span>ビット</span></div><div class="say">16 シンデハ 40 デス。<code>&amp;H</code> ハ ジブンデ ツケテ クダサイ。</div></div>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

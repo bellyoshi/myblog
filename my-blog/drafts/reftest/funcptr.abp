@@ -1,0 +1,21 @@
+Function Add(a As Long, b As Long) As Long
+    Add = a + b
+End Function
+
+Function Mul(a As Long, b As Long) As Long
+    Mul = a * b
+End Function
+
+TypeDef CALC = *Function(a As Long, b As Long) As Long
+
+Sub Show(f As CALC, title As String)
+    Print title + ": " + Str$(f(3, 4))
+End Sub
+
+Dim p As CALC
+p = AddressOf(Add)
+Print p(3, 4)
+p = AddressOf(Mul)
+Print p(3, 4)
+Show(AddressOf(Add), "たし算")
+Show(AddressOf(Mul), "かけ算")

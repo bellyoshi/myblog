@@ -1,0 +1,7 @@
+Dim a As String
+a = "ロク" + "ヨン"
+Print a
+a = "ロク" & "ヨン"
+Print a
+Print "点数: " + Str$(64)
+Print "点数: " & Str$(64)

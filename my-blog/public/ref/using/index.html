@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print Using - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 リファレンス</a></div>
+<p class="vol">画面の入出力</p>
+<h1>Print Using</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table><tr><th>書式</th><td><pre class="code">Print Using "書式"; 式 [, 式 ...]
+Using$("書式", 数)
+UsingStr$("書式", 文字列)</pre></td></tr><tr><th>はたらき</th><td>数や文字列を、書式に合わせて並べて出す。N88-BASIC と同じ書き方。</td></tr><tr><th>値がいくつもあるとき</th><td>書式を前から 1 つずつ当てはめる。書式が終わったら最初に戻る。</td></tr><tr><th>文字列で受け取る</th><td><code>Using$</code>（数）/ <code>UsingStr$</code>（文字列）は、出さずに文字列で返す。</td></tr></table>
+</div>
+<h2>書式の文字</h2>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">点数をそろえて出したいんだけど、42 と 5 だと、はばがちがってガタガタになる……。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Print Using</code> なら、けた数を決めて出せるよ。<code>#</code> 1 つが数字 1 けた。いろいろ並べてみるね。</div></div>
+<div class="cap">p_using.abp</div><pre class="code">Print Using &quot;###.##&quot;; 3.14159
+Print Using &quot;#####&quot;; 42
+Print Using &quot;##,###&quot;; 12345
+Print Using &quot;**####&quot;; 42
+Print Using &quot;+###&quot;; 5
+Print Using &quot;###&quot;; 12345
+Print Using &quot;!&quot;; &quot;ActBa64&quot;
+Print Using &quot;&amp;   &amp;&quot;; &quot;ActBa64&quot;
+Print Using &quot;名前:@ 点数:###&quot;; &quot;ロクヨン&quot;, 64
+Print Using &quot;###&quot;; 1, 22, 333
+Dim t As String
+t = Using$(&quot;###.##&quot;, 3.14159)
+Print &quot;[&quot; + t + &quot;]&quot;</pre>
+<div class="cap">実行したところ</div><pre class="cmd">  3.14
+   42
+12,345
+****42
+  +5
+%12345
+A
+ActBa
+名前:ロクヨン 点数: 64
+  1 22333
+[  3.14]</pre>
+<table class="t"><tr><th>書式の文字</th><th>意味</th><th>サンプルの結果</th></tr>
+<tr><td><code>#</code></td><td>数字 1 けた。足りないところは空白</td><td><code>"#####"</code> の 42 → <code>   42</code></td></tr>
+<tr><td><code>.</code></td><td>小数点の位置</td><td><code>"###.##"</code> の 3.14159 → <code>  3.14</code></td></tr>
+<tr><td><code>,</code></td><td>3 けたごとに区切る</td><td><code>"##,###"</code> の 12345 → <code>12,345</code></td></tr>
+<tr><td><code>**</code>（先頭）</td><td>空白のかわりに <code>*</code> で埋める</td><td><code>"**####"</code> の 42 → <code>****42</code></td></tr>
+<tr><td><code>+</code>（先頭）</td><td>符号を付ける</td><td><code>"+###"</code> の 5 → <code>  +5</code></td></tr>
+<tr><td>（入らないとき）</td><td>前に <code>%</code> を付けて全部出す</td><td><code>"###"</code> の 12345 → <code>%12345</code></td></tr>
+<tr><td><code>!</code></td><td>文字列の最初の 1 文字</td><td><code>"!"</code> の "ActBa64" → <code>A</code></td></tr>
+<tr><td><code>&amp;　&amp;</code></td><td>文字列を「<code>&amp;</code> から <code>&amp;</code> まで」の幅で</td><td><code>"&amp;   &amp;"</code>（5 文字分）→ <code>ActBa</code></td></tr>
+<tr><td><code>@</code></td><td>文字列を全部</td><td><code>"名前:@ …"</code> → <code>名前:ロクヨン …</code></td></tr>
+</table>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say"><code>"###"</code> に 12345 を入れたら、<code>%</code> が付いた！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">3 けたに 5 けたは入らないからね。切り捨てないで、「入らなかったよ」って <code>%</code> を付けて全部出すんだ。N88-BASIC と同じ決まりだよ。</div></div>
+<h2>値をいくつも並べる</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>"名前:@ 点数:###"</code> は、<code>@</code> に名前、<code>###</code> に点数が入った。書式の中の、それ以外の文字はそのまま出るよ。</div></div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">じゃあ <code>Print Using "###"; 1, 22, 333</code> は？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">書式の欄が 1 つしかないから、1 つ使い終わるたびに最初に戻る。<code>"  1"</code>、<code>" 22"</code>、<code>"333"</code> がすき間なしにつながって、<code>  1 22333</code> になったんだ。間をあけたいときは、書式に空白を入れるといいよ。</div></div>
+<h2>文字列で受け取る</h2>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>Using$</code> ハ、ガメンニ ダサズニ モジレツヲ カエシマス。<code>[  3.14]</code> ノ ヨウニ、マエノ クウハクモ ハイッテイマス。</div></div>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

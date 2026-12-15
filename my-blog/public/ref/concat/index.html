@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&amp; と +（文字列をつなぐ） - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 リファレンス</a></div>
+<p class="vol">演算子</p>
+<h1>&amp; と +（文字列をつなぐ）</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table><tr><th>書式</th><td><pre class="code">文字列 + 文字列
+文字列 &amp; 文字列</pre></td></tr><tr><th>はたらき</th><td>文字列をつなぐ。<code>+</code> と <code>&amp;</code> は同じ。</td></tr><tr><th>数をつなぐとき</th><td><code>Str$</code> で文字列にしてからつなぐ。</td></tr></table>
+</div>
+<div class="cap">s_concat.abp</div><pre class="code">Dim a As String
+a = &quot;ロク&quot; + &quot;ヨン&quot;
+Print a
+a = &quot;ロク&quot; &amp; &quot;ヨン&quot;
+Print a
+Print &quot;点数: &quot; + Str$(64)
+Print &quot;点数: &quot; &amp; Str$(64)</pre>
+<div class="cap">実行したところ</div><pre class="cmd">ロクヨン
+ロクヨン
+点数: 64
+点数: 64</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">数の 64 は、<code>Str$(64)</code> で文字列にしてからつないでね。</div></div>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

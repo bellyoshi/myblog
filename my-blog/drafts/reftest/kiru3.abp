@@ -1,0 +1,5 @@
+Dim s As String
+s = "ロクヨン"
+Print Mid$(s, 7, 6)
+Print Right$(s, 6)
+Print Left$(s, 3)

@@ -1,0 +1,3 @@
+error: class_private.abp(6): 'value' は Private のメンバです
+error: class_private.abp(7): 'value' は Private のメンバです
+error: エラー 2 件

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TypeDef - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 リファレンス</a></div>
+<p class="vol">型・宣言</p>
+<h1>TypeDef</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table><tr><th>書式</th><td><pre class="code">TypeDef 新しい名前 = 型</pre></td></tr><tr><th>はたらき</th><td>型に別の名前を付ける。ポインタや関数ポインタの型に名前を付けるときにも使う。</td></tr><tr><th>くわしく</th><td>関数ポインタは <a href="../funcptr/">AddressOf と関数ポインタ</a></td></tr></table>
+</div>
+<div class="cap">s_typedef.abp</div><pre class="code">TypeDef SCORE = Long
+TypeDef PBYTE = *Byte
+
+Dim s As SCORE
+s = 64
+Print s
+Print SizeOf(SCORE)
+
+Dim t As String
+Dim p As PBYTE
+t = &quot;ABC&quot;
+p = StrPtr(t)
+Print p[0]
+Print p[1]</pre>
+<div class="cap">実行したところ</div><pre class="cmd">64
+4
+65
+66</pre>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">SCORE ハ Long ナノデ 4 バイト。"ABC" ノ 1 バイトメハ 65 デス。</div></div>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>
