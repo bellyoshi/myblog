@@ -18,7 +18,7 @@
 <li>文字の並びの最後は 0（C 言語と同じ NUL 終端）。</li>
 <li>連結や <code>Mid$</code> のたびに、新しくメモリを借りて（<code>HeapAlloc</code>）、そこに作る。</li>
 <li>借りたメモリは返さない。</li></ul>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">返さないの！？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">返さないの？ メモリーリークしちゃうよね。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">コンパイラーは、ソースを 1 回読んで、.asm を書いたら終わるプログラムだからね。プログラムが終われば、Windows がまとめて片付けてくれる。セルフホストを先に達成するために、むずかしいところはあとまわしにしたんだ。</div></div>
 <h2>実行時ライブラリー</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">文字列の関数は、abc が .asm の中にアセンブリで書き出す。文字列を使ったときだけ、最初の 1 回で書き出すよ（<code>EnsureStringRt</code>）。</div></div>
