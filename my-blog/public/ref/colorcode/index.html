@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ColorBlack など / ColorCode - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">N88-BASIC モード（#n88basic）</p>
+<h1>ColorBlack など / ColorCode</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">ColorBlack() ColorBlue() ColorRed() ColorPurple()
+ColorGreen() ColorLightBlue() ColorYellow() ColorWhite()
+ColorCode(番号)</pre></td></tr>
+<tr><th>はたらき</th><td><code>ColorRed()</code> などは色の番号（0〜7）を名前で書くための関数。<code>ColorCode(番号)</code> は、パレットのその番号の色を Windows の色の値（<code>&amp;HBBGGRR</code>）で返す。</td></tr>
+<tr><th>種類</th><td><span class="tag">N88</span>（<code>#N88BASIC</code> / <code>#prompt</code>、または <code>-pN88</code> のとき）（<code>Include\N88BASIC\n88color.abp</code>）</td></tr>
+<tr><th>関連</th><td><a href="../n88color/"><code>COLOR</code></a>、<a href="../getbasiccolor/"><code>GetBasicColor</code></a></td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">colorcode.abp</div><pre class="code">#N88BASIC
+Dim i As Long, x As Long
+For i = 0 To 7
+    x = i * 70 + 20
+    LINE (x, 20)-(x + 60, 80), i, BF
+    Locate x \ 8 + 3, 5
+    Print Str$(i)
+Next
+Locate 0, 8
+Print "ColorRed() = " + Str$(ColorRed())
+Print "ColorCode(2) = &amp;H" + Hex$(ColorCode(2))
+Print "ColorCode(4) = &amp;H" + Hex$(ColorCode(4))</pre>
+<div class="cap">実行したところ</div><p class="shot"><img src="colorcode.png" alt="0〜7 の色の四角（0 は黒で見えない）と、ColorRed() などの値"></p>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

@@ -12,7 +12,7 @@
 <p class="vol">Vol12</p>
 <h1>決まった回数くり返す（For）</h1>
 
-<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">前の回の答え。<code>If ten &gt;= 80 Then</code>、<code>ElseIf ten &gt;= 60 Then</code>、<code>Else</code> で A・B・C！</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">「テストの点を受け取って、80 以上なら『A』、60 以上なら『B』、それより下なら『C』と出してみましょう」の答えは、こうだね。</div></div>
 <div class="cap">前の回の答え（ten.abp）</div><pre class="code">#console
 Dim ten As Long
 Input "テストの点"; ten
@@ -85,13 +85,12 @@ Dim i As Long
 For i = 1 To 10
     Print i; "歩め"
 Print "ゴール！"</pre>
-<div class="cap">Message の欄</div><pre class="err">error: line 17452: 構文エラー
+<div class="cap">Message の欄</div><pre class="err">error: C:\Users\Public\Documents\kame\work\kurikaesu.abp(3): &quot;For&quot; - &quot;Next&quot; の相互関係が一致しません
 error: エラー 1 件
 Compile failed. (exit=1)</pre>
-<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">17452 行目！？　ぼくのプログラム、5 行しかないよ。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">……そうなの。いまの ActBa64 は、<code>Next</code> を忘れると、エラーの行の番号がずれてしまうの。</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">こういうときは、<code>For</code> と <code>Next</code> の数を数えてみて。<code>For</code> が 1 つあったら、<code>Next</code> も 1 つ。数が合わなかったら、そこがまちがい。</div></div>
-<div class="talk r"><div class="who"><img src="../img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">行の番号がへんなときは、<code>For</code> と <code>Next</code> を数える。覚えた。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">3 行目で「&quot;For&quot; - &quot;Next&quot; の相互関係が一致しません」？　相互関係って、なに？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">「組になっているはずのものが、合っていない」ってこと。3 行目の <code>For</code> で始めたくり返しに、終わりの <code>Next</code> が見つからないの。<code>For</code> が 1 つあったら、<code>Next</code> も 1 つ。数が合わなかったら、そこがまちがい。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say"><code>For</code> を見たら、<code>Next</code> をさがす。覚えた。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">もう 1 つ。数がへっていくのに、<code>Step -1</code> を書き忘れたときだよ。</div></div>
 <div class="cap">countdown.abp</div><pre class="code">#console
 Dim i As Long
@@ -102,7 +101,7 @@ Print "スタート！"</pre>
 <div class="cap">実行したところ</div><pre class="cmd">スタート！</pre>
 <div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">3、2、1 が出ないで、いきなり「スタート！」。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>Step</code> を書かないと、<code>i</code> は 1 ずつ <b>増えて</b> いくの。3 から増やしても 1 にはならないから、1 回もくり返さずに <code>Next</code> の下へ行っちゃったんだ。エラーにはならないから、気づきにくいよ。</div></div>
-<div class="memo"><b>ロクヨンのノート</b>　For i = 1 To 10 〜 Next で 10 回。へらすときは Step -1。行の番号がへんなら For と Next を数える。</div>
+<div class="memo"><b>ロクヨンのノート</b>　For i = 1 To 10 〜 Next で 10 回。へらすときは Step -1。For があったら Next をさがす。</div>
 <h2>やってみよう</h2>
 <ul><li>2、4、6、……、20 と、2 ずつ出してみましょう（<code>Step 2</code>）。</li><li>1 から 10 までかけ算すると、いくつになるでしょう。</li></ul>
 <p class="dl">サンプル プロジェクト: <a href="step12_for.zip">step12_for.zip</a>（kurikaesu.abp・countdown.abp・goukei.abp）</p>
