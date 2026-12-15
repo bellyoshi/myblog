@@ -26,7 +26,7 @@ Const S_FUNC = 6
 Const S_FIELD = 7      ' レコードのフィールド
 Const S_STDPROC = 8    ' write writeln read readln
 Const S_STDFUNC = 9    ' ord chr odd abs sqr succ pred
-Const MAX_SYM = 5000
+Const MAX_SYM = 500
 Dim symName[MAX_SYM] As String, symKind[MAX_SYM] As Long, symType[MAX_SYM] As Long
 Dim symLevel[MAX_SYM] As Long   ' 何段目の手続きの中で決めたか（0 = いちばん外）
 Dim symOfs[MAX_SYM] As Long     ' 変数の場所

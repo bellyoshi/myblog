@@ -27,7 +27,7 @@ author: "ブログ管理者"
 | 読む言語 | Brainf*ck | ミニBASIC | ミニPascal | ActiveBasic（自分を書ける分） | ActiveBasic（4.20 / 4.24 互換を目標） |
 | 書き出すもの | x86 の exe（PE32） | x64 の exe（PE32+） | x64 の exe（PE32+） | x86 の .asm（テキスト） | x64 の exe（PE32+）。-actba32 で PE32、-linux で ELF |
 | exe になるまで | bfc2 だけ | mbc だけ | mpc だけ | abc → abassembler → ablinker | actba64 だけ |
-| ソースの行数 | 368 行 | 653 行 | 2,439 行 | 7,987 行（13 ファイル） | 約 5 万 2 千行（211 ファイル） |
+| ソースの行数 | 368 行 | 653 行 | 2,460 行 | 7,987 行（13 ファイル） | 約 5 万 2 千行（211 ファイル） |
 | 講座の回数 | 10 回 | 14 回 | 25 回 | 16 回 | 20 回 |
 | 使う DLL の関数 | msvcrt: putchar・getchar・exit | kernel32: GetStdHandle・WriteFile | kernel32: GetStdHandle・WriteFile・ReadFile・ExitProcess | Declare したもの | Declare したもの |
 | 自分をコンパイル | できない | できない | できない | できる（stage1 = stage2） | できる（stage2 = stage3） |
@@ -92,7 +92,7 @@ abc だけは、コンパイラー・アセンブラー・リンカーを別々�
 |---|---|---|
 | bfc2 | できる（Vol10 に注意点） | ActBa64 で作ったときと同じバイト |
 | mbc | できる（Shift_JIS で保存し直す） | 32 ビットで動いても x64 の exe を書く |
-| mpc | 確かめていない | — |
+| mpc | 確かめた | ActBa64 で作ったときと同じバイト |
 | abc | 作者は ActiveBasic 4.20 で stage0 を作った | 同じ（stage1 からは自分でコンパイル） |
 | actba64 | 4.20 でもコンパイルできる書き方を守っている（しくみ講座 Vol2） | — |
 
