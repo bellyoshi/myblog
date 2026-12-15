@@ -240,9 +240,11 @@ If src = "" Then
 End If
 Tokenize(src)
 For i = 1 To tkCount
-	Print Right$("   " + Str$(tkLine[i]), 3) + ":" + Left$(Str$(tkCol[i]) + "   ", 3) + " " + KindName(tkKind[i]) + " " + tkText[i]
+	Print Right$("   " + Str$(tkLine[i]), 3) + ":" + Left$(Str$(tkCol[i]) + "   ", 3) + " " + KindName(tkKind[i]) + " " + ToScreen(tkText[i])
 Next
 Print Str$(tkCount) + " 個のトークン"</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>ToScreen</code> って何？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>.pas</code> から読んだ文字列は UTF-8 だ。ActBa64 の画面にはそのまま出せるけど、ActiveBasic 4 の画面は Shift_JIS だから、そのままだと日本語が文字化けする。<code>ToScreen</code> は、ActiveBasic 4 のときだけ Shift_JIS に直す関数だよ（ActBa64 では何もしない）。中身は <code>lex.abp</code> を見てね。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">字句解析ができたら、次はいよいよ構文解析だよ。トークンの並びを、文法のとおりに読んでいくんだ。</div></div>
 <h2>やってみよう</h2>
 <ul><li><code>lex2.pas</code> のコメントを <code>//</code> と <code>{ }</code> に書きかえて、同じトークンになることを確かめましょう。</li>

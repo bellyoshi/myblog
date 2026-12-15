@@ -44,7 +44,7 @@ Const TK_NUM = 2      ' 数
 Const TK_STR = 3      ' 'abc' 文字列・文字
 Const TK_KEY = 4      ' 予約語
 Const TK_SYM = 5      ' 記号
-Const MAX_TOK = 20000
+Const MAX_TOK = 2000
 Dim tkKind[MAX_TOK] As Long, tkText[MAX_TOK] As String, tkNum[MAX_TOK] As Int64
 Dim tkLine[MAX_TOK] As Long, tkCol[MAX_TOK] As Long
 Dim tkCount As Long, pos As Long</pre>
@@ -147,14 +147,17 @@ End Function</pre>
 <div class="cap">lex.abp より</div>
 <pre class="code">' 行の頭から何文字目か。日本語（UTF-8 で 2〜4 バイト）も 1 文字に数える
 Function ColumnOf(src As String, lineTop As Long, at As Long) As Long
-	Dim k As Long, b As Long, col As Long
+	Dim k As Long, b As Long, col As Long, p As *Byte
+	p = StrPtr(src)                ' 文字列のバイトを直接読む（p[0] が 1 バイト目）
 	col = 1
 	For k = lineTop To at - 1
-		b = Asc(Mid$(src, k, 1))
+		b = p[k - 1]
 		If b &lt; &amp;H80 Or b &gt;= &amp;HC0 Then col = col + 1
 	Next
 	ColumnOf = col
 End Function</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Mid$</code> じゃなくて、<code>StrPtr</code> を使ってるよ？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ここでは 1 バイトずつ見るだけだから、<code>Mid$</code> で 1 文字の文字列を作らずに、文字列のバイトを直接読んでいるんだ。<code>p[0]</code> が 1 バイト目だから、k バイト目は <code>p[k - 1]</code>。この関数は 1 文字ごとに何十回も回るから、文字列を作らないぶん速くなるよ。</div></div>
 <h2>動かしてみよう</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>lex.abp</code> は、字句解析をして、トークンを 1 つずつ表示するプログラムだよ。左が「行:文字目」、次がトークンの種類、最後が中身だ。</div></div>
 <div class="cap">実行したところ</div>
