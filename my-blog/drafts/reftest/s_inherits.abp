@@ -1,0 +1,28 @@
+Class Animal
+    Public
+    name As String
+    Sub Animal()
+        name = "どうぶつ"
+        Print "Animal のコンストラクタ"
+    End Sub
+    Sub Hello()
+        Print name + " です"
+    End Sub
+End Class
+
+Class Kame
+    Inherits Animal
+    Public
+    Sub Kame()
+        Print "Kame のコンストラクタ"
+        name = "ロクヨン"
+    End Sub
+    Sub Greet()
+        Super.Hello()
+        Print "よろしくね"
+    End Sub
+End Class
+
+Dim k As Kame
+k.Hello()
+k.Greet()

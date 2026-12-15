@@ -1,0 +1,6 @@
+Dim s As String
+s = "BASIC64"
+Print Left$(s, 5)
+Print Right$(s, 2)
+Print Mid$(s, 2, 3)
+Print Mid$(s, 6)

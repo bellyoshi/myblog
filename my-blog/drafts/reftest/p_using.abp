@@ -1,0 +1,13 @@
+Print Using "###.##"; 3.14159
+Print Using "#####"; 42
+Print Using "##,###"; 12345
+Print Using "**####"; 42
+Print Using "+###"; 5
+Print Using "###"; 12345
+Print Using "!"; "ActBa64"
+Print Using "&   &"; "ActBa64"
+Print Using "名前:@ 点数:###"; "ロクヨン", 64
+Print Using "###"; 1, 22, 333
+Dim t As String
+t = Using$("###.##", 3.14159)
+Print "[" + t + "]"

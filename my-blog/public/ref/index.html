@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ActBa64 リファレンス</title>
+<link rel="stylesheet" href="style.css?v=1">
+<style>
+table.idx td:first-child { width: 36%; }
+table.idx td code { background: none; padding: 0; overflow-wrap: anywhere; }
+table.idx td.lk { width: 22%; font-size: 0.88em; white-space: nowrap; }
+h2 small { font-size: 0.7em; font-weight: normal; color: #666; }
+.find { display: flex; gap: 8px; align-items: center; margin: 1em 0; }
+.find input { flex: 1; font-size: 1em; padding: 5px 8px; border: 1px solid #8fc3cb; border-radius: 4px; }
+.toc2 a { margin-right: 12px; font-size: 0.9em; white-space: nowrap; }
+ul.api { list-style: none; padding: 0; margin: 0.4em 0 1.4em; columns: 4 215px; column-gap: 20px; font-size: 0.9em; }
+ul.api li { break-inside: avoid; padding: 1px 0; overflow-wrap: anywhere; }
+ul.api code { background: none; padding: 0; }
+ul.api li.u code::after { content: "U8"; display: inline-block; margin-left: 4px; padding: 0 4px; font-size: 0.72em; border-radius: 3px; background: #fff1d6; color: #a06a00; vertical-align: 1px; }
+.u8 { display: inline-block; padding: 0 4px; font-size: 0.72em; border-radius: 3px; background: #fff1d6; color: #a06a00; vertical-align: 1px; }
+.apis summary { cursor: pointer; color: #2e7d8c; font-weight: bold; margin: 0.4em 0; }
+.apis h3 { font-size: 1.05em; margin: 1.2em 0 0.3em; }
+.apis h3 small { font-size: 0.8em; font-weight: normal; color: #666; }
+</style>
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<h1>ActBa64 リファレンス</h1>
+
+<p>ActBa64 の命令と関数（140 項目）と、Win32 API（781 個）の早見表です。「くわしく」のリンクは、その命令を説明している講座の回か、リファレンスのページです。</p>
+
+<div class="talk r"><div class="who"><img src="../kame/img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">あの命令、どの講座に出てきたっけ……。</div></div>
+<div class="talk a"><div class="who"><img src="../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ここで名前を入れてさがしてみて。</div></div>
+
+<div class="find"><input id="q" type="search" placeholder="命令・API の名前やはたらき（例: Mid、ファイル、MessageBox）" autocomplete="off"><span id="n"></span></div>
+<p class="toc2"><a href="#directive">書き方の決まり・ディレクティブ</a> <a href="#decl">型・宣言</a> <a href="#flow">流れを変える</a> <a href="#op">演算子</a> <a href="#io">画面の入出力</a> <a href="#str">文字列の関数</a> <a href="#math">数・数学の関数</a> <a href="#file">ファイル</a> <a href="#mem">メモリ・ポインタ</a> <a href="#win">Windows</a> <a href="#n88">N88-BASIC モード（#n88basic）</a> <a href="#dx">DirectX（Include\d3d11）</a> <a href="#ab2">-pAB2 のときだけ（ActiveBasic 2.62 互換）</a> <a href="#win32api">Win32 API</a></p>
+
+<h2 id="directive">書き方の決まり・ディレクティブ <small>（13）</small></h2>
+<table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>#console</code></td><td>コンソールのプログラムにする。画面への Print があれば省いてもよい</td><td class="lk"><a href="../diff/step01/">発表1</a></td></tr>
+<tr><td><code>#n88basic / #prompt</code></td><td>N88-BASIC の窓のモード（2 つは同じ）</td><td class="lk"><a href="../win32/step26/">Win32 26</a>　<a href="../diff/step01/">発表1</a></td></tr>
+<tr><td><code>#include &quot;...&quot; / &lt;...&gt;</code></td><td>ほかのファイルを読み込む。同じファイルは 1 回だけ</td><td class="lk"><a href="../diff/step09/">発表9</a></td></tr>
+<tr><td><code>#define / #ifdef / #ifndef / #else / #endif</code></td><td>条件付きコンパイル。_ACTBA64・_WIN64 は最初から定義されている</td><td class="lk"><a href="ifdef/">リファレンス</a></td></tr>
+<tr><td><code>#strict</code></td><td>型の暗黙の変換を warning にする</td><td class="lk"></td></tr>
+<tr><td><code>#resource &quot;file&quot;</code></td><td>ファイルを exe のリソースに埋め込む</td><td class="lk"></td></tr>
+<tr><td><code>#USEWINDOW=0|1</code></td><td>.pj に書く。0 はコンソール、1 は窓のプログラム</td><td class="lk"><a href="../diff/step01/">発表1</a></td></tr>
+<tr><td><code>&#x27; と /* */</code></td><td>コメント</td><td class="lk"></td></tr>
+<tr><td><code>_（行の継続）</code></td><td>行の最後の _ で次の行とつなぐ</td><td class="lk"></td></tr>
+<tr><td><code>:</code></td><td>1 行に文を並べる</td><td class="lk"></td></tr>
+<tr><td><code>行番号 / *ラベル</code></td><td>GoTo・GoSub の飛び先</td><td class="lk"><a href="goto/">リファレンス</a></td></tr>
+<tr><td><code>Ex&quot;...&quot;</code></td><td>\n や \t が使える文字列</td><td class="lk"></td></tr>
+<tr><td><code>&amp;H</code></td><td>16 進数の書き方</td><td class="lk"></td></tr>
+</table>
+<h2 id="decl">型・宣言 <small>（19）</small></h2>
+<table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>Dim</code></td><td>変数と配列を作る</td><td class="lk"><a href="../kame/step07/">亀07</a>　<a href="../kame/step08/">亀08</a>　<a href="../basic/step03/">基本03</a></td></tr>
+<tr><td><code>型</code></td><td>Byte / Integer / Long / Single / Double / String など</td><td class="lk"><a href="../basic/step03/">基本03</a></td></tr>
+<tr><td><code>Word / DWord / Int64 / QWord</code></td><td>そのほかの整数の型</td><td class="lk"></td></tr>
+<tr><td><code>Const</code></td><td>定数。Const F(n) = ... の形でマクロも書ける</td><td class="lk"><a href="../basic/step11/">基本11</a></td></tr>
+<tr><td><code>配列</code></td><td>Dim a(N) / a[N]。添字は 0 から</td><td class="lk"><a href="../basic/step14/">基本14</a></td></tr>
+<tr><td><code>Type ... End Type</code></td><td>構造体</td><td class="lk"><a href="../basic/step15/">基本15</a></td></tr>
+<tr><td><code>Sub ... End Sub</code></td><td>値を返さない手続き</td><td class="lk"><a href="../basic/step09/">基本09</a></td></tr>
+<tr><td><code>Function ... End Function</code></td><td>値を返す手続き。ByRef / ByVal / Exit Function</td><td class="lk"><a href="../basic/step10/">基本10</a></td></tr>
+<tr><td><code>ポインタ（*T）</code></td><td>番地を入れる型。p[i]、p-&gt;x</td><td class="lk"><a href="../basic/step16/">基本16</a></td></tr>
+<tr><td><code>Class ... End Class</code></td><td>クラス。コンストラクタ・デストラクタ・Public / Private</td><td class="lk"><a href="class/">リファレンス</a></td></tr>
+<tr><td><code>Inherits / Super</code></td><td>継承と、親のメソッドの呼び出し</td><td class="lk"><a href="inherits/">リファレンス</a></td></tr>
+<tr><td><code>Virtual / Override</code></td><td>仮想メソッド</td><td class="lk"><a href="../diff/step07/">発表7</a></td></tr>
+<tr><td><code>New / Delete</code></td><td>クラスのオブジェクトをヒープに作る・消す</td><td class="lk"><a href="class/">リファレンス</a></td></tr>
+<tr><td><code>TypeDef</code></td><td>型に別名を付ける</td><td class="lk"><a href="typedef/">リファレンス</a></td></tr>
+<tr><td><code>Enum ... End Enum</code></td><td>列挙</td><td class="lk"><a href="enum/">リファレンス</a></td></tr>
+<tr><td><code>Declare ... Lib</code></td><td>DLL の関数を使う</td><td class="lk"><a href="../basic/step20/">基本20</a>　<a href="#win32api">Win32 API の一覧</a></td></tr>
+<tr><td><code>cdecl</code></td><td>C の呼び出し規約の手続き</td><td class="lk"><a href="../diff/step08/">発表8</a></td></tr>
+<tr><td><code>Export</code></td><td>DLL から関数を出す</td><td class="lk"><a href="../win32/step29/">Win32 29</a></td></tr>
+<tr><td><code>省略できる引数</code></td><td>Function F(a)(b) の 2 つ目の括弧</td><td class="lk"></td></tr>
+</table>
+<h2 id="flow">流れを変える <small>（14）</small></h2>
+<table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>If / ElseIf / Else / End If</code></td><td>条件で分ける。1 行の If も</td><td class="lk"><a href="../kame/step10/">亀10</a>　<a href="../kame/step11/">亀11</a>　<a href="../basic/step05/">基本05</a></td></tr>
+<tr><td><code>Select Case</code></td><td>値で分ける</td><td class="lk"><a href="../basic/step06/">基本06</a></td></tr>
+<tr><td><code>For ... To ... Step / Next</code></td><td>決まった回数くり返す</td><td class="lk"><a href="../kame/step12/">亀12</a>　<a href="../basic/step07/">基本07</a></td></tr>
+<tr><td><code>While / Wend</code></td><td>条件のあいだくり返す</td><td class="lk"><a href="../basic/step08/">基本08</a></td></tr>
+<tr><td><code>Do / Loop</code></td><td>While / Until を前にも後ろにも書ける</td><td class="lk"><a href="../kame/step13/">亀13</a>　<a href="../basic/step08/">基本08</a></td></tr>
+<tr><td><code>Exit Do / Exit While</code></td><td>くり返しを抜ける</td><td class="lk"><a href="../kame/step13/">亀13</a>　<a href="../basic/step08/">基本08</a></td></tr>
+<tr><td><code>Exit For</code></td><td>For を抜ける</td><td class="lk"><a href="exitfor/">リファレンス</a></td></tr>
+<tr><td><code>Continue For / While / Do</code></td><td>くり返しの先頭へ戻る</td><td class="lk"><a href="exitfor/">リファレンス</a></td></tr>
+<tr><td><code>With ... End With</code></td><td>.名前 でメンバを書く</td><td class="lk"><a href="with/">リファレンス</a></td></tr>
+<tr><td><code>GoTo / GoSub / Return</code></td><td>行番号か *ラベルへ飛ぶ</td><td class="lk"><a href="goto/">リファレンス</a></td></tr>
+<tr><td><code>End</code></td><td>プログラムを終える</td><td class="lk"></td></tr>
+<tr><td><code>ExitProcess(n)</code></td><td>終了コードを付けて終える</td><td class="lk"><a href="../test/step02/">テスト02</a></td></tr>
+<tr><td><code>Debug</code></td><td>デバッガーで止まる。exe では何もしない</td><td class="lk"><a href="../debug/">デバッガー講座</a></td></tr>
+<tr><td><code>Let</code></td><td>代入（省いてよい）</td><td class="lk"></td></tr>
+</table>
+<h2 id="op">演算子 <small>（9）</small></h2>
+<table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>+ - * / \ Mod</code></td><td>計算</td><td class="lk"><a href="../kame/step06/">亀06</a>　<a href="../basic/step02/">基本02</a></td></tr>
+<tr><td><code>^</code></td><td>累乗</td><td class="lk"><a href="pow/">リファレンス</a></td></tr>
+<tr><td><code>&amp; / +（文字列）</code></td><td>文字列をつなぐ</td><td class="lk"><a href="concat/">リファレンス</a></td></tr>
+<tr><td><code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code></td><td>くらべる。真は -1、偽は 0</td><td class="lk"><a href="../kame/step11/">亀11</a></td></tr>
+<tr><td><code>And / Or / Xor / Not</code></td><td>ビット演算。If の中でもビット演算になる</td><td class="lk"><a href="andor/">リファレンス</a>　<a href="../win32/step02/">Win32 02</a></td></tr>
+<tr><td><code>&lt;&lt; / &gt;&gt;</code></td><td>ビットをずらす</td><td class="lk"><a href="shift/">リファレンス</a></td></tr>
+<tr><td><code>As（型を変える）</code></td><td>直前の項だけにかかる。全体は ( ) で囲む</td><td class="lk"><a href="ascast/">リファレンス</a></td></tr>
+<tr><td><code>+= -= *= /= など / ++ / --</code></td><td>代入の短い書き方</td><td class="lk"><a href="assignop/">リファレンス</a></td></tr>
+<tr><td><code>演算の強さ</code></td><td>^ → 単項 - → As → * / \ → Mod → + - &amp; → &lt;&lt; &gt;&gt; → 比較 → Not → And → Or → Xor</td><td class="lk"></td></tr>
+</table>
+<h2 id="io">画面の入出力 <small>（8）</small></h2>
+<table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>Print</code></td><td>画面に出す。; は続けて、, はタブ</td><td class="lk"><a href="../kame/step05/">亀05</a>　<a href="../basic/step02/">基本02</a></td></tr>
+<tr><td><code>Input</code></td><td>キーボードから入れる</td><td class="lk"><a href="../kame/step09/">亀09</a>　<a href="../basic/step04/">基本04</a></td></tr>
+<tr><td><code>Locate / Cls</code></td><td>出す場所を決める / 画面を消す</td><td class="lk"><a href="../kame/step16/">亀16</a>　<a href="../basic/step20/">基本20</a></td></tr>
+<tr><td><code>Sleep(ms)</code></td><td>待つ。待っているあいだも窓のメッセージを処理する</td><td class="lk"><a href="../basic/step20/">基本20</a></td></tr>
+<tr><td><code>Print Using</code></td><td>書式を付けて出す</td><td class="lk"><a href="using/">リファレンス</a></td></tr>
+<tr><td><code>Using$ / UsingStr$</code></td><td>Print Using の文字列版</td><td class="lk"><a href="using/">リファレンス</a></td></tr>
+<tr><td><code>Write</code></td><td>カンマで区切って出す</td><td class="lk"><a href="write/">リファレンス</a></td></tr>
+<tr><td><code>Beep</code></td><td>音を鳴らす</td><td class="lk"></td></tr>
+</table>
+<h2 id="str">文字列の関数 <small>（17）</small></h2>
+<table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>Len</code></td><td>長さ（バイト数）</td><td class="lk"><a href="../basic/step13/">基本13</a></td></tr>
+<tr><td><code>Left$ / Mid$ / Right$</code></td><td>一部を取り出す（バイト単位）</td><td class="lk"><a href="mid/">リファレンス</a>　<a href="../basic/step13/">基本13</a></td></tr>
+<tr><td><code>Asc / Chr$</code></td><td>文字と番号</td><td class="lk"><a href="../basic/step13/">基本13</a></td></tr>
+<tr><td><code>Str$ / Val</code></td><td>数 ⇔ 文字列</td><td class="lk"><a href="../basic/step13/">基本13</a></td></tr>
+<tr><td><code>Hex$ / Oct$</code></td><td>16 進 / 8 進の文字列にする</td><td class="lk"><a href="hex/">リファレンス</a>　<a href="../basic/step13/">基本13</a></td></tr>
+<tr><td><code>InStr</code></td><td>さがす。InStr(開始, 文字列, さがす文字)</td><td class="lk"><a href="../basic/step13/">基本13</a></td></tr>
+<tr><td><code>Lower$</code></td><td>小文字にする（Upper$ は無い）</td><td class="lk"><a href="../basic/step13/">基本13</a></td></tr>
+<tr><td><code>Space$ / String$</code></td><td>空白 / 同じ文字列をくり返す</td><td class="lk"><a href="../basic/step13/">基本13</a>　<a href="../basic/step12/">基本12</a></td></tr>
+<tr><td><code>Date$ / Time$</code></td><td>今日の日付 / 今の時刻</td><td class="lk"><a href="../basic/step13/">基本13</a></td></tr>
+<tr><td><code>StrD$ / StrS$</code></td><td>Double / Single → 文字列</td><td class="lk"><a href="strd/">リファレンス</a></td></tr>
+<tr><td><code>StrI64$ / StrU64$</code></td><td>Int64 / QWord → 文字列</td><td class="lk"></td></tr>
+<tr><td><code>InStrCI / StrEqCI / StartsWith / StartsWithCI</code></td><td>大文字・小文字を区別しない比較など</td><td class="lk"></td></tr>
+<tr><td><code>BaseName$ / DirOf$ / FileNameOnly$ / EndsWithExt / ChangeExtension$</code></td><td>パスの文字列を分ける</td><td class="lk"></td></tr>
+<tr><td><code>ZeroString(n)</code></td><td>長さ n の 0 埋めの文字列</td><td class="lk"></td></tr>
+<tr><td><code>_splitpath / strstr</code></td><td>C と同じ形の関数</td><td class="lk"></td></tr>
+<tr><td><code>s[n]</code></td><td>n バイト目（0 から）</td><td class="lk"></td></tr>
+<tr><td><code>StrPtr / MakeStr</code></td><td>文字列 ⇔ ポインタ</td><td class="lk"></td></tr>
+</table>
+<h2 id="math">数・数学の関数 <small>（10）</small></h2>
+<table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>Abs / Sgn / Int / Fix / Sqr</code></td><td>絶対値・符号・切り捨て・平方根</td><td class="lk"><a href="../basic/step12/">基本12</a></td></tr>
+<tr><td><code>Sin / Cos / Tan / Atn / Exp / Log / MathPi()</code></td><td>三角関数など（角度はラジアン）</td><td class="lk"><a href="../basic/step12/">基本12</a></td></tr>
+<tr><td><code>Rnd / Randomize</code></td><td>乱数</td><td class="lk"><a href="../kame/step14/">亀14</a>　<a href="../basic/step12/">基本12</a></td></tr>
+<tr><td><code>CInt / CDbl / CSng / CDWord</code></td><td>型を変える。CInt は四捨五入</td><td class="lk"><a href="cint/">リファレンス</a></td></tr>
+<tr><td><code>SinDeg / CosDeg / DegToRad / RadToDeg</code></td><td>度で計算する</td><td class="lk"></td></tr>
+<tr><td><code>Log10 / MathE()</code></td><td>常用対数 / ネイピア数</td><td class="lk"></td></tr>
+<tr><td><code>RandomizeSeed / rand / srand</code></td><td>乱数の種を決める</td><td class="lk"></td></tr>
+<tr><td><code>Min / Max</code></td><td>小さいほう / 大きいほう（Long）</td><td class="lk"></td></tr>
+<tr><td><code>MathDiv / MathMod</code></td><td>整数のわり算</td><td class="lk"></td></tr>
+<tr><td><code>pow / ipow / ldexp / frexp</code></td><td>C と同じ形の関数</td><td class="lk"></td></tr>
+</table>
+<h2 id="file">ファイル <small>（8）</small></h2>
+<table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>Open / Close / Print #</code></td><td>開く・閉じる・書く。For Output / Append</td><td class="lk"><a href="../basic/step17/">基本17</a></td></tr>
+<tr><td><code>Input # / Eof</code></td><td>読む / 終わりか調べる</td><td class="lk"><a href="../basic/step18/">基本18</a></td></tr>
+<tr><td><code>Field / Get # / Put # / Lof</code></td><td>ランダム アクセス</td><td class="lk"><a href="../basic/step19/">基本19</a></td></tr>
+<tr><td><code>Kill / MkDir</code></td><td>ファイルを消す / フォルダを作る</td><td class="lk"><a href="../basic/step19/">基本19</a></td></tr>
+<tr><td><code>Exec</code></td><td>ほかのプログラムを起動する</td><td class="lk"><a href="../basic/step17/">基本17</a></td></tr>
+<tr><td><code>Write #</code></td><td>カンマで区切って書く</td><td class="lk"><a href="write/">リファレンス</a></td></tr>
+<tr><td><code>Loc</code></td><td>いまの位置</td><td class="lk"></td></tr>
+<tr><td><code>ChDir</code></td><td>カレント フォルダを変える</td><td class="lk"></td></tr>
+</table>
+<h2 id="mem">メモリ・ポインタ <small>（7）</small></h2>
+<table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>VarPtr / SizeOf</code></td><td>変数の番地 / 型の大きさ</td><td class="lk"><a href="../basic/step16/">基本16</a></td></tr>
+<tr><td><code>malloc / calloc / free</code></td><td>メモリを借りる・返す</td><td class="lk"><a href="../basic/step16/">基本16</a></td></tr>
+<tr><td><code>GetDWord / SetDWord</code></td><td>番地から読む・書く</td><td class="lk"><a href="../basic/step16/">基本16</a></td></tr>
+<tr><td><code>AddressOf / *Function / *Sub</code></td><td>関数ポインタ</td><td class="lk"><a href="funcptr/">リファレンス</a></td></tr>
+<tr><td><code>realloc / memcpy / FillMemory</code></td><td>メモリを広げる・写す・埋める</td><td class="lk"><a href="memcpy/">リファレンス</a></td></tr>
+<tr><td><code>GetByte / GetWord / GetSingle / GetDouble（Set〜も）</code></td><td>型ごとに読む・書く</td><td class="lk"><a href="getset/">リファレンス</a></td></tr>
+<tr><td><code>ELM(n)</code></td><td>要素数 n の上限（n - 1）</td><td class="lk"></td></tr>
+</table>
+<h2 id="win">Windows <small>（10）</small></h2>
+<table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>MsgBox</code></td><td>メッセージ ボックス</td><td class="lk"><a href="../diff/step02/">発表2</a></td></tr>
+<tr><td><code>窓・ボタン・メニューなど</code></td><td>RAD ツールで作る窓のプログラム</td><td class="lk"><a href="../win32/step05/">Win32 05</a></td></tr>
+<tr><td><code>Win32 API の一覧</code></td><td>Declare なしで呼べる API</td><td class="lk"><a href="#win32api">リファレンス</a></td></tr>
+<tr><td><code>Window / DelWnd</code></td><td>窓を作る / 消す</td><td class="lk"></td></tr>
+<tr><td><code>InsMenu</code></td><td>メニューに項目を足す</td><td class="lk"></td></tr>
+<tr><td><code>RGB</code></td><td>色の値を作る</td><td class="lk"></td></tr>
+<tr><td><code>LOWORD / HIWORD / LOBYTE / HIBYTE / MAKELONG / MAKEWORD</code></td><td>ビットを分ける・まとめる</td><td class="lk"></td></tr>
+<tr><td><code>MakeIntResource</code></td><td>リソースの番号</td><td class="lk"></td></tr>
+<tr><td><code>GetBasicColor(0..7)</code></td><td>N88 の 8 色の値</td><td class="lk"></td></tr>
+<tr><td><code>Forms.sbp</code></td><td>窓をクラスで書く（Form / Button / Label など）</td><td class="lk"></td></tr>
+</table>
+<h2 id="n88">N88-BASIC モード（#n88basic） <small>（7）</small></h2>
+<table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>LINE / CIRCLE / PSET / LOCATE / CLS / INKEY$</code></td><td>線・円・点・文字の位置・消す・キー</td><td class="lk"><a href="../win32/step26/">Win32 26</a></td></tr>
+<tr><td><code>PAINT</code></td><td>塗りつぶす</td><td class="lk"></td></tr>
+<tr><td><code>COLOR / COLOR = (番号, &amp;Hgrb)</code></td><td>色 / パレットを変える</td><td class="lk"></td></tr>
+<tr><td><code>Input$(n)</code></td><td>キーを n 文字待つ</td><td class="lk"></td></tr>
+<tr><td><code>Screen / Console</code></td><td>N88 の画面の命令</td><td class="lk"></td></tr>
+<tr><td><code>ColorBlack など / ColorCode</code></td><td>色の値</td><td class="lk"></td></tr>
+<tr><td><code>DATA / READ</code></td><td>-pN88 / -pAB2 のとき</td><td class="lk"></td></tr>
+</table>
+<h2 id="dx">DirectX（Include\d3d11） <small>（13）</small></h2>
+<table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>dx_Init / dx_Quit / dx_BeginScene / dx_Clear / dx_Present</code></td><td>始める・描く・終える</td><td class="lk"><a href="../directx/step02/">DX 02</a></td></tr>
+<tr><td><code>dx_DrawText</code></td><td>文字を描く</td><td class="lk"><a href="../directx/step03/">DX 03</a></td></tr>
+<tr><td><code>D3DCOLOR_XRGB など</code></td><td>色の値</td><td class="lk"><a href="../directx/step04/">DX 04</a></td></tr>
+<tr><td><code>CImage2D</code></td><td>2D の画像</td><td class="lk"><a href="../directx/step05/">DX 05</a>　<a href="../directx/step06/">DX 06</a></td></tr>
+<tr><td><code>CRectPolygon</code></td><td>3D の板</td><td class="lk"><a href="../directx/step09/">DX 09</a></td></tr>
+<tr><td><code>CMeshModel</code></td><td>X ファイルのモデル</td><td class="lk"><a href="../directx/step10/">DX 10</a></td></tr>
+<tr><td><code>CAudio</code></td><td>WAVE と MIDI</td><td class="lk"><a href="../directx/step11/">DX 11</a>　<a href="../directx/step12/">DX 12</a></td></tr>
+<tr><td><code>CAudio3D / CListener</code></td><td>3D サウンド</td><td class="lk"><a href="../directx/step13/">DX 13</a></td></tr>
+<tr><td><code>CInputKeyboard</code></td><td>キーを読む</td><td class="lk"><a href="../directx/step16/">DX 16</a></td></tr>
+<tr><td><code>dx_SetProjection / dx_SetCamera / dx_SetCullMode</code></td><td>カメラと射影</td><td class="lk"></td></tr>
+<tr><td><code>dx_SetDefaultLight / dx_SetLight など</code></td><td>ライト</td><td class="lk"></td></tr>
+<tr><td><code>CInputMouse</code></td><td>マウスを読む</td><td class="lk"></td></tr>
+<tr><td><code>dx_KeyDown / dx_RestoreDevice / dx_GetDevice</code></td><td>そのほか</td><td class="lk"></td></tr>
+</table>
+<h2 id="ab2">-pAB2 のときだけ（ActiveBasic 2.62 互換） <small>（5）</small></h2>
+<table class="t idx"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>GetWndMsg / SendWndMsg / ShowWnd / WndPos / OwnerWnd</code></td><td>窓とメッセージ</td><td class="lk"></td></tr>
+<tr><td><code>ClipStr$ / SetClipStr / CmdLine$ / CurDir$</code></td><td>クリップボード・コマンドライン・フォルダ</td><td class="lk"></td></tr>
+<tr><td><code>KLen / KMid$</code></td><td>文字単位の Len / Mid$</td><td class="lk"></td></tr>
+<tr><td><code>SelectPrinter / LPrint</code></td><td>印刷</td><td class="lk"></td></tr>
+<tr><td><code>Data / Read</code></td><td>データ文</td><td class="lk"></td></tr>
+</table>
+
+<h2 id="win32api">Win32 API <small>（781）</small></h2>
+<p>Declare を書かずに呼べる API です。<span class="u8">U8</span> は UTF-8 の文字列をそのまま渡せるもの。上の検索欄でさがせます。</p>
+<details class="apis" id="apis"><summary>一覧を開く</summary>
+<h3 id="api-user32">user32.dll <small>窓・メッセージ・メニュー・キーとマウス（271）</small></h3>
+<ul class="api"><li><code>AdjustWindowRect</code></li><li class="u"><code>AppendMenu</code></li><li><code>AppendMenuA</code></li><li><code>AppendMenuW</code></li><li><code>BeginPaint</code></li><li><code>BringWindowToTop</code></li><li class="u"><code>CallWindowProc</code></li><li class="u"><code>CharLower</code></li><li><code>CharLowerA</code></li><li><code>CharLowerW</code></li><li class="u"><code>CharUpper</code></li><li><code>CharUpperA</code></li><li><code>CharUpperW</code></li><li><code>CheckMenuItem</code></li><li><code>CheckMenuRadioItem</code></li><li><code>ChildWindowFromPoint</code></li><li><code>ChildWindowFromPointEx</code></li><li><code>ClientToScreen</code></li><li><code>ClipCursor</code></li><li><code>CloseClipboard</code></li><li><code>CloseWindow</code></li><li><code>CopyImage</code></li><li><code>CountClipboardFormats</code></li><li><code>CreateCaret</code></li><li><code>CreateCursor</code></li><li><code>CreateIcon</code></li><li><code>CreateIconIndirect</code></li><li><code>CreateMenu</code></li><li><code>CreatePopupMenu</code></li><li class="u"><code>CreateWindowEx</code></li><li><code>CreateWindowExA</code></li><li><code>CreateWindowExW</code></li><li class="u"><code>DefFrameProc</code></li><li><code>DefFrameProcA</code></li><li class="u"><code>DefMDIChildProc</code></li><li><code>DefMDIChildProcA</code></li><li class="u"><code>DefWindowProc</code></li><li><code>DefWindowProcA</code></li><li><code>DefWindowProcW</code></li><li><code>DeleteMenu</code></li><li><code>DestroyCaret</code></li><li><code>DestroyCursor</code></li><li><code>DestroyIcon</code></li><li><code>DestroyMenu</code></li><li><code>DestroyWindow</code></li><li class="u"><code>DispatchMessage</code></li><li><code>DispatchMessageA</code></li><li><code>DrawEdge</code></li><li><code>DrawFrameControl</code></li><li><code>DrawIcon</code></li><li><code>DrawIconEx</code></li><li><code>DrawMenuBar</code></li><li class="u"><code>DrawText</code></li><li><code>DrawTextA</code></li><li class="u"><code>DrawTextEx</code></li><li><code>DrawTextExA</code></li><li><code>DrawTextExW</code></li><li><code>DrawTextW</code></li><li><code>EmptyClipboard</code></li><li><code>EnableMenuItem</code></li><li><code>EnableScrollBar</code></li><li><code>EnableWindow</code></li><li><code>EndPaint</code></li><li><code>EnumClipboardFormats</code></li><li><code>FillRect</code></li><li class="u"><code>FindWindow</code></li><li><code>FindWindowA</code></li><li><code>FindWindowW</code></li><li><code>FlashWindow</code></li><li><code>FrameRect</code></li><li><code>GetActiveWindow</code></li><li><code>GetAsyncKeyState</code></li><li><code>GetCapture</code></li><li><code>GetCaretPos</code></li><li class="u"><code>GetClassInfoEx</code></li><li><code>GetClassInfoExA</code></li><li><code>GetClassInfoExW</code></li><li class="u"><code>GetClassLong</code></li><li class="u"><code>GetClassName</code></li><li><code>GetClassNameA</code></li><li><code>GetClassNameW</code></li><li><code>GetClientRect</code></li><li><code>GetClipboardData</code></li><li class="u"><code>GetClipboardFormatName</code></li><li><code>GetClipboardFormatNameA</code></li><li><code>GetClipboardFormatNameW</code></li><li><code>GetClipCursor</code></li><li><code>GetCursor</code></li><li><code>GetCursorPos</code></li><li><code>GetDC</code></li><li><code>GetDCEx</code></li><li><code>GetDesktopWindow</code></li><li><code>GetDlgCtrlID</code></li><li><code>GetDlgItem</code></li><li class="u"><code>GetDlgItemText</code></li><li><code>GetDlgItemTextA</code></li><li><code>GetDoubleClickTime</code></li><li><code>GetFocus</code></li><li><code>GetForegroundWindow</code></li><li><code>GetIconInfo</code></li><li><code>GetKeyboardState</code></li><li><code>GetKeyState</code></li><li><code>GetMenu</code></li><li><code>GetMenuDefaultItem</code></li><li class="u"><code>GetMenuItemInfo</code></li><li><code>GetMenuItemInfoA</code></li><li><code>GetMenuItemInfoW</code></li><li class="u"><code>GetMenuString</code></li><li><code>GetMenuStringA</code></li><li><code>GetMenuStringW</code></li><li class="u"><code>GetMessage</code></li><li><code>GetMessageA</code></li><li><code>GetParent</code></li><li class="u"><code>GetProp</code></li><li><code>GetPropA</code></li><li><code>GetPropW</code></li><li><code>GetScrollInfo</code></li><li><code>GetSubMenu</code></li><li><code>GetSysColor</code></li><li><code>GetSysColorBrush</code></li><li><code>GetSystemMenu</code></li><li><code>GetSystemMetrics</code></li><li><code>GetUpdateRect</code></li><li><code>GetUpdateRgn</code></li><li><code>GetWindow</code></li><li><code>GetWindowDC</code></li><li class="u"><code>GetWindowLong</code></li><li><code>GetWindowPlacement</code></li><li><code>GetWindowRect</code></li><li><code>GetWindowRgn</code></li><li class="u"><code>GetWindowText</code></li><li><code>GetWindowTextA</code></li><li class="u"><code>GetWindowTextLength</code></li><li><code>GetWindowTextLengthA</code></li><li><code>GetWindowTextLengthW</code></li><li><code>GetWindowTextW</code></li><li><code>GetWindowThreadProcessId</code></li><li><code>HideCaret</code></li><li class="u"><code>InsertMenu</code></li><li><code>InsertMenuA</code></li><li class="u"><code>InsertMenuItem</code></li><li><code>InsertMenuItemA</code></li><li><code>InsertMenuItemW</code></li><li><code>InsertMenuW</code></li><li><code>InvalidateRect</code></li><li><code>InvalidateRgn</code></li><li><code>InvertRect</code></li><li><code>IsCharAlpha</code></li><li><code>IsCharAlphaNumeric</code></li><li><code>IsCharLower</code></li><li><code>IsCharUpper</code></li><li><code>IsChild</code></li><li><code>IsClipboardFormatAvailable</code></li><li><code>IsDialogMessage</code></li><li><code>IsDialogMessageA</code></li><li><code>IsDialogMessageW</code></li><li><code>IsIconic</code></li><li><code>IsWindow</code></li><li><code>IsWindowEnabled</code></li><li><code>IsWindowVisible</code></li><li><code>IsZoomed</code></li><li><code>keybd_event</code></li><li><code>KillTimer</code></li><li><code>LoadBitmap</code></li><li><code>LoadCursor</code></li><li><code>LoadCursorA</code></li><li class="u"><code>LoadCursorFromFile</code></li><li><code>LoadCursorFromFileA</code></li><li><code>LoadCursorFromFileW</code></li><li><code>LoadIcon</code></li><li><code>LoadIconA</code></li><li class="u"><code>LoadImage</code></li><li><code>LoadImageA</code></li><li><code>LoadImageW</code></li><li><code>LockWindowUpdate</code></li><li><code>MessageBeep</code></li><li class="u"><code>MessageBox</code></li><li><code>MessageBoxA</code></li><li><code>MessageBoxW</code></li><li class="u"><code>ModifyMenu</code></li><li><code>ModifyMenuA</code></li><li><code>ModifyMenuW</code></li><li><code>mouse_event</code></li><li><code>MoveWindow</code></li><li><code>MsgWaitForMultipleObjects</code></li><li><code>OpenClipboard</code></li><li><code>OpenIcon</code></li><li class="u"><code>PeekMessage</code></li><li><code>PeekMessageA</code></li><li class="u"><code>PostMessage</code></li><li><code>PostMessageA</code></li><li><code>PostQuitMessage</code></li><li class="u"><code>PostThreadMessage</code></li><li><code>RedrawWindow</code></li><li class="u"><code>RegisterClassEx</code></li><li><code>RegisterClassExA</code></li><li><code>RegisterClassExW</code></li><li class="u"><code>RegisterClipboardFormat</code></li><li><code>RegisterClipboardFormatA</code></li><li><code>RegisterClipboardFormatW</code></li><li class="u"><code>RegisterWindowMessage</code></li><li><code>RegisterWindowMessageA</code></li><li><code>RegisterWindowMessageW</code></li><li><code>ReleaseCapture</code></li><li><code>ReleaseDC</code></li><li><code>RemoveMenu</code></li><li class="u"><code>RemoveProp</code></li><li><code>RemovePropA</code></li><li><code>RemovePropW</code></li><li><code>ScreenToClient</code></li><li><code>ScrollDC</code></li><li><code>ScrollWindowEx</code></li><li class="u"><code>SendDlgItemMessage</code></li><li><code>SendDlgItemMessageA</code></li><li class="u"><code>SendMessage</code></li><li><code>SendMessageA</code></li><li><code>SendMessageW</code></li><li><code>SetActiveWindow</code></li><li><code>SetCapture</code></li><li><code>SetCaretPos</code></li><li class="u"><code>SetClassLong</code></li><li><code>SetClipboardData</code></li><li><code>SetCursor</code></li><li><code>SetCursorPos</code></li><li class="u"><code>SetDlgItemText</code></li><li><code>SetDlgItemTextA</code></li><li><code>SetDoubleClickTime</code></li><li><code>SetFocus</code></li><li><code>SetForegroundWindow</code></li><li><code>SetKeyboardState</code></li><li><code>SetMenu</code></li><li><code>SetMenuDefaultItem</code></li><li class="u"><code>SetMenuItemInfo</code></li><li><code>SetMenuItemInfoA</code></li><li><code>SetMenuItemInfoW</code></li><li><code>SetParent</code></li><li class="u"><code>SetProp</code></li><li><code>SetPropA</code></li><li><code>SetPropW</code></li><li><code>SetScrollInfo</code></li><li><code>SetSysColors</code></li><li><code>SetTimer</code></li><li class="u"><code>SetWindowLong</code></li><li><code>SetWindowLongA</code></li><li class="u"><code>SetWindowLongPtr</code></li><li><code>SetWindowLongPtrA</code></li><li><code>SetWindowPlacement</code></li><li><code>SetWindowPos</code></li><li><code>SetWindowRgn</code></li><li class="u"><code>SetWindowText</code></li><li><code>SetWindowTextA</code></li><li><code>SetWindowTextW</code></li><li><code>ShowCaret</code></li><li><code>ShowCursor</code></li><li><code>ShowScrollBar</code></li><li><code>ShowWindow</code></li><li class="u"><code>SystemParametersInfo</code></li><li><code>SystemParametersInfoA</code></li><li><code>SystemParametersInfoW</code></li><li><code>TrackPopupMenu</code></li><li><code>TranslateMessage</code></li><li class="u"><code>UnregisterClass</code></li><li><code>UnregisterClassA</code></li><li><code>UnregisterClassW</code></li><li><code>UpdateWindow</code></li><li><code>ValidateRect</code></li><li><code>ValidateRgn</code></li><li><code>WaitForInputIdle</code></li><li><code>WaitMessage</code></li><li><code>WindowFromPoint</code></li><li><code>wvsprintf</code></li></ul>
+<h3 id="api-kernel32">kernel32.dll <small>ファイル・メモリ・プロセス・時刻（216）</small></h3>
+<ul class="api"><li><code>AllocConsole</code></li><li><code>Beep</code></li><li><code>CloseHandle</code></li><li class="u"><code>CompareString</code></li><li><code>CompareStringA</code></li><li><code>CompareStringW</code></li><li class="u"><code>CopyFile</code></li><li><code>CopyFileA</code></li><li><code>CopyFileW</code></li><li class="u"><code>CreateDirectory</code></li><li class="u"><code>CreateDirectoryA</code></li><li><code>CreateDirectoryW</code></li><li class="u"><code>CreateFile</code></li><li><code>CreateFileA</code></li><li><code>CreateFileW</code></li><li class="u"><code>CreateMailslot</code></li><li><code>CreateMailslotA</code></li><li><code>CreateMailslotW</code></li><li><code>CreatePipe</code></li><li class="u"><code>CreateProcess</code></li><li class="u"><code>CreateProcessA</code></li><li><code>CreateProcessW</code></li><li><code>CreateThread</code></li><li><code>DebugBreak</code></li><li><code>DeleteCriticalSection</code></li><li class="u"><code>DeleteFile</code></li><li class="u"><code>DeleteFileA</code></li><li><code>DeleteFileW</code></li><li><code>DosDateTimeToFileTime</code></li><li><code>DuplicateHandle</code></li><li><code>EnterCriticalSection</code></li><li><code>ExitProcess</code></li><li><code>ExitThread</code></li><li><code>FileTimeToDosDateTime</code></li><li><code>FileTimeToLocalFileTime</code></li><li><code>FileTimeToSystemTime</code></li><li><code>FillConsoleOutputCharacterA</code></li><li><code>FindClose</code></li><li class="u"><code>FindFirstFile</code></li><li><code>FindFirstFileA</code></li><li><code>FindFirstFileW</code></li><li class="u"><code>FindNextFile</code></li><li><code>FindNextFileA</code></li><li><code>FindNextFileW</code></li><li><code>FlushFileBuffers</code></li><li class="u"><code>FormatMessage</code></li><li><code>FormatMessageA</code></li><li><code>FormatMessageW</code></li><li><code>FreeConsole</code></li><li><code>FreeLibrary</code></li><li class="u"><code>GetCommandLine</code></li><li><code>GetCommandLineA</code></li><li class="u"><code>GetCommandLineW</code></li><li class="u"><code>GetCompressedFileSize</code></li><li><code>GetCompressedFileSizeA</code></li><li><code>GetCompressedFileSizeW</code></li><li class="u"><code>GetComputerName</code></li><li><code>GetComputerNameA</code></li><li><code>GetComputerNameW</code></li><li><code>GetConsoleScreenBufferInfo</code></li><li class="u"><code>GetCurrentDirectory</code></li><li><code>GetCurrentDirectoryA</code></li><li><code>GetCurrentDirectoryW</code></li><li><code>GetCurrentProcess</code></li><li><code>GetCurrentProcessId</code></li><li><code>GetCurrentThread</code></li><li><code>GetCurrentThreadId</code></li><li class="u"><code>GetDateFormat</code></li><li><code>GetDateFormatW</code></li><li class="u"><code>GetDiskFreeSpace</code></li><li><code>GetDiskFreeSpaceA</code></li><li class="u"><code>GetDiskFreeSpaceEx</code></li><li><code>GetDiskFreeSpaceExA</code></li><li><code>GetDiskFreeSpaceExW</code></li><li><code>GetDiskFreeSpaceW</code></li><li class="u"><code>GetDriveType</code></li><li><code>GetDriveTypeA</code></li><li><code>GetDriveTypeW</code></li><li class="u"><code>GetEnvironmentVariable</code></li><li><code>GetEnvironmentVariableA</code></li><li><code>GetEnvironmentVariableW</code></li><li><code>GetExitCodeProcess</code></li><li><code>GetExitCodeThread</code></li><li class="u"><code>GetFileAttributes</code></li><li><code>GetFileAttributesA</code></li><li><code>GetFileAttributesW</code></li><li><code>GetFileSize</code></li><li><code>GetFileTime</code></li><li><code>GetFileType</code></li><li class="u"><code>GetFullPathName</code></li><li class="u"><code>GetFullPathNameA</code></li><li><code>GetFullPathNameW</code></li><li><code>GetLastError</code></li><li><code>GetLocalTime</code></li><li><code>GetLogicalDrives</code></li><li><code>GetLogicalDriveStrings</code></li><li class="u"><code>GetModuleFileName</code></li><li class="u"><code>GetModuleFileNameA</code></li><li><code>GetModuleFileNameW</code></li><li><code>GetModuleHandle</code></li><li><code>GetModuleHandleA</code></li><li><code>GetPriorityClass</code></li><li><code>GetProcAddress</code></li><li><code>GetProcessHeap</code></li><li class="u"><code>GetStartupInfo</code></li><li><code>GetStartupInfoA</code></li><li><code>GetStartupInfoW</code></li><li><code>GetStdHandle</code></li><li class="u"><code>GetSystemDefaultLangID</code></li><li class="u"><code>GetSystemDefaultLCID</code></li><li class="u"><code>GetSystemDirectory</code></li><li><code>GetSystemDirectoryA</code></li><li><code>GetSystemDirectoryW</code></li><li><code>GetSystemInfo</code></li><li class="u"><code>GetTempPath</code></li><li class="u"><code>GetTempPathA</code></li><li><code>GetTempPathW</code></li><li class="u"><code>GetThreadLocale</code></li><li><code>GetThreadPriority</code></li><li><code>GetTickCount</code></li><li class="u"><code>GetTimeFormat</code></li><li><code>GetTimeFormatW</code></li><li class="u"><code>GetUserDefaultLangID</code></li><li class="u"><code>GetUserDefaultLCID</code></li><li><code>GetVersionEx</code></li><li class="u"><code>GetWindowsDirectory</code></li><li><code>GetWindowsDirectoryA</code></li><li><code>GetWindowsDirectoryW</code></li><li><code>GlobalAlloc</code></li><li><code>GlobalFree</code></li><li><code>GlobalLock</code></li><li><code>GlobalMemoryStatus</code></li><li><code>GlobalReAlloc</code></li><li><code>GlobalSize</code></li><li><code>GlobalUnlock</code></li><li><code>HeapAlloc</code></li><li><code>HeapCreate</code></li><li><code>HeapDestroy</code></li><li><code>HeapFree</code></li><li><code>HeapReAlloc</code></li><li><code>HeapSize</code></li><li><code>InitializeCriticalSection</code></li><li><code>IsBadReadPtr</code></li><li><code>IsBadWritePtr</code></li><li><code>IsDebuggerPresent</code></li><li class="u"><code>LCMapString</code></li><li><code>LCMapStringA</code></li><li><code>LCMapStringW</code></li><li><code>LeaveCriticalSection</code></li><li class="u"><code>LoadLibrary</code></li><li><code>LoadLibraryA</code></li><li><code>LoadLibraryW</code></li><li class="u"><code>LocalAlloc</code></li><li><code>LocalFileTimeToFileTime</code></li><li class="u"><code>LocalFree</code></li><li><code>LockFile</code></li><li><code>lstrcat</code></li><li><code>lstrcatA</code></li><li><code>lstrcmp</code></li><li><code>lstrcmpA</code></li><li class="u"><code>lstrcmpi</code></li><li><code>lstrcmpiA</code></li><li><code>lstrcmpiW</code></li><li><code>lstrcpy</code></li><li><code>lstrcpyA</code></li><li><code>lstrlen</code></li><li><code>lstrlenA</code></li><li class="u"><code>MoveFile</code></li><li><code>MoveFileA</code></li><li><code>MoveFileW</code></li><li><code>MultiByteToWideChar</code></li><li><code>OpenProcess</code></li><li class="u"><code>OutputDebugString</code></li><li><code>OutputDebugStringA</code></li><li><code>OutputDebugStringW</code></li><li><code>ReadFile</code></li><li class="u"><code>RemoveDirectory</code></li><li class="u"><code>RemoveDirectoryA</code></li><li><code>RemoveDirectoryW</code></li><li><code>ResumeThread</code></li><li><code>RtlFillMemory</code></li><li><code>RtlMoveMemory</code></li><li class="u"><code>SetComputerName</code></li><li><code>SetComputerNameA</code></li><li><code>SetComputerNameW</code></li><li><code>SetConsoleCursorPosition</code></li><li class="u"><code>SetCurrentDirectory</code></li><li><code>SetCurrentDirectoryA</code></li><li><code>SetCurrentDirectoryW</code></li><li><code>SetEndOfFile</code></li><li class="u"><code>SetEnvironmentVariable</code></li><li><code>SetEnvironmentVariableA</code></li><li><code>SetEnvironmentVariableW</code></li><li class="u"><code>SetFileAttributes</code></li><li><code>SetFileAttributesA</code></li><li><code>SetFileAttributesW</code></li><li><code>SetFilePointer</code></li><li><code>SetFileTime</code></li><li><code>SetHandleInformation</code></li><li><code>SetLastError</code></li><li><code>SetLocalTime</code></li><li><code>SetPriorityClass</code></li><li><code>SetThreadPriority</code></li><li><code>SuspendThread</code></li><li><code>SystemTimeToFileTime</code></li><li><code>TerminateProcess</code></li><li><code>TerminateThread</code></li><li><code>UnlockFile</code></li><li><code>VirtualAlloc</code></li><li><code>VirtualFree</code></li><li><code>VirtualLock</code></li><li><code>VirtualUnlock</code></li><li><code>WaitForSingleObject</code></li><li><code>WideCharToMultiByte</code></li><li><code>WriteFile</code></li><li><code>ZeroMemory</code></li></ul>
+<h3 id="api-gdi32">gdi32.dll <small>絵と文字を描く（150）</small></h3>
+<ul class="api"><li><code>AbortDoc</code></li><li><code>AbortPath</code></li><li><code>AddFontResourceExA</code></li><li><code>Arc</code></li><li><code>BeginPath</code></li><li><code>BitBlt</code></li><li><code>CancelDC</code></li><li><code>Chord</code></li><li><code>CloseFigure</code></li><li><code>CombineRgn</code></li><li><code>CreateBitmap</code></li><li><code>CreateBitmapIndirect</code></li><li><code>CreateBrushIndirect</code></li><li><code>CreateCompatibleBitmap</code></li><li><code>CreateCompatibleDC</code></li><li class="u"><code>CreateDC</code></li><li><code>CreateDCA</code></li><li><code>CreateDCW</code></li><li><code>CreateDIBitmap</code></li><li><code>CreateDIBPatternBrushPt</code></li><li><code>CreateEllipticRgn</code></li><li><code>CreateEllipticRgnIndirect</code></li><li class="u"><code>CreateFont</code></li><li><code>CreateFontA</code></li><li class="u"><code>CreateFontIndirect</code></li><li><code>CreateFontIndirectA</code></li><li><code>CreateFontIndirectW</code></li><li><code>CreateFontW</code></li><li><code>CreateHatchBrush</code></li><li><code>CreatePatternBrush</code></li><li><code>CreatePen</code></li><li><code>CreatePenIndirect</code></li><li><code>CreatePolygonRgn</code></li><li><code>CreateRectRgn</code></li><li><code>CreateRectRgnIndirect</code></li><li><code>CreateRoundRectRgn</code></li><li><code>CreateSolidBrush</code></li><li><code>DeleteDC</code></li><li><code>DeleteObject</code></li><li><code>DPtoLP</code></li><li><code>Ellipse</code></li><li><code>EndDoc</code></li><li><code>EndPage</code></li><li><code>EndPath</code></li><li><code>EqualRgn</code></li><li><code>ExcludeClipRect</code></li><li><code>ExtCreatePen</code></li><li><code>ExtFloodFill</code></li><li><code>ExtSelectClipRgn</code></li><li><code>FillPath</code></li><li><code>FillRgn</code></li><li><code>FrameRgn</code></li><li><code>GetBitmapBits</code></li><li><code>GetBkColor</code></li><li><code>GetBkMode</code></li><li><code>GetBrushOrgEx</code></li><li><code>GetCharWidth32</code></li><li><code>GetClipBox</code></li><li><code>GetClipRgn</code></li><li><code>GetCurrentObject</code></li><li><code>GetCurrentPositionEx</code></li><li><code>GetDeviceCaps</code></li><li><code>GetDIBits</code></li><li><code>GetMapMode</code></li><li><code>GetMiterLimit</code></li><li class="u"><code>GetObject</code></li><li><code>GetObjectA</code></li><li><code>GetObjectType</code></li><li><code>GetObjectW</code></li><li><code>GetPath</code></li><li><code>GetPixel</code></li><li><code>GetPolyFillMode</code></li><li><code>GetRgnBox</code></li><li><code>GetROP2</code></li><li><code>GetStockObject</code></li><li><code>GetStretchBltMode</code></li><li><code>GetTextAlign</code></li><li><code>GetTextColor</code></li><li class="u"><code>GetTextExtentPoint32</code></li><li><code>GetTextExtentPoint32A</code></li><li><code>GetTextExtentPoint32W</code></li><li><code>GetTextMetrics</code></li><li><code>GetViewportExtEx</code></li><li><code>GetViewportOrgEx</code></li><li><code>GetWindowExtEx</code></li><li><code>GetWindowOrgEx</code></li><li><code>IntersectClipRect</code></li><li><code>InvertRgn</code></li><li><code>LineTo</code></li><li><code>LPtoDP</code></li><li><code>MoveToEx</code></li><li><code>OffsetClipRgn</code></li><li><code>OffsetRgn</code></li><li><code>OffsetViewportOrgEx</code></li><li><code>OffsetWindowOrgEx</code></li><li><code>PaintRgn</code></li><li><code>PatBlt</code></li><li><code>PathToRegion</code></li><li><code>Pie</code></li><li><code>PlgBlt</code></li><li><code>PolyBezier</code></li><li><code>PolyBezierTo</code></li><li><code>Polygon</code></li><li><code>Polyline</code></li><li><code>PolylineTo</code></li><li><code>PtInRegion</code></li><li><code>PtVisible</code></li><li><code>Rectangle</code></li><li><code>RectInRegion</code></li><li><code>RectVisible</code></li><li><code>RemoveFontResourceExA</code></li><li class="u"><code>ResetDC</code></li><li><code>ResetDCA</code></li><li><code>ResetDCW</code></li><li><code>RestoreDC</code></li><li><code>RoundRect</code></li><li><code>SaveDC</code></li><li><code>ScaleViewportExtEx</code></li><li><code>ScaleWindowExtEx</code></li><li><code>SelectClipPath</code></li><li><code>SelectClipRgn</code></li><li><code>SelectObject</code></li><li><code>SetBkColor</code></li><li><code>SetBkMode</code></li><li><code>SetBrushOrgEx</code></li><li><code>SetDIBits</code></li><li><code>SetMapMode</code></li><li><code>SetMiterLimit</code></li><li><code>SetPixel</code></li><li><code>SetPolyFillMode</code></li><li><code>SetRectRgn</code></li><li><code>SetROP2</code></li><li><code>SetStretchBltMode</code></li><li><code>SetTextAlign</code></li><li><code>SetTextColor</code></li><li><code>SetViewportExtEx</code></li><li><code>SetViewportOrgEx</code></li><li><code>SetWindowExtEx</code></li><li><code>SetWindowOrgEx</code></li><li class="u"><code>StartDoc</code></li><li><code>StartDocA</code></li><li><code>StartDocW</code></li><li><code>StartPage</code></li><li><code>StretchBlt</code></li><li><code>StretchDIBits</code></li><li><code>StrokeAndFillPath</code></li><li><code>StrokePath</code></li><li class="u"><code>TextOut</code></li><li><code>TextOutA</code></li><li><code>TextOutW</code></li></ul>
+<h3 id="api-comctl32">comctl32.dll <small>コモン コントロール（14）</small></h3>
+<ul class="api"><li><code>BasicCreateToolbarEx</code></li><li class="u"><code>CreateStatusWindow</code></li><li><code>CreateStatusWindowA</code></li><li><code>CreateStatusWindowW</code></li><li class="u"><code>CreateToolbarEx</code></li><li><code>CreateUpDownControl</code></li><li><code>ImageList_AddIcon</code></li><li><code>ImageList_Create</code></li><li><code>ImageList_Destroy</code></li><li><code>ImageList_GetIcon</code></li><li><code>ImageList_GetImageCount</code></li><li><code>ImageList_LoadImage</code></li><li><code>InitCommonControls</code></li><li><code>InitCommonControlsEx</code></li></ul>
+<h3 id="api-comdlg32">comdlg32.dll <small>「開く」「色」「フォント」などのダイアログ（23）</small></h3>
+<ul class="api"><li><code>ChooseColor</code></li><li class="u"><code>ChooseFont</code></li><li><code>ChooseFontA</code></li><li><code>ChooseFontW</code></li><li><code>CommDlgExtendedError</code></li><li class="u"><code>FindText</code></li><li><code>FindTextA</code></li><li><code>FindTextW</code></li><li class="u"><code>GetFileTitle</code></li><li><code>GetFileTitleA</code></li><li><code>GetFileTitleW</code></li><li class="u"><code>GetOpenFileName</code></li><li><code>GetOpenFileNameA</code></li><li><code>GetOpenFileNameW</code></li><li class="u"><code>GetSaveFileName</code></li><li><code>GetSaveFileNameA</code></li><li><code>GetSaveFileNameW</code></li><li class="u"><code>PageSetupDlg</code></li><li><code>PageSetupDlgA</code></li><li><code>PageSetupDlgW</code></li><li class="u"><code>PrintDlg</code></li><li><code>PrintDlgA</code></li><li><code>PrintDlgW</code></li></ul>
+<h3 id="api-shell32">shell32.dll <small>エクスプローラーとシェル（30）</small></h3>
+<ul class="api"><li><code>DragAcceptFiles</code></li><li><code>DragFinish</code></li><li class="u"><code>DragQueryFile</code></li><li><code>DragQueryFileA</code></li><li><code>DragQueryFileW</code></li><li><code>DragQueryPoint</code></li><li class="u"><code>ExtractAssociatedIcon</code></li><li><code>ExtractAssociatedIconA</code></li><li><code>ExtractAssociatedIconW</code></li><li class="u"><code>ExtractIcon</code></li><li><code>ExtractIconA</code></li><li class="u"><code>ExtractIconEx</code></li><li><code>ExtractIconExA</code></li><li><code>ExtractIconExW</code></li><li><code>ExtractIconW</code></li><li class="u"><code>SHBrowseForFolder</code></li><li><code>SHBrowseForFolderA</code></li><li><code>SHBrowseForFolderW</code></li><li class="u"><code>ShellAbout</code></li><li><code>ShellAboutA</code></li><li><code>ShellAboutW</code></li><li class="u"><code>ShellExecute</code></li><li><code>ShellExecuteA</code></li><li><code>ShellExecuteW</code></li><li class="u"><code>SHFileOperation</code></li><li><code>SHFileOperationA</code></li><li><code>SHFileOperationW</code></li><li class="u"><code>SHGetPathFromIDList</code></li><li><code>SHGetPathFromIDListA</code></li><li><code>SHGetPathFromIDListW</code></li></ul>
+<h3 id="api-advapi32">advapi32.dll <small>レジストリ・ユーザー（22）</small></h3>
+<ul class="api"><li class="u"><code>GetUserName</code></li><li><code>GetUserNameA</code></li><li><code>GetUserNameW</code></li><li><code>RegCloseKey</code></li><li class="u"><code>RegCreateKeyEx</code></li><li><code>RegCreateKeyExA</code></li><li><code>RegCreateKeyExW</code></li><li class="u"><code>RegDeleteKey</code></li><li><code>RegDeleteKeyA</code></li><li><code>RegDeleteKeyW</code></li><li class="u"><code>RegDeleteValue</code></li><li><code>RegDeleteValueA</code></li><li><code>RegDeleteValueW</code></li><li class="u"><code>RegOpenKeyEx</code></li><li><code>RegOpenKeyExA</code></li><li><code>RegOpenKeyExW</code></li><li class="u"><code>RegQueryValueEx</code></li><li><code>RegQueryValueExA</code></li><li><code>RegQueryValueExW</code></li><li class="u"><code>RegSetValueEx</code></li><li><code>RegSetValueExA</code></li><li><code>RegSetValueExW</code></li></ul>
+<h3 id="api-winmm">winmm.dll <small>音・MCI（9）</small></h3>
+<ul class="api"><li class="u"><code>mciGetErrorString</code></li><li><code>mciGetErrorStringA</code></li><li><code>mciGetErrorStringW</code></li><li class="u"><code>mciSendCommand</code></li><li><code>mciSendCommandA</code></li><li><code>mciSendCommandW</code></li><li class="u"><code>PlaySound</code></li><li><code>PlaySoundA</code></li><li><code>PlaySoundW</code></li></ul>
+<h3 id="api-wininet">wininet.dll <small>インターネット（FTP）（22）</small></h3>
+<ul class="api"><li class="u"><code>FtpFindFirstFile</code></li><li><code>FtpFindFirstFileA</code></li><li><code>FtpFindFirstFileW</code></li><li class="u"><code>FtpGetCurrentDirectory</code></li><li><code>FtpGetCurrentDirectoryA</code></li><li><code>FtpGetCurrentDirectoryW</code></li><li class="u"><code>FtpGetFile</code></li><li><code>FtpGetFileA</code></li><li><code>FtpGetFileW</code></li><li class="u"><code>FtpSetCurrentDirectory</code></li><li><code>FtpSetCurrentDirectoryA</code></li><li><code>FtpSetCurrentDirectoryW</code></li><li><code>InternetCloseHandle</code></li><li class="u"><code>InternetConnect</code></li><li><code>InternetConnectA</code></li><li><code>InternetConnectW</code></li><li class="u"><code>InternetFindNextFile</code></li><li><code>InternetFindNextFileA</code></li><li><code>InternetFindNextFileW</code></li><li class="u"><code>InternetOpen</code></li><li><code>InternetOpenA</code></li><li><code>InternetOpenW</code></li></ul>
+<h3 id="api-ws2_32">ws2_32.dll <small>ソケット（WinSock 2）（12）</small></h3>
+<ul class="api"><li><code>closesocket</code></li><li><code>connect</code></li><li><code>gethostbyname</code></li><li><code>getservbyname</code></li><li><code>htonl</code></li><li><code>htons</code></li><li><code>recv</code></li><li><code>send</code></li><li><code>shutdown</code></li><li><code>socket</code></li><li><code>WSACleanup</code></li><li><code>WSAStartup</code></li></ul>
+<h3 id="api-imm32">imm32.dll <small>日本語入力（IME）（8）</small></h3>
+<ul class="api"><li><code>ImmGetCompositionStringA</code></li><li><code>ImmGetCompositionStringW</code></li><li><code>ImmGetContext</code></li><li><code>ImmReleaseContext</code></li><li class="u"><code>ImmSetCompositionFont</code></li><li><code>ImmSetCompositionFontA</code></li><li><code>ImmSetCompositionFontW</code></li><li><code>ImmSetCompositionWindow</code></li></ul>
+<h3 id="api-ole32">ole32.dll <small>COM（4）</small></h3>
+<ul class="api"><li><code>CoCreateInstance</code></li><li><code>CoInitialize</code></li><li><code>CoTaskMemFree</code></li><li><code>CoUninitialize</code></li></ul>
+</details>
+
+<div class="foot">
+この講座の文章は、ActBa64 のために書き下ろしたものです。一覧は ActBa64 の docs と Include・コンパイラーのソースから作りました。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、ロクヨン
+</div>
+</div>
+<script>
+(function () {
+  var q = document.getElementById("q"), n = document.getElementById("n"), det = document.getElementById("apis");
+  var trs = document.querySelectorAll("table.idx tr"), hs = document.querySelectorAll("h2[id]:not(#win32api)");
+  var lis = document.querySelectorAll("ul.api li"), h3s = document.querySelectorAll(".apis h3");
+  var wh = document.getElementById("win32api");
+  function run() {
+    var s = q.value.trim().toLowerCase(), c = 0, ca = 0;
+    trs.forEach(function (tr) { if (tr.querySelector("th")) return;
+      var hit = !s || tr.textContent.toLowerCase().indexOf(s) >= 0; tr.style.display = hit ? "" : "none"; if (hit) c++; });
+    hs.forEach(function (h) { var t = h.nextElementSibling, any = false;
+      t.querySelectorAll("tr").forEach(function (tr) { if (!tr.querySelector("th") && tr.style.display !== "none") any = true; });
+      h.style.display = t.style.display = any ? "" : "none"; });
+    lis.forEach(function (li) { var hit = !s || li.textContent.toLowerCase().indexOf(s) >= 0; li.style.display = hit ? "" : "none"; if (hit) ca++; });
+    h3s.forEach(function (h) { var ul = h.nextElementSibling, any = false;
+      ul.querySelectorAll("li").forEach(function (li) { if (li.style.display !== "none") any = true; });
+      h.style.display = ul.style.display = any ? "" : "none"; });
+    if (s) { det.open = ca > 0; wh.style.display = det.style.display = wh.nextElementSibling.style.display = ca > 0 ? "" : "none"; }
+    else { det.open = false; wh.style.display = det.style.display = wh.nextElementSibling.style.display = ""; }
+    n.textContent = s ? "命令 " + c + " 件・API " + ca + " 個" : "";
+  }
+  q.addEventListener("input", run);
+})();
+</script>
+<script src="../js/copy.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AddressOf と関数ポインタ - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 リファレンス</a></div>
+<p class="vol">メモリ・ポインタ</p>
+<h1>AddressOf と関数ポインタ</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table><tr><th>書式</th><td><pre class="code">TypeDef 型名 = *Function(引数) As 型
+TypeDef 型名 = *Sub(引数)
+Dim p As 型名
+p = AddressOf(関数名)
+p(引数)</pre></td></tr><tr><th>はたらき</th><td>関数の番地を変数に入れて、その変数から関数を呼ぶ。引数として関数を渡すこともできる。</td></tr><tr><th>注意</th><td><span class="tag warn">注意</span>引数や戻り値の型がちがう関数を入れても、いまはエラーにならない（docs/language.md §5.2.1）。</td></tr><tr><th>くわしく</th><td><a href="../../diff/step08/">発表 8. cdecl の関数を自分で書ける</a></td></tr></table>
+</div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">たし算とかけ算を、あとから切りかえられたらいいのに。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">関数にも番地があるんだ。<code>AddressOf(Add)</code> で <code>Add</code> の番地をもらって、変数に入れておけば、その変数で呼べるよ。</div></div>
+<div class="cap">funcptr.abp</div><pre class="code">Function Add(a As Long, b As Long) As Long
+    Add = a + b
+End Function
+
+Function Mul(a As Long, b As Long) As Long
+    Mul = a * b
+End Function
+
+TypeDef CALC = *Function(a As Long, b As Long) As Long
+
+Sub Show(f As CALC, title As String)
+    Print title + &quot;: &quot; + Str$(f(3, 4))
+End Sub
+
+Dim p As CALC
+p = AddressOf(Add)
+Print p(3, 4)
+p = AddressOf(Mul)
+Print p(3, 4)
+Show(AddressOf(Add), &quot;たし算&quot;)
+Show(AddressOf(Mul), &quot;かけ算&quot;)</pre>
+<div class="cap">実行したところ</div><pre class="cmd">7
+12
+たし算: 7
+かけ算: 12</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>TypeDef CALC = *Function(a As Long, b As Long) As Long</code> は、「Long を 2 つ受け取って Long を返す関数の番地」という型。同じ <code>p(3, 4)</code> でも、中身が <code>Add</code> なら 7、<code>Mul</code> なら 12 になる。</div></div>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say"><code>Show</code> には関数そのものを渡してる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Show</code> の中は、渡された <code>f</code> を呼ぶだけ。何の計算をするかは、呼ぶ側が決められるんだ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">値ヲ カエサナイ Sub ナラ、<code>*Sub(...)</code> ト カキマス。</div></div>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>
