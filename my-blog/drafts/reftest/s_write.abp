@@ -1,0 +1,16 @@
+Write 1, "ロクヨン", 3.5
+Write "A";
+Write "B"
+
+Open "kame.txt" For Output As #1
+Write #1, "ロクヨン", 64
+Print #1, "ロクヨン", 64
+Close #1
+
+Dim name As String
+Dim n As Long
+Open "kame.txt" For Input As #1
+Input #1, name, n
+Close #1
+Print name
+Print n

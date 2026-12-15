@@ -1,0 +1,4 @@
+Dim s As String
+s = "ロクヨン"
+Print Mid$(s, 3, 2)
+Print Len(s)

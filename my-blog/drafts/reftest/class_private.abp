@@ -1,0 +1,7 @@
+Class Box
+    value As Long
+End Class
+
+Dim b As Box
+b.value = 1
+Print b.value

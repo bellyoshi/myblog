@@ -1,0 +1,11 @@
+Dim p As *Byte
+Dim s As String
+p = calloc(5)
+FillMemory(p, 4, Asc("A"))
+Print MakeStr(p)
+p = realloc(p, 9)
+s = "BCDE"
+memcpy(VarPtr(p[4]), StrPtr(s), 4)
+p[8] = 0
+Print MakeStr(p)
+free(p)

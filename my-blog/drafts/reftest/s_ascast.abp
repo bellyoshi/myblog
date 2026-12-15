@@ -1,0 +1,6 @@
+Print 0.5 * 3.5 As Long
+Print (0.5 * 3.5) As Long
+Print 7.9 As Long
+Print -7.9 As Long
+Print -12 As Byte
+Print &H12345678 As Word

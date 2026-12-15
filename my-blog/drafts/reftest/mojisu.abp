@@ -1,0 +1,12 @@
+Function MojiLen(s As String) As Long
+    Dim i As Long
+    Dim n As Long
+    n = 0
+    For i = 0 To Len(s) - 1
+        If (s[i] And &HC0) <> &H80 Then n = n + 1
+    Next
+    MojiLen = n
+End Function
+
+Print Len("ロクヨン64")
+Print MojiLen("ロクヨン64")

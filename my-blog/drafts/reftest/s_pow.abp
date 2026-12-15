@@ -1,0 +1,7 @@
+Print 2 ^ 10
+Print 2 ^ 0.5
+Print 3 ^ 2 * 2
+Print -2 ^ 2
+Dim n As Long
+n = 3
+Print n ^ 3

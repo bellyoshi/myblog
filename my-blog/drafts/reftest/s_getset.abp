@@ -1,0 +1,11 @@
+Dim buf[15] As Byte
+Dim p As *Byte
+p = VarPtr(buf[0])
+SetDWord(p, &H12345678)
+Print Hex$(GetDWord(p))
+Print Hex$(GetWord(p))
+Print Hex$(GetByte(p))
+SetSingle(VarPtr(buf[4]), 1.5)
+Print GetSingle(VarPtr(buf[4]))
+SetDouble(VarPtr(buf[8]), 2.5)
+Print GetDouble(VarPtr(buf[8]))

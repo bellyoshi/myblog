@@ -1,0 +1,8 @@
+Print Using$("###.#", 2.25)
+Print Using$("###.#", 2.35)
+Print Using$("###.#", 2.45)
+Print Using$("###.#", 2.75)
+Print Using "###.#"; 2.25
+Print Using "###.#"; 2.26
+Print Using "#.##"; 3.14159
+Print Using "###.##"; 2.5

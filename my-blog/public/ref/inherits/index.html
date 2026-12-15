@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inherits と Super - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 リファレンス</a></div>
+<p class="vol">型・宣言</p>
+<h1>Inherits と Super</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table><tr><th>書式</th><td><pre class="code">Class 子
+    Inherits 親
+    ...
+End Class
+Super.メソッド(...)</pre></td></tr><tr><th>はたらき</th><td><code>Inherits</code> で親のクラスのメンバとメソッドを引きつぐ。<code>Super.メソッド</code> で親のメソッドを呼ぶ。</td></tr><tr><th>コンストラクタの順番</th><td>親のコンストラクタ → 子のコンストラクタ。デストラクタはその反対。</td></tr><tr><th>くわしく</th><td><a href="../class/">Class</a>、<a href="../../diff/step07/">発表 7. Virtual と Override</a></td></tr></table>
+</div>
+<div class="cap">s_inherits.abp</div><pre class="code">Class Animal
+    Public
+    name As String
+    Sub Animal()
+        name = &quot;どうぶつ&quot;
+        Print &quot;Animal のコンストラクタ&quot;
+    End Sub
+    Sub Hello()
+        Print name + &quot; です&quot;
+    End Sub
+End Class
+
+Class Kame
+    Inherits Animal
+    Public
+    Sub Kame()
+        Print &quot;Kame のコンストラクタ&quot;
+        name = &quot;ロクヨン&quot;
+    End Sub
+    Sub Greet()
+        Super.Hello()
+        Print &quot;よろしくね&quot;
+    End Sub
+End Class
+
+Dim k As Kame
+k.Hello()
+k.Greet()</pre>
+<div class="cap">実行したところ</div><pre class="cmd">Animal のコンストラクタ
+Kame のコンストラクタ
+ロクヨン です
+ロクヨン です
+よろしくね</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say"><code>Kame</code> には <code>Hello</code> を書いてないのに、使えた！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Inherits Animal</code> で、<code>Animal</code> の <code>name</code> と <code>Hello</code> を引きついでるからね。コンストラクタは親が先に動くから、最後に入った「ロクヨン」が残ったんだ。</div></div>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

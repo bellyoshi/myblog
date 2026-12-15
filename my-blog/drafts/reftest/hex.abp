@@ -1,0 +1,6 @@
+Print Hex$(255)
+Print Hex$(4096)
+Print Hex$(-1)
+Print Oct$(8)
+Print Oct$(64)
+Print Hex$(0)

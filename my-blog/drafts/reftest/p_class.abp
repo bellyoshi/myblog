@@ -1,0 +1,42 @@
+Class Kame
+    Public
+    name As String
+    steps As Long
+
+    Sub Kame(n As String)
+        name = n
+        steps = 0
+    End Sub
+
+    Sub ~Kame()
+        Print name + " おやすみ"
+    End Sub
+
+    Sub Walk(n As Long)
+        steps = steps + n
+    End Sub
+
+    Function Report() As String
+        Report = name + " は " + Str$(steps) + " 歩"
+    End Function
+End Class
+
+Sub Race()
+    Dim r As Kame("ロクヨン")
+    Dim s As String
+    r.Walk(3)
+    r.Walk(5)
+    s = r.Report()
+    Print s
+End Sub
+
+Race()
+
+Dim p As *Kame
+Dim t As String
+p = New Kame("ロクヨン 2 号")
+p->Walk(1)
+t = p->Report()
+Print t
+Delete p
+Print "おわり"

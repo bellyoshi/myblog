@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>realloc / memcpy / FillMemory - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 リファレンス</a></div>
+<p class="vol">メモリ・ポインタ</p>
+<h1>realloc / memcpy / FillMemory</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table><tr><th>書式</th><td><pre class="code">p = realloc(p, 新しいバイト数)
+memcpy(先, 元, バイト数)
+FillMemory(先, バイト数, 値)</pre></td></tr><tr><th>はたらき</th><td><code>realloc</code> は借りたメモリの大きさを変える（中身は残る。番地が変わることがある）。<code>memcpy</code> は写す。<code>FillMemory</code> は同じ値で埋める。</td></tr><tr><th>注意</th><td><code>realloc</code> で広げたところは 0 にならない。失敗すると 0 を返し、元のメモリはそのまま残る。</td></tr><tr><th>くわしく</th><td><code>malloc</code> / <code>calloc</code> / <code>free</code> は <a href="../../basic/step16/">基本講座 Vol16. ポインタとメモリ</a></td></tr></table>
+</div>
+<div class="cap">s_memcpy.abp</div><pre class="code">Dim p As *Byte
+Dim s As String
+p = calloc(5)
+FillMemory(p, 4, Asc(&quot;A&quot;))
+Print MakeStr(p)
+p = realloc(p, 9)
+s = &quot;BCDE&quot;
+memcpy(VarPtr(p[4]), StrPtr(s), 4)
+p[8] = 0
+Print MakeStr(p)
+free(p)</pre>
+<div class="cap">実行したところ</div><pre class="cmd">AAAA
+AAAABCDE</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">広げたところは 0 になっていないから、<code>p[8] = 0</code> で文字列の終わりの印を自分で入れてから <code>MakeStr</code> したんだ。</div></div>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

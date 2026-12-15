@@ -1,0 +1,5 @@
+Print "[" + Left$("ABC", 10) + "]"
+Print "[" + Left$("ABC", -1) + "]"
+Print "[" + Mid$("ABC", 0, 2) + "]"
+Print "[" + Mid$("ABC", 5) + "]"
+Print "[" + Right$("ABC", 10) + "]"
