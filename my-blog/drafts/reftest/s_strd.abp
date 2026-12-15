@@ -1,0 +1,10 @@
+Dim d As Double
+Dim f As Single
+d = 3.14159265358979
+f = 3.14159265358979
+Print StrD$(d)
+Print StrS$(f)
+Print d
+Print f
+Print StrD$(1.0 / 3.0)
+Print "円周率は " + StrD$(MathPi())

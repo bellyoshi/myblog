@@ -1,0 +1,9 @@
+Print CInt(2.4)
+Print CInt(2.5)
+Print CInt(3.5)
+Print CInt(-2.5)
+Print CDWord(2.9)
+Print CDbl(7) / 2
+Print CSng(1.0 / 3.0)
+Print Int(-2.5)
+Print Fix(-2.5)

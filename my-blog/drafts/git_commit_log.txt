@@ -1,0 +1,332 @@
+[branch before] 
+main
+[origin HEAD] origin/main 
+fatal: invalid reference: actba64-reference
+Switched to a new branch 'actba64-reference'
+[branch now] 
+actba64-reference
+warning: in the working copy of 'my-blog/drafts/actba64-bugs.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/drafts/ref-commands.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/andor/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/ascast/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/assignop/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/cint/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/class/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/concat/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/enum/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/exitfor/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/funcptr/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/getset/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/goto/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/hex/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/ifdef/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/inherits/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/memcpy/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/mid/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/pow/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/shift/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/strd/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/style.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/typedef/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/using/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/win32api/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/with/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'my-blog/static/ref/write/index.html', LF will be replaced by CRLF the next time Git touches it
+[staged] 
+ my-blog/drafts/actba64-bugs.md            | 128 ++++++++++++++
+ my-blog/drafts/ref-commands.md            | 248 ++++++++++++++++++++++++++
+ my-blog/drafts/reftest/andor.abp          |  15 ++
+ my-blog/drafts/reftest/class.abp          |  38 ++++
+ my-blog/drafts/reftest/class2.abp         |  33 ++++
+ my-blog/drafts/reftest/class_private.abp  |   7 +
+ my-blog/drafts/reftest/funcptr.abp        |  21 +++
+ my-blog/drafts/reftest/hamidasu.abp       |   5 +
+ my-blog/drafts/reftest/hex.abp            |   6 +
+ my-blog/drafts/reftest/kiru.abp           |   6 +
+ my-blog/drafts/reftest/kiru2.abp          |   4 +
+ my-blog/drafts/reftest/kiru3.abp          |   5 +
+ my-blog/drafts/reftest/mojisu.abp         |  12 ++
+ my-blog/drafts/reftest/p_class.abp        |  42 +++++
+ my-blog/drafts/reftest/p_using.abp        |  13 ++
+ my-blog/drafts/reftest/run.bat            |   8 +
+ my-blog/drafts/reftest/s_ascast.abp       |   6 +
+ my-blog/drafts/reftest/s_assignop.abp     |  16 ++
+ my-blog/drafts/reftest/s_assignop_str.abp |   4 +
+ my-blog/drafts/reftest/s_cint.abp         |   9 +
+ my-blog/drafts/reftest/s_concat.abp       |   7 +
+ my-blog/drafts/reftest/s_concat_err.abp   |   1 +
+ my-blog/drafts/reftest/s_enum.abp         |  15 ++
+ my-blog/drafts/reftest/s_exitfor.abp      |  15 ++
+ my-blog/drafts/reftest/s_getset.abp       |  11 ++
+ my-blog/drafts/reftest/s_goto.abp         |  17 ++
+ my-blog/drafts/reftest/s_ifdef.abp        |  17 ++
+ my-blog/drafts/reftest/s_inherits.abp     |  28 +++
+ my-blog/drafts/reftest/s_memcpy.abp       |  11 ++
+ my-blog/drafts/reftest/s_pow.abp          |   7 +
+ my-blog/drafts/reftest/s_shift.abp        |   8 +
+ my-blog/drafts/reftest/s_strd.abp         |  10 ++
+ my-blog/drafts/reftest/s_typedef.abp      |  14 ++
+ my-blog/drafts/reftest/s_write.abp        |  16 ++
+ my-blog/drafts/reftest/using.abp          |  11 ++
+ my-blog/drafts/reftest/using2.abp         |   8 +
+ my-blog/drafts/reftest/with.abp           |  23 +++
+ my-blog/static/ref/andor/index.html       |  72 ++++++++
+ my-blog/static/ref/ascast/index.html      |  45 +++++
+ my-blog/static/ref/assignop/index.html    |  60 +++++++
+ my-blog/static/ref/cint/index.html        |  48 ++++++
+ my-blog/static/ref/class/index.html       | 105 +++++++++++
+ my-blog/static/ref/concat/index.html      |  42 +++++
+ my-blog/static/ref/enum/index.html        |  54 ++++++
+ my-blog/static/ref/exitfor/index.html     |  56 ++++++
+ my-blog/static/ref/funcptr/index.html     |  64 +++++++
+ my-blog/static/ref/getset/index.html      |  49 ++++++
+ my-blog/static/ref/goto/index.html        |  58 +++++++
+ my-blog/static/ref/hex/index.html         |  56 ++++++
+ my-blog/static/ref/ifdef/index.html       |  57 ++++++
+ my-blog/static/ref/index.html             | 278 ++++++++++++++++++++++++++++++
+ my-blog/static/ref/inherits/index.html    |  68 ++++++++
+ my-blog/static/ref/memcpy/index.html      |  45 +++++
+ my-blog/static/ref/mid/index.html         |  76 ++++++++
+ my-blog/static/ref/pow/index.html         |  43 +++++
+ my-blog/static/ref/shift/index.html       |  45 +++++
+ my-blog/static/ref/strd/index.html        |  47 +++++
+ my-blog/static/ref/style.css              |  80 +++++++++
+ my-blog/static/ref/typedef/index.html     |  48 ++++++
+ my-blog/static/ref/using/index.html       |  77 +++++++++
+ my-blog/static/ref/win32api/index.html    |  12 ++
+ my-blog/static/ref/with/index.html        |  65 +++++++
+ my-blog/static/ref/write/index.html       |  54 ++++++
+ 63 files changed, 2549 insertions(+)
+[actba64-reference f01d1ef] ActBa64 リファレンスを追加
+ 63 files changed, 2549 insertions(+)
+ create mode 100644 my-blog/drafts/actba64-bugs.md
+ create mode 100644 my-blog/drafts/ref-commands.md
+ create mode 100644 my-blog/drafts/reftest/andor.abp
+ create mode 100644 my-blog/drafts/reftest/class.abp
+ create mode 100644 my-blog/drafts/reftest/class2.abp
+ create mode 100644 my-blog/drafts/reftest/class_private.abp
+ create mode 100644 my-blog/drafts/reftest/funcptr.abp
+ create mode 100644 my-blog/drafts/reftest/hamidasu.abp
+ create mode 100644 my-blog/drafts/reftest/hex.abp
+ create mode 100644 my-blog/drafts/reftest/kiru.abp
+ create mode 100644 my-blog/drafts/reftest/kiru2.abp
+ create mode 100644 my-blog/drafts/reftest/kiru3.abp
+ create mode 100644 my-blog/drafts/reftest/mojisu.abp
+ create mode 100644 my-blog/drafts/reftest/p_class.abp
+ create mode 100644 my-blog/drafts/reftest/p_using.abp
+ create mode 100644 my-blog/drafts/reftest/run.bat
+ create mode 100644 my-blog/drafts/reftest/s_ascast.abp
+ create mode 100644 my-blog/drafts/reftest/s_assignop.abp
+ create mode 100644 my-blog/drafts/reftest/s_assignop_str.abp
+ create mode 100644 my-blog/drafts/reftest/s_cint.abp
+ create mode 100644 my-blog/drafts/reftest/s_concat.abp
+ create mode 100644 my-blog/drafts/reftest/s_concat_err.abp
+ create mode 100644 my-blog/drafts/reftest/s_enum.abp
+ create mode 100644 my-blog/drafts/reftest/s_exitfor.abp
+ create mode 100644 my-blog/drafts/reftest/s_getset.abp
+ create mode 100644 my-blog/drafts/reftest/s_goto.abp
+ create mode 100644 my-blog/drafts/reftest/s_ifdef.abp
+ create mode 100644 my-blog/drafts/reftest/s_inherits.abp
+ create mode 100644 my-blog/drafts/reftest/s_memcpy.abp
+ create mode 100644 my-blog/drafts/reftest/s_pow.abp
+ create mode 100644 my-blog/drafts/reftest/s_shift.abp
+ create mode 100644 my-blog/drafts/reftest/s_strd.abp
+ create mode 100644 my-blog/drafts/reftest/s_typedef.abp
+ create mode 100644 my-blog/drafts/reftest/s_write.abp
+ create mode 100644 my-blog/drafts/reftest/using.abp
+ create mode 100644 my-blog/drafts/reftest/using2.abp
+ create mode 100644 my-blog/drafts/reftest/with.abp
+ create mode 100644 my-blog/static/ref/andor/index.html
+ create mode 100644 my-blog/static/ref/ascast/index.html
+ create mode 100644 my-blog/static/ref/assignop/index.html
+ create mode 100644 my-blog/static/ref/cint/index.html
+ create mode 100644 my-blog/static/ref/class/index.html
+ create mode 100644 my-blog/static/ref/concat/index.html
+ create mode 100644 my-blog/static/ref/enum/index.html
+ create mode 100644 my-blog/static/ref/exitfor/index.html
+ create mode 100644 my-blog/static/ref/funcptr/index.html
+ create mode 100644 my-blog/static/ref/getset/index.html
+ create mode 100644 my-blog/static/ref/goto/index.html
+ create mode 100644 my-blog/static/ref/hex/index.html
+ create mode 100644 my-blog/static/ref/ifdef/index.html
+ create mode 100644 my-blog/static/ref/index.html
+ create mode 100644 my-blog/static/ref/inherits/index.html
+ create mode 100644 my-blog/static/ref/memcpy/index.html
+ create mode 100644 my-blog/static/ref/mid/index.html
+ create mode 100644 my-blog/static/ref/pow/index.html
+ create mode 100644 my-blog/static/ref/shift/index.html
+ create mode 100644 my-blog/static/ref/strd/index.html
+ create mode 100644 my-blog/static/ref/style.css
+ create mode 100644 my-blog/static/ref/typedef/index.html
+ create mode 100644 my-blog/static/ref/using/index.html
+ create mode 100644 my-blog/static/ref/win32api/index.html
+ create mode 100644 my-blog/static/ref/with/index.html
+ create mode 100644 my-blog/static/ref/write/index.html
+[after] 
+f01d1ef ActBa64 リファレンスを追加
+ M public/index.html
+ M public/index.xml
+ M public/posts/about-this-site/index.html
+ M public/posts/actba64-50-questions/index.html
+ M public/posts/actba64-day000-start/index.html
+ M public/posts/actba64-day001-linker-first/index.html
+ M public/posts/actba64-day002-coffdump/index.html
+ M public/posts/getting-started-with-hugo/index.html
+ M public/posts/index.html
+ M public/posts/index.xml
+ M public/posts/lazarus-day001-midi-kaeru/index.html
+ M public/posts/lazarus-day002-midi-player/index.html
+ M public/posts/lazarus-day003-lazmanager/index.html
+ M public/posts/lazarus-day004-reversi/index.html
+ M public/posts/lazarus-day005-chess/index.html
+ M public/posts/lazarus-day006-worldclock/index.html
+ M public/posts/lazarus-day007-minesweeper/index.html
+ M public/posts/lazarus-day008-moon-calendar/index.html
+ M public/posts/lazarus-day009-create-zip/index.html
+ M public/posts/lazarus-day010-simple-editor/index.html
+ M public/posts/lazarus-day011-calc/index.html
+ M public/posts/lazarus-day012-bmp-viewer/index.html
+ M public/posts/lazarus-day013-3moku/index.html
+ M public/posts/lazarus-day014-3moku-complete/index.html
+ M public/posts/lazarus-day015-sudoku/index.html
+ M public/posts/lazarus-day016-sokoban/index.html
+ M public/posts/lazarus-day017-crypt-editor/index.html
+ M public/posts/lazarus-day018-2048/index.html
+ M public/posts/lazarus-day019-menu100/index.html
+ M public/posts/lazarus-day020-picross/index.html
+ M public/posts/lazarus-day021-15puzzle/index.html
+ M public/posts/lazarus-day022-spreadsheet-viewer/index.html
+ M public/posts/lazarus-day023-pdfviewer/index.html
+ M public/posts/lazarus-day024-lightsout/index.html
+ M public/posts/lazarus-day025-colorpop/index.html
+ M public/posts/lazarus-day026-pas2js/index.html
+ M public/posts/lazarus-day027-pas2js-todo/index.html
+ M public/posts/lazarus-day028-pas2js-calendar/index.html
+ M public/posts/lazarus-day029-pas2js-color/index.html
+ M public/posts/lazarus-day030-pas2js-calculator/index.html
+ M public/posts/lazarus-day031-pas2js-markdown/index.html
+ M public/posts/lazarus-day032-pas2js-userform/index.html
+ M public/posts/lazarus-day033-pas2js-whiteboard/index.html
+ M public/posts/lazarus-day034-pas2js-simple-interpreter/index.html
+ M public/posts/lazarus-day035-pas2js-kaeru-rinsho/index.html
+ M public/posts/lazarus-day036-pas2js-day-counter/index.html
+ M public/posts/lazarus-day037-pas2js-munchausen/index.html
+ M public/posts/lazarus-day038-pas2js-lsystem/index.html
+ M public/posts/lazarus-day039-pas2js-typing-game/index.html
+ M public/posts/lazarus-day040-pas2js-24game/index.html
+ M public/posts/lazarus-day041-quantum-shogi/index.html
+ M public/posts/lazarus-day042-pas2js-piano/index.html
+ M public/posts/lazarus-day043-pas2js-shopping-list/index.html
+ M public/posts/lazarus-day044-pas2js-pixel-editor/index.html
+ M public/posts/my-first-blog-post/index.html
+ M public/posts/survival-report-lazarus-challenge-2025/index.html
+ M public/posts/why-markdown-bold-not-working/index.html
+ M public/sitemap.xml
+?? drafts/git_commit_log.txt
+?? drafts/git_commit_msg.txt
+?? drafts/git_commit_ref.bat
+?? drafts/reftest/andor.compile.txt
+?? drafts/reftest/andor.exe
+?? drafts/reftest/andor.out.txt
+?? drafts/reftest/class.compile.txt
+?? drafts/reftest/class.exe
+?? drafts/reftest/class.out.txt
+?? drafts/reftest/class2.compile.txt
+?? drafts/reftest/class2.exe
+?? drafts/reftest/class2.out.txt
+?? drafts/reftest/class_private.compile.txt
+?? drafts/reftest/done.txt
+?? drafts/reftest/funcptr.compile.txt
+?? drafts/reftest/funcptr.exe
+?? drafts/reftest/funcptr.out.txt
+?? drafts/reftest/hamidasu.compile.txt
+?? drafts/reftest/hamidasu.exe
+?? drafts/reftest/hamidasu.out.txt
+?? drafts/reftest/hex.compile.txt
+?? drafts/reftest/hex.exe
+?? drafts/reftest/hex.out.txt
+?? drafts/reftest/kame.txt
+?? drafts/reftest/kiru.compile.txt
+?? drafts/reftest/kiru.exe
+?? drafts/reftest/kiru.out.txt
+?? drafts/reftest/kiru2.compile.txt
+?? drafts/reftest/kiru2.exe
+?? drafts/reftest/kiru2.out.txt
+?? drafts/reftest/kiru3.compile.txt
+?? drafts/reftest/kiru3.exe
+?? drafts/reftest/kiru3.out.txt
+?? drafts/reftest/mojisu.compile.txt
+?? drafts/reftest/mojisu.exe
+?? drafts/reftest/mojisu.out.txt
+?? drafts/reftest/p_class.compile.txt
+?? drafts/reftest/p_class.exe
+?? drafts/reftest/p_class.out.txt
+?? drafts/reftest/p_using.compile.txt
+?? drafts/reftest/p_using.exe
+?? drafts/reftest/p_using.out.txt
+?? drafts/reftest/s_ascast.compile.txt
+?? drafts/reftest/s_ascast.exe
+?? drafts/reftest/s_ascast.out.txt
+?? drafts/reftest/s_assignop.compile.txt
+?? drafts/reftest/s_assignop.exe
+?? drafts/reftest/s_assignop.out.txt
+?? drafts/reftest/s_assignop_str.compile.txt
+?? drafts/reftest/s_assignop_str.exe
+?? drafts/reftest/s_assignop_str.out.txt
+?? drafts/reftest/s_cint.compile.txt
+?? drafts/reftest/s_cint.exe
+?? drafts/reftest/s_cint.out.txt
+?? drafts/reftest/s_concat.compile.txt
+?? drafts/reftest/s_concat.exe
+?? drafts/reftest/s_concat.out.txt
+?? drafts/reftest/s_concat_err.compile.txt
+?? drafts/reftest/s_concat_err.exe
+?? drafts/reftest/s_concat_err.out.txt
+?? drafts/reftest/s_enum.compile.txt
+?? drafts/reftest/s_enum.exe
+?? drafts/reftest/s_enum.out.txt
+?? drafts/reftest/s_exitfor.compile.txt
+?? drafts/reftest/s_exitfor.exe
+?? drafts/reftest/s_exitfor.out.txt
+?? drafts/reftest/s_getset.compile.txt
+?? drafts/reftest/s_getset.exe
+?? drafts/reftest/s_getset.out.txt
+?? drafts/reftest/s_goto.compile.txt
+?? drafts/reftest/s_goto.exe
+?? drafts/reftest/s_goto.out.txt
+?? drafts/reftest/s_ifdef.compile.txt
+?? drafts/reftest/s_ifdef.exe
+?? drafts/reftest/s_ifdef.out.txt
+?? drafts/reftest/s_inherits.compile.txt
+?? drafts/reftest/s_inherits.exe
+?? drafts/reftest/s_inherits.out.txt
+?? drafts/reftest/s_memcpy.compile.txt
+?? drafts/reftest/s_memcpy.exe
+?? drafts/reftest/s_memcpy.out.txt
+?? drafts/reftest/s_pow.compile.txt
+?? drafts/reftest/s_pow.exe
+?? drafts/reftest/s_pow.out.txt
+?? drafts/reftest/s_shift.compile.txt
+?? drafts/reftest/s_shift.exe
+?? drafts/reftest/s_shift.out.txt
+?? drafts/reftest/s_strd.compile.txt
+?? drafts/reftest/s_strd.exe
+?? drafts/reftest/s_strd.out.txt
+?? drafts/reftest/s_typedef.compile.txt
+?? drafts/reftest/s_typedef.exe
+?? drafts/reftest/s_typedef.out.txt
+?? drafts/reftest/s_write.compile.txt
+?? drafts/reftest/s_write.exe
+?? drafts/reftest/s_write.out.txt
+?? drafts/reftest/using.compile.txt
+?? drafts/reftest/using.exe
+?? drafts/reftest/using.out.txt
+?? drafts/reftest/using2.compile.txt
+?? drafts/reftest/using2.exe
+?? drafts/reftest/using2.out.txt
+?? drafts/reftest/with.compile.txt
+?? drafts/reftest/with.exe
+?? drafts/reftest/with.out.txt
+?? public/ref/
+done

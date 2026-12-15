@@ -1,0 +1,23 @@
+Type Kame
+    x As Long
+    y As Long
+    name As String
+End Type
+
+Dim k As Kame
+With k
+    .name = "ロクヨン"
+    .x = 3
+    .y = 4
+End With
+Print k.name
+Print k.x
+Print k.y
+
+Dim ks(2) As Kame
+With ks(1)
+    .name = "二号"
+    .x = 10
+End With
+Print ks(1).name
+Print ks(1).x

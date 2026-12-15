@@ -1,0 +1,15 @@
+Enum Muki
+    Ue
+    Shita
+    Hidari = 10
+    Migi
+End Enum
+
+Print Ue
+Print Shita
+Print Hidari
+Print Migi
+
+Dim m As Muki
+m = Migi
+If m = Migi Then Print "みぎ"

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#define / #ifdef / #ifndef / #else / #endif - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; <a href="../">ActBa64 リファレンス</a></div>
+<p class="vol">書き方の決まり</p>
+<h1>#define / #ifdef / #ifndef / #else / #endif</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table><tr><th>書式</th><td><pre class="code">#define 名前
+#ifdef 名前
+    ...
+#else
+    ...
+#endif</pre></td></tr><tr><th>はたらき</th><td>名前が定義されていれば <code>#ifdef</code> から <code>#else</code> まで、なければ <code>#else</code> から <code>#endif</code> までをコンパイルする。<code>#ifndef</code> はその反対。入れ子にできる。</td></tr><tr><th>最初からある名前</th><td><code>_ACTBA64</code>、<code>_AB_VER4</code>、<code>_INT64</code>。64 ビットのときは <code>_WIN64</code>。</td></tr><tr><th>くわしく</th><td><a href="../../debug/step12/">デバッガー講座 Vol12. デバッグのときだけ動くコード</a></td></tr></table>
+</div>
+<div class="cap">s_ifdef.abp</div><pre class="code">#define USE_KAME
+#ifdef USE_KAME
+Print &quot;KAME がある&quot;
+#else
+Print &quot;KAME がない&quot;
+#endif
+#ifndef USE_USAGI
+Print &quot;USAGI は定義されていない&quot;
+#endif
+#ifdef _ACTBA64
+Print &quot;ActBa64 でコンパイルした&quot;
+#endif
+#ifdef _WIN64
+Print &quot;64 ビット&quot;
+#else
+Print &quot;32 ビット&quot;
+#endif</pre>
+<div class="cap">実行したところ</div><pre class="cmd">KAME がある
+USAGI は定義されていない
+ActBa64 でコンパイルした
+64 ビット</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say"><code>USE_USAGI</code> は書いてないから、<code>#ifndef</code> のほうが入ったんだね。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>_WIN64</code> ハ、64 ビットノ exe ヲ ツクルトキダケ アリマス。</div></div>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

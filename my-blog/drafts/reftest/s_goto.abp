@@ -1,0 +1,17 @@
+Dim i As Long
+i = 0
+*again
+i = i + 1
+Print i
+If i < 3 Then GoTo *again
+GoSub *hello
+GoSub 100
+Print "おわり"
+End
+
+*hello
+Print "こんにちは"
+Return
+
+100 Print "行番号 100"
+Return

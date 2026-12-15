@@ -1,0 +1,8 @@
+Print 1 << 4
+Print 256 >> 2
+Print -16 >> 2
+Print Hex$(&HFF << 8)
+Dim x As Long
+x = 5
+x <<= 1
+Print x
