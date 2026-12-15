@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word / DWord / Int64 / QWord - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">型・宣言</p>
+<h1>Word / DWord / Int64 / QWord</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">Dim 名前 As Word
+Dim 名前 As DWord
+Dim 名前 As Int64
+Dim 名前 As QWord</pre></td></tr>
+<tr><th>はたらき</th><td><code>Long</code>（32 ビット、符号あり）と <code>Byte</code> のほかの整数の型。</td></tr>
+<tr><th>大きさと範囲</th><td><table class="t"><tr><th>型</th><th>バイト</th><th>範囲</th></tr><tr><td><code>Byte</code></td><td>1</td><td>0〜255</td></tr><tr><td><code>Word</code></td><td>2</td><td>0〜65535</td></tr><tr><td><code>DWord</code></td><td>4</td><td>0〜4294967295</td></tr><tr><td><code>Long</code></td><td>4</td><td>-2147483648〜2147483647</td></tr><tr><td><code>Int64</code></td><td>8</td><td>およそ ±922 京</td></tr><tr><td><code>QWord</code></td><td>8</td><td>0〜18446744073709551615</td></tr></table></td></tr>
+<tr><th>種類</th><td><span class="tag">組み込み</span></td></tr>
+<tr><th>関連</th><td><a href="../stri64/"><code>StrI64$</code> / <code>StrU64$</code></a>、<a href="../typedef/"><code>TypeDef</code></a></td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">inttypes.abp</div><pre class="code">#console
+Dim w As Word, i As Int64, q As QWord
+w = 65535
+i = -9223372036854775807
+q = 18446744073709551615
+Print w
+Print i
+Print StrU64$(q)
+Print SizeOf(Byte); SizeOf(Word); SizeOf(DWord); SizeOf(Int64); SizeOf(QWord)</pre>
+<div class="cap">実行したところ</div><pre class="cmd">65535
+-9223372036854775807
+18446744073709551615
+1 2 4 8 8</pre>
+<h2>大きい DWord を Print するとき</h2>
+<div class="cap">dword.abp</div><pre class="code">#console
+Dim d As DWord
+d = 4000000000
+Print d
+Print StrU64$(d)</pre>
+<div class="cap">実行したところ</div><pre class="cmd">-294967296
+4000000000</pre>
+<p class="note"><span class="tag warn">注意</span>いまの ActBa64 では、2147483648 以上の <code>DWord</code> を <code>Print</code> すると、マイナスの数として出ます。正しい数で出したいときは <code>StrU64$</code> を使います。</p>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

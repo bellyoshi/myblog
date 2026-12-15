@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InsMenu - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">Windows</p>
+<h1>InsMenu</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">InsMenu hMenu, 位置, フラグ, 見出し$, ID, サブメニュー, 状態
+InsMenu hMenu, 位置, フラグ        ' 区切りの線</pre></td></tr>
+<tr><th>はたらき</th><td>メニューに項目を足す（Windows の <code>InsertMenu</code>）。位置 <code>-1</code> と <code>MF_BYPOSITION</code> で最後に足す。サブメニューを付けるときは、そのハンドルを 6 つ目に書く。見出しの後ろを省くと区切りの線になる。</td></tr>
+<tr><th>日本語</th><td>見出しの UTF-8 は、ワイド文字の API へ渡すので、日本語もそのまま出る。</td></tr>
+<tr><th>種類</th><td><span class="tag">組み込み</span></td></tr>
+<tr><th>関連</th><td><a href="../window/"><code>Window</code></a>、<code>CreateMenu</code> / <code>CreatePopupMenu</code> / <code>SetMenu</code>（Win32 API）</td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">insmenu.abp</div><pre class="code">Dim hWnd As HWND, hMenu As HMENU, hFile As HMENU
+hFile = CreatePopupMenu()
+InsMenu hFile, -1, MF_BYPOSITION, "開く(&amp;O)", 101, 0, 0
+InsMenu hFile, -1, MF_BYPOSITION
+InsMenu hFile, -1, MF_BYPOSITION, "終わる(&amp;X)", 102, 0, 0
+hMenu = CreateMenu()
+InsMenu hMenu, -1, MF_BYPOSITION, "ファイル(&amp;F)", 0, hFile, 0
+Window hWnd, 0, 100, 100, 320, 200, "InsMenu", WS_OVERLAPPEDWINDOW Or WS_VISIBLE
+SetMenu(hWnd, hMenu)
+Sleep(3000)
+DelWnd hWnd</pre>
+<div class="cap">実行したところ</div><p class="shot"><img src="insmenu.png" alt="メニュー バーに「ファイル(F)」が出た窓"></p>
+<p class="note">「ファイル(F)」を開くと、「開く(O)」、区切りの線、「終わる(X)」が並びます。</p>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

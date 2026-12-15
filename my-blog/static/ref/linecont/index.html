@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>_（行の継続） - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">書き方の決まり・ディレクティブ</p>
+<h1>_（行の継続）</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">文の前半 _
+    文の続き</pre></td></tr>
+<tr><th>はたらき</th><td>行の最後の <code>_</code> で、次の行とつないで 1 つの文にする。<code>_</code> の後ろには空白と <code>'</code> のコメントを書いてよい。</td></tr>
+<tr><th>括弧の中</th><td><code>( )</code> と <code>[ ]</code> の中では、<code>,</code> の後ろなどで <code>_</code> なしで改行できる。</td></tr>
+<tr><th>種類</th><td><span class="tag">組み込み</span></td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">cont.abp</div><pre class="code">#console
+Dim goukei As Long
+goukei = 100 + _
+         200 + _
+         300
+Print goukei
+Print "あいう"; _
+      "えお"</pre>
+<div class="cap">実行したところ</div><pre class="cmd">600
+あいう えお</pre>
+<p class="note">つないだ行は 1 行として読まれます。<code>Print "あいう"; _</code> の次の行も、同じ <code>Print</code> の続きです。</p>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

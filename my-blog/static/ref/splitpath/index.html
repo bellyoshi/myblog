@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>_splitpath / strstr - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">文字列の関数</p>
+<h1>_splitpath / strstr</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">_splitpath(パス, ドライブ, フォルダ, 名前, 拡張子)
+strstr(文字列, さがす文字列)</pre></td></tr>
+<tr><th>はたらき</th><td>C 言語と同じ形の関数。<code>_splitpath</code> は <code>X:\</code> で始まるパスを 4 つに分けて、それぞれのバッファ（番地）へ書く。<code>strstr</code> は見つかった所の番地を返す（無ければ 0）。</td></tr>
+<tr><th>バッファ</th><td>書き込む先は、<code>ZeroString(n)</code> で広さを取った文字列の <code>StrPtr</code>。結果は NUL で終わるので、<code>MakeStr</code> で長さ付きの文字列にもどす。</td></tr>
+<tr><th>種類</th><td><span class="tag">ライブラリ</span>（<code>SplitPath.abp / StrUtils.abp</code>。自動で読み込まれるので <code>#include</code> はいらない）</td></tr>
+<tr><th>関連</th><td><a href="../pathstr/"><code>DirOf$</code> など</a>、<code>ZeroString</code></td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">splitpath.abp</div><pre class="code">#console
+Dim drive As String, dir As String, fname As String, ext As String
+drive = ZeroString(3)
+dir = ZeroString(260)
+fname = ZeroString(260)
+ext = ZeroString(260)
+_splitpath("C:\Users\Public\race.abp", StrPtr(drive), StrPtr(dir), StrPtr(fname), StrPtr(ext))
+Print MakeStr(StrPtr(drive))
+Print MakeStr(StrPtr(dir))
+Print MakeStr(StrPtr(fname))
+Print MakeStr(StrPtr(ext))
+Dim p As *Byte
+p = strstr("うさぎと亀のレース", "亀")
+Print MakeStr(p)</pre>
+<div class="cap">実行したところ</div><pre class="cmd">C:
+\Users\Public\
+race
+.abp
+亀のレース</pre>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>
