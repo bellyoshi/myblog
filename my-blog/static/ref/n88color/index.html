@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COLOR / COLOR = (番号, &amp;Hgrb) - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">N88-BASIC モード（#n88basic）</p>
+<h1>COLOR / COLOR = (番号, &amp;Hgrb)</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">COLOR 文字の色 [, 背景の色]
+COLOR = (パレット番号, &amp;Hgrb)</pre></td></tr>
+<tr><th>はたらき</th><td><code>COLOR 色</code> は、このあと <code>Print</code> する文字の色を変える。<code>COLOR = (番号, &amp;Hgrb)</code> は、パレットのその番号の色そのものを変える（緑・赤・青を 0〜F の 3 けたで書く）。</td></tr>
+<tr><th>効くもの</th><td>パレットを変えると、そのあとに描くものから新しい色になる。もう描いてある絵は変わらない。</td></tr>
+<tr><th>種類</th><td><span class="tag">N88</span>（<code>#N88BASIC</code> / <code>#prompt</code>、または <code>-pN88</code> のとき）</td></tr>
+<tr><th>関連</th><td><a href="../colorcode/"><code>ColorCode</code></a>、<a href="../paint/"><code>PAINT</code></a></td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">n88color.abp</div><pre class="code">#N88BASIC
+Color 6
+Print "6 は黄色"
+Color 5
+Print "5 は水色"
+LINE (0, 80)-(150, 130), 2, BF
+COLOR = (2, &amp;H8F0)
+LINE (170, 80)-(320, 130), 2, BF
+Color 7
+Locate 0, 9
+Print "左が元の 2、右がパレットを変えたあとの 2"</pre>
+<div class="cap">実行したところ</div><p class="shot"><img src="n88color.png" alt="黄色と水色の文字、赤い四角とオレンジの四角"></p>
+<p class="note"><code>&amp;H8F0</code> は緑 8・赤 F・青 0 で、オレンジです。同じ色 2 で描いた四角でも、パレットを変えたあとの右だけがオレンジになります。</p>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

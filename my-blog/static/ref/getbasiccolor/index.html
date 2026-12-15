@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GetBasicColor(0..7) - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">Windows</p>
+<h1>GetBasicColor(0..7)</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">GetBasicColor(番号)</pre></td></tr>
+<tr><th>はたらき</th><td>N88-BASIC の 8 色（0 黒、1 青、2 赤、3 紫、4 緑、5 水色、6 黄、7 白）を、Windows の色の値（<code>&amp;HBBGGRR</code>）で返す。</td></tr>
+<tr><th>戻り値</th><td>Long。0〜7 でない番号は 0（黒）。</td></tr>
+<tr><th>種類</th><td><span class="tag">ライブラリ</span>（<code>BasicCmd.abp</code>。自動で読み込まれるので <code>#include</code> はいらない）</td></tr>
+<tr><th>関連</th><td><a href="../rgb/"><code>RGB</code></a>、<a href="../colorcode/"><code>ColorCode</code></a></td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">gbc.abp</div><pre class="code">#console
+Dim i As Long
+For i = 0 To 7
+    Print i; Hex$(GetBasicColor(i))
+Next</pre>
+<div class="cap">実行したところ</div><pre class="cmd">0 0
+1 FF0000
+2 FF
+3 FF00FF
+4 FF00
+5 FFFF00
+6 FFFF
+7 FFFFFF</pre>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

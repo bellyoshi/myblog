@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KLen / KMid$ - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">-pAB2 のときだけ（ActiveBasic 2.62 互換）</p>
+<h1>KLen / KMid$</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">KLen(文字列)
+KMid$(文字列, 何文字目から [, 文字数])</pre></td></tr>
+<tr><th>はたらき</th><td><code>Len</code> / <code>Mid$</code> はバイトで数えるが、<code>KLen</code> / <code>KMid$</code> は <b>文字</b> で数える。日本語でも 1 文字は 1。</td></tr>
+<tr><th>種類</th><td><span class="tag">AB2</span>（<code>-pAB2</code> を付けてコンパイルしたとき。<code>Include\AB2</code>）</td></tr>
+<tr><th>関連</th><td><a href="../mid/"><code>Mid$</code></a></td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">ab2k.abp</div><pre class="code">#console
+Dim s As String
+s = "うさぎと亀"
+Print Len(s); KLen(s)
+Print KMid$(s, 5)
+Print KMid$(s, 1, 3)</pre>
+<div class="cap">実行したところ</div><pre class="cmd">15 5
+亀
+うさぎ</pre>
+<div class="cap">コンパイルのしかた</div><pre class="cmd">&gt; actba64 ab2k.abp -pAB2 -o ab2k.exe</pre>
+<p class="note">「うさぎと亀」は 5 文字で 15 バイト。5 文字目から取ると「亀」です。</p>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

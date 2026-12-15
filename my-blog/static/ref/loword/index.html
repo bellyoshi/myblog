@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOWORD / HIWORD / LOBYTE / HIBYTE / MAKELONG / MAKEWORD - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">Windows</p>
+<h1>LOWORD / HIWORD / LOBYTE / HIBYTE / MAKELONG / MAKEWORD</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">LOWORD(n) / HIWORD(n)
+LOBYTE(n) / HIBYTE(n)
+MAKELONG(下, 上)
+MAKEWORD(下, 上)</pre></td></tr>
+<tr><th>はたらき</th><td><code>LOWORD</code> は下の 16 ビット、<code>HIWORD</code> は上の 16 ビット。<code>LOBYTE</code> / <code>HIBYTE</code> は 16 ビットの下と上の 8 ビット。<code>MAKELONG</code> / <code>MAKEWORD</code> はその反対で、2 つをまとめる。</td></tr>
+<tr><th>よく使う所</th><td>窓のメッセージの <code>wParam</code> / <code>lParam</code>。たとえば <code>WM_SIZE</code> の <code>lParam</code> は、下が幅で上が高さ。</td></tr>
+<tr><th>種類</th><td><span class="tag">組み込み</span>（Windows のマクロと同じ）</td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">loword.abp</div><pre class="code">#console
+Dim n As Long
+n = MAKELONG(&amp;H1234, &amp;H5678)
+Print Hex$(n)
+Print Hex$(LOWORD(n)) + " と " + Hex$(HIWORD(n))
+Print Hex$(LOBYTE(&amp;H1234)) + " と " + Hex$(HIBYTE(&amp;H1234))
+Print Hex$(MAKEWORD(&amp;H34, &amp;H12))</pre>
+<div class="cap">実行したところ</div><pre class="cmd">56781234
+1234 と 5678
+34 と 12
+1234</pre>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>

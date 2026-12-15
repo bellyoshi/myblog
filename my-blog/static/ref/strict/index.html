@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#strict - ActBa64 リファレンス</title>
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<div class="page">
+<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a> &gt; ActBa64 リファレンス</div>
+<p class="vol">書き方の決まり・ディレクティブ</p>
+<h1>#strict</h1>
+
+<div class="ref">
+<div class="hd">早見</div>
+<table>
+<tr><th>書式</th><td><pre class="code">#strict</pre></td></tr>
+<tr><th>はたらき</th><td>型がちがう値を、だまって変換して入れるところを <b>warning（警告）</b> にする。コンパイルは止まらない。</td></tr>
+<tr><th>警告になるもの</th><td><code>Long</code> から <code>Byte</code> への代入（データが欠けるかもしれない）、ちがう型の変数どうしの代入、引数の <code>String</code>→<code>VoidPtr</code> と <code>VoidPtr</code>→<code>Long</code>。</td></tr>
+<tr><th>警告を消す</th><td><code>式 As 型</code> と書いて、わざと変換していることを示す。</td></tr>
+<tr><th>種類</th><td><span class="tag">組み込み</span>（ディレクティブ）</td></tr>
+<tr><th>関連</th><td><a href="../ascast/"><code>As</code>（型の変換）</a></td></tr>
+</table>
+</div>
+
+<h2>サンプル</h2>
+<div class="cap">strict.abp</div><pre class="code">#console
+#strict
+Dim n As Long, b As Byte
+n = 300
+b = n</pre>
+<div class="cap">コンパイルしたところ</div><pre class="cmd">&gt; actba64 strict.abp -o strict.exe
+warning: strict.abp(5): Long から Byte への暗黙の変換でデータが失われる可能性があります (#strict)
+warning: 警告 1 件</pre>
+<div class="talk r"><div class="who"><img src="../../kame/img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">300 は Byte に入らないって、教えてくれた！</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">Byte ハ 0〜255。<code>As Byte</code> ト カケバ、「ワザト」ノ シルシ デス。</div></div>
+<div class="cap">strict_ok.abp（As を付けた）</div><pre class="code">#console
+#strict
+Dim n As Long, b As Byte
+n = 300
+b = n As Byte
+Print b</pre>
+<div class="cap">実行したところ</div><pre class="cmd">44</pre>
+<p class="note">300 は 16 進で <code>&amp;H12C</code>。下の 1 バイト <code>&amp;H2C</code> だけが残るので 44 になります。<code>As Byte</code> を付けたので、警告は出ません。</p>
+
+<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+
+<div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
+<div class="foot">
+この講座の文章・サンプルは、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: ロクヨン、ビット
+</div>
+</div>
+<script src="../../js/copy.js"></script>
+</body>
+</html>
