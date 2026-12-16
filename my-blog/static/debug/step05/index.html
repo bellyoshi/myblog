@@ -27,7 +27,8 @@
 <tr><td><code>Total + score(i)</code></td><td>この行を実行したあとの <code>Total</code></td></tr>
 <tr><td><code>i = n</code></td><td>最後の周回か（本当なら -1、ちがえば 0）</td></tr>
 <tr><td><code>score(i) Mod 2</code></td><td>偶数なら 0、奇数なら 1</td></tr></table>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">「このあとどうなるか」まで分かるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">今の値で計算すれば、「この行を実行したら <code>Total</code> がいくつになるか」も先に見られるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。でも、ウォッチ式は今の値で式を計算しているだけで、プログラムを先まで動かしているわけじゃないよ。<code>Total + score(i)</code> と書いたから、次の <code>Total</code> と同じ数になるんだ。F10 で 1 行進めて、<code>Total</code> と見くらべてみてね。</div></div>
 <h2>見えないときは教えてくれる</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ウォッチ式の変数が、今は無いこともある。たとえば、プログラムのいちばん最初で止まったとき。</div></div>
 <p class="shot"><img src="s06_first.jpg" alt="3 行目で止まっていて、ウォッチ式の score(i) の値が error: no such variable: i になっている"></p>
