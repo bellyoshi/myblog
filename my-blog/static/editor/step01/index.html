@@ -26,17 +26,17 @@
 <h2>ProjectEditor の部品</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ProjectEditor のソースは <code>src\projecteditor\</code> にあって、.sbp と .abp が 124 個、全部で 2 万 5 千行くらいある。フォーム デザイナーやデバッガーも入っているけど、文字を編集する所は、だいたい次の部品でできているよ。</div></div>
 <table class="t"><tr><th>部品</th><th>ProjectEditor のファイル</th><th>この講座</th></tr>
-<tr><td>文書を持つ（ギャップ バッファー）</td><td>TextBuffer.sbp（535 行）・TextBufLine.sbp・TextBufSel.sbp</td><td>Vol3</td></tr>
-<tr><td>文字を描く・スクロール</td><td>DrawTextEngine.sbp・VirtualScroll.sbp・MainWnd.sbp</td><td>Vol2</td></tr>
-<tr><td>キャレット・日本語入力</td><td>DrawTextEngine.sbp・MainWnd.sbp</td><td>Vol3・Vol4</td></tr>
-<tr><td>選ぶ・クリップボード・元に戻す</td><td>EditorSelect.sbp・EditorClip.sbp・EditorUndo.sbp</td><td>Vol5</td></tr>
-<tr><td>色分け</td><td>SyntaxHighlight.sbp（343 行）・SyntaxKw.sbp と keywords.txt</td><td>Vol6・Vol7</td></tr>
-<tr><td>行番号</td><td>EditorGutter.sbp（96 行）</td><td>Vol8</td></tr>
-<tr><td>自動インデント</td><td>EditorIndent.sbp・EditorIndentText.sbp</td><td>Vol9</td></tr>
-<tr><td>検索・置換</td><td>FindText.sbp・EditorFind.sbp・EditorFindAll.sbp</td><td>Vol10</td></tr>
-<tr><td>補完</td><td>Comp で始まる 8 つのファイル（1,500 行くらい）</td><td>Vol11</td></tr>
-<tr><td>コンパイラーを呼ぶ</td><td>EditorBuild.sbp・EditorBuildCompile.sbp・MessageWnd.sbp</td><td>Vol12</td></tr>
-<tr><td>エラーの行へ飛ぶ</td><td>MessageJump.sbp</td><td>Vol13</td></tr></table>
+<tr><td>文書を持つ（ギャップ バッファー）</td><td>TextBuffer.sbp（535 行）・TextBufLine.sbp・TextBufSel.sbp</td><td><a href="../step03/">Vol3</a></td></tr>
+<tr><td>文字を描く・スクロール</td><td>DrawTextEngine.sbp・VirtualScroll.sbp・MainWnd.sbp</td><td><a href="../step02/">Vol2</a></td></tr>
+<tr><td>キャレット・日本語入力</td><td>DrawTextEngine.sbp・MainWnd.sbp</td><td><a href="../step03/">Vol3</a>・<a href="../step04/">Vol4</a></td></tr>
+<tr><td>選ぶ・クリップボード・元に戻す</td><td>EditorSelect.sbp・EditorClip.sbp・EditorUndo.sbp</td><td><a href="../step05/">Vol5</a></td></tr>
+<tr><td>色分け</td><td>SyntaxHighlight.sbp（343 行）・SyntaxKw.sbp と keywords.txt</td><td><a href="../step06/">Vol6</a>・<a href="../step07/">Vol7</a></td></tr>
+<tr><td>行番号</td><td>EditorGutter.sbp（96 行）</td><td><a href="../step08/">Vol8</a></td></tr>
+<tr><td>自動インデント</td><td>EditorIndent.sbp・EditorIndentText.sbp</td><td><a href="../step09/">Vol9</a></td></tr>
+<tr><td>検索・置換</td><td>FindText.sbp・EditorFind.sbp・EditorFindAll.sbp</td><td><a href="../step10/">Vol10</a></td></tr>
+<tr><td>補完</td><td>Comp で始まる 8 つのファイル（1,500 行くらい）</td><td><a href="../step11/">Vol11</a></td></tr>
+<tr><td>コンパイラーを呼ぶ</td><td>EditorBuild.sbp・EditorBuildCompile.sbp・MessageWnd.sbp</td><td><a href="../step12/">Vol12</a></td></tr>
+<tr><td>エラーの行へ飛ぶ</td><td>MessageJump.sbp</td><td><a href="../step13/">Vol13</a></td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">補完だけで 1,500 行もあるの！？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">本物は、Include フォルダーの宣言まで読んで、<code>a.b-&gt;</code> の後ろのメンバーまで出すからね。この講座では、それを小さくした版を作るよ。</div></div>
 <h2>作るもの「AEdit」</h2>

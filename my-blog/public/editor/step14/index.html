@@ -32,18 +32,18 @@ Fizz
 FizzBuzz</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バクスビー</span></div><div class="say">よくがんばったね！ エディット コントロールにまかせていた Memo から、文字を描くところから全部自分で作るエディターになった。作ったものを振り返ろう。</div></div>
 <table class="t"><tr><th>回</th><th>AEdit に足したもの</th><th>ProjectEditor の裏側</th></tr>
-<tr><td>Vol2</td><td>行の配列。見えている行だけを、裏の画像に描いて写す。スクロール</td><td>MainWnd_OnPaint・DrawText_PaintLines</td></tr>
-<tr><td>Vol3</td><td>キャレット。打つ・Enter・BackSpace・矢印。UTF-8 の文字の切れ目。保存</td><td>ギャップ バッファー（TextBuffer）</td></tr>
-<tr><td>Vol4</td><td>UTF-16 を UTF-8 に。サロゲート ペア。IME の窓の場所</td><td>変換中の文字を自分で描く</td></tr>
-<tr><td>Vol5</td><td>選ぶ・クリップボード・元に戻す（文書を丸ごと 64 回分）</td><td>EditorUndo も丸ごと 64 回分</td></tr>
-<tr><td>Vol6</td><td>語に切って、キーワードを青く</td><td>keywords.txt</td></tr>
-<tr><td>Vol7</td><td>文字列・コメント・数。行をまたぐ <code>/* */</code></td><td>コメントの状態を覚えておく</td></tr>
-<tr><td>Vol8</td><td>行番号の欄</td><td>EditorGutter（同じ色）</td></tr>
-<tr><td>Vol9</td><td>字下げをそろえ、閉じる文を入れる</td><td>EditorIndentText（文字だけの部分を分ける）</td></tr>
-<tr><td>Vol10</td><td>検索バー。置換・すべて置換</td><td>FindText・自分のメッセージ ループ</td></tr>
-<tr><td>Vol11</td><td>Ctrl+Space の補完</td><td>Include まで読む 1,500 行の補完</td></tr>
-<tr><td>Vol12</td><td>パイプで actba64 の出力をもらう。F7・F5</td><td>EditorBuild</td></tr>
-<tr><td>Vol13</td><td>エラーの行へ飛ぶ。サブクラス化</td><td>MessageJump</td></tr></table>
+<tr><td><a href="../step02/">Vol2</a></td><td>行の配列。見えている行だけを、裏の画像に描いて写す。スクロール</td><td>MainWnd_OnPaint・DrawText_PaintLines</td></tr>
+<tr><td><a href="../step03/">Vol3</a></td><td>キャレット。打つ・Enter・BackSpace・矢印。UTF-8 の文字の切れ目。保存</td><td>ギャップ バッファー（TextBuffer）</td></tr>
+<tr><td><a href="../step04/">Vol4</a></td><td>UTF-16 を UTF-8 に。サロゲート ペア。IME の窓の場所</td><td>変換中の文字を自分で描く</td></tr>
+<tr><td><a href="../step05/">Vol5</a></td><td>選ぶ・クリップボード・元に戻す（文書を丸ごと 64 回分）</td><td>EditorUndo も丸ごと 64 回分</td></tr>
+<tr><td><a href="../step06/">Vol6</a></td><td>語に切って、キーワードを青く</td><td>keywords.txt</td></tr>
+<tr><td><a href="../step07/">Vol7</a></td><td>文字列・コメント・数。行をまたぐ <code>/* */</code></td><td>コメントの状態を覚えておく</td></tr>
+<tr><td><a href="../step08/">Vol8</a></td><td>行番号の欄</td><td>EditorGutter（同じ色）</td></tr>
+<tr><td><a href="../step09/">Vol9</a></td><td>字下げをそろえ、閉じる文を入れる</td><td>EditorIndentText（文字だけの部分を分ける）</td></tr>
+<tr><td><a href="../step10/">Vol10</a></td><td>検索バー。置換・すべて置換</td><td>FindText・自分のメッセージ ループ</td></tr>
+<tr><td><a href="../step11/">Vol11</a></td><td>Ctrl+Space の補完</td><td>Include まで読む 1,500 行の補完</td></tr>
+<tr><td><a href="../step12/">Vol12</a></td><td>パイプで actba64 の出力をもらう。F7・F5</td><td>EditorBuild</td></tr>
+<tr><td><a href="../step13/">Vol13</a></td><td>エラーの行へ飛ぶ。サブクラス化</td><td>MessageJump</td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">本物の ProjectEditor のソースも、前より読めるようになった気がする。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">それが今回いちばん伝えたかったことなんだ。ProjectEditor も、特別なことをしているわけじゃない。1 つ 1 つは、AEdit と同じ考え方の積み重ねなんだよ。</div></div>
 <h2>ProjectEditor にはあって、AEdit に無いもの</h2>
