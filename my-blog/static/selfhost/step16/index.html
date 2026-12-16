@@ -21,7 +21,7 @@
 <tr><td>道具</td><td>abc・abassembler・ablinker・abpc の 4 つ</td><td>actba64 1 つ（機械語も exe も自分で書く）</td></tr>
 <tr><td>関数の呼び方</td><td>stdcall（引数はスタック）</td><td>x64 の呼び出し規約（引数はレジスター）</td></tr>
 <tr><td>ソース</td><td>abc は 13 ファイルで 7,987 行</td><td>15 ファイルで 8,765 行</td></tr></table>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">32 ビット版は、とにかく早く自分をコンパイルできるように、素朴な作りにした。64 ビット版は、そのあとでじっくり、パート1・2 のコンパイラーのように、構文木と中間表現を使う作りに書き直したんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">32 ビット版は、開発期間を短くして、自分をコンパイルできるところまで一気に進むために、素朴な作りにした。そのかわり、コンパイルする速さはとても遅かったんだ。64 ビット版は、そのあとでじっくり、パート1・2 のコンパイラーのように、構文木と中間表現を使う作りに書き直したんだ。</div></div>
 <div class="cap">actba64 の ToyCompiler.abp より（先頭のコメント）</div>
 <pre class="code">' ===================================================
 '  Compiler - source -&gt; Lexer -&gt; AST -&gt; IR -&gt; PE
