@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol19. うさぎと亀のレース（卒業） - 亀でもわかる ActBa64 初心者講座</title>
-<link rel="stylesheet" href="../style.css?v=1">
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 <div class="page">
@@ -65,7 +65,7 @@ Else
     Print "うさぎの勝ち……"
 End If</pre>
 <div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say"><code>'</code> ってなんだろう？　それに、日本語を書いたらエラーになるんじゃ？</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>'</code> から行の終わりまでは <b>メモ（コメント）</b>。ActBa64 は読まないで飛ばすから、日本語を書いてもエラーにならないよ。あとで読む人のために書いておくの。<code>Const</code> と <code>Or</code> は、<a href="../step17/">Vol17</a> と <a href="../step18/">Vol18</a> でやったね。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>'</code> から行の終わりまでは <b>メモ（コメント）</b>。ActBa64 は読まないで飛ばすから、日本語を書いてもエラーにならないよ。あとで読む人のために書いておくの。</div></div>
 <table class="t"><tr><th>書いたもの</th><th>意味</th></tr>
 <tr><td><code>' 亀は 10 コマに 1 マス</code></td><td><code>'</code> から行の終わりまでは、メモ（コメント）。実行されない</td></tr></table>
 <div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">実行してみる！</div></div>
@@ -122,10 +122,12 @@ Else
 End If</pre>
 <div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say"><code>hirune</code> と <code>neta</code> って何？</div></div>
 <table class="t"><tr><th>書いたもの</th><th>意味</th></tr>
-<tr><td><code>usagi &gt;= GOAL * 4 / 10 And neta = 0</code></td><td><a href="../step18/">Vol18</a> の <code>And</code>（かつ）。24 マスより先にいて、<b>しかも</b> まだ寝ていないとき</td></tr>
 <tr><td><code>hirune</code></td><td>いま寝ているなら 1、起きているなら 0</td></tr>
 <tr><td><code>neta</code></td><td>一度でも寝たら 1。1 になったら、もう寝ない</td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">0 と 1 の箱は、「しるし」に使えるの。旗を立てる感じだよ。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">じゃあ、<code>usagi &gt;= GOAL * 4 / 10 And neta = 0</code> は？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><a href="../step18/">Vol18</a> の <code>And</code>（かつ）だよ。<code>GOAL</code> は 60 だから、<code>GOAL * 4 / 10</code> は 24。「うさぎが 24 マスまで来ていて、<b>しかも</b> まだ一度も寝ていない」ときだけ、昼寝するかどうかを <code>Rnd</code> で決めるの。</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">一度寝たら <code>neta</code> が 1 になるから、<code>neta = 0</code> ではない。だから、もう寝ないんだね！</div></div>
 <div class="talk r"><div class="who"><img src="../img/r_smile.png" alt=""><span>ロクヨン</span></div><div class="say">実行してみる！</div></div>
 <p class="shot"><img src="../img/race3b.png?v=2" alt="2 回目のレース。亀が勝った。うさぎは目をさまして走ったのに「うさぎは昼寝中 Zzz」が残っている"></p>
 <div class="talk r"><div class="who"><img src="../img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">勝った！　うさぎが寝ているあいだに、ゴールまで来られた！</div></div>
@@ -233,6 +235,7 @@ End If</pre>
 <div class="talk r"><div class="who"><img src="../img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">また勝った！　ブースターで、ぐんぐん進んだよ！</div></div>
 <h2>1000 回くらべてみる</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">本当に強くなったのか、コンピューターに 1000 回レースをしてもらおう。画面には出さないで、勝った回数だけ数えるんだ。</div></div>
+<details class="srcfold"><summary>プログラム全体を見る（kazoeru.abp）</summary>
 <div class="cap">kazoeru.abp</div><pre class="code">#console
 ' レースを 1000 回して、亀が何回勝つか数える（画面には出さない）
 Const GOAL = 60
@@ -306,6 +309,7 @@ For i = 1 To 1000
 Next
 Print "ブースターなし: 1000 回のうち"; kachi; "回 亀の勝ち"
 Print "ブースターあり: 1000 回のうち"; kachi2; "回 亀の勝ち"</pre>
+</details>
 <div class="cap">実行したところ</div><pre class="cmd">ブースターなし: 1000 回のうち 397 回 亀の勝ち
 ブースターあり: 1000 回のうち 584 回 亀の勝ち</pre>
 <div class="talk r"><div class="who"><img src="../img/r_excited.png" alt=""><span>ロクヨン</span></div><div class="say">ブースターなしだと 1000 回で 397 回なのに、ありだと 584 回！</div></div>
@@ -314,24 +318,24 @@ Print "ブースターあり: 1000 回のうち"; kachi2; "回 亀の勝ち"</pr
 <h2>卒業</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ロクヨン、Vol1 からのノートを並べてみよう。</div></div>
 <table class="t"><tr><th>回</th><th>ロクヨンのノート</th></tr>
-<tr><td>Vol1</td><td>プログラムは、上から順に書いた手紙。コンパイラーが訳して exe にする</td></tr>
-<tr><td>Vol2</td><td>zip を展開するだけ。青い画面は「詳細情報」→「実行」</td></tr>
-<tr><td>Vol3</td><td>書く → 「Basic」→「実行（終了後に待機）」</td></tr>
-<tr><td>Vol4</td><td>残したいものは保存。* が付いたら Ctrl + S</td></tr>
-<tr><td>Vol5</td><td>1 行目に #console。Print で出す。エラーは場所を教えてくれる</td></tr>
-<tr><td>Vol6</td><td>" なしで書くと計算。かけ算は *</td></tr>
-<tr><td>Vol7</td><td>Dim で箱を作る。= は右を左に入れる</td></tr>
-<tr><td>Vol8</td><td>文字の箱は As String。"3" + "4" は 34</td></tr>
-<tr><td>Vol9</td><td>Input で受け取る</td></tr>
-<tr><td>Vol10</td><td>If 〜 End If。エラーはいちばん上から直す</td></tr>
-<tr><td>Vol11</td><td>以上は >=。Else は「そうでなければ」</td></tr>
-<tr><td>Vol12</td><td>For 〜 Next で決まった回数</td></tr>
-<tr><td>Vol13</td><td>Do 〜 Loop と Exit Do。止まらなければ Ctrl + C</td></tr>
-<tr><td>Vol14</td><td>Randomize してから Rnd</td></tr>
-<tr><td>Vol15</td><td>組み合わせるとゲームになる</td></tr>
-<tr><td>Vol16</td><td>Locate x, y で好きな所へ</td></tr>
-<tr><td>Vol17</td><td>変わらない数には Const で名前を付ける</td></tr>
-<tr><td>Vol18</td><td>And は「かつ」、Or は「または」</td></tr>
+<tr><td><a href="../step01/">Vol1</a></td><td>プログラムは、上から順に書いた手紙。コンパイラーが訳して exe にする</td></tr>
+<tr><td><a href="../step02/">Vol2</a></td><td>zip を展開するだけ。青い画面は「詳細情報」→「実行」</td></tr>
+<tr><td><a href="../step03/">Vol3</a></td><td>書く → 「Basic」→「実行（終了後に待機）」</td></tr>
+<tr><td><a href="../step04/">Vol4</a></td><td>残したいものは保存。* が付いたら Ctrl + S</td></tr>
+<tr><td><a href="../step05/">Vol5</a></td><td>1 行目に #console。Print で出す。エラーは場所を教えてくれる</td></tr>
+<tr><td><a href="../step06/">Vol6</a></td><td>" なしで書くと計算。かけ算は *</td></tr>
+<tr><td><a href="../step07/">Vol7</a></td><td>Dim で箱を作る。= は右を左に入れる</td></tr>
+<tr><td><a href="../step08/">Vol8</a></td><td>文字の箱は As String。"3" + "4" は 34</td></tr>
+<tr><td><a href="../step09/">Vol9</a></td><td>Input で受け取る</td></tr>
+<tr><td><a href="../step10/">Vol10</a></td><td>If 〜 End If。エラーはいちばん上から直す</td></tr>
+<tr><td><a href="../step11/">Vol11</a></td><td>以上は >=。Else は「そうでなければ」</td></tr>
+<tr><td><a href="../step12/">Vol12</a></td><td>For 〜 Next で決まった回数</td></tr>
+<tr><td><a href="../step13/">Vol13</a></td><td>Do 〜 Loop と Exit Do。止まらなければ Ctrl + C</td></tr>
+<tr><td><a href="../step14/">Vol14</a></td><td>Randomize してから Rnd</td></tr>
+<tr><td><a href="../step15/">Vol15</a></td><td>組み合わせるとゲームになる</td></tr>
+<tr><td><a href="../step16/">Vol16</a></td><td>Locate x, y で好きな所へ</td></tr>
+<tr><td><a href="../step17/">Vol17</a></td><td>変わらない数には Const で名前を付ける</td></tr>
+<tr><td><a href="../step18/">Vol18</a></td><td>And は「かつ」、Or は「または」</td></tr>
 <tr><td>Vol19</td><td>Mod で「何コマに 1 回」。いらなくなった文字は消す</td></tr></table>
 <div class="talk r"><div class="who"><img src="../img/r_blushing.png" alt=""><span>ロクヨン</span></div><div class="say">19 回で、こんなにたくさん。のろいぼくでも、ここまで来られた。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">のろくないよ。一歩ずつ、一回も休まずに来たんだもん。それって、うさぎと亀のお話の亀と同じだよ。</div></div>
@@ -341,14 +345,15 @@ Print "ブースターあり: 1000 回のうち"; kachi2; "回 亀の勝ち"</pr
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">次は、<a href="../../basic/">ActBa64 基本講座</a>。配列や Sub、ファイルの読み書きが出てくるよ。わたしも、そこから始めたんだ。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">あのときのあくとばちゃんは、ロクヨンよりあわてんぼうだったなあ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_angry.png" alt=""><span>あくとば</span></div><div class="say">バクスビー！</div></div>
-<div class="talk r"><div class="who"><img src="../img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">うさぎに見せてくる！　行ってきます！</div></div>
+<div class="talk r"><div class="who"><img src="../img/r_joy.png" alt=""><span>ロクヨン</span></div><div class="say">ブースターつきのレース、うさぎに見せてくる！　行ってきます！</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">行ってらっしゃい。……先生って、生徒よりたくさん勉強するんだね。</div></div>
 <div class="memo"><b>ロクヨンのノート</b>　Mod は割り算の余り。0 と 1 の箱は「しるし」になる。画面の文字は、いらなくなったら消す。決まりを日本語で書いてから、プログラムにする。</div>
 <h2>やってみよう</h2>
 <ul><li>うさぎが気づくのを、ゴールの 8 マス手前から 3 マス手前に変えてみましょう（<code>GOAL - 8</code> を <code>GOAL - 3</code> にする）。1000 回で亀は何回勝つかな。</li><li>3 ばんめの走者（たとえば「蛙」）を足してみましょう。</li></ul>
 <p class="dl">サンプル プロジェクト: <a href="step19_race.zip">step19_race.zip</a>（race.abp（ブースターあり）・kazoeru.abp）</p>
+<p class="dl">次の講座: <a href="../../basic/">ActBa64 基本講座</a>（配列・Sub・ファイルの読み書き）</p>
 
-<div class="nav"><span><a href="../step18/">&lt;&lt; Vol18. 「かつ」と「または」（And と Or）</a></span><span><a href="../">目次へ戻る</a></span><span></span></div>
+<div class="nav"><span><a href="../step18/">&lt;&lt; Vol18. 「かつ」と「または」（And と Or）</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../../basic/">次の講座: ActBa64 基本講座 &gt;&gt;</a></span></div>
 <div class="foot">
 この講座の文章・サンプル・画像は、ActBa64 のために書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、ロクヨン、バクスビー、ビット
 </div>
