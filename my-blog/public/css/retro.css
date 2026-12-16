@@ -39,6 +39,12 @@ img { max-width: 100%; height: auto; }
 .blue .box-title { background: #1190dd; }
 .blue .box-body { background: #cceeff; }
 
+/* トップ右下のキャラクター */
+.cast-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 2px; }
+.cast-grid figure { margin: 0; text-align: center; font-size: 0.85em; line-height: 1.2; }
+.cast-grid img { display: block; margin: 0 auto 2px; }
+.cast-grid small { color: #555; }
+
 /* 昔のアクセスカウンター風 */
 .counter {
   display: inline-block;
