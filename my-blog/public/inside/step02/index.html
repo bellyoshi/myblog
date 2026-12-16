@@ -27,6 +27,9 @@
 <tr><td>stage1</td><td>64 ビットの actba64.exe</td><td>stage0</td></tr>
 <tr><td>stage2</td><td>64 ビットの actba64.exe</td><td>stage1</td></tr></table>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">stage1 と stage2 が 1 バイトもちがわなければ合格。セルフホスト講座の 32 ビット版と同じ考え方だね。ちがうのは、ActBa64 は道具が 1 つ（<code>actba64.exe</code>）だけで、アセンブラーもリンカーも持たずに、いきなり exe を書くところだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">なんで 1 つになったの？　セルフホスト講座では、道具が 4 つに分かれていたよね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">理由は 2 つあるよ。1 つ目は<b>手間</b>。最初の 1 回（stage0）は、ActiveBasic で <code>actba64.pj</code> をコンパイルするよね。道具が 4 つあると、ActiveBasic でのコンパイルを 4 回、人が手でやらなきゃいけない。1 つなら 1 回ですむ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">2 つ目は<b>速さ</b>。32 ビット版は、コンパイラーがアセンブリのテキストを書き出して、それをアセンブラーがもう一度読んでいた。ActBa64 は、そのテキストをなくして、機械語をそのまま exe に書く。だから、コンパイルが劇的に速くなったんだ。</div></div>
 <h2>stage0 の名残り</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">最初の 1 回は ActiveBasic 4.20 でコンパイルするから、今のソースも、<b>4.20 でコンパイルできる書き方</b>を守っている。ソースのあちこちに、そのためのコメントがあるよ。</div></div>
 <div class="cap">PE32PLUS.abp より</div>
