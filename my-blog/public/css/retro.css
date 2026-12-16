@@ -19,13 +19,13 @@ img { max-width: 100%; height: auto; }
 .site-bar-links { font-size: 0.85em; }
 
 /* トップ */
-.top { max-width: 760px; margin: 0 auto; }
+.top { max-width: 1000px; margin: 0 auto; }
 .top-head { width: 500px; max-width: 100%; margin: 16px auto 8px; }
 .top-title { color: #2244ff; font-size: 1.5em; font-weight: normal; text-align: center; margin: 0 0 4px; }
 .top-head p { margin: 0; }
 .cols { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
 .col.side { width: 200px; margin: 0 10px; }
-.col.main-col { width: 300px; margin: 0 10px; }
+.col.main-col { width: 540px; margin: 0 10px; }
 
 /* 色付きの見出し帯と淡い地の箱 */
 .box { margin: 0 0 18px; padding: 2px; }
@@ -53,6 +53,8 @@ img { max-width: 100%; height: auto; }
   letter-spacing: 2px; padding: 0 3px; border: 1px solid #333;
 }
 .news .date, .post-list .date { font-size: 0.8em; color: #555; }
+.box-body p.news { margin: 0 0 0.3em; display: flex; align-items: baseline; }
+.news .date { margin-right: 0.5em; flex: none; }
 small { font-size: 0.8em; }
 
 /* 一覧・記事 */

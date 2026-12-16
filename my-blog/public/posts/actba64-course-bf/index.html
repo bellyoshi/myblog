@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja-jp">
+  <head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="utf-8">
+    <title>「ActBa64 Brainf*ck コンパイラ講座」を公開しました（全10回） | Active Basic By Yoshi 2nd</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="命令が 8 つしかない言語 Brainf*ck を、ActBa64 で 32 ビットの exe にする講座（全10回）を公開した。何も表示されないインタープリターを直すところから、1024 バイトの exe を書き出すコンパイラー bfc2 まで。">
+    <meta name="generator" content="Hugo 0.153.4">
+    
+      <meta name="robots" content="noindex, nofollow">
+    
+    <link rel="stylesheet" href="/css/retro.css?v=1e0d6309">
+    
+    <link rel="canonical" href="http://localhost:1313/posts/actba64-course-bf/"><meta property="og:url" content="http://localhost:1313/posts/actba64-course-bf/">
+  <meta property="og:site_name" content="Active Basic By Yoshi 2nd">
+  <meta property="og:title" content="「ActBa64 Brainf*ck コンパイラ講座」を公開しました（全10回）">
+  <meta property="og:description" content="命令が 8 つしかない言語 Brainf*ck を、ActBa64 で 32 ビットの exe にする講座（全10回）を公開した。何も表示されないインタープリターを直すところから、1024 バイトの exe を書き出すコンパイラー bfc2 まで。">
+  <meta property="og:locale" content="ja_jp">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-12-12T19:55:00+09:00">
+    <meta property="article:modified_time" content="2026-12-12T19:55:00+09:00">
+
+  <meta itemprop="name" content="「ActBa64 Brainf*ck コンパイラ講座」を公開しました（全10回）">
+  <meta itemprop="description" content="命令が 8 つしかない言語 Brainf*ck を、ActBa64 で 32 ビットの exe にする講座（全10回）を公開した。何も表示されないインタープリターを直すところから、1024 バイトの exe を書き出すコンパイラー bfc2 まで。">
+  <meta itemprop="datePublished" content="2026-12-12T19:55:00+09:00">
+  <meta itemprop="dateModified" content="2026-12-12T19:55:00+09:00">
+  <meta itemprop="wordCount" content="83">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="「ActBa64 Brainf*ck コンパイラ講座」を公開しました（全10回）">
+  <meta name="twitter:description" content="命令が 8 つしかない言語 Brainf*ck を、ActBa64 で 32 ビットの exe にする講座（全10回）を公開した。何も表示されないインタープリターを直すところから、1024 バイトの exe を書き出すコンパイラー bfc2 まで。">
+
+  </head>
+  <body>
+    
+      <div class="site-bar">
+        <a href="/" class="site-bar-title">Active Basic By Yoshi 2nd</a>
+        <span class="site-bar-links">
+          [<a href="/">トップ</a>]
+          [<a href="/posts/">記事一覧</a>]
+          [<a href="/index.xml">RSS</a>]
+        </span>
+      </div>
+      <hr>
+    
+    <main>
+      
+<div class="page">
+  <div class="post-head">
+    <div class="post-title">「ActBa64 Brainf*ck コンパイラ講座」を公開しました（全10回）</div>
+    <div class="post-meta">
+      2026年12月12日
+       ／ Actba64 ActiveBasic 講座 Brainf*ck コンパイラ x86 PE
+    </div>
+  </div>
+
+<div class="post-body"><h1 id="actba64-brainfck-コンパイラ講座を公開しました全10回">「ActBa64 Brainf*ck コンパイラ講座」を公開しました（全10回）</h1>
+<p><a href="/bf/">ActBa64 Brainf*ck コンパイラ講座</a> を公開しました。</p>
+<p>命令が 8 つしかない小さな言語「Brainf*ck」を、ActBa64 で exe にする講座です。Brainf*ck を見つけてインタープリターを書いてみたのに、Hello, world! が出ない……というあくとばちゃんを、バクスビーが助けるところから始まります。</p>
+<h2 id="作るもの学ぶこと">作るもの・学ぶこと</h2>
+<p>何も出ないインタープリターを直し、ファイルから読んで動かし、命令をまとめて速くしたら、32 ビットの機械語にして、32 ビットの exe を作り、DLL の関数を呼びます。最後に作るコンパイラー bfc2 は、Brainf*ck のファイルから 1024 バイトの exe を書き出します。msvcrt.dll の putchar・getchar・exit だけを使い、どの Windows でも動きます。</p>
+<h2 id="目次">目次</h2>
+<p><strong>はじめに</strong></p>
+<ol>
+<li><a href="/bf/step01/">Brainf*ck って何？</a></li>
+</ol>
+<p><strong>インタープリター編</strong></p>
+<ol start="2">
+<li><a href="/bf/step02/">何も出ないインタープリター</a></li>
+<li><a href="/bf/step03/">ファイルから読んで動かす</a></li>
+<li><a href="/bf/step04/">命令をまとめて速くする</a></li>
+</ol>
+<p><strong>機械語編</strong></p>
+<ol start="5">
+<li><a href="/bf/step05/">32 ビットの機械語にする</a></li>
+<li><a href="/bf/step06/">32 ビットの exe を作る</a></li>
+<li><a href="/bf/step07/">DLL の関数を呼ぶ</a></li>
+</ol>
+<p><strong>コンパイラー編</strong></p>
+<ol start="8">
+<li><a href="/bf/step08/">Brainf*ck を exe にする</a></li>
+<li><a href="/bf/step09/">まとめた命令を exe にする</a></li>
+<li><a href="/bf/step10/">まとめ</a></li>
+</ol>
+<h2 id="読む前に">読む前に</h2>
+<p><a href="/compiler/">コンパイラ講座</a>のあとがおすすめです。<a href="/asm/">機械語講座</a>も読んでいると分かりやすいです。サンプルは ActiveBasic ver4 でもコンパイルでき、書き出す exe は ActBa64 で作ったときとまったく同じバイトになります。</p>
+<p>各回のサンプルは ActBa64 Ver0.2.9 でコンパイルして動かし、「実行したところ」はその出力をそのまま載せています。</p>
+<h2 id="この講座のあと">この講座のあと</h2>
+<p>次は、型や手続きのある言語のコンパイラーを作る <a href="/compiler2/">コンパイラ講座 パート2</a>へ。</p>
+<p>講座はこちら → <strong><a href="/bf/">ActBa64 Brainf*ck コンパイラ講座</a></strong></p>
+</div>
+
+<p class="back">
+    <a href="/posts/actba64-course-inside/">← 「ActBa64 のしくみ講座」を公開しました（全20回）</a><br>
+    <a href="/posts/actba64-course-kame/">→ 「亀でもわかる ActBa64 初心者講座」を公開しました（全19回）</a><br>
+    [<a href="/posts/">記事一覧へ戻る</a>] [<a href="/">トップへ戻る</a>]
+  </p>
+</div>
+
+    </main>
+    <hr>
+    <p class="copyright">Copyright(c) 2026 by bellyoshi All Rights Reserved.</p>
+  </body>
+</html>
