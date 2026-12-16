@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="ja-jp">
-  <head>
+  <head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
     <meta charset="utf-8">
     <title>「ActBa64 コンパイラ講座 パート2 ミニPascal を作る」を公開しました（全25回） | Active Basic By Yoshi 2nd</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="ActBa64 で、型・手続き・配列・レコードのある「ミニPascal」のコンパイラーを作る講座（全25回）を公開した。字句解析、再帰下降、記号表と型検査、アセンブラー、コード生成、静的リンク、x64 の exe まで。">
     <meta name="generator" content="Hugo 0.153.4">
     
-      <meta name="robots" content="index, follow">
+      <meta name="robots" content="noindex, nofollow">
     
-    <link rel="stylesheet" href="/css/retro.css?v=1e0d6309">
+    <link rel="stylesheet" href="/css/retro.css?v=c521f7b6">
     
-    <link rel="canonical" href="https://yoshiby2nd.netlify.app/posts/actba64-course-compiler2/"><meta property="og:url" content="https://yoshiby2nd.netlify.app/posts/actba64-course-compiler2/">
+    <link rel="canonical" href="http://localhost:1313/posts/actba64-course-compiler2/"><meta property="og:url" content="http://localhost:1313/posts/actba64-course-compiler2/">
   <meta property="og:site_name" content="Active Basic By Yoshi 2nd">
   <meta property="og:title" content="「ActBa64 コンパイラ講座 パート2 ミニPascal を作る」を公開しました（全25回）">
   <meta property="og:description" content="ActBa64 で、型・手続き・配列・レコードのある「ミニPascal」のコンパイラーを作る講座（全25回）を公開した。字句解析、再帰下降、記号表と型検査、アセンブラー、コード生成、静的リンク、x64 の exe まで。">
@@ -25,7 +25,7 @@
   <meta itemprop="description" content="ActBa64 で、型・手続き・配列・レコードのある「ミニPascal」のコンパイラーを作る講座（全25回）を公開した。字句解析、再帰下降、記号表と型検査、アセンブラー、コード生成、静的リンク、x64 の exe まで。">
   <meta itemprop="datePublished" content="2026-12-11T15:14:00+09:00">
   <meta itemprop="dateModified" content="2026-12-11T15:14:00+09:00">
-  <meta itemprop="wordCount" content="94">
+  <meta itemprop="wordCount" content="104">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="「ActBa64 コンパイラ講座 パート2 ミニPascal を作る」を公開しました（全25回）">
   <meta name="twitter:description" content="ActBa64 で、型・手続き・配列・レコードのある「ミニPascal」のコンパイラーを作る講座（全25回）を公開した。字句解析、再帰下降、記号表と型検査、アセンブラー、コード生成、静的リンク、x64 の exe まで。">
@@ -56,6 +56,10 @@
 
 <div class="post-body"><h1 id="actba64-コンパイラ講座-パート2-ミニpascal-を作るを公開しました全25回">「ActBa64 コンパイラ講座 パート2 ミニPascal を作る」を公開しました（全25回）</h1>
 <p><a href="/compiler2/">ActBa64 コンパイラ講座 パート2 ミニPascal を作る</a> を公開しました。</p>
+<ul>
+<li><strong>難易度:</strong> ★★★★★（とてもむずかしい）</li>
+<li><strong>学習時間の目安:</strong> 約 20 時間（1 回 約 50 分。サンプルをコピーして動かしながら読んだときの目安です。）</li>
+</ul>
 <p>ActBa64 で、Pascal の基本の文法をひととおり持つ小さな言語「ミニPascal」のコンパイラーを作る講座です。コンパイラ講座（パート1）でミニBASIC のコンパイラーを作りきったあくとばちゃんが、バクスビーといっしょに、型・手続き・配列・レコードのある言語に挑みます。</p>
 <h2 id="作るもの学ぶこと">作るもの・学ぶこと</h2>
 <p>ミニPascal は、整数（64 ビット）・boolean・char と、配列・レコードを持ち、if・while・repeat・for・case、引数とローカル変数のある手続き・関数（再帰・var 引数・入れ子）、write・writeln・read・readln が使える言語です。作ったコンパイラーは、コンソールで動く x64 の exe を書き出します。最後は 8 クイーンなどをミニPascal で書いて動かします。</p>

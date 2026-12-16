@@ -16,6 +16,12 @@
         <div class="box-body">
           {{ with .Site.GetPage "/posts/about-this-site" }}<a href="{{ .RelPermalink }}">このサイトは何？</a><br>{{ end }}
           {{ with .Site.GetPage "/posts/actba64-course-reading-order" }}<a href="{{ .RelPermalink }}">ActBa64 講座の読み順</a>{{ end }}
+          <div class="beginner">
+            <span class="beginner-label">はじめての人はここから！</span>
+            <a href="{{ "/kame/" | relURL }}">亀でもわかる ActBa64<br>初心者講座</a>
+            <small>プログラムを一度も書いたことがない人向け</small>
+          </div>
+          {{ with .Site.GetPage "/posts/actba64-compiler-comparison" }}<div class="beginner-after"><a href="{{ .RelPermalink }}">コンパイラ講座について</a></div>{{ end }}
         </div>
       </div>
       <div class="box pink">
@@ -49,7 +55,7 @@
       <div class="box green">
         <div class="box-title">Main ― 新着記事</div>
         <div class="box-body">
-          {{ range first 20 $posts }}
+          {{ range first 25 $posts }}
             <p class="news"><span class="date">{{ .Date.Format "2006/01/02" }}</span> <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
           {{ end }}
           <p><a href="{{ "/posts/" | relURL }}">→ 過去の記事はこちら</a></p>
@@ -68,7 +74,7 @@
           <a href="{{ "/win32/" | relURL }}">Win32プログラミング講座</a><br>
           <a href="{{ "/compiler/" | relURL }}">ActBa64 コンパイラ講座</a><br>
           <a href="{{ "/question/" | relURL }}">ActBa64 究極の疑問講座</a><br>
-          <a href="{{ "/diff/" | relURL }}">ActBa64 は ここを改善したよ発表会</a><br>
+          <a href="{{ "/diff/" | relURL }}">ActBa64 は ここを改善したよ<br>発表会</a><br>
           <a href="{{ "/debug/" | relURL }}">ActBa64 デバッガー講座</a><br>
           <a href="{{ "/asm/" | relURL }}">ActBa64 機械語講座</a><br>
           <a href="{{ "/bf/" | relURL }}">ActBa64 Brainf*ck コンパイラ講座</a><br>
@@ -76,7 +82,7 @@
           <a href="{{ "/compiler2/" | relURL }}">ActBa64 コンパイラ講座 パート2（ミニPascal）</a><br>
           <a href="{{ "/selfhost/" | relURL }}">ActiveBasic セルフホスト講座（32 ビット）</a><br>
           <a href="{{ "/inside/" | relURL }}">ActBa64 のしくみ講座</a><br>
-          <a href="{{ "/kame/" | relURL }}">亀でもわかる ActBa64 初心者講座</a><br>
+          <a href="{{ "/kame/" | relURL }}">亀でもわかる ActBa64<br>初心者講座</a><br>
           <a href="{{ "/test/" | relURL }}">ActBa64 講座 テスト編</a>
         </div>
       </div>
