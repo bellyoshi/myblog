@@ -20,6 +20,7 @@
             <span class="beginner-label">はじめての人はここから！</span>
             <a href="{{ "/kame/" | relURL }}">亀でもわかる ActBa64<br>初心者講座</a>
             <small>プログラムを一度も書いたことがない人向け</small>
+            <a href="{{ "/kame/" | relURL }}"><img src="{{ "/images/kame_race.webp" | relURL }}" alt="ACTBA64 RACE：亀のロクヨンとうさぎのレース" width="200" height="113" style="width:100%; height:auto; margin-top:4px;"></a>
           </div>
           {{ with .Site.GetPage "/posts/actba64-compiler-comparison" }}<div class="beginner-after"><a href="{{ .RelPermalink }}">コンパイラ講座について</a></div>{{ end }}
         </div>
@@ -29,6 +30,8 @@
         <div class="box-body">
           <a href="https://github.com/bellyoshi/ActBa64/releases">ActBa64 をダウンロード</a><br>
           <small>GitHub のリリースページ</small>
+          {{ with .Site.GetPage "/posts/actba64-rpg-prototype" }}<br><a href="{{ .RelPermalink }}">RPG の試作版 0.0.1</a><br>
+          <small>あくとばちゃんの RPG（ActBa64 製）</small>{{ end }}
         </div>
       </div>
       <div class="box pink">
