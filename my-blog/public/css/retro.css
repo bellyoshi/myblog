@@ -19,12 +19,12 @@ img { max-width: 100%; height: auto; }
 .site-bar-links { font-size: 0.85em; }
 
 /* トップ */
-.top { max-width: 1000px; margin: 0 auto; }
+.top { max-width: 1040px; margin: 0 auto; }
 .top-head { width: 500px; max-width: 100%; margin: 16px auto 8px; }
 .top-title { color: #2244ff; font-size: 1.5em; font-weight: normal; text-align: center; margin: 0 0 4px; }
 .top-head p { margin: 0; }
 .cols { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
-.col.side { width: 200px; margin: 0 10px; }
+.col.side { width: 220px; margin: 0 10px; }
 .col.main-col { width: 540px; margin: 0 10px; }
 
 /* 色付きの見出し帯と淡い地の箱 */
@@ -34,6 +34,11 @@ img { max-width: 100%; height: auto; }
 .box-body p { margin: 0 0 1em; }
 .pink .box-title { background: #ee1188; }
 .pink .box-body { background: #ffeeff; }
+.beginner { background: #fff; border: 2px solid #ee1188; padding: 4px; margin: 6px 0 0; }
+.beginner-label { display: block; color: #ee1188; font-weight: bold; }
+.beginner a { display: block; font-weight: bold; }
+.beginner small { display: block; color: #555; }
+.beginner-after { margin-top: 6px; }
 .green .box-title { background: #00aa00; }
 .green .box-body { background: #eeffee; }
 .blue .box-title { background: #1190dd; }
