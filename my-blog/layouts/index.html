@@ -49,8 +49,8 @@
       <div class="box green">
         <div class="box-title">Main ― 新着記事</div>
         <div class="box-body">
-          {{ range first 10 $posts }}
-            <p class="news"><span class="date">{{ .Date.Format "2006/01/02" }}</span><br><a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
+          {{ range first 20 $posts }}
+            <p class="news"><span class="date">{{ .Date.Format "2006/01/02" }}</span> <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
           {{ end }}
           <p><a href="{{ "/posts/" | relURL }}">→ 過去の記事はこちら</a></p>
         </div>

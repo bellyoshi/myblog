@@ -1,2 +1,2 @@
-<link rel="stylesheet" href="{{ "/css/custom.css" | relURL }}">
+<link rel="stylesheet" href="{{ "/css/custom.css" | relURL }}?v={{ readFile "static/css/custom.css" | md5 | truncate 8 "" }}">
 
