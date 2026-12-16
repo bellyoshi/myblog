@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja-jp">
+  <head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="utf-8">
+    <title>ActBa64 でつくる RPG「ACTBA64：0x2Aの迷宮とバクスビーの翼」試作版 0.0.1 を公開しました | Active Basic By Yoshi 2nd</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="あくとばちゃんが主人公の RPG の試作版を、ActBa64 で作った。FOR ループで橋を架ける BASIC パズルと、機械語で EAX を 42 にする扉のパズル。ソースと exe をまとめた zip をダウンロードできる。">
+    <meta name="generator" content="Hugo 0.153.4">
+    
+      <meta name="robots" content="noindex, nofollow">
+    
+    <link rel="stylesheet" href="/css/retro.css?v=c521f7b6">
+    
+    <link rel="canonical" href="http://localhost:1313/posts/actba64-rpg-prototype/"><meta property="og:url" content="http://localhost:1313/posts/actba64-rpg-prototype/">
+  <meta property="og:site_name" content="Active Basic By Yoshi 2nd">
+  <meta property="og:title" content="ActBa64 でつくる RPG「ACTBA64：0x2Aの迷宮とバクスビーの翼」試作版 0.0.1 を公開しました">
+  <meta property="og:description" content="あくとばちゃんが主人公の RPG の試作版を、ActBa64 で作った。FOR ループで橋を架ける BASIC パズルと、機械語で EAX を 42 にする扉のパズル。ソースと exe をまとめた zip をダウンロードできる。">
+  <meta property="og:locale" content="ja_jp">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-12-17T06:40:00+09:00">
+    <meta property="article:modified_time" content="2026-12-17T06:40:00+09:00">
+
+  <meta itemprop="name" content="ActBa64 でつくる RPG「ACTBA64：0x2Aの迷宮とバクスビーの翼」試作版 0.0.1 を公開しました">
+  <meta itemprop="description" content="あくとばちゃんが主人公の RPG の試作版を、ActBa64 で作った。FOR ループで橋を架ける BASIC パズルと、機械語で EAX を 42 にする扉のパズル。ソースと exe をまとめた zip をダウンロードできる。">
+  <meta itemprop="datePublished" content="2026-12-17T06:40:00+09:00">
+  <meta itemprop="dateModified" content="2026-12-17T06:40:00+09:00">
+  <meta itemprop="wordCount" content="148">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ActBa64 でつくる RPG「ACTBA64：0x2Aの迷宮とバクスビーの翼」試作版 0.0.1 を公開しました">
+  <meta name="twitter:description" content="あくとばちゃんが主人公の RPG の試作版を、ActBa64 で作った。FOR ループで橋を架ける BASIC パズルと、機械語で EAX を 42 にする扉のパズル。ソースと exe をまとめた zip をダウンロードできる。">
+
+  </head>
+  <body>
+    
+      <div class="site-bar">
+        <a href="/" class="site-bar-title">Active Basic By Yoshi 2nd</a>
+        <span class="site-bar-links">
+          [<a href="/">トップ</a>]
+          [<a href="/posts/">記事一覧</a>]
+          [<a href="/index.xml">RSS</a>]
+        </span>
+      </div>
+      <hr>
+    
+    <main>
+      
+<div class="page">
+  <div class="post-head">
+    <div class="post-title">ActBa64 でつくる RPG「ACTBA64：0x2Aの迷宮とバクスビーの翼」試作版 0.0.1 を公開しました</div>
+    <div class="post-meta">
+      2026年12月17日
+       ／ Actba64 ActiveBasic RPG ゲーム あくとばちゃん
+    </div>
+  </div>
+
+<div class="post-body"><h1 id="actba64-でつくる-rpgactba640x2aの迷宮とバクスビーの翼試作版-001">ActBa64 でつくる RPG「ACTBA64：0x2Aの迷宮とバクスビーの翼」試作版 0.0.1</h1>
+<p>あくとばちゃんが主人公の RPG を ActBa64 で作っています。その試作版（プロトタイプ）0.0.1 を公開しました。</p>
+<p><img src="/images/actbarpg001.webp" alt="RPG の試作版の画面"></p>
+<h2 id="ダウンロード">ダウンロード</h2>
+<ul>
+<li><strong><a href="/downloads/actbarpg0.0.1.zip">actbarpg0.0.1.zip</a></strong>（約 1.2 MB）</li>
+<li><strong>動く環境:</strong> Windows（64 ビット）</li>
+<li>zip を展開して、<code>rpg.exe</code> を実行します。画像は <code>assets</code> フォルダーから読むので、<code>rpg.exe</code> と同じ場所に置いたままにしてください。</li>
+</ul>
+<h2 id="どんなお話">どんなお話？</h2>
+<p>カセットテープを巻き戻しながら、キーボードの前でうたた寝していたあくとばちゃん。目を覚ますと、そこは自分が書きかけの BASIC のゲームの中でした。でも世界はあちこちバグっていて、道が途切れています。</p>
+<p>案内役のモニターの精霊・ビットといっしょに、自分のコードで世界を直しながら進みます。最後に待っているのは、64 ビットの翼を持つバクスビーと「All Green, Exit 42!」です。</p>
+<p>試作版で遊べるのは、第1章・第2章・エピローグの3つの場面です（1枚のマップ）。</p>
+<h2 id="遊び方">遊び方</h2>
+<table>
+  <thead>
+      <tr>
+          <th>キー</th>
+          <th>すること</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>矢印キー</td>
+          <td>歩く</td>
+      </tr>
+      <tr>
+          <td>Z / Enter / Space</td>
+          <td>話す・調べる・会話を進める</td>
+      </tr>
+      <tr>
+          <td>Esc</td>
+          <td>パズルをやめる／ゲームを終わる</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="第1章途切れた道と-basic-の欠片">第1章　途切れた道と BASIC の欠片</h3>
+<p>川の橋が消えています。橋のあった所の前で Z を押すと、BASIC のプログラムが開きます。</p>
+<pre tabindex="0"><code>10 FOR I = 1 TO [ ? ]
+20   PSET (8 + I, 6), [ GRASS / WATER / WOOD ]
+30 NEXT I
+</code></pre><p>↑↓ で欄を選び、←→ で値を変えて、Enter で実行します。I が 1, 2, 3 と増えるたびに、板が 1 枚ずつ置かれていきます。川の幅にぴったり合えば橋がかかります。</p>
+<h3 id="第2章機械語の注入">第2章　機械語の注入</h3>
+<p>重たい鉄の扉は、BASIC の命令ではびくともしません。そこで機械語です。<code>MOV</code>・<code>ADD</code>・<code>SHL</code>・<code>IMUL</code> を組み合わせて、<code>RET</code> のときに EAX を 42（0x2A）にすれば扉が開きます。</p>
+<p>各行の横には、その命令の本物の x64 の機械語のバイト（<code>B8 06 00 00 00</code> や <code>6B C0 07</code> など）が出ます。実行中は EAX の値が 1 行ずつ変わっていくのが見えます。答えは 1 つではありません。</p>
+<h3 id="エピローグexit-42">エピローグ　Exit 42</h3>
+<p>扉の先の光のゲートに乗ると……。</p>
+<h2 id="作り方のメモ">作り方のメモ</h2>
+<ul>
+<li>ActBa64 のプログラムで、Win32 の API と GDI だけで描いています（裏画面に描いてから、まとめてウィンドウに写す）。DirectX は使っていません。</li>
+<li>キャラクター・タイル・会話の枠の絵は、画像のシートから切り出して BMP にしています。背景のマゼンタを <code>TransparentBlt</code> で抜いて重ねます。</li>
+<li>会話は顔・名前つきで、1 文字ずつ出ていきます。</li>
+<li>zip にはソース（<code>rpg.abp</code> と <code>Rpg*.sbp</code>）も入っています。ActBa64 で <code>actba64.exe rpg.abp -o rpg.exe</code> とすればビルドできます。</li>
+</ul>
+<p>まだ試作の段階です。第3章「カセットテープの記憶」や音はこれから作ります。</p>
+</div>
+
+<p class="back">
+    <a href="/posts/actba64-course-reading-order/">← ActBa64 講座の読み順</a><br>
+    
+    [<a href="/posts/">記事一覧へ戻る</a>] [<a href="/">トップへ戻る</a>]
+  </p>
+</div>
+
+    </main>
+    <hr>
+    <p class="copyright">Copyright(c) 2026 by bellyoshi All Rights Reserved.</p>
+  </body>
+</html>
