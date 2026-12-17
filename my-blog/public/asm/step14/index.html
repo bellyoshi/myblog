@@ -263,7 +263,7 @@ End Function
 ' 64 ビットの exe のときだけ読む
 Dim ptrSize[1] As VoidPtr
 If VarPtr(ptrSize[1]) - VarPtr(ptrSize[0]) &lt;&gt; 8 Then
-	Print "この逆アセンブラは 64 ビットの機械語用です。ActBa64 でコンパイルしてください。"
+	Print "この逆アセンブラは 64 ビットの機械語用です。ActBa64 の Basic メニューで「64bit」を選んでからコンパイルしてください。"
 	End
 End If
 
@@ -361,7 +361,7 @@ Goukei(100) = 5050
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">本物の x64 の命令は、この何十倍もある。でも、どれも「REX・番号・ModR/M・ずらし・数」の組み合わせなんだ。読み方の骨組みは、もうこの中にあるよ。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_troubled.png" alt=""><span>ビット</span></div><div class="say">ヨメナイ バイトハ <code>db</code> デ ダシマス。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">この逆アセンブラは 64 ビットの機械語用。32 ビットでコンパイルすると、最初の確かめで止まる。</div></div>
-<div class="cap">-actba32 でコンパイルしたとき</div><pre class="cmd">この逆アセンブラは 64 ビットの機械語用です。ActBa64 でコンパイルしてください。</pre>
+<div class="cap">-actba32 でコンパイルしたとき</div><pre class="cmd">この逆アセンブラは 64 ビットの機械語用です。ActBa64 の Basic メニューで「64bit」を選んでからコンパイルしてください。</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">どうして exe が何ビットかを調べるの？　読む機械語のほうを調べればいいのに。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">この逆アセンブラが読むのは、自分の中の <code>Tasu</code> と <code>Goukei</code> だよ。64 ビットでコンパイルすれば 64 ビットの機械語に、<code>-actba32</code> なら 32 ビットの機械語になる。だから「この exe は 64 ビットか」は、「これから読む機械語は 64 ビットか」と同じことなんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_serious.png" alt=""><span>あくとば</span></div><div class="say">バイトを見て、64 ビットか決められないの？</div></div>

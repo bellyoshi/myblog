@@ -71,7 +71,7 @@ Disassembly of section .data:
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>ret 8</code>（<code>C2 08 00</code>）は、戻るついでに、積んでもらった引数 8 バイトを下ろす。呼ばれた側が片付ける約束だよ。ActiveBasic 4 の関数も、同じ約束（stdcall）なんだ。</div></div>
 <h2>機械語講座のサンプルを 32 ビットで</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><a href="../step01/">Vol1</a> の <code>yonjuuni.abp</code> を <code>-actba32</code> でコンパイルしたら？</div></div>
-<pre class="cmd">この講座の機械語は 64 ビット用です。ActBa64 でコンパイルしてください。</pre>
+<pre class="cmd">この講座の機械語は 64 ビット用です。ActBa64 の Basic メニューで「64bit」を選んでからコンパイルしてください。</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>kikai.sbp</code> の最初の確かめで止まる。<code>B8 2A 00 00 00 C3</code> は 32 ビットでも動くけど、<code>48</code> で始まる命令は、32 ビットの CPU では別の命令（<code>dec eax</code>）になってしまうからね。</div></div>
 <h2>やってみよう</h2>
 <ul><li>32 ビットの <code>Goukei</code> ものぞいてみましょう（<a href="../step12/">Vol12</a> のサンプルを <code>-actba32</code> で）。<code>inc DWORD PTR [ebp-...]</code> が見つかります。</li></ul>
