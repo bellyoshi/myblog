@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja-jp">
+  <head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="utf-8">
+    <title>ブラウザだけで exe を作る ― ミニBASIC コンパイラー mbc を JavaScript に移してみた | Active Basic By Yoshi 2nd</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="コンパイラ講座パート1で作ったミニBASIC コンパイラー mbc を JavaScript に移した。テキストエリアに書いたプログラムを、サーバーも WebAssembly も使わずにブラウザの中で x64 の Windows exe にし、Blob でダウンロードする。">
+    <meta name="generator" content="Hugo 0.153.4">
+    
+      <meta name="robots" content="noindex, nofollow">
+    
+    <link rel="stylesheet" href="/css/retro.css?v=c521f7b6">
+    
+    <link rel="canonical" href="http://localhost:1313/posts/mbc-in-browser/"><meta property="og:url" content="http://localhost:1313/posts/mbc-in-browser/">
+  <meta property="og:site_name" content="Active Basic By Yoshi 2nd">
+  <meta property="og:title" content="ブラウザだけで exe を作る ― ミニBASIC コンパイラー mbc を JavaScript に移してみた">
+  <meta property="og:description" content="コンパイラ講座パート1で作ったミニBASIC コンパイラー mbc を JavaScript に移した。テキストエリアに書いたプログラムを、サーバーも WebAssembly も使わずにブラウザの中で x64 の Windows exe にし、Blob でダウンロードする。">
+  <meta property="og:locale" content="ja_jp">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-12-18T07:00:00+09:00">
+    <meta property="article:modified_time" content="2026-12-18T07:00:00+09:00">
+
+  <meta itemprop="name" content="ブラウザだけで exe を作る ― ミニBASIC コンパイラー mbc を JavaScript に移してみた">
+  <meta itemprop="description" content="コンパイラ講座パート1で作ったミニBASIC コンパイラー mbc を JavaScript に移した。テキストエリアに書いたプログラムを、サーバーも WebAssembly も使わずにブラウザの中で x64 の Windows exe にし、Blob でダウンロードする。">
+  <meta itemprop="datePublished" content="2026-12-18T07:00:00+09:00">
+  <meta itemprop="dateModified" content="2026-12-18T07:00:00+09:00">
+  <meta itemprop="wordCount" content="325">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ブラウザだけで exe を作る ― ミニBASIC コンパイラー mbc を JavaScript に移してみた">
+  <meta name="twitter:description" content="コンパイラ講座パート1で作ったミニBASIC コンパイラー mbc を JavaScript に移した。テキストエリアに書いたプログラムを、サーバーも WebAssembly も使わずにブラウザの中で x64 の Windows exe にし、Blob でダウンロードする。">
+
+  </head>
+  <body>
+    
+      <div class="site-bar">
+        <a href="/" class="site-bar-title">Active Basic By Yoshi 2nd</a>
+        <span class="site-bar-links">
+          [<a href="/">トップ</a>]
+          [<a href="/posts/">記事一覧</a>]
+          [<a href="/index.xml">RSS</a>]
+        </span>
+      </div>
+      <hr>
+    
+    <main>
+      
+<div class="page">
+  <div class="post-head">
+    <div class="post-title">ブラウザだけで exe を作る ― ミニBASIC コンパイラー mbc を JavaScript に移してみた</div>
+    <div class="post-meta">
+      2026年12月18日
+       ／ Actba64 ActiveBasic コンパイラ コンパイラ講座 JavaScript PE x64
+    </div>
+  </div>
+
+<div class="post-body"><h1 id="ブラウザだけで-exe-を作る">ブラウザだけで exe を作る</h1>
+<p><a href="/compiler/">ActBa64 コンパイラ講座</a>（パート1）で作ったミニBASIC のコンパイラー <strong>mbc</strong> を、JavaScript に移してみました。</p>
+<p><strong><a href="/compiler/web/">mbc HTML 版を開く</a></strong></p>
+<p>テキストエリアにミニBASIC を書いて「exe を保存」を押すと、x64 の Windows コンソール用 exe がダウンロードされます。サーバーには何も送りません。コンパイルはブラウザの中だけで済んでいます。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-basic" data-lang="basic"><span style="display:flex;"><span><span style="color:#75715e">&#39; フィボナッチ数を 15 個</span>
+</span></span><span style="display:flex;"><span>a <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span>b <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span>i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span>While i <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">15</span>
+</span></span><span style="display:flex;"><span>  Print a
+</span></span><span style="display:flex;"><span>  t <span style="color:#f92672">=</span> a <span style="color:#f92672">+</span> b
+</span></span><span style="display:flex;"><span>  a <span style="color:#f92672">=</span> b
+</span></span><span style="display:flex;"><span>  b <span style="color:#f92672">=</span> t
+</span></span><span style="display:flex;"><span>  i <span style="color:#f92672">=</span> i <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span>Wend
+</span></span></code></pre></div><p>これを保存してできた <code>fib.exe</code> をコマンドプロンプトで動かすと、<code>0 1 1 2 3 5 … 377</code> が 1 行ずつ出ます。ファイルは 1,536 バイトです。</p>
+<h2 id="よくあるものとどこがちがうか">よくあるものと、どこがちがうか</h2>
+<p>ブラウザでプログラムを動かすものはたくさんあります。</p>
+<ul>
+<li>JavaScript で書いた BASIC のインタープリター … その場で動かすだけで、exe は作りません。</li>
+<li>オンラインのコンパイラー … コンパイルしているのはサーバーです。</li>
+<li>Clang などを WebAssembly にしたもの … ブラウザでコンパイルできますが、数十 MB のツールをまるごと持ってきます。</li>
+</ul>
+<p>今回のものは、言語の読み取りから x64 の機械語、インポート表、PE ヘッダーまで、全部自分で書いた JavaScript <strong>約 300 行</strong>です。中身を最後まで読める大きさにしてあります。</p>
+<h2 id="ファイルは-3-つ">ファイルは 3 つ</h2>
+<table>
+  <thead>
+      <tr>
+          <th>ファイル</th>
+          <th>中身</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><a href="/compiler/web/">index.html</a></td>
+          <td>画面。テキストエリア、保存ボタン、できた exe の 16 進表示</td>
+      </tr>
+      <tr>
+          <td><a href="/compiler/web/compiler.js">compiler.js</a></td>
+          <td>コンパイラー。<code>compile(src)</code> が exe のバイト列を返す</td>
+      </tr>
+      <tr>
+          <td><a href="/compiler/web/samples.js">samples.js</a></td>
+          <td>サンプル 3 つ（fib・collatz・perfect）と、サンプル ボタンの動き</td>
+      </tr>
+  </tbody>
+</table>
+<h2 id="mbcabp-との対応">mbc.abp との対応</h2>
+<p>compiler.js は、講座の <a href="/compiler/step14/">Vol14</a> の <code>mbc.abp</code> を 1 行ずつ移したものです。並べると同じ形をしています。</p>
+<table>
+  <thead>
+      <tr>
+          <th>mbc.abp（ActBa64）</th>
+          <th>compiler.js（JavaScript）</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>Tokenize</code> と <code>tkKind[]</code>・<code>tkText[]</code> の配列</td>
+          <td>字句解析。トークンは <code>{ kind, text, line }</code> のオブジェクト</td>
+      </tr>
+      <tr>
+          <td><code>ParseExpr</code>〜<code>ParseStatement</code>、<code>ndKind[]</code> などの配列でできた構文木</td>
+          <td>同じ名前の関数。構文木は <code>{ kind: &quot;bin&quot;, op, a, b }</code> のオブジェクト</td>
+      </tr>
+      <tr>
+          <td><code>Emit1</code>・<code>Emit4</code>・<code>Emit8</code>・<code>Patch4</code></td>
+          <td><code>emit</code>・<code>emit4</code>・<code>emit8</code>・<code>patch4</code>。<code>code</code> は配列</td>
+      </tr>
+      <tr>
+          <td><code>GenExpr</code>・<code>GenBlock</code>・<code>GenProgram</code></td>
+          <td><code>genExpr</code>・<code>genBlock</code> と本体の出力</td>
+      </tr>
+      <tr>
+          <td><code>GenPrintRoutine</code>（数を 10 進にして WriteFile）</td>
+          <td>同じ機械語をそのまま</td>
+      </tr>
+      <tr>
+          <td><code>GenImports</code>（kernel32.dll の GetStdHandle・WriteFile）</td>
+          <td>同じ</td>
+      </tr>
+      <tr>
+          <td><code>WriteExe</code>（PE ヘッダーを書いて CreateFile）</td>
+          <td><code>DataView</code> でヘッダーを書いて <code>Uint8Array</code> を返す</td>
+      </tr>
+  </tbody>
+</table>
+<p>ちがうのは次の 3 つくらいです。</p>
+<ol>
+<li><strong>配列の代わりにオブジェクト</strong>。ActBa64 では構文木をいくつかの配列で表しましたが、JavaScript ではオブジェクトをそのまま使いました。</li>
+<li><strong>64 ビットの数は BigInt</strong>。JavaScript の普通の数は 53 ビットまでしか正確に持てないので、<code>mov rax, 数</code> の 8 バイトは <code>BigInt</code> で書き出しています。</li>
+<li><strong>ファイルに書く代わりに Blob</strong>。ブラウザはファイルに直接書けないので、最後の一歩だけ変えています。</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-js" data-lang="js"><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">blob</span> <span style="color:#f92672">=</span> <span style="color:#66d9ef">new</span> <span style="color:#a6e22e">Blob</span>([<span style="color:#a6e22e">result</span>.<span style="color:#a6e22e">bytes</span>], { <span style="color:#a6e22e">type</span><span style="color:#f92672">:</span> <span style="color:#e6db74">&#34;application/octet-stream&#34;</span> });
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">url</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">URL</span>.<span style="color:#a6e22e">createObjectURL</span>(<span style="color:#a6e22e">blob</span>);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">const</span> <span style="color:#a6e22e">a</span> <span style="color:#f92672">=</span> document.<span style="color:#a6e22e">createElement</span>(<span style="color:#e6db74">&#34;a&#34;</span>);
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">a</span>.<span style="color:#a6e22e">href</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">url</span>;
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">a</span>.<span style="color:#a6e22e">download</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">name</span>;
+</span></span><span style="display:flex;"><span>document.<span style="color:#a6e22e">body</span>.<span style="color:#a6e22e">appendChild</span>(<span style="color:#a6e22e">a</span>);
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">a</span>.<span style="color:#a6e22e">click</span>();
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">a</span>.<span style="color:#a6e22e">remove</span>();
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">setTimeout</span>(() =&gt; <span style="color:#a6e22e">URL</span>.<span style="color:#a6e22e">revokeObjectURL</span>(<span style="color:#a6e22e">url</span>), <span style="color:#ae81ff">1000</span>);
+</span></span></code></pre></div><p><code>Uint8Array</code> を Blob にして、一時的な <code>&lt;a download&gt;</code> をクリックさせるだけです。</p>
+<h2 id="同じ-exe-ができるか">同じ exe ができるか</h2>
+<p>3 つのサンプルで試しました。</p>
+<table>
+  <thead>
+      <tr>
+          <th>サンプル</th>
+          <th>コードとデータ</th>
+          <th>ファイル</th>
+          <th>実行結果</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>fib</td>
+          <td>682 バイト</td>
+          <td>1,536 バイト</td>
+          <td>0 1 1 2 3 5 … 377</td>
+      </tr>
+      <tr>
+          <td>collatz</td>
+          <td>850 バイト</td>
+          <td>1,536 バイト</td>
+          <td>111、9232</td>
+      </tr>
+      <tr>
+          <td>perfect</td>
+          <td>954 バイト</td>
+          <td>1,536 バイト</td>
+          <td>6、28、496、8128</td>
+      </tr>
+  </tbody>
+</table>
+<p>機械語の並べ方も PE の作り方も mbc.abp と同じなので、同じソースからは同じ形の exe ができます。</p>
+<h2 id="使うときの注意">使うときの注意</h2>
+<ul>
+<li>ダウンロードした exe には署名がありません。ブラウザや Windows の SmartScreen が警告を出すことがあります。</li>
+<li>言語は講座パート1のミニBASIC そのままです。変数は a〜z の 26 個、64 ビット整数だけ、文は <code>Print</code>・代入・<code>If 〜 Else 〜 End If</code>・<code>While 〜 Wend</code> です。</li>
+<li>書き間違えると「エラー（3 行目）: 式がありません」のように、何行目かが出ます。</li>
+</ul>
+<h2 id="おわりに">おわりに</h2>
+<p>講座で作ったコンパイラーは「ActBa64 で書いた、ActBa64 の外で動く exe を作るもの」でした。今回は言語を JavaScript に変えただけで、やっていることは同じです。コンパイラーは、バイトの並びを決まった形で書き出すプログラムにすぎません。どの言語で書いても、どこで動かしても同じ exe ができます。</p>
+<p>しくみを 1 段ずつ知りたい方は、<a href="/compiler/">コンパイラ講座 パート1</a> の Vol1 からどうぞ。トークンに分けるところは <a href="/compiler/step03/">Vol3</a>、PE ファイルは <a href="/compiler/step12/">Vol12</a>、exe にするところは <a href="/compiler/step13/">Vol13</a> です。</p>
+</div>
+
+<p class="back">
+    <a href="/posts/abyoshi-first-site/">← 初代Active Basic By Yoshi こんなだったかも。</a><br>
+    
+    [<a href="/posts/">記事一覧へ戻る</a>] [<a href="/">トップへ戻る</a>]
+  </p>
+</div>
+
+    </main>
+    <hr>
+    <p class="copyright">Copyright(c) 2026 by bellyoshi All Rights Reserved.</p>
+  </body>
+</html>
