@@ -16,6 +16,9 @@
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">じゃあ、もっと短いところから始めよう。CPU が読めるのは、バイトの列だけ。BASIC の <code>Print</code> も <code>For</code> も、最後はコンパイラがバイトの列に直してる。そのバイトの列が<b>機械語</b>だよ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">いちばん短い機械語って、どれくらい？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">「42 を返して戻る」なら、6 バイト。</div></div>
+<h2>動かす前に：Basic メニューで「64bit」を選ぶ</h2>
+<p class="note">この講座の機械語は x64（64 ビット）用です。サンプルを実行する前に、ProjectEditor の「Basic」メニューを開いて、いちばん上の「64bit」にチェックが付いていることを確かめてください。付いていなければ「64bit」を選びます。「32bit」のままだと、説明を出して止まります。</p>
+<p class="shot" style="max-width:463px; margin:8px auto;"><img src="../../images/actba64_basic_menu_64bit.png" alt="Basic メニューを開いたところ。いちばん上の「64bit」にチェックが付いている"></p>
 <h2>機械語を書く道具</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">まず、この講座で毎回使う道具を作っておくよ。<code>kikai.sbp</code>（機械語）。どのサンプルも、これを <code>#include</code> する。</div></div>
 <div class="cap">kikai.sbp</div><pre class="code">' kikai.sbp - 機械語を書いて動かすための道具（ActBa64 機械語講座）
@@ -24,7 +27,7 @@
 ' この講座の機械語は x64（64 ビット）用。32 ビットの exe では動かないので、ここで止める
 Dim kikaiPtr[1] As VoidPtr
 If VarPtr(kikaiPtr[1]) - VarPtr(kikaiPtr[0]) &lt;&gt; 8 Then
-	Print "この講座の機械語は 64 ビット用です。ActBa64 でコンパイルしてください。"
+	Print "この講座の機械語は 64 ビット用です。ActBa64 の Basic メニューで「64bit」を選んでからコンパイルしてください。"
 	End
 End If
 
