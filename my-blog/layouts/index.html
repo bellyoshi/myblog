@@ -113,6 +113,8 @@
           {{ range $posts.GroupByDate "2006" }}
             <a href="{{ "/posts/" | relURL }}#y{{ .Key }}">{{ .Key }}年</a> ({{ len .Pages }})<br>
           {{ end }}
+          {{ with .Site.GetPage "/posts/abyoshi-first-site" }}<br><a href="{{ "/abyoshi/" | relURL }}">初代 Active Basic By Yoshi</a><br>
+          <small><a href="{{ .RelPermalink }}">こんなだったかも。</a></small>{{ end }}
         </div>
       </div>
     </div>

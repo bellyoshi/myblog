@@ -49,10 +49,13 @@ Print "歩いた数:"; ayumi</pre>
 <h2>; で並べて出す</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">最後の行の <code>Print "歩いた数:"; ayumi</code> は、<code>;</code> で文字と数を並べて出しているの。</div></div>
 <div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say"><code>+</code> じゃだめなの？</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_serious.png" alt=""><span>あくとば</span></div><div class="say"><code>+</code> は、数と文字をまぜてつなぐことはできないの。<code>"歩いた数:" + ayumi</code> と書くと、コンパイルのときに「型が違います」というエラーになるよ。</div></div>
-<div class="cap">Message の欄（9 行目を <code>Print "歩いた数:" + ayumi</code> にしたとき）</div><pre class="err">error: C:\Users\Public\Documents\kame\work\namae.abp(9): 型が違います
-error: エラー 1 件
-Compile failed. (exit=1)</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_serious.png" alt=""><span>あくとば</span></div><div class="say"><code>+</code> では、数と文字をまぜてつなぐことはできないの。<code>"歩いた数:" + ayumi</code> と書いてみると……。</div></div>
+<div class="cap">実行したところ（9 行目を <code>Print "歩いた数:" + ayumi</code> にしたとき）</div><pre class="cmd">こんにちは、ロクヨンさん
+34
+7
+5369003677</pre>
+<div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">エラーは出なかったけど、「歩いた数: 64」じゃなくて、知らない大きな数が出てきた！</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_serious.png" alt=""><span>あくとば</span></div><div class="say"><code>"</code> で囲んだ文字に数を <code>+</code> すると、つなぐんじゃなくて、「その文字が置いてある場所の番号」に 64 を足した数になっちゃうの。ActiveBasic がそういう決まりなんだ。出てくる数は、パソコンによってちがうこともあるよ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>;</code> なら、文字でも数でも、並べて出してくれる。<code>:</code> のうしろに空白が 1 つ入っているでしょ。<code>;</code> で並べると、あいだに空白が入るんだ。</div></div>
 <h2>まちがえたときは</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">文字をつなぐ <code>+</code> を忘れると、こうなるよ。</div></div>

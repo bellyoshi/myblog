@@ -20,6 +20,8 @@ author: "ブログ管理者"
 
 このサイトはその2代目です。見た目も、当時のサイトのようにピンク・緑・青の箱を並べた3段組みにしています。
 
+初代のサイトは Wayback Machine に少しだけ残っていたので、[初代Active Basic By Yoshi こんなだったかも。](/posts/abyoshi-first-site/) で復元しています。
+
 ## 何が置いてあるの？
 
 ### Actba64（64bit版 ActiveBasic 互換コンパイラ）

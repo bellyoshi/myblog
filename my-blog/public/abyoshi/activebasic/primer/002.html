@@ -1,0 +1,100 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN"
+  "http://www.w3.org/TR/html4/strict.dtd"><HTML LANG="ja">
+<HEAD>
+<meta charset="utf-8">
+
+<TITLE>ActiveBasic入門</TITLE>
+</HEAD>
+<BODY>
+<div style="all:initial; display:block; font:13px/1.6 sans-serif; color:#333; background:#fffbe0; border-bottom:2px solid #e0c040; padding:6px 10px; margin:0 0 8px 0;">
+<b style="color:#c06000;">初代 Active Basic By Yoshi（復元）</b>
+&nbsp;Wayback Machine に 2004/07/17 に保存されていたページです。画像・CSS・一部のページは残っていなかったので「こんなだったかも。」で補っています。
+&nbsp;[<a href="/posts/abyoshi-first-site/" style="color:#0645ad;">この復元について</a>]
+&nbsp;[<a href="/" style="color:#0645ad;">Active Basic By Yoshi 2nd へ戻る</a>]
+</div>
+
+<TABLE border="0" cellspacing="0">
+<TR bgcolor="#ac3edc"><TD><font size=4><I>ActiveBasic入門</I></font></TD></TR>
+<TR bgcolor="#ef8fff"><TD>第２回　キーボードからの入力
+</TD></TR>
+<TR><TD>
+<TABLE><TR><TD>
+<TABLE VSPACE="0" HSPACE="0" WIDTH="0" HEIGHT="0" CELLSPACING="0" CELLPADDING="0" BORDER="0" algin=left>
+<TR><TD><span style="color:#e040a0;font-size:18px;">●</span></TD></TR>
+<TR><TD></TD></TR>
+</TABLE></TD><TD><B>入力を行なう</B></TD></TR></TABLE>
+
+プログラムはただ見ているだけで面白くありません。テレビとは違うのです。ユーザーが何か入力を行い、コンピュータがその答えを出す、そんなプログラムを作るためにはどうすればよいでしょう。<BR>
+次のように打ってみましょう。<BR>
+<TABLE border="2">
+<TR><TD>
+'input.abp
+</TD><TD>実行結果</TD></TR>
+<TR><TD>
+#prompt<BR>
+Dim a As Long<BR>
+Dim b As Long<BR>
+input a<BR>
+input b<BR>
+print a;"+";b;"=";a+b<BR>
+</TD><TD>
+省略
+</TD></TR>
+</TABLE>
+デバッグしてみてください。
+どうですか、?が表示されたら、好きな数値を入れてください。足し算の結果が出ます。<font color="darkblue"><B>inputはキーボードから入力したものを変数に入れる</B></font>
+命令です。
+<TABLE><TR><TD>
+<TABLE VSPACE="0" HSPACE="0" WIDTH="0" HEIGHT="0" CELLSPACING="0" CELLPADDING="0" BORDER="0" algin=left>
+<TR><TD><span style="color:#e040a0;font-size:18px;">●</span></TD></TR>
+<TR><TD></TD></TR>
+</TABLE></TD><TD><B>変数について</B></TD></TR></TABLE>
+前回変数について少し説明しましたが、変数には、いろいろな種類があります。上のプログラムでは、Dim a As <B>Long</B>
+<BR>としています。Longというのは「符号付32ビット整数型」といって、-2147483648 ～ 2147483647の値を入れることができる変数です。<BR>
+またStringという型もあります。これは、文字列を入れておくことができる変数です。<BR>
+次のプログラムを実行してみてください。
+<TABLE border="2">
+<TR><TD>
+'string.sbp
+</TD><TD>実行結果</TD></TR>
+<TR><TD>
+#prompt<BR>
+Dim name As String<BR>
+Dim s1 As String<BR>
+input name<BR>
+print name;<BR>
+print "さん。よろしくね。"<BR>
+s1="abcde"<BR>
+print s1<BR>
+s1=s1+"1234"<BR>
+print s1<BR>
+</TD><TD>
+省略
+</TD></TR>
+</TABLE>
+その他、次のような型があります。
+<TABLE border="1">
+<TR><TD>型名</TD><TD>内容</TD><TD>表現できる範囲</TD></TR>
+<TR><TD>Long</TD><TD>符号付32ビット整数型</TD><TD>-2147483648 ～ 2147483647</TD></TR>
+<TR><TD>DWord</TD><TD> 符号無し32ビット整数型</TD><TD>0 ～ 4294967295</TD></TR>  
+<TR><TD>Integer</TD><TD>符号付16ビット整数型</TD><TD>-32768 ～ 32767</TD></TR>
+<TR><TD>Word</TD><TD>符号無し16ビット整数型</TD><TD>0 ～ 65535</TD></TR>  
+<TR><TD>Single</TD><TD> 単精度浮動小数点型（32ビット）</TD><TD>3.4E +/- 38 (7 桁)</TD></TR> 
+<TR><TD>Double</TD><TD> 倍精度浮動小数点型（64ビット）</TD><TD>1.7E +/- 308 (15 桁)</TD></TR> 
+<TR><TD>String</TD><TD> 文字列型 可変長</TD><TD> 文字データ </TD></TR> 
+<TR><TD>Byte</TD><TD> 符号無し8ビット整数型（バイト型）</TD><TD> 0 ～ 255</TD></TR> 
+
+</TABLE>
+目的に合わせて適切な型を使ってください。<BR>
+<TR bgcolor="#ef8fff"><TD>
+これで、入門講座第二回を終わります。
+</TD></TR>
+<TR><TD>
+<A href="../../missing.html">第三回　繰り返し処理</A><BR>
+<A href="./">入門者編ﾄｯﾌﾟ</A><BR>
+<A href="../../">Yoshi's ActiveBasic</A>
+</TD></TR>
+<TR bgcolor="#ac3edc"><TD><font size=4><I>ActiveBasic入門</I></font></TD></TR></td></tr>
+</TABLE>
+</BODY>
+</HTML>
