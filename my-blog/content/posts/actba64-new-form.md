@@ -3,7 +3,7 @@ title: "ActBa64 の「ActBa独自PJ作成」→「新しいフォーム」を使
 date: 2026-12-19T08:00:00+09:00
 draft: false
 featured_image: "/images/actba-newform-04-windows.webp"
-description: "ActBa64 の ProjectEditor にある「ActBa独自PJ作成」→「新しいフォーム」で、フォームのプロジェクトを作り、ボタンを置いて動かしてみた。同じソースを -linux でコンパイルすると、WSL の X11 の窓でも動く。そのために足した Override と #ifdef _LINUX の話も。"
+description: "（開発中の機能）ActBa64 の ProjectEditor にある「ActBa独自PJ作成」→「新しいフォーム」で、フォームのプロジェクトを作り、ボタンを置いて動かしてみた。同じソースを -linux でコンパイルすると、WSL の X11 の窓でも動く。そのために足した Override と #ifdef _LINUX の話も。"
 tags: ["Actba64", "ActiveBasic", "フォーム", "Linux", "RAD"]
 categories: ["技術"]
 author: "ブログ管理者"
@@ -16,6 +16,8 @@ ActBa64 の ProjectEditor には、ActiveBasic 4 の「AB4プロジェクト作�
 これで作ったフォームは、Windows ではふつうの窓に、`-linux` でコンパイルすると Linux の X11 の窓になります。**同じソースのまま**です。
 
 今回は実際に操作して、Windows と Linux（WSL）の両方で動かしてみました。
+
+> **注意:** 「新しいフォーム」とフォームデザイナー、`Forms.sbp` は**まだ開発中の機能**です。メニューの場所、できるファイルの中身、使える部品などは、これから変わることがあります。この記事は 2026 年 12 月時点（ProjectEditor 0.3.2）の動きです。
 
 ## 1. 「新しいフォーム」を選ぶ
 
@@ -132,7 +134,17 @@ Button1 を押すと、Label1 の文字が変わります。……が、**字が
 
 ## Linux でも動く仕組み
 
-Linux 版といっても、Windows の窓を真似ているわけではありません。`Forms.sbp` の中身が、Windows 用と Linux 用の 2 通り書いてあります。
+### mini Wine ではなく、薄いクラスの層にした
+
+Linux で窓を開くやり方として、まず考えられるのは「mini Wine」です。`CreateWindowEx` や `DefWindowProc`、`BUTTON` などの Win32 API を Linux の上に自分で作り、Windows 向けのプログラムをそのまま動かす方法です。これならユーザーのコードは何も変えなくて済みます。
+
+でも、この方法だと実行ファイルがとても大きくなります。窓・メッセージ・部品・GDI の API を、使うかどうかに関係なく、Win32 の決まりどおりに一通り真似ることになるからです。
+
+そこで ActBa64 では、真似る場所を Win32 API ではなく **`Form` / `Button` などのクラス**にしました。`Forms.sbp` のクラスを薄い層にして、その下だけを Windows 用と Linux 用に書き分けています。ユーザーのコードが触るのはクラスのメンバーと `WndProc` に届くメッセージだけなので、真似る範囲が小さく済みます。今回の Linux 版の `project1` は 117,026 バイト（約 114 KB）でした。
+
+### クラスの下の書き分け
+
+`Forms.sbp` のクラスの中身は、Windows 用と Linux 用の 2 通り書いてあります。
 
 | | Windows | Linux（`-linux`） |
 |---|---|---|
@@ -200,7 +212,7 @@ Windows 版は `CreateHandle` を `Override` して子窓を作り、Linux 版�
 
 ## まだ無いこと
 
-Linux 版のフォームには、まだ次のものがありません（[ActBa64 の language.md §7.8](https://github.com/bellyoshi/ActBa64/blob/main/docs/language.md) より）。
+フォームはまだ開発中です。Linux 版のフォームには、まだ次のものがありません（[ActBa64 の language.md §7.8](https://github.com/bellyoshi/ActBa64/blob/main/docs/language.md) より）。
 
 - 描画（GDI）
 - 日本語の入力（IME）
@@ -211,4 +223,6 @@ Linux 版のフォームには、まだ次のものがありません（[ActBa64
 - ファイル → ActBa独自PJ作成 → 新しいフォーム で、`Forms.sbp` を使うプロジェクトが 3 つのファイルでできる
 - デザイナーで部品を置き、ダブルクリックでクリックの処理を書ける
 - 同じソースを `-linux` でコンパイルすると、X11 の窓で動く（日本語を出すには日本語のフォントが要る）
+- Win32 API を真似る mini Wine にすると実行ファイルが大きくなるので、`Forms.sbp` のクラスを薄い層にして、その下を書き分けた
 - そのために、AB4 には無い `Override`（中身のある `Virtual`）と、`-linux` で定義される `_LINUX` を足した
+- どれもまだ開発中の機能なので、これから変わることがある
