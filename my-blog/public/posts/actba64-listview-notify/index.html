@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja-jp">
+  <head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="utf-8">
+    <title>ActBa64 で仮想リストビューに何も出なかった話（LVN_GETDISPINFO と LVN_GETDISPINFOW、WM_NOTIFYFORMAT と NFR_ANSI） | Active Basic By Yoshi 2nd</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="ActiveBasic 4.24 で動く仮想リストビューのサンプルが、ActBa64 では空のまま。原因は、ActBa64 の窓が Unicode なのでリストビューの通知が W 版（LVN_GETDISPINFOW）で来ること。WM_NOTIFYFORMAT と NFR_ANSI のしくみ、日本語まで出す直し方、新しいコンパイルオプション -notifyansi。サンプルのダウンロード付き。">
+    <meta name="generator" content="Hugo 0.153.4">
+    
+      <meta name="robots" content="noindex, nofollow">
+    
+    <link rel="stylesheet" href="/css/retro.css?v=c521f7b6">
+    
+    <link rel="canonical" href="http://localhost:1313/posts/actba64-listview-notify/"><meta property="og:url" content="http://localhost:1313/posts/actba64-listview-notify/">
+  <meta property="og:site_name" content="Active Basic By Yoshi 2nd">
+  <meta property="og:title" content="ActBa64 で仮想リストビューに何も出なかった話（LVN_GETDISPINFO と LVN_GETDISPINFOW、WM_NOTIFYFORMAT と NFR_ANSI）">
+  <meta property="og:description" content="ActiveBasic 4.24 で動く仮想リストビューのサンプルが、ActBa64 では空のまま。原因は、ActBa64 の窓が Unicode なのでリストビューの通知が W 版（LVN_GETDISPINFOW）で来ること。WM_NOTIFYFORMAT と NFR_ANSI のしくみ、日本語まで出す直し方、新しいコンパイルオプション -notifyansi。サンプルのダウンロード付き。">
+  <meta property="og:locale" content="ja_jp">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-12-18T23:00:00+09:00">
+    <meta property="article:modified_time" content="2026-12-18T23:00:00+09:00">
+
+  <meta itemprop="name" content="ActBa64 で仮想リストビューに何も出なかった話（LVN_GETDISPINFO と LVN_GETDISPINFOW、WM_NOTIFYFORMAT と NFR_ANSI）">
+  <meta itemprop="description" content="ActiveBasic 4.24 で動く仮想リストビューのサンプルが、ActBa64 では空のまま。原因は、ActBa64 の窓が Unicode なのでリストビューの通知が W 版（LVN_GETDISPINFOW）で来ること。WM_NOTIFYFORMAT と NFR_ANSI のしくみ、日本語まで出す直し方、新しいコンパイルオプション -notifyansi。サンプルのダウンロード付き。">
+  <meta itemprop="datePublished" content="2026-12-18T23:00:00+09:00">
+  <meta itemprop="dateModified" content="2026-12-18T23:00:00+09:00">
+  <meta itemprop="wordCount" content="435">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ActBa64 で仮想リストビューに何も出なかった話（LVN_GETDISPINFO と LVN_GETDISPINFOW、WM_NOTIFYFORMAT と NFR_ANSI）">
+  <meta name="twitter:description" content="ActiveBasic 4.24 で動く仮想リストビューのサンプルが、ActBa64 では空のまま。原因は、ActBa64 の窓が Unicode なのでリストビューの通知が W 版（LVN_GETDISPINFOW）で来ること。WM_NOTIFYFORMAT と NFR_ANSI のしくみ、日本語まで出す直し方、新しいコンパイルオプション -notifyansi。サンプルのダウンロード付き。">
+
+  </head>
+  <body>
+    
+      <div class="site-bar">
+        <a href="/" class="site-bar-title">Active Basic By Yoshi 2nd</a>
+        <span class="site-bar-links">
+          [<a href="/">トップ</a>]
+          [<a href="/posts/">記事一覧</a>]
+          [<a href="/index.xml">RSS</a>]
+        </span>
+      </div>
+      <hr>
+    
+    <main>
+      
+<div class="page">
+  <div class="post-head">
+    <div class="post-title">ActBa64 で仮想リストビューに何も出なかった話（LVN_GETDISPINFO と LVN_GETDISPINFOW、WM_NOTIFYFORMAT と NFR_ANSI）</div>
+    <div class="post-meta">
+      2026年12月18日
+       ／ Actba64 ActiveBasic リストビュー Unicode WM_NOTIFY
+    </div>
+  </div>
+
+<div class="post-body"><h1 id="仮想リストビューに何も出ない">仮想リストビューに何も出ない</h1>
+<p>ActiveBasic 4.24 で書いた <strong>仮想リストビュー</strong>（<code>LVS_OWNERDATA</code>）のサンプル <code>win1</code> を ActBa64 でビルドしたら、見出しと罫線だけが出て、中身が空になりました。</p>
+<p><img src="/images/notify-before.webp" alt="左が AB4.24、中が ActBa64 の 32 ビット、右が ActBa64 の 64 ビット"></p>
+<p>元にしたサンプルは、marm.nakamura (nakami) さんのブログ「すべてをカスタマイズせよ」の記事 <strong><a href="https://jnsmith.blog.fc2.com/blog-entry-43.html">ActiveBasicで仮想リストビューを作ってみた</a></strong>（2008-04-30）のものです。RAD ツールで作ったプロジェクトの <code>MainWnd.sbp</code> に、記事のコードを入れて <code>win1</code> としました。</p>
+<p>左が ActiveBasic 4.24 で作った exe です。「data0:2」「data0:3」…と出ています。中と右は ActBa64 で作った exe（32 ビットと 64 ビット）で、どちらも空です。</p>
+<h2 id="ダウンロード">ダウンロード</h2>
+<ul>
+<li><strong>直す前のソース:</strong> 元の記事 <a href="https://jnsmith.blog.fc2.com/blog-entry-43.html">ActiveBasicで仮想リストビューを作ってみた</a> に載っています。AB4.24 では「data0:番号」が出ますが、ActBa64 では空になります。</li>
+<li><strong>直したあとのソース一式: <a href="/downloads/win1-listview-fixed.zip">win1-listview-fixed.zip</a></strong>（約 41 KB）
+<ul>
+<li>この記事で直したソースと、ActBa64 で 32 ビットに訳した <code>win1.exe</code> です。ActiveBasic 4.24 でも ActBa64 でもビルドでき、どちらでも日本語が出ます。</li>
+<li>中身: <code>win1.pj</code>・<code>win1.abp</code>・<code>win1.idx</code>・<code>win1.wnd</code>・<code>Callback.wbp</code>・<code>MakeWindow.wbp</code>・<code>MainWnd.sbp</code>・<code>README.txt</code>。ソースの文字コードは Shift-JIS です。</li>
+</ul>
+</li>
+</ul>
+<h2 id="仮想リストビューのしくみ">仮想リストビューのしくみ</h2>
+<p>仮想リストビューは、文字列を自分では持っていません。画面に出す行が来るたびに、親の窓へ <code>WM_NOTIFY</code> で「この行の文字をください」と尋ねます。この通知が <code>LVN_GETDISPINFO</code> です。</p>
+<p><code>win1</code> の <code>MainWnd.sbp</code> は、もともと次のように答えていました。</p>
+<pre tabindex="0"><code>Select Case pDispInfo-&gt;hdr.code
+    Case LVN_GETDISPINFO
+        lstrcpy(pDispInfo-&gt;item.pszText, Data0[pDispInfo-&gt;item.iItem])
+End Select
+</code></pre><h2 id="何が来ているか見てみる">何が来ているか見てみる</h2>
+<p><code>WM_NOTIFY</code> が来るたびに <code>hdr.code</code> を <code>OutputDebugString</code> で出すようにして、ActBa64 版を動かしました。</p>
+<pre tabindex="0"><code>code=-177 sub=0 mask=19 item=2 max=260 eq=0
+code=-177 sub=0 mask=19 item=3 max=260 eq=0
+...
+</code></pre><p>来ていたのは <strong>-177</strong> でした。ソースが待っている <code>LVN_GETDISPINFO</code> は <code>LVN_FIRST-50</code> = <strong>-150</strong> です。-177 は <code>LVN_FIRST-77</code> で、<strong>Unicode 版の <code>LVN_GETDISPINFOW</code></strong> です。待っている番号が一度も来ないので、何も書かれず、空のままでした。</p>
+<h2 id="なぜ-w-版が来るのかwm_notifyformat">なぜ W 版が来るのか（WM_NOTIFYFORMAT）</h2>
+<p>コモンコントロール（リストビュー、ツリービュー、ツールチップなど）は、作られたときに親の窓へ <strong><code>WM_NOTIFYFORMAT</code></strong>（<code>&amp;H55</code>、<code>lParam</code> は <code>NF_QUERY</code> = 3）を送り、「通知は A 版と W 版のどちらがいいですか」と尋ねます。</p>
+<ul>
+<li>親が <strong><code>NFR_ANSI</code></strong>（1）と答えれば A 版（<code>LVN_GETDISPINFO</code> = -150）</li>
+<li>親が <strong><code>NFR_UNICODE</code></strong>（2）と答えれば W 版（<code>LVN_GETDISPINFOW</code> = -177）</li>
+</ul>
+<p>ふつうは親が自分では答えず、<code>DefWindowProc</code> が答えます。<code>DefWindowProc</code> は、その窓が Unicode の窓なら <code>NFR_UNICODE</code> と答えます。</p>
+<ul>
+<li><strong>ActiveBasic 4.24</strong> の <code>RegisterClassEx</code> は <code>RegisterClassExA</code> です。窓は ANSI なので、通知は A 版で来ます。</li>
+<li><strong>ActBa64</strong> の文字列は UTF-8 です。日本語が化けないように、<code>RegisterClassEx</code> は <code>RegisterClassExW</code> を呼び、<code>DefWindowProc</code> は <code>DefWindowProcW</code> です。窓は Unicode なので、通知は W 版で来ます。</li>
+</ul>
+<p>リストビューを <code>CreateWindowExA</code> で作ったか <code>W</code> で作ったかは関係ありません。親の答えだけで決まります。</p>
+<h2 id="a-版で来るようにしてみるnfr_ansi">A 版で来るようにしてみる（NFR_ANSI）</h2>
+<p>まず、<code>MainWndProc</code> の頭で <code>WM_NOTIFYFORMAT</code> に <code>NFR_ANSI</code> を返してみました。</p>
+<pre tabindex="0"><code>If dwMsg = WM_NOTIFYFORMAT Then
+    MainWndProc = NFR_ANSI
+    Exit Function
+End If
+</code></pre><p>すると通知は全部 -150 になり、表示が出ました。</p>
+<p><img src="/images/notify-ansi-ascii.webp" alt="左が NFR_ANSI を返した版、右が返さない版（どちらも ActBa64 の 32 ビット）"></p>
+<p>ActBa64 の次の版には、これをソースを変えずにできる <strong>コンパイルオプション <code>-notifyansi</code></strong> を入れます。付けると <code>_NOTIFY_ANSI</code> が定義され、Include の <code>DefWindowProc</code> / <code>DefFrameProc</code> / <code>DefMDIChildProc</code> が <code>WM_NOTIFYFORMAT</code> に <code>NFR_ANSI</code> を返します。付けなければ、これまでどおり W 版です。</p>
+<pre tabindex="0"><code>actba64 win1.pj -actba32 -notifyansi -o win1.exe
+</code></pre><h2 id="でも日本語は化ける">でも日本語は化ける</h2>
+<p><code>wsprintf</code> の書式を <code>&quot;データ:%d 日本語&quot;</code> にすると、A 版では化けました。</p>
+<p><img src="/images/notify-ansi-jp.webp" alt="左が AB4.24、右が ActBa64 の -notifyansi 版"></p>
+<p>A 版の通知では、リストビューは <code>pszText</code> の中身を Shift-JIS（CP932）として読みます。ActBa64 の文字列は UTF-8 なので、英字は合っていても、日本語は別の字になります。</p>
+<h2 id="日本語も出す直し方w-版で答える">日本語も出す直し方（W 版で答える）</h2>
+<p>日本語まで出すには、A 版に戻すのではなく、<strong>W 版の通知に W 版で答えます</strong>。W 版の通知では <code>pszText</code> は WCHAR（2 バイトの文字）のバッファで、<code>cchTextMax</code> はバイト数ではなく文字数です。そこで <code>lstrcpy</code> ではなく <code>MultiByteToWideChar</code> でワイド文字にして書きます。</p>
+<p><code>MainWnd.sbp</code> で直した行です。</p>
+<pre tabindex="0"><code>&#39;Unicode 版の通知。ActBa64 の窓は Unicode なので、リストビューはこちらを送ってくる
+&#39;（AB4 の窓は ANSI なので LVN_GETDISPINFO が来る）
+Const LVN_GETDISPINFOW = LVN_FIRST-77
+
+&#39;Data0[] の文字コード。ActBa64 の文字列は UTF-8、AB4 は Shift-JIS（CP_ACP）
+#ifdef _ACTBA64
+Const DATA_CODEPAGE = CP_UTF8
+#else
+Const DATA_CODEPAGE = CP_ACP
+#endif
+</code></pre><pre tabindex="0"><code>Case LVN_GETDISPINFO, LVN_GETDISPINFOW   &#39;仮想リストビューが画面更新に必要な情報を要求している
+    Select Case pDispInfo-&gt;item.iSubItem
+        Case 0:        &#39;カラム0
+            &#39;テキストの場合
+            if pDispInfo-&gt;item.mask And LVIF_TEXT Then
+                If pDispInfo-&gt;hdr.code = LVN_GETDISPINFOW Then
+                    &#39;W 版: pszText は WCHAR のバッファ、cchTextMax は文字数
+                    &#39;変換して書く。入らなければ 0 が返る
+                    If MultiByteToWideChar(DATA_CODEPAGE, 0, Data0[pDispInfo-&gt;item.iItem], -1, pDispInfo-&gt;item.pszText As WordPtr, pDispInfo-&gt;item.cchTextMax) = 0 Then
+                        MultiByteToWideChar(DATA_CODEPAGE, 0, &#34;バッファ不足&#34;, -1, pDispInfo-&gt;item.pszText As WordPtr, pDispInfo-&gt;item.cchTextMax)
+                    End If
+                Else
+                    &#39;表示バッファが足りているかチェックしてから文字列をコピーしている
+                    if lstrlen( Data0[pDispInfo-&gt;item.iItem] ) &lt; pDispInfo-&gt;item.cchTextMax Then
+                        lstrcpy( pDispInfo-&gt;item.pszText, Data0[pDispInfo-&gt;item.iItem] )
+                    Else
+                        lstrcpy( pDispInfo-&gt;item.pszText, &#34;バッファ不足&#34; )
+                    End If
+                End If
+            End If
+    End Select
+</code></pre><pre tabindex="0"><code>wsprintf(buf,&#34;データ0:%d&#34;,i)
+</code></pre><p>ポイントは 3 つです。</p>
+<ul>
+<li><code>Case</code> に <code>LVN_GETDISPINFOW</code> を足す。<code>-177</code> を足すだけで <code>lstrcpy</code> のままだと、ワイド文字のバッファに UTF-8 のバイトを入れることになり、やはり化けます。</li>
+<li>W 版のときだけ <code>MultiByteToWideChar</code> で書く。AB4 では A 版しか来ないので、AB4 ではこれまでの <code>lstrcpy</code> の道を通ります。</li>
+<li>文字コードは <code>#ifdef _ACTBA64</code> で選ぶ。ActBa64 の文字列は UTF-8 なので <code>CP_UTF8</code>、AB4 は Shift-JIS なので <code>CP_ACP</code> です。</li>
+</ul>
+<p><img src="/images/notify-after.webp" alt="左が AB4.24、中が ActBa64 の 32 ビット、右が ActBa64 の 64 ビット"></p>
+<p>同じソースで、AB4.24・ActBa64 の 32 ビット・64 ビットの 3 つとも「データ0:2」「データ0:3」…と日本語で出ました。</p>
+<h2 id="まとめ">まとめ</h2>
+<ul>
+<li>ActBa64 の窓は Unicode なので、コモンコントロールの通知は W 版（<code>LVN_GETDISPINFOW</code> = -177 など）で来ます。</li>
+<li>通知の形は、コントロールが親に <code>WM_NOTIFYFORMAT</code> で尋ねて決めます。<code>NFR_ANSI</code> と答えれば A 版になります。ActBa64 の次の版では <code>-notifyansi</code> で切り替えられます。</li>
+<li>ただし A 版では日本語が化けます。日本語を出すなら、W 版の通知を受けて <code>MultiByteToWideChar</code> で書くのが確かです。</li>
+</ul>
+</div>
+
+<p class="back">
+    <a href="/posts/mbc-in-browser/">← ブラウザだけで exe を作る ― ミニBASIC コンパイラー mbc を JavaScript に移してみた</a><br>
+    <a href="/posts/actba64-new-form/">→ ActBa64 の「ActBa独自PJ作成」→「新しいフォーム」を使ってみる（同じソースが Linux でも動く）</a><br>
+    [<a href="/posts/">記事一覧へ戻る</a>] [<a href="/">トップへ戻る</a>]
+  </p>
+</div>
+
+    </main>
+    <hr>
+    <p class="copyright">Copyright(c) 2026 by bellyoshi All Rights Reserved.</p>
+  </body>
+</html>

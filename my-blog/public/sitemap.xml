@@ -2,16 +2,24 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>http://localhost:1313/posts/actba64-kame64ico/</loc>
+    <lastmod>2026-12-20T08:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/</loc>
+    <lastmod>2026-12-20T08:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/posts/</loc>
+    <lastmod>2026-12-20T08:00:00+09:00</lastmod>
+  </url>
+  <url>
     <loc>http://localhost:1313/posts/actba64-new-form/</loc>
     <lastmod>2026-12-19T08:00:00+09:00</lastmod>
   </url>
   <url>
-    <loc>http://localhost:1313/</loc>
-    <lastmod>2026-12-19T08:00:00+09:00</lastmod>
-  </url>
-  <url>
-    <loc>http://localhost:1313/posts/</loc>
-    <lastmod>2026-12-19T08:00:00+09:00</lastmod>
+    <loc>http://localhost:1313/posts/actba64-listview-notify/</loc>
+    <lastmod>2026-12-18T23:00:00+09:00</lastmod>
   </url>
   <url>
     <loc>http://localhost:1313/posts/mbc-in-browser/</loc>
