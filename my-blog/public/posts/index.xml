@@ -6,8 +6,15 @@
     <description>Recent content in Posts on Active Basic By Yoshi 2nd</description>
     <generator>Hugo</generator>
     <language>ja-jp</language>
-    <lastBuildDate>Sun, 20 Dec 2026 08:00:00 +0900</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 12:00:00 +0900</lastBuildDate>
     <atom:link href="http://localhost:1313/posts/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>ActBa64 でつくる「うさぎと亀のレース」DirectX 版</title>
+      <link>http://localhost:1313/posts/kamerace-directx/</link>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 +0900</pubDate>
+      <guid>http://localhost:1313/posts/kamerace-directx/</guid>
+      <description>&lt;h1 id=&#34;actba64-でつくるうさぎと亀のレースdirectx-版&#34;&gt;ActBa64 でつくる「うさぎと亀のレース」DirectX 版&lt;/h1&gt;&#xA;&lt;p&gt;&lt;a href=&#34;http://localhost:1313/kame/&#34;&gt;亀でもわかる ActBa64 初心者講座&lt;/a&gt;の最後で、ロクヨンは「うさぎと亀のレース」を作って卒業しました。コンソールに「亀」と「兎」の字が並んで走る、あのレースです。&lt;/p&gt;&#xA;&lt;p&gt;今回はそれを、ActBa64 の DirectX 11 ライブラリで&lt;strong&gt;絵の動くゲーム&lt;/strong&gt;にしてみました。&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;http://localhost:1313/images/kamerace/kamerace_start.png&#34; alt=&#34;うさぎと亀のレース スタート画面&#34;&gt;&lt;/p&gt;&#xA;&lt;h2 id=&#34;ダウンロード&#34;&gt;ダウンロード&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;http://localhost:1313/downloads/kamerace.zip&#34;&gt;kamerace.zip&lt;/a&gt;（ソース・exe・絵）&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;zip を展開して &lt;code&gt;kamerace.exe&lt;/code&gt; を起動します。絵は &lt;code&gt;img&lt;/code&gt; フォルダーから読むので、exe と &lt;code&gt;img&lt;/code&gt; フォルダーは同じ場所に置いたままにしてください。&lt;/p&gt;&#xA;&lt;table&gt;&#xA;  &lt;thead&gt;&#xA;      &lt;tr&gt;&#xA;          &lt;th&gt;キー&lt;/th&gt;&#xA;          &lt;th&gt;はたらき&lt;/th&gt;&#xA;      &lt;/tr&gt;&#xA;  &lt;/thead&gt;&#xA;  &lt;tbody&gt;&#xA;      &lt;tr&gt;&#xA;          &lt;td&gt;スペース&lt;/td&gt;&#xA;          &lt;td&gt;スタート／もう一度&lt;/td&gt;&#xA;      &lt;/tr&gt;&#xA;      &lt;tr&gt;&#xA;          &lt;td&gt;Esc&lt;/td&gt;&#xA;          &lt;td&gt;おわり&lt;/td&gt;&#xA;      &lt;/tr&gt;&#xA;  &lt;/tbody&gt;&#xA;&lt;/table&gt;&#xA;&lt;h2 id=&#34;レースの決まり&#34;&gt;レースの決まり&lt;/h2&gt;&#xA;&lt;p&gt;決まりは亀講座の卒業回とまったく同じです。&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;1 コマは 0.05 秒。コースは 60 マス&lt;/li&gt;&#xA;&lt;li&gt;&lt;strong&gt;うさぎ&lt;/strong&gt;は 3 コマに 1 マス。4 割（24 マス）より先へ行ったら、1 回だけ昼寝する。亀がゴールの 8 マス手前に来るまで目をさまさない&lt;/li&gt;&#xA;&lt;li&gt;&lt;strong&gt;亀&lt;/strong&gt;は 10 コマに 1 マス。半分（30 マス）より先へ行ったら、1 回だけ BASIC のノズルに火がつく。ブースター中は 20 コマのあいだ、1 コマに 1 マス&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;コースには「40% 昼寝エリア」と「50% ブースター」の目じるしを入れました。うさぎが寝ると、あくとばちゃんがあわてます。&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;http://localhost:1313/images/kamerace/kamerace_hirune.png&#34; alt=&#34;うさぎが昼寝しちゃった&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;亀が半分を越えると、いつブースターに火がつくか分かりません。&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;http://localhost:1313/images/kamerace/kamerace_booster.png&#34; alt=&#34;亀がブースター点火&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;ブースターでうさぎを抜くと、実況が「亀がうさぎを抜いた！」に変わります。でも、そこで目をさましたうさぎが追ってきて……。&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;http://localhost:1313/images/kamerace/kamerace_nuita.png&#34; alt=&#34;亀がうさぎを抜いた&#34;&gt;&lt;/p&gt;</description>
+    </item>
     <item>
       <title>ActBa64 で作ったアイコン作成ツール「Kame64Ico」v0.0.1（WebP から 32x32 の .ico を作る。ソース付き）</title>
       <link>http://localhost:1313/posts/actba64-kame64ico/</link>
