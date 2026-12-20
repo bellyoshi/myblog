@@ -19,7 +19,7 @@
     サーバーには何も送りません。</p>
   <p><a href="/posts/actba64-loop-plan/">一周させる計画</a> ・ <a href="/posts/actba64-js-backend/">-js の解説記事</a> ・
     ファイル: <a href="actba64.js">actba64.js</a>（約 11 MB） / <a href="include.js">include.js</a>（Include） / <a href="host.js">host.js</a>（ファイルの代わり） / <a href="browser-src.js">browser-src.js</a>（自作ブラウザーのソース）</p>
-  <p>「自作ブラウザー」を押すと、<a href="/posts/actba64-browser/">ActBa64 で作ったブラウザー</a> v0.0.1 のソース 16 個を読み込みます。
+  <p>「自作ブラウザー」を押すと、<a href="/posts/actba64-browser/">ActBa64 で作ったブラウザー</a> v0.0.2 のソース 16 個を読み込みます。
     そのまま「コンパイルして exe を保存」を押すと、ブラウザーそのもの（browser.exe）ができます。</p>
   <p id="status">actba64.js を読み込んでいます…</p>
 
@@ -83,9 +83,8 @@
     if (typeof vfsPut === 'undefined') return;
     statusEl.textContent = '自作ブラウザーのソースを読み込んでいます…';
     load(['browser-src.js'], function () {
-      for (var name in BROWSER_FILES) {
-        var b = atob(BROWSER_FILES[name]), u = new Uint8Array(b.length);
-        for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+      for (var k = 0; k + 1 < BROWSER_FILES.length; k += 2) {
+        var name = BROWSER_FILES[k], u = vfsB64(BROWSER_FILES[k + 1]);
         if (name === 'browser.abp') srcEl.value = vfsText(u).replace(/\r\n?/g, '\n');
         else addFile(name, u);
       }
@@ -107,7 +106,7 @@
   });
 
   load(['host.js', 'include.js', 'actba64.js'], function () {
-    vfsLoadBundle(ACTBA64_FILES);
+    vfsLoadBundle(ACTBA64_FILES, 'C:\\actba64\\');
     statusEl.textContent = '準備ができました。';
     goEl.disabled = false;
   });
