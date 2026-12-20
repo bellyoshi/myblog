@@ -19,7 +19,7 @@
     サーバーには何も送りません。</p>
   <p><a href="/posts/actba64-loop-plan/">一周させる計画</a> ・ <a href="/posts/actba64-js-backend/">-js の解説記事</a> ・
     ファイル: <a href="actba64.js">actba64.js</a>（約 11 MB） / <a href="include.js">include.js</a>（Include） / <a href="host.js">host.js</a>（ファイルの代わり） / <a href="browser-src.js">browser-src.js</a>（自作ブラウザーのソース）</p>
-  <p>「自作ブラウザー」を押すと、<a href="/posts/actba64-browser/">ActBa64 で作ったブラウザー</a> v0.0.2 のソース 16 個を読み込みます。
+  <p>「自作ブラウザー」を押すと、<a href="/posts/actba64-browser/">ActBa64 で作ったブラウザー</a> v0.0.3 のソース 16 個を読み込みます。
     そのまま「コンパイルして exe を保存」を押すと、ブラウザーそのもの（browser.exe）ができます。</p>
   <p id="status">actba64.js を読み込んでいます…</p>
 
@@ -38,11 +38,17 @@
 
   <div class="row">
     <label>名前 <input id="name" value="hello" size="16" />.exe</label>
-    <button id="go" disabled>コンパイルして exe を保存</button>
+    <button id="go">コンパイルして exe を保存</button>
   </div>
   <div id="msg"></div>
-  <p>一度に数秒から十数秒（自作ブラウザーは数十秒）かかります（その間、ページは止まります）。メモリーを 512 MB 使います。</p>
+  <p>一度に数秒から十数秒（自作ブラウザーのビルドは数十秒）かかります。その間、ページは止まります。メモリーを 512 MB 使います。<br />
+    ActBa64 で作った自作のブラウザー（v0.0.3 から）でも開けますが、hello で数分、自作ブラウザーのビルドでは 15 分以上かかります。</p>
 
+  <!-- 自作のブラウザーでも読めるよう、あとから足すのではなく、ふつうの <script> で順に読む -->
+  <script src="host.js"></script>
+  <script src="include.js"></script>
+  <script src="browser-src.js"></script>
+  <script src="actba64.js"></script>
   <script>
   var SAMPLES = {
     hello: '#console\nDim i As Long\nFor i = 1 To 3\n    Print "Hello " + Str$(i * 7)\nNext\n',
@@ -54,62 +60,58 @@
   var msgEl = document.getElementById('msg');
   var statusEl = document.getElementById('status');
   var goEl = document.getElementById('go');
+  var fileListEl = document.getElementById('fileList');
+  var ready = false;
+  var busy = false;
+  var added = [];          // C:\work に足したファイルの名前
 
   function setSample(k) { srcEl.value = SAMPLES[k]; nameEl.value = k; }
-  var fileListEl = document.getElementById('fileList');
-  var added = [];          // C:\work に足したファイルの名前
   function addFile(name, bytes) {
     vfsPut('C:\\work\\' + name, bytes);
     if (added.indexOf(name) < 0) added.push(name);
     fileListEl.textContent = added.length ? '足したファイル: ' + added.join(', ') : '';
   }
+  function bindSample(btn) {
+    btn.addEventListener('click', function () { setSample(btn.getAttribute('data-sample')); });
+  }
   setSample('hello');
   var btns = document.querySelectorAll('button[data-sample]');
-  for (var i = 0; i < btns.length; i++) {
-    btns[i].addEventListener('click', function (e) { setSample(e.target.getAttribute('data-sample')); });
-  }
+  for (var i = 0; i < btns.length; i++) bindSample(btns[i]);
 
-  // 3 つを順に読み込む（読み込んでいる間も、ページは表示しておく）
-  function load(list, done) {
-    if (list.length === 0) { done(); return; }
-    var s = document.createElement('script');
-    s.src = list[0];
-    s.onload = function () { load(list.slice(1), done); };
-    s.onerror = function () { statusEl.textContent = list[0] + ' を読み込めませんでした'; };
-    document.body.appendChild(s);
-  }
   // 自作ブラウザーのソースを読み込む: browser.abp は入力欄に、.sbp は C:\work に置く
   document.getElementById('browserBtn').addEventListener('click', function () {
-    if (typeof vfsPut === 'undefined') return;
-    statusEl.textContent = '自作ブラウザーのソースを読み込んでいます…';
-    load(['browser-src.js'], function () {
-      for (var k = 0; k + 1 < BROWSER_FILES.length; k += 2) {
-        var name = BROWSER_FILES[k], u = vfsB64(BROWSER_FILES[k + 1]);
-        if (name === 'browser.abp') srcEl.value = vfsText(u).replace(/\r\n?/g, '\n');
-        else addFile(name, u);
-      }
-      nameEl.value = 'browser';
-      statusEl.textContent = '自作ブラウザーのソースを読み込みました。「コンパイルして exe を保存」で browser.exe ができます（数十秒かかります）。';
-    });
-  });
-
-  // 選んだファイルを C:\work に置く（#include "名前" で読める）
-  document.getElementById('files').addEventListener('change', function (e) {
-    var list = e.target.files;
-    for (var i = 0; i < list.length; i++) {
-      (function (f) {
-        var r = new FileReader();
-        r.onload = function () { addFile(f.name, new Uint8Array(r.result)); };
-        r.readAsArrayBuffer(f);
-      })(list[i]);
+    if (!ready) return;
+    for (var k = 0; k + 1 < BROWSER_FILES.length; k += 2) {
+      var name = BROWSER_FILES[k];
+      if (name === 'browser.abp') srcEl.value = vfsText(vfsB64(BROWSER_FILES[k + 1])).replace(/\r\n?/g, '\n');
+      else addFile(name, BROWSER_FILES[k + 1]);       // base64 のまま置き、開くときに戻す
     }
+    nameEl.value = 'browser';
+    statusEl.textContent = '自作ブラウザーのソースを読み込みました。「コンパイルして exe を保存」で browser.exe ができます（数十秒かかります）。';
   });
 
-  load(['host.js', 'include.js', 'actba64.js'], function () {
+  // 選んだファイルを C:\work に置く（#include "名前" で読める）。FileReader のあるブラウザーだけ
+  var filesEl = document.getElementById('files');
+  if (typeof FileReader !== 'undefined' && filesEl.addEventListener) {
+    filesEl.addEventListener('change', function () {
+      var list = filesEl.files;
+      for (var i = 0; i < list.length; i++) {
+        (function (f) {
+          var r = new FileReader();
+          r.onload = function () { addFile(f.name, new Uint8Array(r.result)); };
+          r.readAsArrayBuffer(f);
+        })(list[i]);
+      }
+    });
+  }
+
+  if (typeof JSRT_MAIN !== 'undefined' && JSRT_MAIN !== null) {
     vfsLoadBundle(ACTBA64_FILES, 'C:\\actba64\\');
+    ready = true;
     statusEl.textContent = '準備ができました。';
-    goEl.disabled = false;
-  });
+  } else {
+    statusEl.textContent = 'actba64.js を読み込めませんでした。';
+  }
 
   function save(bytes, fileName) {
     var url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
@@ -123,13 +125,14 @@
   }
 
   goEl.addEventListener('click', function () {
+    if (!ready || busy) return;
     var name = nameEl.value.replace(/\.exe$/i, '').replace(/[^A-Za-z0-9_\-]/g, '_') || 'prog';
-    goEl.disabled = true;
+    busy = true;
     msgEl.className = '';
     msgEl.textContent = 'コンパイルしています…';
     setTimeout(function () {
       var r = compileAbp(name, srcEl.value.replace(/\r\n?/g, '\n'));
-      goEl.disabled = false;
+      busy = false;
       if (r.exitCode === 0 && r.exe) {
         msgEl.textContent = name + '.exe ができました（' + r.exe.length + ' バイト、' + (r.ms / 1000).toFixed(1) + ' 秒）' + (r.output ? '\n' + r.output : '');
         save(r.exe, name + '.exe');

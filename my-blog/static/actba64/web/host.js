@@ -11,7 +11,7 @@ var JSRT_NORUN = true;                  // 読み込んだだけでは動かさ�
 var JSRT_MEM = 512 * 1024 * 1024;       // メモリー（ArrayBuffer）の大きさ
 var JSRT_STACK = 32 * 1024 * 1024;
 
-var VFS = {};                           // 小文字のフルパス → Uint8Array（消したものは null）
+var VFS = {};                           // 小文字のフルパス → Uint8Array か base64 の文字列（消したものは null）
 var VFS_KEYS = [];                      // 入れたことのあるパス（フォルダーかどうかを調べる用）
 var vfsOut = [];                        // 標準出力・標準エラーに書かれたバイト列
 var vfsOpen = [];
@@ -39,7 +39,13 @@ function vfsPut(path, bytes) {
   if (VFS[k] === undefined) VFS_KEYS.push(k);
   VFS[k] = bytes;
 }
-function vfsGet(path) { var k = vfsKey(path); return vfsHas(k) ? VFS[k] : null; }
+// 中身のバイト列（base64 のまま置いたものは、ここで初めて戻す）
+function vfsBytes(k) {
+  var d = VFS[k];
+  if (typeof d === 'string') { d = vfsB64(d); VFS[k] = d; }
+  return d;
+}
+function vfsGet(path) { var k = vfsKey(path); return vfsHas(k) ? vfsBytes(k) : null; }
 
 // UTF-8 にする・UTF-8 から戻す（TextEncoder がなくても動くように自分で）
 function vfsUtf8(s) {
@@ -120,7 +126,7 @@ var HOST_OVERRIDE = {
       f = { key: k, write: true, chunks: [], len: 0 };
     } else {
       if (!vfsHas(k)) return -1;
-      f = { key: k, write: false, data: VFS[k], pos: 0 };
+      f = { key: k, write: false, data: vfsBytes(k), pos: 0 };
     }
     var fd = vfsNextFd++;
     vfsOpen[fd] = f;
@@ -174,9 +180,10 @@ var HOST_OVERRIDE = {
 };
 
 // Include などを VFS に入れる（include.js の ACTBA64_FILES: [相対パス, base64, 相対パス, base64, ...]）
+//   base64 のまま置いておき、開くときに戻す（使わないファイルは戻さない）
 function vfsLoadBundle(bundle, dir) {
   for (var i = 0; i + 1 < bundle.length; i += 2) {
-    vfsPut(dir + bundle[i], vfsB64(bundle[i + 1]));
+    vfsPut(dir + bundle[i], bundle[i + 1]);
   }
 }
 
