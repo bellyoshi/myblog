@@ -18,7 +18,9 @@
     ActiveBasic のプログラムを書いて「コンパイルして exe を保存」を押すと、64 ビットの Windows 用 exe ができます。
     サーバーには何も送りません。</p>
   <p><a href="/posts/actba64-loop-plan/">一周させる計画</a> ・ <a href="/posts/actba64-js-backend/">-js の解説記事</a> ・
-    ファイル: <a href="actba64.js">actba64.js</a>（約 11 MB） / <a href="include.js">include.js</a>（Include） / <a href="host.js">host.js</a>（ファイルの代わり）</p>
+    ファイル: <a href="actba64.js">actba64.js</a>（約 11 MB） / <a href="include.js">include.js</a>（Include） / <a href="host.js">host.js</a>（ファイルの代わり） / <a href="browser-src.js">browser-src.js</a>（自作ブラウザーのソース）</p>
+  <p>「自作ブラウザー」を押すと、<a href="/posts/actba64-browser/">ActBa64 で作ったブラウザー</a> v0.0.1 のソース 16 個を読み込みます。
+    そのまま「コンパイルして exe を保存」を押すと、ブラウザーそのもの（browser.exe）ができます。</p>
   <p id="status">actba64.js を読み込んでいます…</p>
 
   <div class="row">
@@ -26,6 +28,11 @@
     <button data-sample="hello">hello</button>
     <button data-sample="fizzbuzz">fizzbuzz</button>
     <button data-sample="japanese">日本語</button>
+    <button id="browserBtn">自作ブラウザー（16 ファイル）</button>
+  </div>
+  <div class="row">
+    <label>#include するファイルを足す <input type="file" id="files" multiple accept=".abp,.sbp,.pj,.txt" /></label>
+    <span id="fileList"></span>
   </div>
   <textarea id="src" spellcheck="false"></textarea>
 
@@ -34,7 +41,7 @@
     <button id="go" disabled>コンパイルして exe を保存</button>
   </div>
   <div id="msg"></div>
-  <p>一度に数秒から十数秒かかります（その間、ページは止まります）。メモリーを 512 MB 使います。</p>
+  <p>一度に数秒から十数秒（自作ブラウザーは数十秒）かかります（その間、ページは止まります）。メモリーを 512 MB 使います。</p>
 
   <script>
   var SAMPLES = {
@@ -49,6 +56,13 @@
   var goEl = document.getElementById('go');
 
   function setSample(k) { srcEl.value = SAMPLES[k]; nameEl.value = k; }
+  var fileListEl = document.getElementById('fileList');
+  var added = [];          // C:\work に足したファイルの名前
+  function addFile(name, bytes) {
+    vfsPut('C:\\work\\' + name, bytes);
+    if (added.indexOf(name) < 0) added.push(name);
+    fileListEl.textContent = added.length ? '足したファイル: ' + added.join(', ') : '';
+  }
   setSample('hello');
   var btns = document.querySelectorAll('button[data-sample]');
   for (var i = 0; i < btns.length; i++) {
@@ -64,6 +78,34 @@
     s.onerror = function () { statusEl.textContent = list[0] + ' を読み込めませんでした'; };
     document.body.appendChild(s);
   }
+  // 自作ブラウザーのソースを読み込む: browser.abp は入力欄に、.sbp は C:\work に置く
+  document.getElementById('browserBtn').addEventListener('click', function () {
+    if (typeof vfsPut === 'undefined') return;
+    statusEl.textContent = '自作ブラウザーのソースを読み込んでいます…';
+    load(['browser-src.js'], function () {
+      for (var name in BROWSER_FILES) {
+        var b = atob(BROWSER_FILES[name]), u = new Uint8Array(b.length);
+        for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+        if (name === 'browser.abp') srcEl.value = vfsText(u).replace(/\r\n?/g, '\n');
+        else addFile(name, u);
+      }
+      nameEl.value = 'browser';
+      statusEl.textContent = '自作ブラウザーのソースを読み込みました。「コンパイルして exe を保存」で browser.exe ができます（数十秒かかります）。';
+    });
+  });
+
+  // 選んだファイルを C:\work に置く（#include "名前" で読める）
+  document.getElementById('files').addEventListener('change', function (e) {
+    var list = e.target.files;
+    for (var i = 0; i < list.length; i++) {
+      (function (f) {
+        var r = new FileReader();
+        r.onload = function () { addFile(f.name, new Uint8Array(r.result)); };
+        r.readAsArrayBuffer(f);
+      })(list[i]);
+    }
+  });
+
   load(['host.js', 'include.js', 'actba64.js'], function () {
     vfsLoadBundle(ACTBA64_FILES);
     statusEl.textContent = '準備ができました。';
