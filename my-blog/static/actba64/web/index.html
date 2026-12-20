@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>ActBa64 JavaScript 版（actba64.js）</title>
+  <style>
+    body { font-family: sans-serif; max-width: 760px; margin: 2em auto; padding: 0 1em; }
+    textarea { width: 100%; height: 20em; font-family: Consolas, monospace; font-size: 14px; tab-size: 4; box-sizing: border-box; }
+    .row { margin: .6em 0; display: flex; gap: .6em; align-items: center; flex-wrap: wrap; }
+    #status { color: #555; }
+    #msg { white-space: pre-wrap; font-family: Consolas, monospace; padding: .6em; background: #f4f4f4; min-height: 1.4em; }
+    #msg.err { background: #fde8e8; color: #a00; }
+  </style>
+</head>
+<body>
+  <h1>ActBa64 JavaScript 版（actba64.js）</h1>
+  <p>ActBa64 を <code>actba64 -js</code> で JavaScript にしたもの（actba64.js）を、このページの中で動かします。
+    ActiveBasic のプログラムを書いて「コンパイルして exe を保存」を押すと、64 ビットの Windows 用 exe ができます。
+    サーバーには何も送りません。</p>
+  <p><a href="/posts/actba64-loop-plan/">一周させる計画</a> ・ <a href="/posts/actba64-js-backend/">-js の解説記事</a> ・
+    ファイル: <a href="actba64.js">actba64.js</a>（約 11 MB） / <a href="include.js">include.js</a>（Include） / <a href="host.js">host.js</a>（ファイルの代わり）</p>
+  <p id="status">actba64.js を読み込んでいます…</p>
+
+  <div class="row">
+    サンプル:
+    <button data-sample="hello">hello</button>
+    <button data-sample="fizzbuzz">fizzbuzz</button>
+    <button data-sample="japanese">日本語</button>
+  </div>
+  <textarea id="src" spellcheck="false"></textarea>
+
+  <div class="row">
+    <label>名前 <input id="name" value="hello" size="16" />.exe</label>
+    <button id="go" disabled>コンパイルして exe を保存</button>
+  </div>
+  <div id="msg"></div>
+  <p>一度に数秒から十数秒かかります（その間、ページは止まります）。メモリーを 512 MB 使います。</p>
+
+  <script>
+  var SAMPLES = {
+    hello: '#console\nDim i As Long\nFor i = 1 To 3\n    Print "Hello " + Str$(i * 7)\nNext\n',
+    fizzbuzz: '#console\nDim i As Long\nFor i = 1 To 30\n    If i Mod 15 = 0 Then\n        Print "FizzBuzz"\n    ElseIf i Mod 3 = 0 Then\n        Print "Fizz"\n    ElseIf i Mod 5 = 0 Then\n        Print "Buzz"\n    Else\n        Print i\n    End If\nNext\n',
+    japanese: '#console\nDim name As String\nname = "ActBa64"\nPrint "こんにちは、" + name + " の JavaScript 版です"\n'
+  };
+  var srcEl = document.getElementById('src');
+  var nameEl = document.getElementById('name');
+  var msgEl = document.getElementById('msg');
+  var statusEl = document.getElementById('status');
+  var goEl = document.getElementById('go');
+
+  function setSample(k) { srcEl.value = SAMPLES[k]; nameEl.value = k; }
+  setSample('hello');
+  var btns = document.querySelectorAll('button[data-sample]');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener('click', function (e) { setSample(e.target.getAttribute('data-sample')); });
+  }
+
+  // 3 つを順に読み込む（読み込んでいる間も、ページは表示しておく）
+  function load(list, done) {
+    if (list.length === 0) { done(); return; }
+    var s = document.createElement('script');
+    s.src = list[0];
+    s.onload = function () { load(list.slice(1), done); };
+    s.onerror = function () { statusEl.textContent = list[0] + ' を読み込めませんでした'; };
+    document.body.appendChild(s);
+  }
+  load(['host.js', 'include.js', 'actba64.js'], function () {
+    vfsLoadBundle(ACTBA64_FILES);
+    statusEl.textContent = '準備ができました。';
+    goEl.disabled = false;
+  });
+
+  function save(bytes, fileName) {
+    var url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  goEl.addEventListener('click', function () {
+    var name = nameEl.value.replace(/\.exe$/i, '').replace(/[^A-Za-z0-9_\-]/g, '_') || 'prog';
+    goEl.disabled = true;
+    msgEl.className = '';
+    msgEl.textContent = 'コンパイルしています…';
+    setTimeout(function () {
+      var r = compileAbp(name, srcEl.value.replace(/\r\n?/g, '\n'));
+      goEl.disabled = false;
+      if (r.exitCode === 0 && r.exe) {
+        msgEl.textContent = name + '.exe ができました（' + r.exe.length + ' バイト、' + (r.ms / 1000).toFixed(1) + ' 秒）' + (r.output ? '\n' + r.output : '');
+        save(r.exe, name + '.exe');
+      } else {
+        msgEl.className = 'err';
+        msgEl.textContent = r.output || 'コンパイルできませんでした';
+      }
+    }, 30);
+  });
+  </script>
+</body>
+</html>
