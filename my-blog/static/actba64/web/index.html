@@ -19,7 +19,7 @@
     サーバーには何も送りません。</p>
   <p><a href="/posts/actba64-loop-plan/">一周させる計画</a> ・ <a href="/posts/actba64-js-backend/">-js の解説記事</a> ・
     ファイル: <a href="actba64.js">actba64.js</a>（約 11 MB） / <a href="include.js">include.js</a>（Include） / <a href="host.js">host.js</a>（ファイルの代わり） / <a href="browser-src.js">browser-src.js</a>（自作ブラウザーのソース）</p>
-  <p>「自作ブラウザー」を押すと、<a href="/posts/actba64-browser/">ActBa64 で作ったブラウザー</a> v0.0.4 のソース 16 個を読み込みます。
+  <p>「自作ブラウザー」を押すと、<a href="/posts/actba64-browser/">ActBa64 で作ったブラウザー</a> v0.0.5 のソース 17 個を読み込みます。
     そのまま「コンパイルして exe を保存」を押すと、ブラウザーそのもの（browser.exe）ができます。</p>
   <p id="status">actba64.js を読み込んでいます…</p>
 
@@ -42,14 +42,14 @@
   </div>
   <div id="msg"></div>
   <p>一度に数秒から十数秒（自作ブラウザーのビルドは数十秒）かかります。その間、ページは止まります。メモリーを 512 MB 使います。<br />
-    ActBa64 で作った自作のブラウザー（v0.0.3 から。速いのは v0.0.4）でも開けますが、hello で数分、自作ブラウザーのビルドでは 15 分以上かかります。</p>
+    ActBa64 で作った自作のブラウザー（v0.0.3 から）でも開けます。v0.0.5 なら、手元の測り（JsRun だけを動かしたもの）で hello が 30 秒ほど、自作ブラウザーのビルドが 100 秒ほどです。その間、窓は止まります。</p>
 
   <!-- 自作のブラウザーでも読めるよう、あとから足すのではなく、ふつうの <script> で順に読む。
        ?v= は、ファイルを新しくしたときに古いものがキャッシュから使われないように -->
-  <script src="host.js?v=0.0.4"></script>
-  <script src="include.js?v=0.0.4"></script>
-  <script src="browser-src.js?v=0.0.4"></script>
-  <script src="actba64.js?v=0.0.4"></script>
+  <script src="host.js?v=0.0.5"></script>
+  <script src="include.js?v=0.0.5"></script>
+  <script src="browser-src.js?v=0.0.5"></script>
+  <script src="actba64.js?v=0.0.5"></script>
   <script>
   var SAMPLES = {
     hello: '#console\nDim i As Long\nFor i = 1 To 3\n    Print "Hello " + Str$(i * 7)\nNext\n',
