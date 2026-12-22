@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Viewer By 2nd Monitor の使い方</title>
-<meta name="description" content="2 台目のモニターに画像・PDF・動画を映すビューアー Viewer By 2nd Monitor（v2.0.0）の使い方。">
+<meta name="description" content="2 台目のモニターに画像・PDF・動画を映すビューアー Viewer By 2nd Monitor（v2.0.1）の使い方。">
 <style>
   :root {
     --ink: #1f2328; --sub: #59636e; --line: #d8dee4; --bg: #ffffff; --soft: #f6f8fa;
@@ -56,7 +56,7 @@
 <body>
 <header>
   <div class="wrap">
-    <span class="ver">v2.0.0（ActBa64 版）</span>
+    <span class="ver">v2.0.1（ActBa64 版）</span>
     <h1>Viewer By 2nd Monitor の使い方</h1>
     <p>手元のモニターで操作して、2 台目のモニターに画像・PDF・動画を映すビューアー</p>
   </div>
@@ -86,7 +86,8 @@
   <p>見ている人には、選んだ資料だけが映ります。手元でファイルを探したり、次の資料を準備したりしているところは見えません。</p>
 
   <h2 id="download">ダウンロード</h2>
-  <p><a class="btn" href="/downloads/viewerby2nd_v2.0.0.zip">viewerby2nd_v2.0.0.zip をダウンロード</a>（約 3 MB）</p>
+  <p><a class="btn" href="/downloads/viewerby2nd_v2.0.1.zip">viewerby2nd_v2.0.1.zip をダウンロード</a>（約 3 MB）</p>
+  <p>前の版: <a href="/downloads/viewerby2nd_v2.0.0.zip">v2.0.0</a>（半ページずつ表示がありません）</p>
   <ul>
     <li><strong>動く環境:</strong> Windows 10 / 11（64 ビット）</li>
     <li><strong>中身:</strong> <code>viewerby2nd.exe</code>・<code>pdfium.dll</code>（PDF を読む部品）・<code>README.txt</code>・ソース一式（<code>src</code>）</li>
@@ -116,7 +117,7 @@
       <span class="mini">スクリーンに表示</span><span class="mini">表示終了</span><span class="mini">背景表示</span><br>☐ 操作中に自動表示</div>
     <div class="pane"><b><span class="tag">4</span>回転</b><span class="mini">元の位置</span><span class="mini">左回転</span><span class="mini">右回転</span><span class="mini">180°回転</span>
       <b style="margin-top:8px"><span class="tag">5</span>拡大縮小</b><span class="mini">全体を表示</span><span class="mini">ウインドウ幅に合わせる</span><span class="mini">拡大</span><span class="mini">縮小</span>
-      <b style="margin-top:8px"><span class="tag">6</span>ページ</b><span class="mini">最初</span><span class="mini">前へ</span><span class="mini">次へ</span><span class="mini">最後</span>
+      <b style="margin-top:8px"><span class="tag">6</span>ページ</b><span class="mini">最初</span><span class="mini">前へ</span><span class="mini">次へ</span><span class="mini">最後</span><br>☐ 半ページずつ表示
       <b style="margin-top:8px"><span class="tag">7</span>動画</b><span class="mini">再生</span><span class="mini">一時停止</span><span class="mini">停止</span> ━━●━━</div>
   </div>
   <table>
@@ -126,7 +127,7 @@
     <tr><td>3 スクリーン操作</td><td>「スクリーンに表示」で 2 台目に映す／「表示終了」で閉じる／「背景表示」で資料を隠して背景の色だけにします。</td></tr>
     <tr><td>4 回転</td><td>横向きに撮った写真などを 90° ずつ回します。</td></tr>
     <tr><td>5 拡大縮小</td><td>「拡大」「縮小」、全体が入る大きさ、横幅いっぱいを選べます。</td></tr>
-    <tr><td>6 ページ</td><td>PDF のページをめくります。</td></tr>
+    <tr><td>6 ページ</td><td>PDF のページをめくります。「半ページずつ表示」にチェックを入れると、半ページずつ映します（<a href="#half">下の説明</a>）。</td></tr>
     <tr><td>7 動画</td><td>再生・一時停止・停止と、つまみで位置を動かせます。</td></tr>
   </table>
 
@@ -139,11 +140,24 @@
     <tr><td>動画</td><td>mp4 / avi / mov / wmv</td><td>Windows に入っている部品で再生します。拡大・回転・ページはありません。スクリーンに映している間、プレビューの音は消えます。</td></tr>
   </table>
 
+  <h3 id="half">半ページずつ表示（v2.0.1 から）</h3>
+  <p>A4 縦の PDF をそのまま横長のスクリーンに映すと、文字が小さくなります。「最初・前へ・次へ・最後」の下の<strong>「半ページずつ表示」</strong>にチェックを入れると、ページを上と下に分けて、半ページずつ大きく映します。</p>
+  <table>
+    <tr><th>押すボタン</th><th>映るところ</th><th>ページの表示</th></tr>
+    <tr><td>（チェックを入れた直後）</td><td>1 ページ目の上半分</td><td>1 / 10 ページ（上半分）</td></tr>
+    <tr><td>次へ</td><td>1 ページ目の下半分</td><td>1 / 10 ページ（下半分）</td></tr>
+    <tr><td>次へ</td><td>2 ページ目の上半分</td><td>2 / 10 ページ（上半分）</td></tr>
+    <tr><td>前へ</td><td>1 ページ目の下半分（1 つ戻る）</td><td>1 / 10 ページ（下半分）</td></tr>
+    <tr><td>最初</td><td>1 ページ目の上半分</td><td>1 / 10 ページ（上半分）</td></tr>
+    <tr><td>最後</td><td>最後のページの下半分</td><td>10 / 10 ページ（下半分）</td></tr>
+  </table>
+  <p>最後のページの下半分では「次へ」が、最初のページの上半分では「前へ」が押せなくなります。メニューの「表示」→「ページ」→「半ページずつ表示」でも切り替えられます。画像と動画には効きません。</p>
+
   <h3>メニュー</h3>
   <table>
     <tr><th>メニュー</th><th>中身</th></tr>
     <tr><td>ファイル</td><td>リスト（一覧のファイルから選ぶ）・開く・終了</td></tr>
-    <tr><td>表示</td><td>回転・ページ（ページを指定... も）・拡大縮小（拡大率を指定... 100〜500%）・スクリーン操作・動画</td></tr>
+    <tr><td>表示</td><td>回転・ページ（ページを指定...・半ページずつ表示 も）・拡大縮小（拡大率を指定... 100〜500%）・スクリーン操作・動画</td></tr>
     <tr><td>設定</td><td>スクリーンのモニター（どのモニターに映すか）・背景色・操作中に自動表示</td></tr>
     <tr><td>ヘルプ</td><td>このアプリについて</td></tr>
   </table>
@@ -171,13 +185,15 @@
     <tr><td>スクリーンが手元のモニターに出てしまう</td><td>「設定」→「スクリーンのモニター」で 2 台目を選びます。Windows の「ディスプレイ」設定が「表示画面を拡張する」になっているかも確かめてください（「複製」だと 1 台に見えます）。</td></tr>
     <tr><td>PDF が開けない</td><td><code>pdfium.dll</code> が exe と同じフォルダーにあるか確かめます。</td></tr>
     <tr><td>資料を一瞬隠したい</td><td>「背景表示」を押すと、背景の色だけになります。</td></tr>
+    <tr><td>A4 縦の PDF の文字が小さい</td><td>「<a href="#half">半ページずつ表示</a>」にチェックを入れます。</td></tr>
+    <tr><td>版を知りたい</td><td>「ヘルプ」→「このアプリについて」に出ます。</td></tr>
     <tr><td>全画面から戻れない</td><td>スクリーンをクリックしてから <kbd>Esc</kbd> を押します。</td></tr>
   </table>
 
   <h2>この版について</h2>
-  <p>ViewerBy2nd は 2021 年に C# で作り始め、2025 年に Lazarus（Free Pascal）へ移しました。v2.0.0 は、それを自作の ActiveBasic コンパイラー <a href="https://github.com/bellyoshi/ActBa64">ActBa64</a> で書き直したものです。経緯は<a href="/posts/viewerby2nd-v2/">ブログの記事</a>にあります。</p>
+  <p>ViewerBy2nd は 2021 年に C# で作り始め、2025 年に Lazarus（Free Pascal）へ移しました。v2 は、それを自作の ActiveBasic コンパイラー <a href="https://github.com/bellyoshi/ActBa64">ActBa64</a> で書き直したものです。v2.0.1 で「半ページずつ表示」を足しました。経緯は<a href="/posts/viewerby2nd-v2/">ブログの記事</a>にあります。</p>
 </main>
 
-<footer>Viewer By 2nd Monitor v2.0.0 ・ MIT License ・ <a href="/">ブログに戻る</a></footer>
+<footer>Viewer By 2nd Monitor v2.0.1 ・ MIT License ・ <a href="/">ブログに戻る</a></footer>
 </body>
 </html>

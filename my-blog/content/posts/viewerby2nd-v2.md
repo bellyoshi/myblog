@@ -16,6 +16,7 @@ author: "ブログ管理者"
 
 - **使い方: [Viewer By 2nd Monitor の使い方](/viewerby2nd/)** ― はじめての人はこちらから
 - **ダウンロード: [viewerby2nd_v2.0.0.zip](/downloads/viewerby2nd_v2.0.0.zip)**（約 3 MB）
+- 新しい版: **[viewerby2nd_v2.0.1.zip](/downloads/viewerby2nd_v2.0.1.zip)**（約 3 MB）。A4 縦の PDF を上半分・下半分と半ページずつ大きく映す「半ページずつ表示」を足し、「ヘルプ > このアプリについて」で版がわかるようにした版です。
 
 ## 3 つ目の言語
 
@@ -68,6 +69,7 @@ WebP は GDI+ では読めないので WIC で読み、GDI+ の Bitmap に写し
 ## ダウンロード
 
 - **[viewerby2nd_v2.0.0.zip](/downloads/viewerby2nd_v2.0.0.zip)**（約 3 MB）
+- 新しい版: **[viewerby2nd_v2.0.1.zip](/downloads/viewerby2nd_v2.0.1.zip)**（約 3 MB）。半ページずつ表示と、版の表示を足した版です。
 - **中身:** `viewerby2nd.exe`、`pdfium.dll`、`README.txt`、`LICENSE.txt`、ソース一式（`src`、`.abp` と `.sbp` で約 3,600 行）
 - **動く環境:** Windows 10 / 11（64 ビット）。exe と `pdfium.dll` は同じフォルダーに置いたまま使ってください。
 
