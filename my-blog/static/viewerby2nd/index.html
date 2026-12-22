@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewer By 2nd Monitor の使い方</title>
+<meta name="description" content="2 台目のモニターに画像・PDF・動画を映すビューアー Viewer By 2nd Monitor（v2.0.0）の使い方。">
+<style>
+  :root {
+    --ink: #1f2328; --sub: #59636e; --line: #d8dee4; --bg: #ffffff; --soft: #f6f8fa;
+    --accent: #0b6bcb; --accent-soft: #e6f0fb; --screen: #14213d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Yu Gothic UI", "Hiragino Sans", "Meiryo", sans-serif; color: var(--ink); background: var(--bg); line-height: 1.8; }
+  header { background: var(--screen); color: #fff; padding: 48px 20px 40px; }
+  header .wrap, main { max-width: 860px; margin: 0 auto; }
+  header h1 { margin: 0 0 8px; font-size: 2rem; line-height: 1.3; }
+  header p { margin: 0; color: #c9d3e6; }
+  header .ver { display: inline-block; font-size: .85rem; border: 1px solid #7f93b8; border-radius: 999px; padding: 0 10px; margin-bottom: 12px; color: #c9d3e6; }
+  main { padding: 8px 20px 64px; }
+  nav.toc { margin: 24px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; font-size: .95rem; }
+  nav.toc a { margin-right: 14px; white-space: nowrap; }
+  h2 { margin: 48px 0 12px; font-size: 1.4rem; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { margin: 28px 0 8px; font-size: 1.1rem; }
+  a { color: var(--accent); }
+  .btn { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; padding: 10px 22px; border-radius: 6px; font-weight: bold; }
+  .btn:hover { opacity: .9; }
+  .note { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 4px; margin: 16px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .95rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); white-space: nowrap; }
+  kbd { font-family: inherit; background: var(--soft); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; font-size: .9em; }
+  code { background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+  ol.steps { list-style: none; counter-reset: s; padding: 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 4px 0 18px 52px; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+  ol.steps strong { display: block; font-size: 1.05rem; }
+  .monitors { display: flex; gap: 20px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
+  .mon { text-align: center; }
+  .mon .face { width: 240px; height: 150px; border: 8px solid #333; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+  .mon .face.op { background: #fff; color: var(--ink); }
+  .mon .face.sc { background: var(--screen); color: #fff; }
+  .mon .stand { width: 60px; height: 14px; background: #333; margin: 0 auto; }
+  .mon .cap { font-size: .9rem; color: var(--sub); margin-top: 6px; }
+  .arrow { font-size: 2rem; color: var(--accent); }
+  /* 操作画面の見取り図 */
+  .ui { display: grid; grid-template-columns: 1fr 1.6fr 1.3fr; gap: 8px; border: 1px solid #aaa; border-radius: 6px; padding: 10px; background: #f3f3f3; font-size: .85rem; }
+  .ui .pane { background: #fff; border: 1px solid #bbb; border-radius: 4px; padding: 8px; }
+  .ui .pane b { display: block; margin-bottom: 4px; }
+  .ui .tag { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; background: #e8590c; color: #fff; font-weight: bold; font-size: .8rem; margin-right: 4px; }
+  .ui .mini { display: inline-block; border: 1px solid #999; border-radius: 3px; padding: 0 6px; margin: 2px 2px 0 0; background: #fafafa; }
+  @media (max-width: 640px) { .ui { grid-template-columns: 1fr; } .arrow { transform: rotate(90deg); } }
+  footer { text-align: center; color: var(--sub); font-size: .85rem; padding: 24px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="ver">v2.0.0（ActBa64 版）</span>
+    <h1>Viewer By 2nd Monitor の使い方</h1>
+    <p>手元のモニターで操作して、2 台目のモニターに画像・PDF・動画を映すビューアー</p>
+  </div>
+</header>
+
+<main>
+  <nav class="toc">
+    <a href="#about">このサイトについて</a>
+    <a href="#download">ダウンロード</a>
+    <a href="#quick">3 ステップで映す</a>
+    <a href="#screen">操作画面の見方</a>
+    <a href="#ops">できること</a>
+    <a href="#settings">設定</a>
+    <a href="#faq">困ったとき</a>
+  </nav>
+
+  <h2 id="about">このサイトについて</h2>
+  <p>このページは、Windows のアプリ <strong>Viewer By 2nd Monitor</strong>（ViewerBy2nd）の使い方の説明です。会議や発表、教室や集会などで、プロジェクターや大きなテレビに資料を映すときに使います。</p>
+
+  <h3>「2nd」の意味</h3>
+  <p>名前の <strong>2nd</strong> は「<strong>2 台目のモニター（セカンドモニター）</strong>」のことです。パソコンにつないだ 2 台のモニターを、次のように分けて使います。</p>
+  <div class="monitors" aria-label="1 台目で操作し、2 台目に映す">
+    <div class="mon"><div class="face op">操作画面</div><div class="stand"></div><div class="cap">1 台目（手元のモニター）<br>ファイルを選んで操作する</div></div>
+    <div class="arrow">→</div>
+    <div class="mon"><div class="face sc">スクリーン</div><div class="stand"></div><div class="cap">2 台目（プロジェクター・テレビ）<br>見る人に映す</div></div>
+  </div>
+  <p>見ている人には、選んだ資料だけが映ります。手元でファイルを探したり、次の資料を準備したりしているところは見えません。</p>
+
+  <h2 id="download">ダウンロード</h2>
+  <p><a class="btn" href="/downloads/viewerby2nd2.0.0.zip">viewerby2nd2.0.0.zip をダウンロード</a>（約 3 MB）</p>
+  <ul>
+    <li><strong>動く環境:</strong> Windows 10 / 11（64 ビット）</li>
+    <li><strong>中身:</strong> <code>viewerby2nd.exe</code>・<code>pdfium.dll</code>（PDF を読む部品）・<code>README.txt</code>・ソース一式（<code>src</code>）</li>
+    <li>インストールは要りません。zip を好きな場所に展開し、<code>viewerby2nd.exe</code> と <code>pdfium.dll</code> を<strong>同じフォルダーに置いたまま</strong>使ってください。</li>
+  </ul>
+  <div class="note">はじめて実行するとき、Windows の「PC を保護しました」が出ることがあります。「詳細情報」→「実行」で起動できます。</div>
+
+  <h2 id="quick">3 ステップで映す</h2>
+  <ol class="steps">
+    <li><strong>モニターを 2 台つないで、起動する</strong>
+      <code>viewerby2nd.exe</code> をダブルクリックします。手元に「操作画面」が開きます。モニターが 2 台以上あれば、スクリーンは自動でメインでない方のモニターに全画面で出ます。</li>
+    <li><strong>ファイルを足す</strong>
+      「開く...」を押して選ぶか、エクスプローラーからファイルを操作画面へ<strong>ドラッグアンドドロップ</strong>します。左の一覧に並びます（いくつでも足せます）。</li>
+    <li><strong>選んで「スクリーンに表示」</strong>
+      一覧でファイルをクリックすると、まず手元の「表示プレビュー」に出ます。よければ「スクリーンに表示」を押すと 2 台目に映ります。映すのをやめるときは「表示終了」です。</li>
+  </ol>
+  <div class="note">「操作中に自動表示」にチェックを入れると、ファイルを選んだりページをめくったりするたびに、ボタンを押さなくてもすぐスクリーンに映ります。</div>
+
+  <h2 id="screen">操作画面の見方</h2>
+  <div class="ui" role="img" aria-label="操作画面の見取り図">
+    <div class="pane"><b><span class="tag">1</span>ファイルの一覧</b>
+      file1.pdf<br>photo.jpg<br>movie.mp4<br>
+      <span class="mini">全選択</span><span class="mini">選択解除</span><br><span class="mini">リストから削除</span><span class="mini">開く...</span></div>
+    <div class="pane"><b><span class="tag">2</span>表示プレビュー</b>
+      選んだファイルが手元にだけ出る<br><br>
+      <b><span class="tag">3</span>スクリーン操作</b>
+      <span class="mini">スクリーンに表示</span><span class="mini">表示終了</span><span class="mini">背景表示</span><br>☐ 操作中に自動表示</div>
+    <div class="pane"><b><span class="tag">4</span>回転</b><span class="mini">元の位置</span><span class="mini">左回転</span><span class="mini">右回転</span><span class="mini">180°回転</span>
+      <b style="margin-top:8px"><span class="tag">5</span>拡大縮小</b><span class="mini">全体を表示</span><span class="mini">ウインドウ幅に合わせる</span><span class="mini">拡大</span><span class="mini">縮小</span>
+      <b style="margin-top:8px"><span class="tag">6</span>ページ</b><span class="mini">最初</span><span class="mini">前へ</span><span class="mini">次へ</span><span class="mini">最後</span>
+      <b style="margin-top:8px"><span class="tag">7</span>動画</b><span class="mini">再生</span><span class="mini">一時停止</span><span class="mini">停止</span> ━━●━━</div>
+  </div>
+  <table>
+    <tr><th>番号</th><th>使い方</th></tr>
+    <tr><td>1 一覧</td><td>映したいファイルを並べておく場所です。クリックで選びます。要らないものは選んで「リストから削除」（ファイル自体は消えません）。</td></tr>
+    <tr><td>2 プレビュー</td><td>選んだファイルを手元で確かめます。ここは見る人には映りません。</td></tr>
+    <tr><td>3 スクリーン操作</td><td>「スクリーンに表示」で 2 台目に映す／「表示終了」で閉じる／「背景表示」で資料を隠して背景の色だけにします。</td></tr>
+    <tr><td>4 回転</td><td>横向きに撮った写真などを 90° ずつ回します。</td></tr>
+    <tr><td>5 拡大縮小</td><td>「拡大」「縮小」、全体が入る大きさ、横幅いっぱいを選べます。</td></tr>
+    <tr><td>6 ページ</td><td>PDF のページをめくります。</td></tr>
+    <tr><td>7 動画</td><td>再生・一時停止・停止と、つまみで位置を動かせます。</td></tr>
+  </table>
+
+  <h2 id="ops">できること</h2>
+  <h3>開けるファイル</h3>
+  <table>
+    <tr><th>種類</th><th>拡張子</th><th>メモ</th></tr>
+    <tr><td>画像</td><td>jpg / jpeg / png / bmp / webp / svg</td><td>WebP は Windows 10 では「WebP 画像拡張機能」が要ります。SVG の文字（&lt;text&gt;）は出ません。</td></tr>
+    <tr><td>PDF</td><td>pdf</td><td>同じフォルダーの <code>pdfium.dll</code> で読みます。</td></tr>
+    <tr><td>動画</td><td>mp4 / avi / mov / wmv</td><td>Windows に入っている部品で再生します。拡大・回転・ページはありません。スクリーンに映している間、プレビューの音は消えます。</td></tr>
+  </table>
+
+  <h3>メニュー</h3>
+  <table>
+    <tr><th>メニュー</th><th>中身</th></tr>
+    <tr><td>ファイル</td><td>リスト（一覧のファイルから選ぶ）・開く・終了</td></tr>
+    <tr><td>表示</td><td>回転・ページ（ページを指定... も）・拡大縮小（拡大率を指定... 100〜500%）・スクリーン操作・動画</td></tr>
+    <tr><td>設定</td><td>スクリーンのモニター（どのモニターに映すか）・背景色・操作中に自動表示</td></tr>
+    <tr><td>ヘルプ</td><td>このアプリについて</td></tr>
+  </table>
+
+  <h3>スクリーンの上でのマウスとキー</h3>
+  <table>
+    <tr><th>操作</th><th>動き</th></tr>
+    <tr><td>マウスのホイール</td><td>拡大しているとき、上下に動かします。</td></tr>
+    <tr><td><kbd>Ctrl</kbd> ＋ ホイール</td><td>マウスのある場所を中心に拡大・縮小します。</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>全画面をやめて、ふつうのウインドウにします。</td></tr>
+  </table>
+
+  <h2 id="settings">設定</h2>
+  <p>操作画面を閉じるとき、<code>viewerby2nd.exe</code> と同じフォルダーの <code>settings.ini</code> に次のものを書き、次に起動したときに元に戻します。</p>
+  <ul>
+    <li>スクリーンに使うモニター、全画面かどうか、ウインドウのときの場所と大きさ</li>
+    <li>背景色</li>
+    <li>ファイルの一覧（無くなったファイルは、開けなかったと知らせます）</li>
+  </ul>
+  <p>初めの状態に戻したいときは、アプリを閉じてから <code>settings.ini</code> を消してください。</p>
+
+  <h2 id="faq">困ったとき</h2>
+  <table>
+    <tr><th>こんなとき</th><th>こうする</th></tr>
+    <tr><td>スクリーンが手元のモニターに出てしまう</td><td>「設定」→「スクリーンのモニター」で 2 台目を選びます。Windows の「ディスプレイ」設定が「表示画面を拡張する」になっているかも確かめてください（「複製」だと 1 台に見えます）。</td></tr>
+    <tr><td>PDF が開けない</td><td><code>pdfium.dll</code> が exe と同じフォルダーにあるか確かめます。</td></tr>
+    <tr><td>資料を一瞬隠したい</td><td>「背景表示」を押すと、背景の色だけになります。</td></tr>
+    <tr><td>全画面から戻れない</td><td>スクリーンをクリックしてから <kbd>Esc</kbd> を押します。</td></tr>
+  </table>
+
+  <h2>この版について</h2>
+  <p>ViewerBy2nd は 2021 年に C# で作り始め、2025 年に Lazarus（Free Pascal）へ移しました。v2.0.0 は、それを自作の ActiveBasic コンパイラー <a href="https://github.com/bellyoshi/ActBa64">ActBa64</a> で書き直したものです。経緯は<a href="/posts/viewerby2nd-v2/">ブログの記事</a>にあります。</p>
+</main>
+
+<footer>Viewer By 2nd Monitor v2.0.0 ・ MIT License ・ <a href="/">ブログに戻る</a></footer>
+</body>
+</html>
