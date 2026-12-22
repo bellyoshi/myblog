@@ -17,7 +17,7 @@ ActBa64 のサンプルに、ウェブブラウザーを足しました（sample
 ## ダウンロード
 
 - **[actba64browser0.0.1.zip](/downloads/actba64browser0.0.1.zip)**（約 350 KB）
-- 新しい版: **[actba64browser0.0.5.zip](/downloads/actba64browser0.0.5.zip)**（約 390 KB）。JavaScript で大きなスクリプト（11 MB ほど）も読み、長い計算でも止めず、その計算を x64 の機械語にして（JIT）速くした版です（[v0.0.4](/downloads/actba64browser0.0.4.zip)・[v0.0.3](/downloads/actba64browser0.0.3.zip)・[v0.0.2](/downloads/actba64browser0.0.2.zip) もあります）
+- 新しい版: **[actba64browser0.0.6.zip](/downloads/actba64browser0.0.6.zip)**（約 390 KB）。JavaScript で大きなスクリプト（11 MB ほど）も読み、長い計算でも止めず、その計算を x64 の機械語にして（JIT）速くし、計算の間も窓が止まらない版です（[v0.0.5](/downloads/actba64browser0.0.5.zip)・[v0.0.4](/downloads/actba64browser0.0.4.zip)・[v0.0.3](/downloads/actba64browser0.0.3.zip)・[v0.0.2](/downloads/actba64browser0.0.2.zip) もあります）
 - **中身:** `browser.exe`（v0.0.1）と、**ソース一式**（`browser.abp`・各段の `.sbp`・段ごとのテスト `*_test.abp`）、`README.txt`
 - **動く環境:** Windows（64 ビットの exe）。画像は GDI+、https は WinHTTP を使うので、どちらも Windows に入っているものです。
 
