@@ -18,9 +18,10 @@
     ActiveBasic のプログラムを書いて「コンパイルして exe を保存」を押すと、64 ビットの Windows 用 exe ができます。
     サーバーには何も送りません。</p>
   <p><a href="/posts/actba64-loop-plan/">一周させる計画</a> ・ <a href="/posts/actba64-js-backend/">-js の解説記事</a> ・
-    ファイル: <a href="actba64.js">actba64.js</a>（約 11 MB） / <a href="include.js">include.js</a>（Include） / <a href="host.js">host.js</a>（ファイルの代わり） / <a href="browser-src.js">browser-src.js</a>（自作ブラウザーのソース）</p>
-  <p>「自作ブラウザー」を押すと、<a href="/posts/actba64-browser/">ActBa64 で作ったブラウザー</a> v0.0.6 のソース 17 個を読み込みます。
-    そのまま「コンパイルして exe を保存」を押すと、ブラウザーそのもの（browser.exe）ができます。</p>
+    ファイル: <a href="actba64.js">actba64.js</a>（約 11 MB） / <a href="include.js">include.js</a>（Include） / <a href="host.js">host.js</a>（ファイルの代わり） / <a href="browser-src.js">browser-src.js</a>（自作ブラウザーのソース） / <a href="actba64-src.js">actba64-src.js</a>（ActBa64 自身のソース、約 2.5 MB）</p>
+  <p>「自作ブラウザー」を押すと、<a href="/posts/actba64-browser/">ActBa64 で作ったブラウザー</a> v0.0.7 のソース 17 個を読み込みます。
+    そのまま「コンパイルして exe を保存」を押すと、ブラウザーそのもの（browser.exe）ができます。<br />
+    「ActBa64 自身」を押すと、ActBa64 のソース（actba64.pj と 215 個のファイル）を読み込みます。そのままコンパイルすると、ActBa64 そのもの（actba64.exe）ができます。</p>
   <p id="status">actba64.js を読み込んでいます…</p>
 
   <div class="row">
@@ -29,6 +30,7 @@
     <button data-sample="fizzbuzz">fizzbuzz</button>
     <button data-sample="japanese">日本語</button>
     <button id="browserBtn">自作ブラウザー（17 ファイル）</button>
+    <button id="selfBtn">ActBa64 自身（216 ファイル）</button>
   </div>
   <div class="row">
     <label>#include するファイルを足す <input type="file" id="files" multiple accept=".abp,.sbp,.pj,.txt" /></label>
@@ -42,14 +44,15 @@
   </div>
   <div id="msg"></div>
   <p>一度に数秒から十数秒（自作ブラウザーのビルドは数十秒）かかります。その間、ページは止まります。メモリーを 512 MB 使います。<br />
-    ActBa64 で作った自作のブラウザー（v0.0.3 から）でも開けます。v0.0.6 なら、手元で hello が 30 秒ほど、自作ブラウザーのビルドが 2 分ほどです。その間も窓は動かしたり閉じたりできます（ページへのクリックは受け付けません）。</p>
+    ActBa64 で作った自作のブラウザー（v0.0.3 から）でも開けます。v0.0.7 なら、手元で hello が 30 秒ほど、自作ブラウザーのビルドが 2 分ほど、ActBa64 自身のビルドが 5 分ほどです（ActBa64 自身のビルドは v0.0.7 から）。その間も窓は動かしたり閉じたりできます（ページへのクリックは受け付けません）。</p>
 
   <!-- 自作のブラウザーでも読めるよう、あとから足すのではなく、ふつうの <script> で順に読む。
        ?v= は、ファイルを新しくしたときに古いものがキャッシュから使われないように -->
-  <script src="host.js?v=0.0.6"></script>
-  <script src="include.js?v=0.0.6"></script>
-  <script src="browser-src.js?v=0.0.6"></script>
-  <script src="actba64.js?v=0.0.6"></script>
+  <script src="host.js?v=0.0.7"></script>
+  <script src="include.js?v=0.0.7"></script>
+  <script src="browser-src.js?v=0.0.7"></script>
+  <script src="actba64-src.js?v=0.0.7"></script>
+  <script src="actba64.js?v=0.0.7"></script>
   <script>
   var SAMPLES = {
     hello: '#console\nDim i As Long\nFor i = 1 To 3\n    Print "Hello " + Str$(i * 7)\nNext\n',
@@ -65,8 +68,9 @@
   var ready = false;
   var busy = false;
   var added = [];          // C:\work に足したファイルの名前
+  var selfMode = false;    // 「ActBa64 自身」: 入力欄は actba64.pj で、それをコンパイルする
 
-  function setSample(k) { srcEl.value = SAMPLES[k]; nameEl.value = k; }
+  function setSample(k) { srcEl.value = SAMPLES[k]; nameEl.value = k; selfMode = false; }
   function addFile(name, bytes) {
     vfsPut('C:\\work\\' + name, bytes);
     if (added.indexOf(name) < 0) added.push(name);
@@ -88,7 +92,20 @@
       else addFile(name, BROWSER_FILES[k + 1]);       // base64 のまま置き、開くときに戻す
     }
     nameEl.value = 'browser';
+    selfMode = false;
     statusEl.textContent = '自作ブラウザーのソースを読み込みました。「コンパイルして exe を保存」で browser.exe ができます（数十秒かかります）。';
+  });
+
+  // ActBa64 自身のソースを読み込む: actba64.pj は入力欄に、ほかは C:\work\actba64 と C:\work\common に置く
+  document.getElementById('selfBtn').addEventListener('click', function () {
+    if (!ready) return;
+    for (var k = 0; k + 1 < SELF_FILES.length; k += 2) {
+      if (SELF_FILES[k] === 'actba64\\actba64.pj') srcEl.value = vfsText(vfsB64(SELF_FILES[k + 1])).replace(/\r\n?/g, '\n');
+      else vfsPut('C:\\work\\' + SELF_FILES[k], SELF_FILES[k + 1]);
+    }
+    nameEl.value = 'actba64';
+    selfMode = true;
+    statusEl.textContent = 'ActBa64 自身のソースを読み込みました。「コンパイルして exe を保存」で actba64.exe ができます（ふつうのブラウザーで 1 分ほど、自作ブラウザーでは 5 分ほどかかります）。';
   });
 
   // 選んだファイルを C:\work に置く（#include "名前" で読める）。FileReader のあるブラウザーだけ
@@ -114,6 +131,24 @@
     statusEl.textContent = 'actba64.js を読み込めませんでした。';
   }
 
+  // 入力欄の .pj を C:\work\actba64\actba64.pj に置いて、それをコンパイルする（compileAbp の .pj 版）
+  function compilePj(name, source) {
+    var exe = 'C:\\work\\' + name + '.exe';
+    vfsPut('C:\\work\\actba64\\actba64.pj', vfsUtf8(source.replace(/\n/g, '\r\n')));
+    if (vfsHas(vfsKey(exe))) VFS[vfsKey(exe)] = null;
+    vfsOut = [];
+    vfsOpen = [];
+    vfsExitCode = 0;
+    vfsArgs = ['actba64\\actba64.pj', '-o', name + '.exe'];
+    var t0 = Date.now(), err = null;
+    try { run(JSRT_MAIN); } catch (e) { err = e; }
+    var len = 0;
+    for (var i = 0; i < vfsOut.length; i++) len += vfsOut[i].length;
+    var text = vfsText(vfsConcat(vfsOut, len));
+    if (err) { text += (text ? '\n' : '') + String(err && err.message ? err.message : err); vfsExitCode = vfsExitCode || 1; }
+    return { exitCode: vfsExitCode, output: text, exe: vfsGet(exe), ms: Date.now() - t0 };
+  }
+
   function save(bytes, fileName) {
     var url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
     var a = document.createElement('a');
@@ -132,7 +167,7 @@
     msgEl.className = '';
     msgEl.textContent = 'コンパイルしています…';
     setTimeout(function () {
-      var r = compileAbp(name, srcEl.value.replace(/\r\n?/g, '\n'));
+      var r = selfMode ? compilePj(name, srcEl.value.replace(/\r\n?/g, '\n')) : compileAbp(name, srcEl.value.replace(/\r\n?/g, '\n'));
       busy = false;
       if (r.exitCode === 0 && r.exe) {
         msgEl.textContent = name + '.exe ができました（' + r.exe.length + ' バイト、' + (r.ms / 1000).toFixed(1) + ' 秒）' + (r.output ? '\n' + r.output : '');
