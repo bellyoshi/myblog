@@ -2,16 +2,68 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>http://localhost:1313/posts/actba64-kame64ico/</loc>
-    <lastmod>2026-12-20T08:00:00+09:00</lastmod>
-  </url>
-  <url>
     <loc>http://localhost:1313/</loc>
-    <lastmod>2026-12-20T08:00:00+09:00</lastmod>
+    <lastmod>2027-01-02T08:00:00+09:00</lastmod>
   </url>
   <url>
     <loc>http://localhost:1313/posts/</loc>
-    <lastmod>2026-12-20T08:00:00+09:00</lastmod>
+    <lastmod>2027-01-02T08:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/posts/viewerby2nd-v2/</loc>
+    <lastmod>2027-01-02T08:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/posts/actba64-loop-progress4/</loc>
+    <lastmod>2027-01-01T08:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/posts/actba64-loop-progress3/</loc>
+    <lastmod>2026-12-31T08:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/posts/actba64-loop-progress2/</loc>
+    <lastmod>2026-12-30T08:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/posts/actba64-loop-progress1/</loc>
+    <lastmod>2026-12-29T08:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/posts/actba64-jsrun-vm/</loc>
+    <lastmod>2026-12-28T08:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/posts/actba64-jsrun-speed1/</loc>
+    <lastmod>2026-12-27T08:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/posts/actba64-js-backend/</loc>
+    <lastmod>2026-12-26T08:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/posts/actba64-jsrun-memory/</loc>
+    <lastmod>2026-12-25T08:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/posts/actba64-loop-plan/</loc>
+    <lastmod>2026-12-24T08:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/posts/actba64-browser/</loc>
+    <lastmod>2026-12-23T08:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/posts/actba64-selfhost-ab64/</loc>
+    <lastmod>2026-12-22T08:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/posts/actba64-kame64ico/</loc>
+    <lastmod>2026-12-21T08:00:00+09:00</lastmod>
+  </url>
+  <url>
+    <loc>http://localhost:1313/posts/kamerace-directx/</loc>
+    <lastmod>2026-12-20T12:00:00+09:00</lastmod>
   </url>
   <url>
     <loc>http://localhost:1313/posts/actba64-new-form/</loc>
@@ -324,6 +376,9 @@
   </url>
   <url>
     <loc>http://localhost:1313/abyoshi/link/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/actba64/web/</loc>
   </url>
   <url>
     <loc>http://localhost:1313/apps/day033/</loc>
@@ -1244,6 +1299,9 @@
     <loc>http://localhost:1313/selfhost/step16/</loc>
   </url>
   <url>
+    <loc>http://localhost:1313/selfhost/web/</loc>
+  </url>
+  <url>
     <loc>http://localhost:1313/test/</loc>
   </url>
   <url>
@@ -1293,6 +1351,9 @@
   </url>
   <url>
     <loc>http://localhost:1313/test/step16/</loc>
+  </url>
+  <url>
+    <loc>http://localhost:1313/viewerby2nd/</loc>
   </url>
   <url>
     <loc>http://localhost:1313/win32/</loc>

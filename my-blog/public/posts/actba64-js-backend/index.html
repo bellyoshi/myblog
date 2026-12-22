@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja-jp">
+  <head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="utf-8">
+    <title>ActBa64 に -js を足す ― x64 の命令を JavaScript の文にする | Active Basic By Yoshi 2nd</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="ActBa64 に、JavaScript を出力するオプション -js を足した。中間表現の命令を 1 つずつ JavaScript の文にし、64 ビットのレジスターは 32 ビットの組で持つ。できた actba64.js を Node.js で動かすと、ActBa64 自身をビルドでき、ネイティブ版と同じ exe になった。">
+    <meta name="generator" content="Hugo 0.153.4">
+    
+      <meta name="robots" content="noindex, nofollow">
+    
+    <link rel="stylesheet" href="/css/retro.css?v=c521f7b6">
+    
+    <link rel="canonical" href="http://localhost:1313/posts/actba64-js-backend/"><meta property="og:url" content="http://localhost:1313/posts/actba64-js-backend/">
+  <meta property="og:site_name" content="Active Basic By Yoshi 2nd">
+  <meta property="og:title" content="ActBa64 に -js を足す ― x64 の命令を JavaScript の文にする">
+  <meta property="og:description" content="ActBa64 に、JavaScript を出力するオプション -js を足した。中間表現の命令を 1 つずつ JavaScript の文にし、64 ビットのレジスターは 32 ビットの組で持つ。できた actba64.js を Node.js で動かすと、ActBa64 自身をビルドでき、ネイティブ版と同じ exe になった。">
+  <meta property="og:locale" content="ja_jp">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-12-26T08:00:00+09:00">
+    <meta property="article:modified_time" content="2026-12-26T08:00:00+09:00">
+
+  <meta itemprop="name" content="ActBa64 に -js を足す ― x64 の命令を JavaScript の文にする">
+  <meta itemprop="description" content="ActBa64 に、JavaScript を出力するオプション -js を足した。中間表現の命令を 1 つずつ JavaScript の文にし、64 ビットのレジスターは 32 ビットの組で持つ。できた actba64.js を Node.js で動かすと、ActBa64 自身をビルドでき、ネイティブ版と同じ exe になった。">
+  <meta itemprop="datePublished" content="2026-12-26T08:00:00+09:00">
+  <meta itemprop="dateModified" content="2026-12-26T08:00:00+09:00">
+  <meta itemprop="wordCount" content="236">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ActBa64 に -js を足す ― x64 の命令を JavaScript の文にする">
+  <meta name="twitter:description" content="ActBa64 に、JavaScript を出力するオプション -js を足した。中間表現の命令を 1 つずつ JavaScript の文にし、64 ビットのレジスターは 32 ビットの組で持つ。できた actba64.js を Node.js で動かすと、ActBa64 自身をビルドでき、ネイティブ版と同じ exe になった。">
+
+  </head>
+  <body>
+    
+      <div class="site-bar">
+        <a href="/" class="site-bar-title">Active Basic By Yoshi 2nd</a>
+        <span class="site-bar-links">
+          [<a href="/">トップ</a>]
+          [<a href="/posts/">記事一覧</a>]
+          [<a href="/index.xml">RSS</a>]
+        </span>
+      </div>
+      <hr>
+    
+    <main>
+      
+<div class="page">
+  <div class="post-head">
+    <div class="post-title">ActBa64 に -js を足す ― x64 の命令を JavaScript の文にする</div>
+    <div class="post-meta">
+      2026年12月26日
+       ／ Actba64 ActiveBasic コンパイラ JavaScript セルフホスト x64 PE
+    </div>
+  </div>
+
+<div class="post-body"><h1 id="actba64-に--js-を足す">ActBa64 に -js を足す</h1>
+<p><a href="/posts/actba64-loop-plan/">一周の計画</a>の、1 つめの壁です。ブラウザーで ActBa64 を動かすには、JavaScript 版の ActBa64 が要ります。手で移すかわりに、<strong>ActBa64 に JavaScript を出させる</strong>ことにしました。</p>
+<pre tabindex="0"><code>actba64 actba64.pj -js -o actba64.js
+</code></pre><p>これで、ActBa64 自身が 12 MB・約 45 万行の JavaScript になります。</p>
+<h2 id="どこで-javascript-にするか">どこで JavaScript にするか</h2>
+<p>ActBa64 はソースを次の順に変えていきます。</p>
+<pre tabindex="0"><code>ソース → 構文木 → 中間表現（IR） → 機械語 → PE（exe）
+</code></pre><p>IR は、x64 の命令に近い形の命令の並びです。種類は約 170 あります。-js では、この IR の命令を 1 つずつ JavaScript の文にします。構文木から JavaScript を作るより、ずっと少ない手間で済みます。ActBa64 の文法をすべて知っているのは構文木の段で、IR まで来れば「レジスターとメモリーを読み書きする命令」しか残っていないからです。</p>
+<h2 id="レジスターとメモリー">レジスターとメモリー</h2>
+<p>JavaScript の数は 64 ビットの浮動小数点なので、64 ビットの整数をそのまま持てません。そこで、レジスターを <strong>32 ビットの組</strong>で持ちます。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-js" data-lang="js"><span style="display:flex;"><span><span style="color:#66d9ef">var</span> <span style="color:#a6e22e">ax</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>, <span style="color:#a6e22e">ah</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>, <span style="color:#a6e22e">cx</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>, <span style="color:#a6e22e">ch</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>, <span style="color:#a6e22e">dx</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>, <span style="color:#a6e22e">dh</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;   <span style="color:#75715e">// rax の下位・上位、rcx …
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">var</span> <span style="color:#a6e22e">sp</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>, <span style="color:#a6e22e">bp</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;                                    <span style="color:#75715e">// rsp・rbp
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">var</span> <span style="color:#a6e22e">zf</span> <span style="color:#f92672">=</span> <span style="color:#66d9ef">false</span>, <span style="color:#a6e22e">lt</span> <span style="color:#f92672">=</span> <span style="color:#66d9ef">false</span>, <span style="color:#a6e22e">ltu</span> <span style="color:#f92672">=</span> <span style="color:#66d9ef">false</span>;               <span style="color:#75715e">// 比べた結果
+</span></span></span></code></pre></div><p>x64 と同じく、eax に書いたら上位（ah）は 0 にします。足し算や掛け算は、組のまま計算する小さな関数（<code>add64</code>・<code>mul64</code> など）を呼びます。</p>
+<p>メモリーは 1 つの ArrayBuffer です。アドレスは exe の中の位置（RVA）と同じにしてあり、大域変数・文字列・ヒープ・スタックがその中に並びます。<code>I32</code>（Int32Array）と <code>U8</code>（Uint8Array）で読み書きします。</p>
+<h2 id="手続きは-switch-の関数に">手続きは switch の関数に</h2>
+<p>ActBa64 は <code>GoTo</code> や <code>GoSub</code> も使えるので、飛び先がたくさんあります。そこで、手続きを 1 つの JavaScript の関数にし、ラベルを <code>switch</code> の <code>case</code> にしました。実際の出力の一部です。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-js" data-lang="js"><span style="display:flex;"><span><span style="color:#66d9ef">function</span> <span style="color:#a6e22e">F3</span>(<span style="color:#a6e22e">L</span>){<span style="color:#66d9ef">var</span> <span style="color:#a6e22e">t</span>;<span style="color:#66d9ef">for</span>(;;){<span style="color:#66d9ef">switch</span>(<span style="color:#a6e22e">L</span>){<span style="color:#66d9ef">case</span> <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span><span style="color:#f92672">:</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">case</span> <span style="color:#ae81ff">107</span><span style="color:#f92672">:</span><span style="color:#a6e22e">sp</span><span style="color:#f92672">-=</span><span style="color:#ae81ff">8</span>;<span style="color:#a6e22e">I32</span>[<span style="color:#a6e22e">sp</span><span style="color:#f92672">&gt;&gt;</span><span style="color:#ae81ff">2</span>]<span style="color:#f92672">=</span><span style="color:#a6e22e">bp</span>;<span style="color:#a6e22e">I32</span>[(<span style="color:#a6e22e">sp</span><span style="color:#f92672">&gt;&gt;</span><span style="color:#ae81ff">2</span>)<span style="color:#f92672">+</span><span style="color:#ae81ff">1</span>]<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>;<span style="color:#a6e22e">bp</span><span style="color:#f92672">=</span><span style="color:#a6e22e">sp</span>;<span style="color:#a6e22e">sp</span><span style="color:#f92672">-=</span><span style="color:#ae81ff">8256</span>;<span style="color:#66d9ef">if</span>(<span style="color:#a6e22e">sp</span><span style="color:#f92672">&lt;</span><span style="color:#a6e22e">SPLIM</span>)<span style="color:#a6e22e">stkovf</span>();
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">I32</span>[(<span style="color:#a6e22e">bp</span><span style="color:#f92672">-</span><span style="color:#ae81ff">8</span>)<span style="color:#f92672">&gt;&gt;</span><span style="color:#ae81ff">2</span>]<span style="color:#f92672">=</span><span style="color:#a6e22e">cx</span>;<span style="color:#a6e22e">I32</span>[(<span style="color:#a6e22e">bp</span><span style="color:#f92672">-</span><span style="color:#ae81ff">4</span>)<span style="color:#f92672">&gt;&gt;</span><span style="color:#ae81ff">2</span>]<span style="color:#f92672">=</span><span style="color:#a6e22e">ch</span>;
+</span></span><span style="display:flex;"><span>...
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">sp</span><span style="color:#f92672">-=</span><span style="color:#ae81ff">8</span>;<span style="color:#a6e22e">F33</span>(<span style="color:#ae81ff">731</span>);
+</span></span><span style="display:flex;"><span>...
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">case</span> <span style="color:#ae81ff">1347</span><span style="color:#f92672">:</span><span style="color:#a6e22e">sp</span><span style="color:#f92672">=</span><span style="color:#a6e22e">bp</span>;<span style="color:#a6e22e">bp</span><span style="color:#f92672">=</span><span style="color:#a6e22e">I32</span>[<span style="color:#a6e22e">sp</span><span style="color:#f92672">&gt;&gt;</span><span style="color:#ae81ff">2</span>];<span style="color:#a6e22e">sp</span><span style="color:#f92672">+=</span><span style="color:#ae81ff">16</span>;<span style="color:#66d9ef">return</span>;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">default</span><span style="color:#f92672">:</span><span style="color:#a6e22e">bad</span>(<span style="color:#e6db74">&#39;label &#39;</span><span style="color:#f92672">+</span><span style="color:#a6e22e">L</span>);}}}
+</span></span></code></pre></div><ul>
+<li>同じ関数の中へ飛ぶ: <code>{L=ラベル;continue;}</code></li>
+<li>ほかの手続きを呼ぶ: <code>sp-=8;F33(731);</code>（戻り先の分だけスタックを下げてから呼ぶ）</li>
+<li>関数のポインター: 実在しないアドレスを割り当て、表（<code>CT</code>）から関数を引く</li>
+</ul>
+<p>Windows の API は、名前で引く表を実行時ライブラリー（actba64_jsrt.js）に用意しました。ファイルの読み書き、ヒープ、文字コードの変換など、ActBa64 自身が使うものはそろえてあります。</p>
+<h2 id="確かめたこと">確かめたこと</h2>
+<p><strong>自分自身をビルドできるか。</strong> Node.js で actba64.js を動かして ActBa64 をビルドすると、ネイティブの ActBa64 が作った exe と<strong>バイト単位で同じ</strong>になりました。かかる時間は、ネイティブの約 3 秒に対して約 38 秒です。</p>
+<p><strong>JavaScript 版も変わらないか。</strong> actba64.js で actba64.js を作り直すと、元の actba64.js とバイト単位で同じになりました。</p>
+<p><strong>テストを全部通すと。</strong> ActBa64 のテストのうち、コンソールで動く 588 本を、ネイティブと -js の両方でビルドして、出力と終了コードを比べました。</p>
+<table>
+  <thead>
+      <tr>
+          <th>結果</th>
+          <th style="text-align: right">本数</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>同じ</td>
+          <td style="text-align: right">528</td>
+      </tr>
+      <tr>
+          <td>ちがう</td>
+          <td style="text-align: right">60</td>
+      </tr>
+  </tbody>
+</table>
+<p>ちがう 60 本は、どれも実行時ライブラリーにまだない API（<code>wsprintfA</code>・<code>InitializeCriticalSection</code>・画面を出す API など）を呼んでいるものです。それ以外のちがいは見つかっていません。</p>
+<h2 id="次は速さ">次は速さ</h2>
+<p>これで、JavaScript で ActBa64 を動かせるようになりました。ふつうのブラウザーで動かすページも作りました。</p>
+<ul>
+<li><strong><a href="/actba64/web/">ActBa64 JavaScript 版（actba64.js）が動くページ</a></strong></li>
+</ul>
+<p>ActiveBasic のプログラムを書いてボタンを押すと、ページの中の actba64.js がコンパイルして exe を保存します。ファイルの読み書きは、ページの中のメモリーに置いた「ファイルの代わり」が受け持ちます。できる exe は、ネイティブの ActBa64 が作るものとバイト単位で同じです。</p>
+<p>もう 1 つの壁は、自作ブラウザーの JavaScript エンジン（JsRun）が、この 12 MB の actba64.js を現実的な時間で動かせるかです。明日からは、その速さの話を書きます。</p>
+</div>
+
+<p class="back">
+    <a href="/posts/actba64-jsrun-memory/">← 自作ブラウザーの JavaScript で ab64 を動かす ― メモリーを取り戻す</a><br>
+    <a href="/posts/actba64-jsrun-speed1/">→ 自作の JavaScript エンジンを速くする（1）― 木をたどるまま詰める</a><br>
+    [<a href="/posts/">記事一覧へ戻る</a>] [<a href="/">トップへ戻る</a>]
+  </p>
+</div>
+
+    </main>
+    <hr>
+    <p class="copyright">Copyright(c) 2026 by bellyoshi All Rights Reserved.</p>
+  </body>
+</html>

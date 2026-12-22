@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ja-jp">
+  <head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="utf-8">
+    <title>3,500 行で自分自身をコンパイルする ― 64 ビットのミニマム・セルフホスト「ab64」 | Active Basic By Yoshi 2nd</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="ActBa64 を最初の一歩（stage0）にして、自分自身をビルドできる 64 ビットのコンパイラー・アセンブラー・リンカー・ドライバー 4 本を、合わせて約 3,500 行の ActiveBasic で作った。セルフホストに要らない For や Print を削り、手書きのアセンブリもなくした。JavaScript 版も作り、出力がバイト単位で一致することを確かめた。">
+    <meta name="generator" content="Hugo 0.153.4">
+    
+      <meta name="robots" content="noindex, nofollow">
+    
+    <link rel="stylesheet" href="/css/retro.css?v=c521f7b6">
+    
+    <link rel="canonical" href="http://localhost:1313/posts/actba64-selfhost-ab64/"><meta property="og:url" content="http://localhost:1313/posts/actba64-selfhost-ab64/">
+  <meta property="og:site_name" content="Active Basic By Yoshi 2nd">
+  <meta property="og:title" content="3,500 行で自分自身をコンパイルする ― 64 ビットのミニマム・セルフホスト「ab64」">
+  <meta property="og:description" content="ActBa64 を最初の一歩（stage0）にして、自分自身をビルドできる 64 ビットのコンパイラー・アセンブラー・リンカー・ドライバー 4 本を、合わせて約 3,500 行の ActiveBasic で作った。セルフホストに要らない For や Print を削り、手書きのアセンブリもなくした。JavaScript 版も作り、出力がバイト単位で一致することを確かめた。">
+  <meta property="og:locale" content="ja_jp">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-12-22T08:00:00+09:00">
+    <meta property="article:modified_time" content="2026-12-22T08:00:00+09:00">
+
+  <meta itemprop="name" content="3,500 行で自分自身をコンパイルする ― 64 ビットのミニマム・セルフホスト「ab64」">
+  <meta itemprop="description" content="ActBa64 を最初の一歩（stage0）にして、自分自身をビルドできる 64 ビットのコンパイラー・アセンブラー・リンカー・ドライバー 4 本を、合わせて約 3,500 行の ActiveBasic で作った。セルフホストに要らない For や Print を削り、手書きのアセンブリもなくした。JavaScript 版も作り、出力がバイト単位で一致することを確かめた。">
+  <meta itemprop="datePublished" content="2026-12-22T08:00:00+09:00">
+  <meta itemprop="dateModified" content="2026-12-22T08:00:00+09:00">
+  <meta itemprop="wordCount" content="494">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="3,500 行で自分自身をコンパイルする ― 64 ビットのミニマム・セルフホスト「ab64」">
+  <meta name="twitter:description" content="ActBa64 を最初の一歩（stage0）にして、自分自身をビルドできる 64 ビットのコンパイラー・アセンブラー・リンカー・ドライバー 4 本を、合わせて約 3,500 行の ActiveBasic で作った。セルフホストに要らない For や Print を削り、手書きのアセンブリもなくした。JavaScript 版も作り、出力がバイト単位で一致することを確かめた。">
+
+  </head>
+  <body>
+    
+      <div class="site-bar">
+        <a href="/" class="site-bar-title">Active Basic By Yoshi 2nd</a>
+        <span class="site-bar-links">
+          [<a href="/">トップ</a>]
+          [<a href="/posts/">記事一覧</a>]
+          [<a href="/index.xml">RSS</a>]
+        </span>
+      </div>
+      <hr>
+    
+    <main>
+      
+<div class="page">
+  <div class="post-head">
+    <div class="post-title">3,500 行で自分自身をコンパイルする ― 64 ビットのミニマム・セルフホスト「ab64」</div>
+    <div class="post-meta">
+      2026年12月22日
+       ／ Actba64 ActiveBasic セルフホスト コンパイラ アセンブラ リンカ x64 PE JavaScript
+    </div>
+  </div>
+
+<div class="post-body"><h1 id="3500-行で自分自身をコンパイルする">3,500 行で自分自身をコンパイルする</h1>
+<p><a href="/selfhost/">ActiveBasic セルフホスト講座</a>では、ActiveBasic 4.20 で書いた 32 ビットのコンパイラーが、自分自身をコンパイルできるようになるまでをたどりました。道具は 4 本、合わせて約 7,000 行です。先日はそれを <a href="/selfhost/web/">JavaScript に移して、ブラウザーで動かせる</a>ようにもしました。</p>
+<p>今回はその 64 ビット版です。ただし 32 ビット版をそのまま移すのではなく、<strong>教育用に小さく作り直しました</strong>。名前は <strong>ab64</strong> です。</p>
+<ul>
+<li>出すのは 64 ビットの Windows の exe（PE32+）</li>
+<li>4 本合わせて <strong>約 3,500 行</strong>の ActiveBasic。手書きのアセンブリは 1 行もない</li>
+<li>最初の一歩（stage0）は ActBa64 でビルドし、そのあとは自分で自分をビルドする</li>
+</ul>
+<h2 id="4-本の道具">4 本の道具</h2>
+<pre tabindex="0"><code>ab64pc  X.pj -o X.exe          .pj に書いたソースをつなぎ、下の 3 本を順に呼ぶ
+  ab64c    X.abp  X.s           Basic → x64 アセンブリ（GNU as の Intel 記法）
+  ab64asm  X.s    X.obj         アセンブリ → AMD64 COFF
+  ab64link -o X.exe X.obj       COFF → PE32+
+</code></pre><p>32 ビット版と同じく、コンパイラー・アセンブラー・リンカーを別々の exe にしてあります。間にできる <code>.s</code> と <code>.obj</code> がふつうのファイルなので、途中をのぞいて確かめられます。</p>
+<table>
+  <thead>
+      <tr>
+          <th>ファイル</th>
+          <th style="text-align: right">行</th>
+          <th>中身</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>sys.abp / lib.abp</td>
+          <td style="text-align: right">334</td>
+          <td>API の宣言、ファイルの読み書き、出力バッファー、4 本で共通の小道具</td>
+      </tr>
+      <tr>
+          <td>ab64c_lex / ab64c_expr / ab64c_stmt / ab64c.abp</td>
+          <td style="text-align: right">1,256</td>
+          <td>コンパイラー。字句と記号表、式、文</td>
+      </tr>
+      <tr>
+          <td>ab64asm_parse / ab64asm.abp</td>
+          <td style="text-align: right">1,202</td>
+          <td>アセンブラー。行を読む部分と、機械語にする部分</td>
+      </tr>
+      <tr>
+          <td>ab64link.abp</td>
+          <td style="text-align: right">515</td>
+          <td>リンカー</td>
+      </tr>
+      <tr>
+          <td>ab64pc.abp</td>
+          <td style="text-align: right">125</td>
+          <td>ドライバー</td>
+      </tr>
+      <tr>
+          <td>rt.abp</td>
+          <td style="text-align: right">77</td>
+          <td>実行時ライブラリー（文字列の足し算など）</td>
+      </tr>
+  </tbody>
+</table>
+<p>1 つのファイルが 1,000 行をこえないように、意味の切れ目で分けてあります。本の 1 章で 1 ファイルを読める大きさです。</p>
+<h2 id="pj-はソースの一覧だけ">.pj はソースの一覧だけ</h2>
+<p>ActBa64 のプロジェクトファイル（.pj）には、出力先やプラットフォームなど、いろいろな行があります。ab64 が読むのはソースの一覧だけなので、.pj もそれだけにしました。</p>
+<pre tabindex="0"><code>#SOURCE
+sys.abp
+lib.abp
+ab64c_lex.abp
+ab64c_expr.abp
+ab64c_stmt.abp
+ab64c.abp
+</code></pre><p><code>#SOURCE</code> の行だけは残してあります。ActBa64 もこの .pj をそのまま読めるので、stage0 は ActBa64 で作れます。</p>
+<h2 id="削ったもの">削ったもの</h2>
+<p>セルフホストに要るのは、「この 4 本のソースを書ける言語」だけです。そこで、使わないものは思い切って削りました。</p>
+<table>
+  <thead>
+      <tr>
+          <th>削ったもの</th>
+          <th>代わりに</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>For</code> … <code>Next</code></td>
+          <td><code>While</code> … <code>Wend</code> と <code>i = i + 1</code></td>
+      </tr>
+      <tr>
+          <td><code>Not x</code></td>
+          <td><code>x = 0</code></td>
+      </tr>
+      <tr>
+          <td><code>Xor</code></td>
+          <td>もともと使っていなかった</td>
+      </tr>
+      <tr>
+          <td>変数の前の <code>-x</code></td>
+          <td><code>0 - x</code></td>
+      </tr>
+      <tr>
+          <td><code>Print</code></td>
+          <td>lib.abp の <code>PutLine(s)</code>（WriteFile で書く）</td>
+      </tr>
+      <tr>
+          <td><code>Str$(n)</code></td>
+          <td>lib.abp の <code>NumStr$(n)</code>（Basic で書いた）</td>
+      </tr>
+      <tr>
+          <td><code>ByVal</code></td>
+          <td>書かない（いつも値渡し）</td>
+      </tr>
+      <tr>
+          <td>リンカーの DLL 探し</td>
+          <td>API は kernel32.dll だけ</td>
+      </tr>
+  </tbody>
+</table>
+<p>残った型は <code>Long</code>・<code>Byte</code>・<code>String</code>・<code>VoidPtr</code> の 4 つ、文は <code>If</code> と <code>While</code> と <code>Exit</code> くらいです。それでもコンパイラーを書くには足ります。</p>
+<h2 id="手書きのアセンブリをなくす">手書きのアセンブリをなくす</h2>
+<p>最初は、文字列の足し算や <code>Mid$</code> などを手書きのアセンブリ（rt64.s）で用意していました。けれども、これだと「全部 Basic で書いた」とは言えません。</p>
+<p>そこで、実行時ライブラリーも Basic で書き直しました（rt.abp）。ab64 の <code>String</code> は、0 で終わる文字列へのポインターです。足し算は、kernel32 の関数を呼ぶだけで書けます。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-basic" data-lang="basic"><span style="display:flex;"><span><span style="color:#75715e">&#39; a + b</span>
+</span></span><span style="display:flex;"><span>Function RtCat(a As VoidPtr, b As VoidPtr) As VoidPtr
+</span></span><span style="display:flex;"><span>    Dim na As Long
+</span></span><span style="display:flex;"><span>    Dim nb As Long
+</span></span><span style="display:flex;"><span>    Dim p As VoidPtr
+</span></span><span style="display:flex;"><span>    na <span style="color:#f92672">=</span> rt_lstrlenA(a)
+</span></span><span style="display:flex;"><span>    nb <span style="color:#f92672">=</span> rt_lstrlenA(b)
+</span></span><span style="display:flex;"><span>    p <span style="color:#f92672">=</span> RtAlloc(na <span style="color:#f92672">+</span> nb)
+</span></span><span style="display:flex;"><span>    rt_RtlMoveMemory(p, a, na)
+</span></span><span style="display:flex;"><span>    rt_RtlMoveMemory(p <span style="color:#f92672">+</span> na, b, nb)
+</span></span><span style="display:flex;"><span>    RtCat <span style="color:#f92672">=</span> p
+</span></span><span style="display:flex;"><span>End Function
+</span></span></code></pre></div><p>コンパイラーは、<code>a + b</code> が文字列どうしなら <code>RtCat</code> を呼ぶ機械語を出します。rt.abp は ab64pc がプログラムの最後に自動で足すので、.pj には書きません。ActBa64 は自分の String を持っているので、stage0 では rt.abp を使いません。</p>
+<h2 id="64-ビットでつまずくところ--スタックの-16-バイト">64 ビットでつまずくところ ― スタックの 16 バイト</h2>
+<p>64 ビットの Windows では、関数を呼ぶ瞬間に <strong>rsp が 16 の倍数</strong>になっていなければなりません。ab64c はスタックに値を積んで式を計算するので、積んだ数によって rsp がずれます。</p>
+<p>そこで、コンパイラーは今いくつ積んでいるか（<code>gDepth</code>）を数えておき、呼ぶ前に 8 バイト足してそろえます。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-basic" data-lang="basic"><span style="display:flex;"><span>Sub CallFn(target As String, n As Long)
+</span></span><span style="display:flex;"><span>    Dim s As Long
+</span></span><span style="display:flex;"><span>    Dim i As Long
+</span></span><span style="display:flex;"><span>    s <span style="color:#f92672">=</span> <span style="color:#ae81ff">4</span>
+</span></span><span style="display:flex;"><span>    If n <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">4</span> Then s <span style="color:#f92672">=</span> n
+</span></span><span style="display:flex;"><span>    s <span style="color:#f92672">=</span> s <span style="color:#f92672">*</span> <span style="color:#ae81ff">8</span>
+</span></span><span style="display:flex;"><span>    If ((gDepth <span style="color:#f92672">*</span> <span style="color:#ae81ff">8</span> <span style="color:#f92672">+</span> s) Mod <span style="color:#ae81ff">16</span>) <span style="color:#f92672">&lt;&gt;</span> <span style="color:#ae81ff">0</span> Then s <span style="color:#f92672">=</span> s <span style="color:#f92672">+</span> <span style="color:#ae81ff">8</span>
+</span></span><span style="display:flex;"><span>    Emit(<span style="color:#e6db74">&#34;sub rsp, &#34;</span> <span style="color:#f92672">+</span> NumStr$(s))
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">&#39; （引数を [rsp+8i] に写し、rcx・rdx・r8・r9 に入れて call）</span>
+</span></span></code></pre></div><p>じつはこの作業の途中で、ActBa64 そのものにこの種の不具合が見つかりました。文字列の足し算の右側で <code>CreateFileA</code> を呼ぶと落ちる、というものです。値を積んだまま呼ぶときに、rsp をそろえていませんでした。こちらは ActBa64 側で直しました。</p>
+<h2 id="セルフホストできたかの確かめ方">セルフホストできたかの確かめ方</h2>
+<pre tabindex="0"><code>stage0 = ActBa64 が .pj から作った 4 本
+stage1 = stage0 の ab64pc が作った 4 本
+stage2 = stage1 の ab64pc が作った 4 本
+</code></pre><p>stage1 と stage2 で、つないだソース・<code>.s</code>・<code>.obj</code>・<code>.exe</code> がすべて<strong>バイト単位で同じ</strong>になりました。自分で自分を作っても、もう変わらないということです。新しく clone したフォルダーで stage3 まで作っても同じでした。</p>
+<p>exe の大きさはこうなりました。</p>
+<table>
+  <thead>
+      <tr>
+          <th>道具</th>
+          <th style="text-align: right">stage0（ActBa64 が作った）</th>
+          <th style="text-align: right">stage2（ab64 が作った）</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>ab64c.exe</td>
+          <td style="text-align: right">359,936</td>
+          <td style="text-align: right">54,272</td>
+      </tr>
+      <tr>
+          <td>ab64asm.exe</td>
+          <td style="text-align: right">360,448</td>
+          <td style="text-align: right">53,248</td>
+      </tr>
+      <tr>
+          <td>ab64link.exe</td>
+          <td style="text-align: right">331,776</td>
+          <td style="text-align: right">28,672</td>
+      </tr>
+      <tr>
+          <td>ab64pc.exe</td>
+          <td style="text-align: right">312,832</td>
+          <td style="text-align: right">18,944</td>
+      </tr>
+  </tbody>
+</table>
+<p>ActBa64 の exe は、ガベージコレクションなどの実行時ライブラリーを持っているので大きくなります。ab64 の exe は、使う API が kernel32.dll の 13〜17 個だけです。</p>
+<p>ほかに確かめたこと:</p>
+<ul>
+<li>アセンブラーの出す <code>.obj</code> は、同じ <code>.s</code> を GNU as でアセンブルしたものと中身が一致する（ジャンプを短くするか長くするかの判断も同じ）</li>
+<li>テスト 30 本（プログラム 7、エラー 22、アセンブラー 1）が stage1 でも stage2 でも通る</li>
+</ul>
+<h2 id="javascript-版">JavaScript 版</h2>
+<p>最後に、4 本を手で JavaScript に移しました（約 1,900 行）。関数の名前と形は Basic のままにしてあるので、2 つを並べて読めます。</p>
+<table>
+  <thead>
+      <tr>
+          <th>Basic</th>
+          <th>JavaScript</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>lib.abp</td>
+          <td>lib.js（出力バッファーは <code>Out</code> クラス）</td>
+      </tr>
+      <tr>
+          <td>ab64c_*.abp</td>
+          <td>ab64c.js</td>
+      </tr>
+      <tr>
+          <td>ab64asm_parse.abp / ab64asm.abp</td>
+          <td>ab64asm.js</td>
+      </tr>
+      <tr>
+          <td>ab64link.abp</td>
+          <td>ab64link.js</td>
+      </tr>
+      <tr>
+          <td>ab64pc.abp</td>
+          <td>ab64pc.js</td>
+      </tr>
+  </tbody>
+</table>
+<p>JavaScript 版に同じ入力を渡し、stage2 の exe が出したものと比べると、<code>.s</code>・<code>.obj</code>・<code>.exe</code> が 71 組すべてバイト単位で一致しました。</p>
+<p>32 ビット版と同じように、ブラウザーで動かすページもこれから作る予定です。</p>
+<h2 id="これから">これから</h2>
+<p>32 ビット版の講座は「動いているコンパイラーのソースを読む」ものでした。ab64 は最初から教材として作ったので、次は「1 から書いて、自分で自分をコンパイルさせる」流れで説明できそうです。</p>
+</div>
+
+<p class="back">
+    <a href="/posts/actba64-kame64ico/">← ActBa64 で作ったアイコン作成ツール「Kame64Ico」v0.0.1（WebP から 32x32 の .ico を作る。ソース付き）</a><br>
+    <a href="/posts/actba64-browser/">→ ActBa64 でブラウザーを作る ― URL から画面に描くまで（v0.0.1・ソース付き）</a><br>
+    [<a href="/posts/">記事一覧へ戻る</a>] [<a href="/">トップへ戻る</a>]
+  </p>
+</div>
+
+    </main>
+    <hr>
+    <p class="copyright">Copyright(c) 2026 by bellyoshi All Rights Reserved.</p>
+  </body>
+</html>

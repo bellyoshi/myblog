@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja-jp">
+  <head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="utf-8">
+    <title>ブラウザーとコンパイラーが互いを作る ― ActBa64 で一周させる計画 | Active Basic By Yoshi 2nd</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="ブラウザーしかないパソコンで、JavaScript 版の ActBa64 がコンパイラーの exe を作り、その exe が自作のブラウザーを作り、そのブラウザーがまたコンパイラーを作り直す。ダウンロードするのはソースだけ。この一周を目標にして、立ちはだかる 2 つの壁と、ここまでの進み具合をまとめた。">
+    <meta name="generator" content="Hugo 0.153.4">
+    
+      <meta name="robots" content="noindex, nofollow">
+    
+    <link rel="stylesheet" href="/css/retro.css?v=c521f7b6">
+    
+    <link rel="canonical" href="http://localhost:1313/posts/actba64-loop-plan/"><meta property="og:url" content="http://localhost:1313/posts/actba64-loop-plan/">
+  <meta property="og:site_name" content="Active Basic By Yoshi 2nd">
+  <meta property="og:title" content="ブラウザーとコンパイラーが互いを作る ― ActBa64 で一周させる計画">
+  <meta property="og:description" content="ブラウザーしかないパソコンで、JavaScript 版の ActBa64 がコンパイラーの exe を作り、その exe が自作のブラウザーを作り、そのブラウザーがまたコンパイラーを作り直す。ダウンロードするのはソースだけ。この一周を目標にして、立ちはだかる 2 つの壁と、ここまでの進み具合をまとめた。">
+  <meta property="og:locale" content="ja_jp">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-12-24T08:00:00+09:00">
+    <meta property="article:modified_time" content="2026-12-24T08:00:00+09:00">
+
+  <meta itemprop="name" content="ブラウザーとコンパイラーが互いを作る ― ActBa64 で一周させる計画">
+  <meta itemprop="description" content="ブラウザーしかないパソコンで、JavaScript 版の ActBa64 がコンパイラーの exe を作り、その exe が自作のブラウザーを作り、そのブラウザーがまたコンパイラーを作り直す。ダウンロードするのはソースだけ。この一周を目標にして、立ちはだかる 2 つの壁と、ここまでの進み具合をまとめた。">
+  <meta itemprop="datePublished" content="2026-12-24T08:00:00+09:00">
+  <meta itemprop="dateModified" content="2026-12-24T08:00:00+09:00">
+  <meta itemprop="wordCount" content="205">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ブラウザーとコンパイラーが互いを作る ― ActBa64 で一周させる計画">
+  <meta name="twitter:description" content="ブラウザーしかないパソコンで、JavaScript 版の ActBa64 がコンパイラーの exe を作り、その exe が自作のブラウザーを作り、そのブラウザーがまたコンパイラーを作り直す。ダウンロードするのはソースだけ。この一周を目標にして、立ちはだかる 2 つの壁と、ここまでの進み具合をまとめた。">
+
+  </head>
+  <body>
+    
+      <div class="site-bar">
+        <a href="/" class="site-bar-title">Active Basic By Yoshi 2nd</a>
+        <span class="site-bar-links">
+          [<a href="/">トップ</a>]
+          [<a href="/posts/">記事一覧</a>]
+          [<a href="/index.xml">RSS</a>]
+        </span>
+      </div>
+      <hr>
+    
+    <main>
+      
+<div class="page">
+  <div class="post-head">
+    <div class="post-title">ブラウザーとコンパイラーが互いを作る ― ActBa64 で一周させる計画</div>
+    <div class="post-meta">
+      2026年12月24日
+       ／ Actba64 ActiveBasic セルフホスト コンパイラ JavaScript ブラウザ
+    </div>
+  </div>
+
+<div class="post-body"><h1 id="ブラウザーとコンパイラーが互いを作る">ブラウザーとコンパイラーが互いを作る</h1>
+<p>ここしばらく、ActBa64 で 1 つの大きな目標に向けて作業をしています。<a href="/posts/actba64-browser/">前回の自作ブラウザー</a>に続いて、何回かに分けてその記録を書きます。</p>
+<p>目標は、次の一周です。</p>
+<pre tabindex="0"><code> ① ふつうのブラウザー
+      └ JavaScript 版の ActBa64（actba64.js）が動き、actba64.exe を作る
+ ② actba64.exe
+      └ 自作のブラウザー（ActBa64 のサンプル samples/browser）をビルドする
+ ③ 自作のブラウザー
+      └ その中の JavaScript エンジンで actba64.js を動かし、actba64.exe を作り直す
+ ④ ①で作った exe と ③で作った exe がバイト単位で同じなら、一周した
+</code></pre><p>用意するのは、ブラウザーが 1 つあるだけのパソコンです。ダウンロードするのは<strong>ソースだけ</strong>で、exe は 1 つもダウンロードしません。exe はみな、その場でソースから作ります。</p>
+<p>コンパイラーがコンパイラー自身を作る「セルフホスト」はこれまでにもやってきました。今回はそこにブラウザーが入ります。コンパイラーがブラウザーを作り、ブラウザーがコンパイラーを動かす、というわけです。</p>
+<h2 id="ab64-との関係">ab64 との関係</h2>
+<p>先日、3,500 行ほどの小さなセルフホストのコンパイラー <a href="/posts/actba64-selfhost-ab64/">ab64</a> を紹介しました。ab64 はセルフホストのしくみを読んで学ぶための<strong>教材のサンプル</strong>です。</p>
+<p>一周のほうは <strong>ActBa64 そのもの</strong>で行います。<a href="/posts/actba64-browser/">前回紹介した自作のブラウザー</a>は ActBa64 のサンプルとして書いてあり、ab64 ではビルドできないからです。</p>
+<h2 id="2-つの壁">2 つの壁</h2>
+<p>始めた時点で、足りないものが 2 つありました。</p>
+<h3 id="壁-1-actba64-は-javascript-を出せない">壁 1: ActBa64 は JavaScript を出せない</h3>
+<p>①には、JavaScript で書かれた ActBa64 が要ります。ActBa64 は約 5 万行あるので、手で JavaScript に移すのは現実的ではありません。</p>
+<p>そこで、<strong>ActBa64 に JavaScript を出力する機能（-js）を足し</strong>、ActBa64 で ActBa64 自身を JavaScript にすることにしました。</p>
+<h3 id="壁-2-自作ブラウザーの-javascript-が遅い">壁 2: 自作ブラウザーの JavaScript が遅い</h3>
+<p>③では、自作ブラウザーの JavaScript エンジン（JsRun）で、12 MB もある actba64.js を動かします。</p>
+<p>JsRun は、構文木をそのままたどる素朴なインタープリターです。測ってみると、Node.js の数百倍から千倍遅いことがわかりました。そのままでは、小さな hello をビルドするのに何時間もかかる計算になります。</p>
+<h2 id="ここまでの進み具合">ここまでの進み具合</h2>
+<table>
+  <thead>
+      <tr>
+          <th></th>
+          <th>内容</th>
+          <th>状態</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>下準備</td>
+          <td>自作ブラウザーで ab64 の JavaScript 版を動かす</td>
+          <td>できた</td>
+      </tr>
+      <tr>
+          <td>壁 1</td>
+          <td>ActBa64 に -js を足す</td>
+          <td>できた（Node.js で自分自身をビルドでき、同じ exe になる）</td>
+      </tr>
+      <tr>
+          <td>壁 2</td>
+          <td>JsRun を速くする</td>
+          <td>小さな例で約 30 倍。まだ途中</td>
+      </tr>
+      <tr>
+          <td>残り</td>
+          <td>12 MB の actba64.js を JsRun に読ませる</td>
+          <td>これから</td>
+      </tr>
+  </tbody>
+</table>
+<h2 id="試してみる">試してみる</h2>
+<p>一周のうち、ふつうのブラウザーの側はもう動きます。ページの actba64.js で、自作のブラウザーまで作れます。</p>
+<ul>
+<li><strong><a href="/actba64/web/">ActBa64 JavaScript 版（actba64.js）が動くページ</a></strong>: ActiveBasic のプログラムを書いてボタンを押すと、ページの中の actba64.js がコンパイルして、64 ビットの Windows 用 exe を保存します。サーバーには何も送りません。できる exe は、ネイティブの ActBa64 が作るものとバイト単位で同じです。</li>
+<li>同じページの「自作ブラウザー」のボタンを押すと、自作のブラウザーのソース 17 個を読み込みます。そのままコンパイルすると、**ブラウザーそのもの（browser.exe）**ができます。手元で試したところ 26 秒ほどで、ネイティブの ActBa64 で作ったものとバイト単位で同じでした。</li>
+<li><strong><a href="/downloads/actba64browser0.0.8.zip">自作のブラウザー v0.0.8 のダウンロード</a></strong>（exe とソース込み。<a href="/posts/actba64-browser/">紹介記事</a>）: ③の役をするブラウザーです。v0.0.3 から上のページを開いて、ページの中でコンパイルもできます。v0.0.8 では hello が 30 秒ほど、ActBa64 自身のビルドが 5 分ほどで、その間も窓は止まりません。</li>
+</ul>
+<p>明日から 1 本ずつ、それぞれの中身を書いていきます。</p>
+<ol>
+<li>自作ブラウザーの JavaScript で ab64 を動かす ― メモリーを取り戻す</li>
+<li>ActBa64 に -js を足す ― x64 の命令を JavaScript の文にする</li>
+<li>JsRun を速くする（1）― 木をたどるまま詰める</li>
+<li>JsRun を速くする（2）― 速い小道（バイトコードの VM）を作る</li>
+</ol>
+</div>
+
+<p class="back">
+    <a href="/posts/actba64-browser/">← ActBa64 でブラウザーを作る ― URL から画面に描くまで（v0.0.1・ソース付き）</a><br>
+    <a href="/posts/actba64-jsrun-memory/">→ 自作ブラウザーの JavaScript で ab64 を動かす ― メモリーを取り戻す</a><br>
+    [<a href="/posts/">記事一覧へ戻る</a>] [<a href="/">トップへ戻る</a>]
+  </p>
+</div>
+
+    </main>
+    <hr>
+    <p class="copyright">Copyright(c) 2026 by bellyoshi All Rights Reserved.</p>
+  </body>
+</html>
