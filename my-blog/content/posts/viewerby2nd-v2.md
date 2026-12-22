@@ -15,7 +15,7 @@ author: "ブログ管理者"
 その v2.0.0 を、自作の ActiveBasic コンパイラー **ActBa64** で作り直しました。
 
 - **使い方: [Viewer By 2nd Monitor の使い方](/viewerby2nd/)** ― はじめての人はこちらから
-- **ダウンロード: [viewerby2nd2.0.0.zip](/downloads/viewerby2nd2.0.0.zip)**（約 3 MB）
+- **ダウンロード: [viewerby2nd_v2.0.0.zip](/downloads/viewerby2nd_v2.0.0.zip)**（約 3 MB）
 
 ## 3 つ目の言語
 
@@ -67,7 +67,7 @@ WebP は GDI+ では読めないので WIC で読み、GDI+ の Bitmap に写し
 
 ## ダウンロード
 
-- **[viewerby2nd2.0.0.zip](/downloads/viewerby2nd2.0.0.zip)**（約 3 MB）
+- **[viewerby2nd_v2.0.0.zip](/downloads/viewerby2nd_v2.0.0.zip)**（約 3 MB）
 - **中身:** `viewerby2nd.exe`、`pdfium.dll`、`README.txt`、`LICENSE.txt`、ソース一式（`src`、`.abp` と `.sbp` で約 3,600 行）
 - **動く環境:** Windows 10 / 11（64 ビット）。exe と `pdfium.dll` は同じフォルダーに置いたまま使ってください。
 
