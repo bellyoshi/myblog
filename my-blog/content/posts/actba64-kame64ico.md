@@ -1,6 +1,6 @@
 ---
 title: "ActBa64 で作ったアイコン作成ツール「Kame64Ico」v0.0.1（WebP から 32x32 の .ico を作る。ソース付き）"
-date: 2026-12-20T08:00:00+09:00
+date: 2026-12-21T08:00:00+09:00
 draft: false
 featured_image: "/images/kame64ico-01.webp"
 description: "ActBa64 で書いた MDI のアイコン作成ツール Kame64Ico v0.0.1。WebP などの画像を開いて正方形の範囲を選ぶと、32x32 に縮めてアイコンへ写す。1 ドットずつ描き直して .ico に保存できる。実際に動かした映像と、ソース込みの zip のダウンロード。"
