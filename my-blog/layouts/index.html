@@ -81,7 +81,7 @@
           {{ range first 8 $posts }}
             <p class="news"><span class="date">{{ .Date.Format "2006/01/02" }}</span> <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
           {{ end }}
-          <p><a href="{{ "/posts/" | relURL }}">→ 過去の記事はこちら</a></p>
+          <p><a href="{{ "/posts/" | relURL }}">→ 過去の記事はこちら</a>（全{{ len $posts }}件）</p>
         </div>
       </div>
       <div class="box pink">
@@ -113,6 +113,8 @@
           <small>あくとばちゃんの RPG（ActBa64 製）</small>{{ end }}
           {{ with .Site.GetPage "/posts/kamerace-directx" }}<br><a href="{{ .RelPermalink }}">うさぎと亀のレース DirectX 版</a><br>
           <small>亀講座の卒業課題を絵の動くゲームに</small>{{ end }}
+          <br><a href="{{ "/viewerby2nd/" | relURL }}">Viewer By 2nd Monitor</a><br>
+          <small>画像・PDF・動画を 2 台目のモニターに映すソフト</small>
         </div>
       </div>
       <div class="box pink">
@@ -130,18 +132,11 @@
           <a href="https://docs.actba64.com/">開発用ドキュメント</a>
         </div>
       </div>
-      <div class="box pink">
-        <div class="box-title">記事数</div>
-        <div class="box-body">
-          <span class="counter">{{ printf "%06d" (len $posts) }}</span><br>
-          <small>(開設から)</small><br>
-          <a href="{{ "/posts/" | relURL }}">記事一覧</a><br>
-          <a href="{{ "/index.xml" | relURL }}">RSSフィード</a>
-        </div>
-      </div>
       <div class="box blue">
         <div class="box-title">Lazarusチャレンジ</div>
         <div class="box-body">
+          <a href="https://www.lazarus-ide.org/">Lazarusとは</a><br>
+          <small>Pascal でアプリを作れる、無料の開発ソフトです。リンク先は公式サイト（英語）です。</small><br>
           {{ with (sort $lazarus "File.BaseFileName") }}
             <a href="{{ (index . 0).RelPermalink }}">1日目から読む</a><br>
             <a href="{{ (index . (sub (len .) 1)).RelPermalink }}">最新の挑戦</a><br>

@@ -63,13 +63,6 @@ img { max-width: 100%; height: auto; }
 .cast-grid img { display: block; margin: 0 auto 2px; }
 .cast-grid small { color: #555; }
 
-/* 昔のアクセスカウンター風 */
-.counter {
-  display: inline-block;
-  background: #000; color: #33ff33;
-  font-family: "Courier New", monospace; font-weight: bold;
-  letter-spacing: 2px; padding: 0 3px; border: 1px solid #333;
-}
 .news .date, .post-list .date { font-size: 0.8em; color: #555; }
 .box-body p.news { margin: 0 0 0.3em; display: flex; align-items: baseline; }
 .news .date { margin-right: 0.5em; flex: none; }
