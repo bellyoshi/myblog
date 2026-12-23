@@ -36,7 +36,6 @@
     <main>
       {{ block "main" . }}{{ end }}
     </main>
-    <hr>
-    <p class="copyright">Copyright(c) {{ now.Year }} by bellyoshi All Rights Reserved.</p>
+    {{ partial "retro-footer.html" . }}
   </body>
 </html>

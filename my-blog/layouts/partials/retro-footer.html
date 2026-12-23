@@ -1,0 +1,38 @@
+<footer class="foot">
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <a class="foot-title" href="{{ "/" | relURL }}">{{ .Site.Title }}</a>
+      <p class="foot-prompt">Print "ゆっくりでいいよ。一歩ずつ。"<span class="foot-cursor">_</span></p>
+      <div class="foot-cast">
+        <img src="{{ "/basic/img/a_smile.png" | relURL }}" alt="あくとばちゃん" width="44" height="44" loading="lazy">
+        <img src="{{ "/basic/img/b_smile.png" | relURL }}" alt="バクスビー" width="44" height="44" loading="lazy">
+        <img src="{{ "/basic/img/t_smile.png" | relURL }}" alt="ビット" width="44" height="44" loading="lazy">
+        <img src="{{ "/kame/img/r_smile.png" | relURL }}" alt="亀のロクヨン" width="44" height="44" loading="lazy">
+      </div>
+    </div>
+    <nav class="foot-nav" aria-label="フッター">
+      <div class="foot-pink">
+        <div class="foot-head">はじめる</div>
+        <a href="{{ "/kame/" | relURL }}">亀でもわかる初心者講座</a>
+        <a href="{{ "/basic/" | relURL }}">基本講座</a>
+        {{ with .Site.GetPage "/posts/actba64-course-reading-order" }}<a href="{{ .RelPermalink }}">講座の読み順</a>{{ end }}
+      </div>
+      <div class="foot-green">
+        <div class="foot-head">使う</div>
+        <a href="https://github.com/bellyoshi/ActBa64/releases">ActBa64 をダウンロード</a>
+        <a href="{{ "/actba64/web/" | relURL }}">ブラウザーで exe を作る</a>
+        <a href="{{ "/ref/" | relURL }}">リファレンス</a>
+      </div>
+      <div class="foot-blue">
+        <div class="foot-head">このサイト</div>
+        {{ with .Site.GetPage "/posts/about-this-site" }}<a href="{{ .RelPermalink }}">このサイトは何？</a>{{ end }}
+        <a href="{{ "/posts/" | relURL }}">記事一覧</a>
+        <a href="{{ "/index.xml" | relURL }}">RSSフィード</a>
+      </div>
+    </nav>
+  </div>
+  <div class="foot-bottom">
+    <span>Copyright(c) {{ now.Year }} by bellyoshi All Rights Reserved.</span>
+    <a href="#">▲ ページの上へ</a>
+  </div>
+</footer>
