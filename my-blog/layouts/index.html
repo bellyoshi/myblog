@@ -1,6 +1,8 @@
 {{ define "main" }}
 {{/* 講座ページ（static）の js/copy.js が読むフッター */}}
 {{ (partial "retro-footer.html" . | resources.FromString "js/site-foot.html").Publish }}
+{{/* 講座からリンクする /download/actba64.zip を、いつも最新版へつなぐ（Netlify の _redirects） */}}
+{{ (printf "/download/actba64.zip %s 302\n" (partial "actba64-zip.html" .) | resources.FromString "_redirects").Publish }}
 {{ $posts := where .Site.RegularPages "Section" "in" .Site.Params.mainSections }}
 {{ $lazarus := slice }}
 {{ range $posts }}{{ if and .File (hasPrefix .File.BaseFileName "lazarus-day") }}{{ $lazarus = $lazarus | append . }}{{ end }}{{ end }}
