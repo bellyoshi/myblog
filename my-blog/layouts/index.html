@@ -19,7 +19,7 @@
       <small>プログラムを一度も書いたことがない人向け。ActBa64 の用意のしかたから、1 回に 1 つずつ進みます。</small>
       <ul>
         <li>ほかの BASIC を少し知っている人は → <a href="{{ "/basic/" | relURL }}">ActBa64 基本講座</a></li>
-        <li>すぐに使ってみたい人は → <a href="{{ partial "actba64-zip.html" . }}">ActBa64 をダウンロード</a> Ver{{ .Site.Params.actba64Version }}（<a href="{{ "/kame/step02/" | relURL }}">取り方</a>）</li>
+        <li>すぐに使ってみたい人は → <a href="{{ partial "actba64-zip.html" . }}">ActBa64 をダウンロード</a> Ver{{ .Site.Params.actba64Version }}（<a href="{{ "/kame/step02/" | relURL }}">動かし方</a>）</li>
         {{ with .Site.GetPage "/posts/actba64-course-reading-order" }}<li>どの講座を読むか迷ったら → <a href="{{ .RelPermalink }}">ActBa64 講座の読み順</a></li>{{ end }}
         {{ with .Site.GetPage "/posts/about-this-site" }}<li>このサイトをもっと知りたい人は → <a href="{{ .RelPermalink }}">このサイトは何？</a></li>{{ end }}
       </ul>
@@ -106,21 +106,8 @@
         <div class="box-body">
           <a href="{{ partial "actba64-zip.html" . }}">ActBa64 をダウンロード</a> Ver{{ .Site.Params.actba64Version }}<br>
           <small>無料・Windows 用。押すと zip（約 1 MB）が保存されます。</small><br>
-          <a href="{{ "/kame/step02/" | relURL }}">取り方と開き方の説明</a><br>
-          <a href="https://github.com/bellyoshi/ActBa64/releases">リリースノートと前の版</a>
-        </div>
-      </div>
-      <div class="box pink">
-        <div class="box-title">サンプル作品</div>
-        <div class="box-body">
-          {{ with .Site.GetPage "/posts/actba64-rpg-prototype" }}<a href="{{ .RelPermalink }}">RPG の試作版 0.0.1</a><br>
-          <small>あくとばちゃんの RPG（ActBa64 製）</small>{{ end }}
-          {{ with .Site.GetPage "/posts/kamerace-directx" }}<br><a href="{{ .RelPermalink }}">うさぎと亀のレース DirectX 版</a><br>
-          <small>亀講座の卒業課題を絵の動くゲームに</small>{{ end }}
-          <br><a href="{{ "/viewerby2nd/" | relURL }}">Viewer By 2nd Monitor</a><br>
-          <small>画像・PDF・動画を 2 台目のモニターに映すソフト</small>
-          {{ with .Site.GetPage "/posts/actba64-browser" }}<br><a href="{{ .RelPermalink }}">自作ブラウザー</a><br>
-          <small>HTML・CSS を読んで画面に描くブラウザー（ActBa64 製）</small>{{ end }}
+          <a href="{{ "/kame/step02/" | relURL }}">動かし方の説明</a><br>
+          <a href="https://github.com/bellyoshi/ActBa64/releases">Release notes &amp; older versions</a>
         </div>
       </div>
       <div class="box pink">
@@ -130,6 +117,20 @@
           <small>何も入れずに、プログラムを書いてその場で動かせます。動きだすまで 10 秒ほどかかります。</small><br>
           <a href="{{ "/actba64/web/" | relURL }}">ブラウザーで exe を作る</a><br>
           <small>ActBa64 を入れなくても、プログラムを書いて Windows 用の exe を保存できます。見た目はダウンロード版と違います。</small>
+        </div>
+      </div>
+      <div class="box pink">
+        <div class="box-title">サンプル作品</div>
+        <div class="box-body">
+          <small>（サンプル作品は全て ActBa64 製）</small><br>
+          {{ with .Site.GetPage "/posts/actba64-rpg-prototype" }}<a href="{{ .RelPermalink }}">RPG の試作版 0.0.1</a><br>
+          <small>あくとばちゃんの RPG</small>{{ end }}
+          {{ with .Site.GetPage "/posts/kamerace-directx" }}<br><a href="{{ .RelPermalink }}">うさぎと亀のレース DirectX 版</a><br>
+          <small>亀講座の卒業課題を絵の動くゲームに</small>{{ end }}
+          <br><a href="{{ "/viewerby2nd/" | relURL }}">Viewer By 2nd Monitor</a><br>
+          <small>画像・PDF・動画を 2 台目のモニターに映すソフト</small>
+          {{ with .Site.GetPage "/posts/actba64-browser" }}<br><a href="{{ .RelPermalink }}">自作ブラウザー</a><br>
+          <small>HTML・CSS を読んで画面に描くブラウザー</small>{{ end }}
         </div>
       </div>
       <div class="box blue">
