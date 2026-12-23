@@ -17,7 +17,7 @@
       <small>プログラムを一度も書いたことがない人向け。ActBa64 の用意のしかたから、1 回に 1 つずつ進みます。</small>
       <ul>
         <li>ほかの BASIC を少し知っている人は → <a href="{{ "/basic/" | relURL }}">ActBa64 基本講座</a></li>
-        <li>すぐに使ってみたい人は → <a href="https://github.com/bellyoshi/ActBa64/releases">ActBa64 をダウンロード</a>（<a href="{{ "/kame/step02/" | relURL }}">取り方</a>）</li>
+        <li>すぐに使ってみたい人は → <a href="{{ partial "actba64-zip.html" . }}">ActBa64 をダウンロード</a> Ver{{ .Site.Params.actba64Version }}（<a href="{{ "/kame/step02/" | relURL }}">取り方</a>）</li>
         {{ with .Site.GetPage "/posts/actba64-course-reading-order" }}<li>どの講座を読むか迷ったら → <a href="{{ .RelPermalink }}">ActBa64 講座の読み順</a></li>{{ end }}
         {{ with .Site.GetPage "/posts/about-this-site" }}<li>このサイトをもっと知りたい人は → <a href="{{ .RelPermalink }}">このサイトは何？</a></li>{{ end }}
       </ul>
@@ -102,9 +102,10 @@
       <div class="box pink">
         <div class="box-title">ActBa64 本体</div>
         <div class="box-body">
-          <a href="https://github.com/bellyoshi/ActBa64/releases">ActBa64 をダウンロード</a><br>
-          <small>無料・Windows 用。GitHub のページが開くので、いちばん上の版の Assets から「actba」で始まる zip を選んでください。</small><br>
-          <a href="{{ "/kame/step02/" | relURL }}">取り方と開き方の説明</a>
+          <a href="{{ partial "actba64-zip.html" . }}">ActBa64 をダウンロード</a> Ver{{ .Site.Params.actba64Version }}<br>
+          <small>無料・Windows 用。押すと zip（約 1 MB）が保存されます。</small><br>
+          <a href="{{ "/kame/step02/" | relURL }}">取り方と開き方の説明</a><br>
+          <a href="https://github.com/bellyoshi/ActBa64/releases">リリースノートと前の版</a>
         </div>
       </div>
       <div class="box pink">
@@ -116,6 +117,8 @@
           <small>亀講座の卒業課題を絵の動くゲームに</small>{{ end }}
           <br><a href="{{ "/viewerby2nd/" | relURL }}">Viewer By 2nd Monitor</a><br>
           <small>画像・PDF・動画を 2 台目のモニターに映すソフト</small>
+          {{ with .Site.GetPage "/posts/actba64-browser" }}<br><a href="{{ .RelPermalink }}">自作ブラウザー</a><br>
+          <small>HTML・CSS を読んで画面に描くブラウザー（ActBa64 製）</small>{{ end }}
         </div>
       </div>
       <div class="box pink">

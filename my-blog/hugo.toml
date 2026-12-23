@@ -9,6 +9,8 @@ enableRobotsTXT = true
 [params]
   description = 'BASIC でプログラムを書いて、Windows で動くソフトを作ってみませんか。無料の開発ソフト ActBa64 と、はじめての人から読める講座を公開している個人サイトです。ActBa64 は、BASIC の開発ソフト ActiveBasic との互換を目指した 64 ビット版です。'
   author = 'ブログ管理者'
+  # ActBa64 の最新版。新しい版を出したら、ここだけ直す（ダウンロードのリンクと Ver の表示に使う）
+  actba64Version = '0.3.2'
   github = 'your-github-username'
   twitter = 'your-twitter-username'
   showSummary = true
