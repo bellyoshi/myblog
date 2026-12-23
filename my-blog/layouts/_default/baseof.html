@@ -11,6 +11,7 @@
     {{ else }}
       <meta name="robots" content="noindex, nofollow">
     {{ end }}
+    <link rel="stylesheet" href="{{ "/css/head.css" | relURL }}?v={{ readFile "static/css/head.css" | md5 | truncate 8 "" }}">
     <link rel="stylesheet" href="{{ "/css/retro.css" | relURL }}?v={{ readFile "static/css/retro.css" | md5 | truncate 8 "" }}">
     {{ with .OutputFormats.Get "RSS" }}
       <link href="{{ .RelPermalink }}" rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}">
