@@ -22,17 +22,16 @@
     {{ if hugo.IsProduction }}{{ template "_internal/google_analytics.html" . }}{{ end }}
   </head>
   <body>
-    {{ block "header" . }}
-      <div class="site-bar">
-        <a href="{{ "/" | relURL }}" class="site-bar-title">{{ .Site.Title }}</a>
-        <span class="site-bar-links">
-          [<a href="{{ "/" | relURL }}">トップ</a>]
-          [<a href="{{ "/posts/" | relURL }}">記事一覧</a>]
-          [<a href="{{ "/index.xml" | relURL }}">RSS</a>]
-        </span>
+    <header class="site-head">
+      <div class="site-head-inner">
+        {{ if .IsHome }}<h1 class="site-head-title">{{ .Site.Title }}</h1>{{ else }}<a class="site-head-title" href="{{ "/" | relURL }}">{{ .Site.Title }}</a>{{ end }}
+        <nav class="site-head-nav" aria-label="メイン">
+          <a href="{{ "/kame/" | relURL }}">はじめての人へ</a>
+          {{ with .Site.GetPage "/posts/actba64-course-reading-order" }}<a href="{{ .RelPermalink }}">講座</a>{{ end }}
+          <a href="{{ "/posts/" | relURL }}">記事一覧</a>
+        </nav>
       </div>
-      <hr>
-    {{ end }}
+    </header>
     <main>
       {{ block "main" . }}{{ end }}
     </main>

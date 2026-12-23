@@ -1,4 +1,3 @@
-{{ define "header" }}<!-- トップは帯なし -->{{ end }}
 {{ define "main" }}
 {{/* 講座ページ（static）の js/copy.js が読むフッター */}}
 {{ (partial "retro-footer.html" . | resources.FromString "js/site-foot.html").Publish }}
@@ -7,7 +6,6 @@
 {{ range $posts }}{{ if and .File (hasPrefix .File.BaseFileName "lazarus-day") }}{{ $lazarus = $lazarus | append . }}{{ end }}{{ end }}
 <div class="top">
   <div class="top-head">
-    <h1 class="top-title">{{ .Site.Title }}</h1>
     <p>{{ .Site.Params.description }}</p>
   </div>
 
