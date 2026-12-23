@@ -70,3 +70,12 @@
     wrap.appendChild(btn);
   });
 })();
+
+// ブログと同じフッターをページの最後に付ける（中身は layouts/partials/retro-footer.html）
+(function () {
+  fetch("/js/site-foot.html").then(function (r) {
+    return r.ok ? r.text() : "";
+  }).then(function (html) {
+    if (html) document.body.insertAdjacentHTML("beforeend", html);
+  }).catch(function () {});
+})();

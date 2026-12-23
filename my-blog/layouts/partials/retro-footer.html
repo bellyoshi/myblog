@@ -1,4 +1,5 @@
-<footer class="foot">
+<link rel="stylesheet" href="{{ "/css/foot.css" | relURL }}?v={{ readFile "static/css/foot.css" | md5 | truncate 8 "" }}">
+<footer class="site-foot">
   <div class="foot-inner">
     <div class="foot-brand">
       <a class="foot-title" href="{{ "/" | relURL }}">{{ .Site.Title }}</a>
@@ -33,7 +34,7 @@
     </nav>
   </div>
   <div class="foot-bottom">
-    <span>Copyright(c) {{ now.Year }} by bellyoshi All Rights Reserved.</span>
+    <span>Copyright(c) 2003-{{ now.Year }} by bellyoshi All Rights Reserved.</span>
     <a href="#">▲ ページの上へ</a>
   </div>
 </footer>

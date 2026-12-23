@@ -98,31 +98,8 @@ small { font-size: 0.8em; }
 .lazarus-day-nav .mid-gray { color: #777; }
 .back { margin-top: 2em; font-size: 0.9em; }
 
-/* フッター。濃い地に、上の線と見出しでサイトのピンク・緑・青を使う */
-.foot { margin: 40px -8px -8px; color: #c8d4e8; background: #0b1428; }
-.foot::before { content: ""; display: block; height: 6px; background: linear-gradient(90deg, #ee1188 0 33.33%, #00aa00 33.33% 66.66%, #1190dd 66.66%); }
-.foot a:link, .foot a:visited { color: #c8d4e8; text-decoration: none; }
-.foot a:hover, .foot a:focus-visible { color: #fff; text-decoration: underline; }
-.foot-inner { max-width: 900px; margin: 0 auto; padding: 24px 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px 32px; }
-.foot-brand { flex: 1 1 260px; }
-.foot a.foot-title { color: #fff; font-size: 1.25em; }
-.foot-prompt { display: inline-block; margin: 10px 0 12px; padding: 4px 8px; background: #000; color: #33ff33; border: 1px solid #2c3d5e; font-family: "MS Gothic", "ＭＳ ゴシック", monospace; font-size: 0.85em; }
-.foot-cursor { animation: foot-blink 1s steps(1) infinite; }
-@keyframes foot-blink { 50% { opacity: 0; } }
-.foot-cast { display: flex; gap: 8px; }
-.foot-cast img { width: 44px; height: 44px; object-fit: cover; border-radius: 50%; background: #fff; border: 2px solid #2c3d5e; }
-.foot-nav { flex: 2 1 480px; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 20px; font-size: 0.9em; }
-.foot-nav a { display: block; padding: 3px 0; }
-.foot-head { color: #fff; margin-bottom: 6px; padding-left: 8px; border-left: 4px solid; }
-.foot-pink .foot-head { border-color: #ee1188; }
-.foot-green .foot-head { border-color: #00aa00; }
-.foot-blue .foot-head { border-color: #1190dd; }
-.foot-bottom { width: calc(100% - 24px); max-width: 900px; margin: 0 auto; padding: 10px 0 14px; box-sizing: border-box; border-top: 1px solid #2c3d5e; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 0.8em; }
-@media (max-width: 560px) {
-  .foot-nav { grid-template-columns: 1fr 1fr; }
-  .foot-nav a { padding: 6px 0; }
-}
-@media (prefers-reduced-motion: reduce) { .foot-cursor { animation: none; } }
+/* フッターの見た目は foot.css。body の余白のぶんだけ外へ広げる */
+body > .site-foot { margin: 40px -8px -8px; }
 
 /* せまい画面では 1 段にして、講座 → 新着 → そのほか の順に並べる */
 @media (max-width: 700px) {

@@ -1,5 +1,7 @@
 {{ define "header" }}<!-- トップは帯なし -->{{ end }}
 {{ define "main" }}
+{{/* 講座ページ（static）の js/copy.js が読むフッター */}}
+{{ (partial "retro-footer.html" . | resources.FromString "js/site-foot.html").Publish }}
 {{ $posts := where .Site.RegularPages "Section" "in" .Site.Params.mainSections }}
 {{ $lazarus := slice }}
 {{ range $posts }}{{ if and .File (hasPrefix .File.BaseFileName "lazarus-day") }}{{ $lazarus = $lazarus | append . }}{{ end }}{{ end }}
