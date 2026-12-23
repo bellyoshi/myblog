@@ -66,6 +66,8 @@ img { max-width: 100%; height: auto; }
 .news .date, .post-list .date { font-size: 0.8em; color: #555; }
 .box-body p.news { margin: 0 0 0.3em; display: flex; align-items: baseline; }
 .news .date { margin-right: 0.5em; flex: none; }
+.years { font-size: 0.9em; }
+.years span { display: inline-block; margin-right: 0.8em; }
 small { font-size: 0.8em; }
 
 /* 一覧・記事 */

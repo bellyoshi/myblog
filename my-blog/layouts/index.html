@@ -81,7 +81,8 @@
           {{ range first 8 $posts }}
             <p class="news"><span class="date">{{ .Date.Format "2006/01/02" }}</span> <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
           {{ end }}
-          <p><a href="{{ "/posts/" | relURL }}">→ 過去の記事はこちら</a>（全{{ len $posts }}件）</p>
+          <p><a href="{{ "/posts/" | relURL }}">→ 過去の記事はこちら</a>（全{{ len $posts }}件）<br>
+          <span class="years">{{ range $posts.GroupByDate "2006" }}<span><a href="{{ "/posts/" | relURL }}#y{{ .Key }}">{{ .Key }}年</a> ({{ len .Pages }})</span> {{ end }}</span></p>
         </div>
       </div>
       <div class="box pink">
@@ -143,16 +144,6 @@
             全{{ len . }}回
           {{ end }}
           {{ with .Site.GetPage "/posts/survival-report-lazarus-challenge-2025" }}<br><a href="{{ .RelPermalink }}">生存報告</a>{{ end }}
-        </div>
-      </div>
-      <div class="box blue">
-        <div class="box-title">アーカイブ</div>
-        <div class="box-body">
-          {{ range $posts.GroupByDate "2006" }}
-            <a href="{{ "/posts/" | relURL }}#y{{ .Key }}">{{ .Key }}年</a> ({{ len .Pages }})<br>
-          {{ end }}
-          {{ with .Site.GetPage "/posts/abyoshi-first-site" }}<br><a href="{{ "/abyoshi/" | relURL }}">初代 Active Basic By Yoshi</a><br>
-          <small><a href="{{ .RelPermalink }}">こんなだったかも。</a></small>{{ end }}
         </div>
       </div>
     </div>
