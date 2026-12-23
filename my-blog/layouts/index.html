@@ -9,27 +9,29 @@
     <p>{{ .Site.Params.description }}</p>
   </div>
 
+  <div class="start">
+    <a class="start-img" href="{{ "/kame/" | relURL }}"><img src="{{ "/images/kame_race.webp" | relURL }}" alt="ACTBA64 RACE：亀のロクヨンとうさぎのレース" width="200" height="113"></a>
+    <div class="start-text">
+      <span class="start-label">はじめての人はここから！</span>
+      <a class="start-link" href="{{ "/kame/" | relURL }}">亀でもわかる ActBa64 初心者講座</a>
+      <small>プログラムを一度も書いたことがない人向け。ActBa64 の用意のしかたから、1 回に 1 つずつ進みます。</small>
+      <ul>
+        <li>ほかの BASIC を少し知っている人は → <a href="{{ "/basic/" | relURL }}">ActBa64 基本講座</a></li>
+        <li>すぐに使ってみたい人は → <a href="https://github.com/bellyoshi/ActBa64/releases">ActBa64 をダウンロード</a>（<a href="{{ "/kame/step02/" | relURL }}">取り方</a>）</li>
+        {{ with .Site.GetPage "/posts/actba64-course-reading-order" }}<li>どの講座を読むか迷ったら → <a href="{{ .RelPermalink }}">ActBa64 講座の読み順</a></li>{{ end }}
+        {{ with .Site.GetPage "/posts/about-this-site" }}<li>このサイトをもっと知りたい人は → <a href="{{ .RelPermalink }}">このサイトは何？</a></li>{{ end }}
+      </ul>
+    </div>
+  </div>
+
   <div class="cols">
-    <div class="col side">
-      <div class="box pink">
-        <div class="box-title">ビギナーズ</div>
-        <div class="box-body">
-          {{ with .Site.GetPage "/posts/about-this-site" }}<a href="{{ .RelPermalink }}">このサイトは何？</a><br>{{ end }}
-          {{ with .Site.GetPage "/posts/actba64-course-reading-order" }}<a href="{{ .RelPermalink }}">ActBa64 講座の読み順</a>{{ end }}
-          <div class="beginner">
-            <span class="beginner-label">はじめての人はここから！</span>
-            <a href="{{ "/kame/" | relURL }}">亀でもわかる ActBa64<br>初心者講座</a>
-            <small>プログラムを一度も書いたことがない人向け</small>
-            <a href="{{ "/kame/" | relURL }}"><img src="{{ "/images/kame_race.webp" | relURL }}" alt="ACTBA64 RACE：亀のロクヨンとうさぎのレース" width="200" height="113" style="width:100%; height:auto; margin-top:4px;"></a>
-          </div>
-          {{ with .Site.GetPage "/posts/actba64-compiler-comparison" }}<div class="beginner-after"><a href="{{ .RelPermalink }}">コンパイラ講座について</a></div>{{ end }}
-        </div>
-      </div>
+    <div class="col side side-left">
       <div class="box pink">
         <div class="box-title">ダウンロード</div>
         <div class="box-body">
           <a href="https://github.com/bellyoshi/ActBa64/releases">ActBa64 をダウンロード</a><br>
-          <small>GitHub のリリースページ</small>
+          <small>無料・Windows 用。GitHub のページが開くので、いちばん上の版の Assets から「actba」で始まる zip を選んでください。</small><br>
+          <a href="{{ "/kame/step02/" | relURL }}">取り方と開き方の説明</a>
           {{ with .Site.GetPage "/posts/actba64-rpg-prototype" }}<br><a href="{{ .RelPermalink }}">RPG の試作版 0.0.1</a><br>
           <small>あくとばちゃんの RPG（ActBa64 製）</small>{{ end }}
           {{ with .Site.GetPage "/posts/kamerace-directx" }}<br><a href="{{ .RelPermalink }}">うさぎと亀のレース DirectX 版</a><br>
@@ -39,8 +41,8 @@
       <div class="box pink">
         <div class="box-title">オンライン版</div>
         <div class="box-body">
-          <a href="{{ "/actba64/web/" | relURL }}">actba64.js に移動</a><br>
-          <small>（オンライン版はダウンロード版とは見た目は違います。）</small>
+          <a href="{{ "/actba64/web/" | relURL }}">ブラウザーで exe を作る</a><br>
+          <small>ActBa64 を入れなくても、プログラムを書いて Windows 用の exe を保存できます。見た目はダウンロード版と違います。</small>
         </div>
       </div>
       <div class="box pink">
@@ -61,7 +63,7 @@
         <div class="box-title">講座のなかまたち</div>
         <div class="box-body">
           <div class="cast-grid">
-            <figure><img src="{{ "/basic/img/a_smile.png" | relURL }}" alt="あくとばちゃん" width="64" height="64"><figcaption>あくとばちゃん<br><small>生徒</small></figcaption></figure>
+            <figure><img src="{{ "/basic/img/a_smile.png" | relURL }}" alt="あくとばちゃん" width="64" height="64"><figcaption>あくとばちゃん<br><small>生徒<br>（亀講座では先生）</small></figcaption></figure>
             <figure><img src="{{ "/basic/img/b_smile.png" | relURL }}" alt="バクスビー" width="64" height="64"><figcaption>バクスビー<br><small>先生<br>BacsBee</small></figcaption></figure>
             <figure><img src="{{ "/basic/img/t_smile.png" | relURL }}" alt="ビット" width="64" height="64"><figcaption>ビット<br><small>相棒のモニター</small></figcaption></figure>
             <figure><img src="{{ "/kame/img/r_smile.png" | relURL }}" alt="ロクヨン" width="64" height="64"><figcaption>亀のロクヨン<br><small>ヘクサタートル<br>The Hexa-Turtle</small></figcaption></figure>
@@ -72,9 +74,9 @@
 
     <div class="col main-col">
       <div class="box green">
-        <div class="box-title">Main ― 新着記事</div>
+        <div class="box-title">新着記事</div>
         <div class="box-body">
-          {{ range first 25 $posts }}
+          {{ range first 8 $posts }}
             <p class="news"><span class="date">{{ .Date.Format "2006/01/02" }}</span> <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
           {{ end }}
           <p><a href="{{ "/posts/" | relURL }}">→ 過去の記事はこちら</a></p>
@@ -82,27 +84,50 @@
       </div>
     </div>
 
-    <div class="col side">
+    <div class="col side side-right">
       <div class="box blue">
-        <div class="box-title">ActiveBasic/Actba64</div>
+        <div class="box-title">ActBa64 の講座</div>
         <div class="box-body">
-          <a href="https://docs.actba64.com/">開発用ドキュメント</a><br>
+          <small>★が多いほど難しい講座です（5 つまで）。</small>
+          <div class="course-group">入門</div>
+          <ul class="course-list">
+            <li><a href="{{ "/kame/" | relURL }}">亀でもわかる初心者講座</a> <small>★</small></li>
+            <li><a href="{{ "/basic/" | relURL }}">基本講座</a> <small>★★</small></li>
+          </ul>
+          <div class="course-group">ゲームとアプリを作る</div>
+          <ul class="course-list">
+            <li><a href="{{ "/directx/" | relURL }}">DirectX プログラミング講座</a> <small>★★★</small></li>
+            <li><a href="{{ "/win32/" | relURL }}">Win32 プログラミング講座</a> <small>★★★</small></li>
+            <li><a href="{{ "/editor/" | relURL }}">ProjectEditor の裏側講座</a> <small>★★★★</small></li>
+          </ul>
+          <div class="course-group">書く力をつける</div>
+          <ul class="course-list">
+            <li><a href="{{ "/question/" | relURL }}">究極の疑問講座</a> <small>★★</small></li>
+            <li><a href="{{ "/debug/" | relURL }}">デバッガー講座</a> <small>★★</small></li>
+            <li><a href="{{ "/test/" | relURL }}">テスト編</a> <small>★★★</small></li>
+          </ul>
+          <div class="course-group">コンパイラーのしくみ</div>
+          <ul class="course-list">
+            <li><a href="{{ "/compiler/" | relURL }}">コンパイラ講座</a> <small>★★★★</small></li>
+            <li><a href="{{ "/asm/" | relURL }}">機械語講座</a> <small>★★★★</small></li>
+            <li><a href="{{ "/bf/" | relURL }}">Brainf*ck コンパイラ講座</a> <small>★★★★</small></li>
+            <li><a href="{{ "/compiler2/" | relURL }}">コンパイラ講座 パート2（ミニPascal）</a> <small>★★★★★</small></li>
+            <li><a href="{{ "/selfhost/" | relURL }}">セルフホスト講座（32 ビット）</a> <small>★★★★★</small></li>
+            <li><a href="{{ "/inside/" | relURL }}">ActBa64 のしくみ講座</a> <small>★★★★★</small></li>
+            {{ with .Site.GetPage "/posts/actba64-compiler-comparison" }}<li><a href="{{ .RelPermalink }}">コンパイラーの比較表</a></li>{{ end }}
+          </ul>
+          <div class="course-group">ActiveBasic を使っていた人へ</div>
+          <ul class="course-list">
+            <li><a href="{{ "/diff/" | relURL }}">ここを改善したよ発表会</a> <small>★★</small></li>
+          </ul>
+        </div>
+      </div>
+      <div class="box blue">
+        <div class="box-title">調べる</div>
+        <div class="box-body">
           <a href="{{ "/ref/" | relURL }}">ActBa64 リファレンス</a><br>
-          <a href="{{ "/basic/" | relURL }}">ActBa64 基本講座</a><br>
-          <a href="{{ "/directx/" | relURL }}">DirectXプログラミング講座</a><br>
-          <a href="{{ "/win32/" | relURL }}">Win32プログラミング講座</a><br>
-          <a href="{{ "/compiler/" | relURL }}">ActBa64 コンパイラ講座</a><br>
-          <a href="{{ "/question/" | relURL }}">ActBa64 究極の疑問講座</a><br>
-          <a href="{{ "/diff/" | relURL }}">ActBa64 は ここを改善したよ<br>発表会</a><br>
-          <a href="{{ "/debug/" | relURL }}">ActBa64 デバッガー講座</a><br>
-          <a href="{{ "/asm/" | relURL }}">ActBa64 機械語講座</a><br>
-          <a href="{{ "/bf/" | relURL }}">ActBa64 Brainf*ck コンパイラ講座</a><br>
-          <a href="{{ "/editor/" | relURL }}">ActBa64 ProjectEditor の裏側講座</a><br>
-          <a href="{{ "/compiler2/" | relURL }}">ActBa64 コンパイラ講座 パート2（ミニPascal）</a><br>
-          <a href="{{ "/selfhost/" | relURL }}">ActiveBasic セルフホスト講座（32 ビット）</a><br>
-          <a href="{{ "/inside/" | relURL }}">ActBa64 のしくみ講座</a><br>
-          <a href="{{ "/kame/" | relURL }}">亀でもわかる ActBa64<br>初心者講座</a><br>
-          <a href="{{ "/test/" | relURL }}">ActBa64 講座 テスト編</a>
+          <small>命令と関数の早見表</small><br>
+          <a href="https://docs.actba64.com/">開発用ドキュメント</a>
         </div>
       </div>
       <div class="box blue">

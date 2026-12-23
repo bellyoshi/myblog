@@ -7,7 +7,7 @@ disableKinds = ["taxonomy", "term"]
 enableRobotsTXT = true
 
 [params]
-  description = 'ActiveBasic で作ったソフトを公開していた「Active Basic By Yoshi」の2代目です。64bit版 ActiveBasic 互換コンパイラ Actba64 の開発記、基本・DirectX・Win32・コンパイラなどのプログラミング講座、Lazarusチャレンジの記録を載せています。'
+  description = 'BASIC でプログラムを書いて、Windows で動くソフトを作ってみませんか。無料の開発ソフト ActBa64 と、はじめての人から読める講座を公開している個人サイトです。ActBa64 は、BASIC の開発ソフト ActiveBasic との互換を目指した 64 ビット版です。'
   author = 'ブログ管理者'
   github = 'your-github-username'
   twitter = 'your-twitter-username'
