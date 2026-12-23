@@ -1,0 +1,4 @@
+# 実行中に Input で入力できるようにする（SharedArrayBuffer を使うのに要る）
+/actba64/playground/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
