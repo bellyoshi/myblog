@@ -1,6 +1,6 @@
 ---
 title: "ViewerBy2nd v2.0.0 ― C#、Lazarus と来て、ActBa64 で作り直した"
-date: 2027-01-02T08:00:00+09:00
+date: 2026-12-22T16:48:00+09:00
 draft: false
 description: "2 台目のモニターに画像・PDF・動画を映すビューアー ViewerBy2nd を、自作の ActiveBasic コンパイラー ActBa64 で書き直した。C# で始まり、Lazarus に移り、3 つ目の言語で v2.0.0 になった。exe・pdfium.dll・ソース込みの zip を配り、使い方のページも作った。"
 tags: ["Actba64", "ActiveBasic", "ViewerBy2nd", "PDF", "Win32", "マルチモニター"]

@@ -1,6 +1,6 @@
 ---
 title: "自作ブラウザーの JavaScript で ab64 を動かす ― メモリーを取り戻す"
-date: 2026-12-25T08:00:00+09:00
+date: 2026-12-20T21:20:00+09:00
 draft: false
 description: "ActBa64 で書いた自作ブラウザーの JavaScript エンジン JsRun で、ab64 の JavaScript 版を動かした。最初はメモリーが足りずに止まった。文ごとに区切りを作って作ったものを巻き戻すしくみを入れ、ab64c を stage2 とバイト単位で同じにビルドできるようになった。"
 tags: ["Actba64", "ActiveBasic", "JavaScript", "ブラウザ", "インタプリタ", "メモリ管理", "セルフホスト"]
@@ -10,7 +10,7 @@ author: "ブログ管理者"
 
 # 自作ブラウザーの JavaScript で ab64 を動かす
 
-[昨日の記事](/posts/actba64-loop-plan/)で書いた一周の、下準備の話です。
+[前の記事](/posts/actba64-loop-plan/)で書いた一周の、下準備の話です。
 
 ActBa64 のサンプルには、[ActBa64 で書いたブラウザー](/posts/actba64-browser/)（samples/browser）があります。HTML と CSS を読んで画面に描き、`<script>` の JavaScript も動かします。JavaScript を動かすのは JsRun という部分で、構文木をそのままたどるインタープリターです。
 

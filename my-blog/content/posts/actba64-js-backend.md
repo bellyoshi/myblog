@@ -1,6 +1,6 @@
 ---
 title: "ActBa64 に -js を足す ― x64 の命令を JavaScript の文にする"
-date: 2026-12-26T08:00:00+09:00
+date: 2026-12-20T21:30:00+09:00
 draft: false
 description: "ActBa64 に、JavaScript を出力するオプション -js を足した。中間表現の命令を 1 つずつ JavaScript の文にし、64 ビットのレジスターは 32 ビットの組で持つ。できた actba64.js を Node.js で動かすと、ActBa64 自身をビルドでき、ネイティブ版と同じ exe になった。"
 tags: ["Actba64", "ActiveBasic", "コンパイラ", "JavaScript", "セルフホスト", "x64", "PE"]
@@ -86,4 +86,4 @@ Windows の API は、名前で引く表を実行時ライブラリー（actba64
 
 ActiveBasic のプログラムを書いてボタンを押すと、ページの中の actba64.js がコンパイルして exe を保存します。ファイルの読み書きは、ページの中のメモリーに置いた「ファイルの代わり」が受け持ちます。できる exe は、ネイティブの ActBa64 が作るものとバイト単位で同じです。
 
-もう 1 つの壁は、自作ブラウザーの JavaScript エンジン（JsRun）が、この 12 MB の actba64.js を現実的な時間で動かせるかです。明日からは、その速さの話を書きます。
+もう 1 つの壁は、自作ブラウザーの JavaScript エンジン（JsRun）が、この 12 MB の actba64.js を現実的な時間で動かせるかです。次の記事からは、その速さの話を書きます。

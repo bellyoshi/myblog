@@ -1,6 +1,6 @@
 ---
 title: "ActBa64 でブラウザーを作る ― URL から画面に描くまで（v0.0.1・ソース付き）"
-date: 2026-12-23T08:00:00+09:00
+date: 2026-12-20T21:00:00+09:00
 draft: false
 description: "ActBa64 のサンプルとして、ウェブブラウザーを一から書いた。URL を分け、HTTP でページを取り、HTML と CSS を読み、箱を並べて画面に描く。画像・フォーム・https・JavaScript も動き、このブログのコンパイラーのページで exe を作って保存し、実行するところまでできた。v0.0.1 を exe とソース込みの zip で配る。"
 tags: ["Actba64", "ActiveBasic", "ブラウザ", "HTML", "CSS", "JavaScript", "HTTP", "Win32"]

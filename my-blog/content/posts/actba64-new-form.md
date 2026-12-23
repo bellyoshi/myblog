@@ -1,6 +1,6 @@
 ---
 title: "ActBa64 の「ActBa独自PJ作成」→「新しいフォーム」を使ってみる（同じソースが Linux でも動く）"
-date: 2026-12-19T08:00:00+09:00
+date: 2026-12-18T08:35:00+09:00
 draft: false
 featured_image: "/images/actba-newform-04-windows.webp"
 description: "（開発中の機能）ActBa64 の ProjectEditor にある「ActBa独自PJ作成」→「新しいフォーム」で、フォームのプロジェクトを作り、ボタンを置いて動かしてみた。同じソースを -linux でコンパイルすると、WSL の X11 の窓でも動く。そのために足した Override と #ifdef _LINUX の話も。"

@@ -1,6 +1,6 @@
 ---
 title: "ActBa64 でつくる「うさぎと亀のレース」DirectX 版"
-date: 2026-12-20T12:00:00+09:00
+date: 2026-12-18T12:47:00+09:00
 draft: false
 featured_image: "/images/kamerace/kamerace_booster.png"
 description: "亀でもわかる ActBa64 初心者講座の卒業課題「うさぎと亀のレース」を、ActBa64 の DirectX 11 ライブラリで絵の動くゲームにしました。あくとばちゃんの実況つき。昼寝するうさぎ、ブースターに火がつく亀。ソースと exe をダウンロードできます。"
