@@ -19,16 +19,16 @@ img { max-width: 100%; height: auto; }
 .site-bar-links { font-size: 0.85em; }
 
 /* トップ */
-.top { max-width: 1040px; margin: 0 auto; }
+.top { max-width: 900px; margin: 0 auto; }
 .top-head { width: 500px; max-width: 100%; margin: 16px auto 8px; }
 .top-title { color: #2244ff; font-size: 1.5em; font-weight: normal; text-align: center; margin: 0 0 4px; }
 .top-head p { margin: 0; }
 .cols { display: flex; justify-content: center; align-items: flex-start; }
-.col.side { width: 220px; flex: none; margin: 0 10px; }
-.col.main-col { flex: 1 1 0; min-width: 0; max-width: 540px; margin: 0 10px; }
+.col.side { width: 240px; flex: none; }
+.col.main-col { flex: 1 1 0; min-width: 0; margin: 0 20px 0 0; }
 
-/* はじめての人への入口（3 段の上） */
-.start { display: flex; gap: 12px; align-items: center; max-width: 760px; box-sizing: border-box; margin: 12px auto 18px; padding: 8px; background: #ffeeff; border: 2px solid #ee1188; }
+/* はじめての人への入口（2 段の上） */
+.start { display: flex; gap: 12px; align-items: center; box-sizing: border-box; margin: 12px 2px 18px; padding: 8px; background: #ffeeff; border: 2px solid #ee1188; }
 .start-img { flex: 0 0 260px; }
 .start-img img { display: block; width: 100%; height: auto; }
 .start-label { display: block; color: #ee1188; font-weight: bold; }
@@ -37,9 +37,13 @@ img { max-width: 100%; height: auto; }
 .start ul { margin: 6px 0 0; padding-left: 1.2em; }
 
 /* 講座の一覧 */
-.course-group { font-weight: bold; margin-top: 8px; }
+.course-groups { columns: 2; column-gap: 12px; }
+.course-groups > div { break-inside: avoid; padding-top: 8px; }
+.course-group { font-weight: bold; }
 .course-list { margin: 0; padding-left: 1.2em; }
-.course-list small { color: #a05000; white-space: nowrap; }
+/* ★は右側の決まった幅に置いて、始まりを揃える */
+.course-list li { position: relative; padding-right: 72px; }
+.course-list small { position: absolute; top: 0; right: 0; width: 68px; line-height: 1.75; color: #a05000; white-space: nowrap; }
 
 /* 色付きの見出し帯と淡い地の箱 */
 .box { margin: 0 0 18px; padding: 2px; }
@@ -53,8 +57,8 @@ img { max-width: 100%; height: auto; }
 .blue .box-title { background: #1190dd; }
 .blue .box-body { background: #cceeff; }
 
-/* トップ右下のキャラクター */
-.cast-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 2px; }
+/* トップのキャラクター */
+.cast-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 2px; }
 .cast-grid figure { margin: 0; text-align: center; font-size: 0.85em; line-height: 1.2; }
 .cast-grid img { display: block; margin: 0 auto 2px; }
 .cast-grid small { color: #555; }
@@ -100,15 +104,15 @@ small { font-size: 0.8em; }
 .back { margin-top: 2em; font-size: 0.9em; }
 .copyright { text-align: center; margin: 16px 0; }
 
-/* せまい画面では、講座 → 新着 → そのほか の順に並べる */
-@media (max-width: 860px) {
-  .cols { flex-wrap: wrap; }
-  .side-right { order: 1; }
-  .col.main-col { order: 2; max-width: none; }
-  .col.side-left { order: 3; width: 100%; }
+/* せまい画面では 1 段にして、講座 → 新着 → そのほか の順に並べる */
+@media (max-width: 700px) {
+  .cols { flex-direction: column; align-items: stretch; }
+  .col.main-col { flex: none; margin: 0; }
+  .col.side { width: 100%; }
 }
 @media (max-width: 560px) {
-  .col.side, .col.main-col { width: 100%; flex: 0 0 100%; margin: 0; }
   .start { flex-direction: column; align-items: stretch; }
   .start-img { flex: none; }
+  .course-groups { columns: 1; }
+  .cast-grid { grid-template-columns: 1fr 1fr; }
 }

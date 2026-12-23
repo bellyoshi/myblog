@@ -25,38 +25,63 @@
   </div>
 
   <div class="cols">
-    <div class="col side side-left">
-      <div class="box pink">
-        <div class="box-title">ダウンロード</div>
+    <div class="col main-col">
+      <div class="box blue">
+        <div class="box-title">ActBa64 の講座</div>
         <div class="box-body">
-          <a href="https://github.com/bellyoshi/ActBa64/releases">ActBa64 をダウンロード</a><br>
-          <small>無料・Windows 用。GitHub のページが開くので、いちばん上の版の Assets から「actba」で始まる zip を選んでください。</small><br>
-          <a href="{{ "/kame/step02/" | relURL }}">取り方と開き方の説明</a>
-          {{ with .Site.GetPage "/posts/actba64-rpg-prototype" }}<br><a href="{{ .RelPermalink }}">RPG の試作版 0.0.1</a><br>
-          <small>あくとばちゃんの RPG（ActBa64 製）</small>{{ end }}
-          {{ with .Site.GetPage "/posts/kamerace-directx" }}<br><a href="{{ .RelPermalink }}">うさぎと亀のレース DirectX 版</a><br>
-          <small>亀講座の卒業課題を絵の動くゲームに</small>{{ end }}
+          <small>★が多いほど難しい講座です（5 つまで）。</small>
+          <div class="course-groups">
+          <div>
+          <div class="course-group">入門</div>
+          <ul class="course-list">
+            <li><a href="{{ "/kame/" | relURL }}">亀でもわかる初心者講座</a> <small>★</small></li>
+            <li><a href="{{ "/basic/" | relURL }}">基本講座</a> <small>★★</small></li>
+          </ul>
+          </div>
+          <div>
+          <div class="course-group">ゲームとアプリを作る</div>
+          <ul class="course-list">
+            <li><a href="{{ "/directx/" | relURL }}">DirectX プログラミング講座</a> <small>★★★</small></li>
+            <li><a href="{{ "/win32/" | relURL }}">Win32 プログラミング講座</a> <small>★★★</small></li>
+            <li><a href="{{ "/editor/" | relURL }}">ProjectEditor の裏側講座</a> <small>★★★★</small></li>
+          </ul>
+          </div>
+          <div>
+          <div class="course-group">書く力をつける</div>
+          <ul class="course-list">
+            <li><a href="{{ "/question/" | relURL }}">究極の疑問講座</a> <small>★★</small></li>
+            <li><a href="{{ "/debug/" | relURL }}">デバッガー講座</a> <small>★★</small></li>
+            <li><a href="{{ "/test/" | relURL }}">テスト編</a> <small>★★★</small></li>
+          </ul>
+          </div>
+          <div>
+          <div class="course-group">コンパイラーのしくみ</div>
+          <ul class="course-list">
+            <li><a href="{{ "/compiler/" | relURL }}">コンパイラ講座</a> <small>★★★★</small></li>
+            <li><a href="{{ "/asm/" | relURL }}">機械語講座</a> <small>★★★★</small></li>
+            <li><a href="{{ "/bf/" | relURL }}">Brainf*ck コンパイラ講座</a> <small>★★★★</small></li>
+            <li><a href="{{ "/compiler2/" | relURL }}">ミニPascalを作ろう</a> <small>★★★★★</small></li>
+            <li><a href="{{ "/selfhost/" | relURL }}">セルフホスト講座（32 ビット）</a> <small>★★★★★</small></li>
+            <li><a href="{{ "/inside/" | relURL }}">ActBa64 のしくみ講座</a> <small>★★★★★</small></li>
+            {{ with .Site.GetPage "/posts/actba64-compiler-comparison" }}<li><a href="{{ .RelPermalink }}">コンパイラーの比較表</a></li>{{ end }}
+          </ul>
+          </div>
+          <div>
+          <div class="course-group">ActiveBasic を使っていた人へ</div>
+          <ul class="course-list">
+            <li><a href="{{ "/diff/" | relURL }}">ここを改善したよ発表会</a> <small>★★</small></li>
+          </ul>
+          </div>
+          </div>
         </div>
       </div>
-      <div class="box pink">
-        <div class="box-title">オンライン版</div>
+      <div class="box green">
+        <div class="box-title">新着記事</div>
         <div class="box-body">
-          <a href="{{ "/actba64/web/" | relURL }}">ブラウザーで exe を作る</a><br>
-          <small>ActBa64 を入れなくても、プログラムを書いて Windows 用の exe を保存できます。見た目はダウンロード版と違います。</small>
-        </div>
-      </div>
-      <div class="box pink">
-        <div class="box-title">記事数</div>
-        <div class="box-body">
-          <span class="counter">{{ printf "%06d" (len $posts) }}</span><br>
-          <small>(開設から)</small><br>
-          <a href="{{ "/posts/" | relURL }}">記事一覧</a>
-        </div>
-      </div>
-      <div class="box pink">
-        <div class="box-title">購読</div>
-        <div class="box-body">
-          <a href="{{ "/index.xml" | relURL }}">RSSフィード</a>
+          {{ range first 8 $posts }}
+            <p class="news"><span class="date">{{ .Date.Format "2006/01/02" }}</span> <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
+          {{ end }}
+          <p><a href="{{ "/posts/" | relURL }}">→ 過去の記事はこちら</a></p>
         </div>
       </div>
       <div class="box pink">
@@ -72,54 +97,29 @@
       </div>
     </div>
 
-    <div class="col main-col">
-      <div class="box green">
-        <div class="box-title">新着記事</div>
+    <div class="col side">
+      <div class="box pink">
+        <div class="box-title">ActBa64 本体</div>
         <div class="box-body">
-          {{ range first 8 $posts }}
-            <p class="news"><span class="date">{{ .Date.Format "2006/01/02" }}</span> <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
-          {{ end }}
-          <p><a href="{{ "/posts/" | relURL }}">→ 過去の記事はこちら</a></p>
+          <a href="https://github.com/bellyoshi/ActBa64/releases">ActBa64 をダウンロード</a><br>
+          <small>無料・Windows 用。GitHub のページが開くので、いちばん上の版の Assets から「actba」で始まる zip を選んでください。</small><br>
+          <a href="{{ "/kame/step02/" | relURL }}">取り方と開き方の説明</a>
         </div>
       </div>
-    </div>
-
-    <div class="col side side-right">
-      <div class="box blue">
-        <div class="box-title">ActBa64 の講座</div>
+      <div class="box pink">
+        <div class="box-title">サンプル作品</div>
         <div class="box-body">
-          <small>★が多いほど難しい講座です（5 つまで）。</small>
-          <div class="course-group">入門</div>
-          <ul class="course-list">
-            <li><a href="{{ "/kame/" | relURL }}">亀でもわかる初心者講座</a> <small>★</small></li>
-            <li><a href="{{ "/basic/" | relURL }}">基本講座</a> <small>★★</small></li>
-          </ul>
-          <div class="course-group">ゲームとアプリを作る</div>
-          <ul class="course-list">
-            <li><a href="{{ "/directx/" | relURL }}">DirectX プログラミング講座</a> <small>★★★</small></li>
-            <li><a href="{{ "/win32/" | relURL }}">Win32 プログラミング講座</a> <small>★★★</small></li>
-            <li><a href="{{ "/editor/" | relURL }}">ProjectEditor の裏側講座</a> <small>★★★★</small></li>
-          </ul>
-          <div class="course-group">書く力をつける</div>
-          <ul class="course-list">
-            <li><a href="{{ "/question/" | relURL }}">究極の疑問講座</a> <small>★★</small></li>
-            <li><a href="{{ "/debug/" | relURL }}">デバッガー講座</a> <small>★★</small></li>
-            <li><a href="{{ "/test/" | relURL }}">テスト編</a> <small>★★★</small></li>
-          </ul>
-          <div class="course-group">コンパイラーのしくみ</div>
-          <ul class="course-list">
-            <li><a href="{{ "/compiler/" | relURL }}">コンパイラ講座</a> <small>★★★★</small></li>
-            <li><a href="{{ "/asm/" | relURL }}">機械語講座</a> <small>★★★★</small></li>
-            <li><a href="{{ "/bf/" | relURL }}">Brainf*ck コンパイラ講座</a> <small>★★★★</small></li>
-            <li><a href="{{ "/compiler2/" | relURL }}">コンパイラ講座 パート2（ミニPascal）</a> <small>★★★★★</small></li>
-            <li><a href="{{ "/selfhost/" | relURL }}">セルフホスト講座（32 ビット）</a> <small>★★★★★</small></li>
-            <li><a href="{{ "/inside/" | relURL }}">ActBa64 のしくみ講座</a> <small>★★★★★</small></li>
-            {{ with .Site.GetPage "/posts/actba64-compiler-comparison" }}<li><a href="{{ .RelPermalink }}">コンパイラーの比較表</a></li>{{ end }}
-          </ul>
-          <div class="course-group">ActiveBasic を使っていた人へ</div>
-          <ul class="course-list">
-            <li><a href="{{ "/diff/" | relURL }}">ここを改善したよ発表会</a> <small>★★</small></li>
-          </ul>
+          {{ with .Site.GetPage "/posts/actba64-rpg-prototype" }}<a href="{{ .RelPermalink }}">RPG の試作版 0.0.1</a><br>
+          <small>あくとばちゃんの RPG（ActBa64 製）</small>{{ end }}
+          {{ with .Site.GetPage "/posts/kamerace-directx" }}<br><a href="{{ .RelPermalink }}">うさぎと亀のレース DirectX 版</a><br>
+          <small>亀講座の卒業課題を絵の動くゲームに</small>{{ end }}
+        </div>
+      </div>
+      <div class="box pink">
+        <div class="box-title">オンライン版</div>
+        <div class="box-body">
+          <a href="{{ "/actba64/web/" | relURL }}">ブラウザーで exe を作る</a><br>
+          <small>ActBa64 を入れなくても、プログラムを書いて Windows 用の exe を保存できます。見た目はダウンロード版と違います。</small>
         </div>
       </div>
       <div class="box blue">
@@ -128,6 +128,15 @@
           <a href="{{ "/ref/" | relURL }}">ActBa64 リファレンス</a><br>
           <small>命令と関数の早見表</small><br>
           <a href="https://docs.actba64.com/">開発用ドキュメント</a>
+        </div>
+      </div>
+      <div class="box pink">
+        <div class="box-title">記事数</div>
+        <div class="box-body">
+          <span class="counter">{{ printf "%06d" (len $posts) }}</span><br>
+          <small>(開設から)</small><br>
+          <a href="{{ "/posts/" | relURL }}">記事一覧</a><br>
+          <a href="{{ "/index.xml" | relURL }}">RSSフィード</a>
         </div>
       </div>
       <div class="box blue">
