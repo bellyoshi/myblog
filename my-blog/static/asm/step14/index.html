@@ -245,7 +245,7 @@ Sub Gyaku(q As *Byte, n As Long)
 	Dim start As Long, s As String, t As String, k As Long
 	p = q
 	pc = 0
-	Do While pc &lt; n
+	While pc &lt; n
 		start = pc
 		s = Ichi()
 		If s = "" Then                 ' 読めない命令は 1 バイトだけ進める
@@ -258,7 +258,7 @@ Sub Gyaku(q As *Byte, n As Long)
 		Next
 		If Len(t) &lt; 31 Then t = t + Space$(31 - Len(t))
 		Print Right$("000" + Hex$(start), 4) + ": " + t + s
-	Loop
+	Wend
 End Sub
 
 ' 関数の先頭 q から、終わり（leave のあとの ret）までのバイト数
@@ -362,6 +362,7 @@ Goukei(100) = 5050
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">読めた！　<a href="../step11/">Vol11</a> の objdump と、1 行ずつ同じ！</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say"><code>jl 0080</code>、<code>jg 00C4</code>、<code>jmp 0098</code>、<code>jmp 0056</code>。オブジェダンプト、トブサキモ オナジデス。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">書き方が少しちがうのは、数を 10 進数で出しているから（objdump は <code>sub rsp, 0x1000</code>、こっちは <code>sub rsp, 4096</code>）。中身は同じだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 が作る機械語は、版によって変わるよ。新しい版では、もっと短い機械語になって、ここにのせた結果とはちがって見えるんだ。でも、読み方は同じだよ。</div></div>
 <h2>どうやって読んでいるか</h2>
 <table class="t"><tr><th>関数</th><th>すること</th><th>出てきた回</th></tr>
 <tr><td><code>Ichi</code> の最初</td><td><code>40</code>〜<code>4F</code> なら REX。W・R・B を覚えて、次のバイトへ</td><td><a href="../step04/">Vol4</a></td></tr>

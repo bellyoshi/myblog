@@ -43,7 +43,7 @@ Dim sumA As Long, sumB As Long, sumC As Long
 
 Open "seiseki.txt" For Input As #1
 Print "名前    国語 算数 英語  合計"
-Do While Eof(1) = 0                     ' 終わりまで来ると Eof は -1
+While Eof(1) = 0                        ' 終わりまで来ると Eof は -1
     Input #1, name, a, b, c             ' カンマで区切られた 4 つを順に読む
     total = a + b + c
     Print name + "   " + Str$(a) + "   " + Str$(b) + "   " + Str$(c) + "   " + Str$(total)
@@ -53,7 +53,7 @@ Do While Eof(1) = 0                     ' 終わりまで来ると Eof は -1
         bestName = name
     End If
     n = n + 1
-Loop
+Wend
 Close #1
 If n = 0 Then
     Print "seiseki.txt が読めませんでした。"        ' ファイルが無いと、すぐに Eof が -1 になる
@@ -76,9 +76,9 @@ Print "合計が一番高いのは " + bestName + " さん（" + Str$(best) + " 
 <div class="flow"><div>1. <code>Open "ファイル名" For Input As #1</code>　読むために開く</div><div>2. <code>Input #1, 変数, 変数, ...</code>　カンマや改行で区切られた値を、前から順に変数へ読む</div><div>3. <code>Eof(1)</code> が -1 になったら、ファイルの終わり</div><div>4. <code>Close #1</code>　閉じる</div></div>
 <div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Input #</code> は、変数の型に合わせて読むよ。<code>name</code> は <code>String</code> だから文字列のまま、<code>a</code> 〜 <code>c</code> は <code>Long</code> だから数として入るんだ。</div></div>
 <h2>終わりまで読む</h2>
-<pre class="api">Do While Eof(1) = 0
+<pre class="api">While Eof(1) = 0
     Input #1, ...
-Loop</pre>
+Wend</pre>
 <div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Eof(番号)</code> は、まだ読むものがあれば 0、終わりまで読んだら -1 を返すよ。何行あるか分からないファイルも、この形で最後まで読めるんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">データが 5 人でも 100 人でも、プログラムは同じでいいんだね！</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say"><code>seiseki.txt</code> を置き忘れたら、「データがありません」って出たよ。</div></div>

@@ -45,10 +45,8 @@ Print weeks; "週目で"; money; "円になり、ゲームが買えます。"</p
 Wend</pre>
 <div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">はじめに条件を調べて、正しければ中を実行して、また条件へ戻るよ。条件がはじめから正しくなければ、中は 1 回も実行されないんだ。</div></div>
 <h2>Do ... Loop</h2>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Do</code> は、条件を書く場所を選べるよ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Do</code> は、条件を終わりの <code>Loop</code> の後ろに書くよ。中を 1 回実行してから、条件を調べるんだ。はじめに調べたいときは <code>While</code> を使ってね。<code>Do While 条件</code> のように、<code>Do</code> の後ろに条件を書くとエラーになるよ。</div></div>
 <table class="t"><tr><th>書き方</th><th>動き</th></tr>
-<tr><td><code>Do While 条件</code> … <code>Loop</code></td><td>はじめに調べ、正しい間くり返す（<code>While</code> と同じ）</td></tr>
-<tr><td><code>Do Until 条件</code> … <code>Loop</code></td><td>はじめに調べ、正しくなるまでくり返す</td></tr>
 <tr><td><code>Do</code> … <code>Loop While 条件</code></td><td>中を 1 回してから調べる。正しい間くり返す</td></tr>
 <tr><td><code>Do</code> … <code>Loop Until 条件</code></td><td>中を 1 回してから調べる。正しくなるまでくり返す</td></tr>
 <tr><td><code>Do</code> … <code>Loop</code></td><td>条件なし。<code>Exit Do</code> で抜ける</td></tr></table>
@@ -59,7 +57,7 @@ Dim n As Long, steps As Long
 Input "1 以上の整数"; n
 steps = 0
 Print Str$(n);
-Do While n &lt;&gt; 1
+While n &lt;&gt; 1
     If n Mod 2 = 0 Then
         n = n \ 2
     Else
@@ -67,13 +65,13 @@ Do While n &lt;&gt; 1
     End If
     steps = steps + 1
     Print " " + Str$(n);
-Loop
+Wend
 Print
 Print steps; "回で 1 になりました。"</pre>
 <div class="cap">実行したところ</div><pre class="cmd">1 以上の整数? 6
 6 3 10 5 16 8 4 2 1
 8 回で 1 になりました。</pre>
-<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">collatz.abp は <code>Do While n &lt;&gt; 1</code> で、n が 1 でない間くり返しているよ。条件をはじめに調べるから、最初に 1 を打ち込むと、中は 1 回も実行されずに「0 回で 1 になりました。」と出るんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">collatz.abp は <code>While n &lt;&gt; 1</code> で、n が 1 でない間くり返しているよ。条件をはじめに調べるから、最初に 1 を打ち込むと、中は 1 回も実行されずに「0 回で 1 になりました。」と出るんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">どんな数を入れても、ほんとうに 1 になるの？</div></div>
 <div class="talk b"><div class="who"><img src="../img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">調べた数はみんな 1 になったけど、どんな数でもそうなるかは、まだだれにも証明できていないんだ。「コラッツの問題」という有名な問題だよ。</div></div>
 <div class="cap">heikin.abp</div><pre class="code">#console
