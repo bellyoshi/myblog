@@ -3,7 +3,7 @@ title: "ActBa64 で仮想リストビューに何も出なかった話（LVN_GET
 date: 2026-12-18T23:00:00+09:00
 draft: false
 featured_image: "/images/notify-after.webp"
-description: "ActiveBasic 4.24 で動く仮想リストビューのサンプルが、ActBa64 では空のまま。原因は、ActBa64 の窓が Unicode なのでリストビューの通知が W 版（LVN_GETDISPINFOW）で来ること。WM_NOTIFYFORMAT と NFR_ANSI のしくみ、日本語まで出す直し方、新しいコンパイルオプション -notifyansi。サンプルのダウンロード付き。"
+description: "ActiveBasic 4.24 で動く仮想リストビューのサンプルが、ActBa64 では空のまま。原因は、ActBa64 の窓が Unicode なのでリストビューの通知が W 版（LVN_GETDISPINFOW）で来ること。WM_NOTIFYFORMAT と NFR_ANSI のしくみ、日本語まで出す方法、新しいコンパイルオプション -notifyansi。サンプルのダウンロード付き。"
 tags: ["Actba64", "ActiveBasic", "リストビュー", "Unicode", "WM_NOTIFY"]
 categories: ["技術"]
 author: "ブログ管理者"
@@ -15,15 +15,15 @@ ActiveBasic 4.24 で書いた **仮想リストビュー**（`LVS_OWNERDATA`）�
 
 ![左が AB4.24、中が ActBa64 の 32 ビット、右が ActBa64 の 64 ビット](/images/notify-before.webp)
 
-元にしたサンプルは、marm.nakamura (nakami) さんのブログ「すべてをカスタマイズせよ」の記事 **[ActiveBasicで仮想リストビューを作ってみた](https://jnsmith.blog.fc2.com/blog-entry-43.html)**（2008-04-30）のものです。RAD ツールで作ったプロジェクトの `MainWnd.sbp` に、記事のコードを入れて `win1` としました。
+元にしたサンプルは、marm.nakamura (nakami) さんのブログ「すべてをカスタマイズせよ」の記事 **[ActiveBasicで仮想リストビューを作ってみた](https://jnsmith.blog.fc2.com/blog-entry-43.html)**（2008-04-30）のものです。RAD ツールで作ったプロジェクトの `MainWnd.sbp` に、記事のコードを入れて `win1` としました。わかりやすいサンプルを公開してくださっている nakami さんに感謝します。
 
 左が ActiveBasic 4.24 で作った exe です。「data0:2」「data0:3」…と出ています。中と右は ActBa64 で作った exe（32 ビットと 64 ビット）で、どちらも空です。
 
 ## ダウンロード
 
-- **直す前のソース:** 元の記事 [ActiveBasicで仮想リストビューを作ってみた](https://jnsmith.blog.fc2.com/blog-entry-43.html) に載っています。AB4.24 では「data0:番号」が出ますが、ActBa64 では空になります。
-- **直したあとのソース一式: [win1-listview-fixed.zip](/downloads/win1-listview-fixed.zip)**（約 41 KB）
-  - この記事で直したソースと、ActBa64 で 32 ビットに訳した `win1.exe` です。ActiveBasic 4.24 でも ActBa64 でもビルドでき、どちらでも日本語が出ます。
+- **元のソース:** 元の記事 [ActiveBasicで仮想リストビューを作ってみた](https://jnsmith.blog.fc2.com/blog-entry-43.html) に載っています。AB4.24 では正しく「data0:番号」が出ます。ActBa64 で空になるのは、ActBa64 の側の違いのためです。
+- **ActBa64 でも動くようにしたソース一式: [win1-listview-fixed.zip](/downloads/win1-listview-fixed.zip)**（約 41 KB）
+  - この記事で W 版の通知への答えを足したソースと、ActBa64 で 32 ビットに訳した `win1.exe` です。ActiveBasic 4.24 でも ActBa64 でもビルドでき、どちらでも日本語が出ます。
   - 中身: `win1.pj`・`win1.abp`・`win1.idx`・`win1.wnd`・`Callback.wbp`・`MakeWindow.wbp`・`MainWnd.sbp`・`README.txt`。ソースの文字コードは Shift-JIS です。
 
 ## 仮想リストビューのしくみ
@@ -94,11 +94,11 @@ actba64 win1.pj -actba32 -notifyansi -o win1.exe
 
 A 版の通知では、リストビューは `pszText` の中身を Shift-JIS（CP932）として読みます。ActBa64 の文字列は UTF-8 なので、英字は合っていても、日本語は別の字になります。
 
-## 日本語も出す直し方（W 版で答える）
+## 日本語も出す方法（W 版で答える）
 
 日本語まで出すには、A 版に戻すのではなく、**W 版の通知に W 版で答えます**。W 版の通知では `pszText` は WCHAR（2 バイトの文字）のバッファで、`cchTextMax` はバイト数ではなく文字数です。そこで `lstrcpy` ではなく `MultiByteToWideChar` でワイド文字にして書きます。
 
-`MainWnd.sbp` で直した行です。
+`MainWnd.sbp` で、ActBa64 のために変えた行です。
 
 ```
 'Unicode 版の通知。ActBa64 の窓は Unicode なので、リストビューはこちらを送ってくる
