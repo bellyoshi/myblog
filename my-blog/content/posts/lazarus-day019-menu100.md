@@ -2,7 +2,7 @@
 title: "Lazarusアプリ用ランチャーの作成 - Day19"
 date: 2026-01-19T06:00:00+09:00
 draft: false
-featured_image: "/images/LazarusDay019.png"
+featured_image: "/images/LazarusDay018AppMenu.png"
 description: "Lazarusチャレンジ19日目。たくさんのアプリができたので、それらを管理・起動するためのランチャーアプリを作成しました。JSONファイルでアプリ情報を管理し、ListViewで一覧表示します。"
 tags: ["Lazarus", "GUI", "チャレンジ", "Day019", "Pascal", "ランチャー", "メニュー", "JSON", "ListView", "アプリ管理"]
 categories: ["技術"]
@@ -229,7 +229,7 @@ C:\Lazarus\Lazbuildでビルド
 
 ビルドが成功し、実行ファイル `day019_Menu100.exe` が生成されました。
 
-![ランチャーアプリの画面](/images/LazarusDay019.png)
+![ランチャーアプリの画面](/images/LazarusDay018AppMenu.png)
 
 アプリが正常に動作しています！ListViewでアプリを選択し、実行ボタンでアプリを起動、ブログボタンでブログ記事を開くことができます。
 

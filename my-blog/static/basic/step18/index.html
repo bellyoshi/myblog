@@ -81,7 +81,7 @@ Print "合計が一番高いのは " + bestName + " さん（" + Str$(best) + " 
 Wend</pre>
 <div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Eof(番号)</code> は、まだ読むものがあれば 0、終わりまで読んだら -1 を返すよ。何行あるか分からないファイルも、この形で最後まで読めるんだ。</div></div>
 <div class="talk a"><div class="who"><img src="../img/a_smug.png" alt=""><span>あくとば</span></div><div class="say">データが 5 人でも 100 人でも、プログラムは同じでいいんだね！</div></div>
-<div class="talk a"><div class="who"><img src="../img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say"><code>seiseki.txt</code> を置き忘れたら、「データがありません」って出たよ。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_panicked.png" alt=""><span>あくとば</span></div><div class="say"><code>seiseki.txt</code> を置き忘れたら、「seiseki.txt が読めませんでした。」って出たよ。</div></div>
 <div class="talk b"><div class="who"><img src="../img/b_troubled.png" alt=""><span>バクスビー</span></div><div class="say">ファイルが無いときに <code>For Input</code> で開いても、エラーにはならないんだ。<code>Eof</code> がすぐに -1 を返して、何も読めない。そのまま 0 人で平均を出すと 0 で割ることになるから、サンプルでは読めた人数 <code>n</code> が 0 なら、メッセージを出して終わるようにしているよ。<code>seiseki.txt</code> は exe（ProjectEditor から実行するときは .abp）と同じフォルダーに置いてね。</div></div>
 <h2>読みながら集計する</h2>
 <div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">1 行読むたびに、教科ごとの合計に足して、合計点がいちばん高い人を覚えておくよ。全部読み終わったところで、人数で割って平均を出すんだ。</div></div>

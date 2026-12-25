@@ -142,7 +142,7 @@ OK: abpc_combined.abp -&gt; bin\stage2\abpc.exe</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">abc を作るときは、100 万バイトをこえるアセンブリを、自作のアセンブラーが読んで、自作のリンカーが exe にする。テストの小さなプログラムとは、けたちがいの大きさだよ。</div></div>
 <h2>stage0 について</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_serious.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 で作った stage0 の abpc は、道具を呼ぶ <code>CreateProcess</code> のところで落ちることがあった。だから stage0 → stage1 だけは、abpc にソースをつなげてもらったあと、abc・abassembler・ablinker を 1 つずつ手で呼んだ。stage1 から先の abpc は、自分で作った abpc だから、最後まで自分で道具を呼べるよ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">借りたコンパイラーに少しくらい弱点があっても、stage1 さえ正しくできれば、あとは自分の力で進める。それもセルフホストのいいところだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">借りたコンパイラーに少しくらい苦手なところがあっても、stage1 さえ正しくできれば、あとは自分の力で進める。それもセルフホストのいいところだね。</div></div>
 
 <div class="nav"><span><a href="../step14/">&lt;&lt; Vol14. 2 つのコンパイラーで動くコードを書く</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step16/">Vol16. そして 64 ビットへ &gt;&gt;</a></span></div>
 <div class="foot">

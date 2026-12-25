@@ -30,8 +30,8 @@ Webアプリケーションを作る上で、使い慣れたPascal言語が使�
 
 `プロジェクト` -> `新規プロジェクト` -> `Web browser Application` (A pas2js program running in the browser) を選択しました。
 
-![Project Template](/images/LazarusDay026_Project.png)
-![Project Template](/images/LazarusDay026_Project2.png)
+![Project Template](/images/LazarusDay026pas2jsCreateProject.png)
+![Project Template](/images/LazarusDay026pas2jsCreateProject02.png)
 
 しかし、プロジェクトをコンパイルしようとすると以下のエラーが発生しました。
 

@@ -28,6 +28,8 @@ author: "ブログ管理者"
 
 ActiveBasic の公式サイトが閉鎖してしまったのをきっかけに、**ActiveBasic で ActiveBasic を作る**プロジェクトを始めました。できあがったのが 64bit 版 ActiveBasic 互換コンパイラ **[Actba64](https://docs.actba64.com/)** です。
 
+ActiveBasic は山本大祐さん（Discoversoft）の作品です。Actba64 は互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。
+
 - [ActiveBasicでActiveBasicを作る - Day0](/posts/actba64-day000-start/) から始まる開発記
 - [Actba64を開発したbellyoshiさんに50の質問](/posts/actba64-50-questions/)：開発の経緯やこれからをまとめて振り返っています
 

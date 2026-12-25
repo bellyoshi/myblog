@@ -150,8 +150,8 @@
           <small>Pascal でアプリを作れる、無料の開発ソフトです。リンク先は公式サイト（英語）です。</small><br>
           {{ with (sort $lazarus "File.BaseFileName") }}
             <a href="{{ (index . 0).RelPermalink }}">1日目から読む</a><br>
-            <a href="{{ (index . (sub (len .) 1)).RelPermalink }}">最新の挑戦</a><br>
-            全{{ len . }}回
+            <a href="{{ (index . (sub (len .) 1)).RelPermalink }}">最後の{{ len . }}日目を読む</a><br>
+            <small>2026 年の 1 月から 2 月に挑戦した、{{ len . }}日間の記録です（終了しました）。</small>
           {{ end }}
           {{ with .Site.GetPage "/posts/survival-report-lazarus-challenge-2025" }}<br><a href="{{ .RelPermalink }}">生存報告</a>{{ end }}
         </div>

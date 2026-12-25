@@ -2,7 +2,7 @@
 title: "シンプルなテキストエディターの作成 - Day10"
 date: 2026-01-10T21:00:00+09:00
 draft: false
-featured_image: "/images/LazarusDay010.png"
+featured_image: "/images/LazarusDay010png.png"
 description: "Lazarusチャレンジ10日目。シンプルなテキストエディターを作成しました。素早く起動して、シンプルな機能に特化したメモ帳アプリを実装しました。"
 tags: ["Lazarus", "GUI", "チャレンジ", "Day010", "Pascal", "テキストエディター", "メモ帳", "Simple Editor", "エディター"]
 categories: ["技術"]
@@ -61,7 +61,7 @@ MainMenu1を設定します。
 
 完成したシンプルなテキストエディターには、以下の機能が実装されています：
 
-![シンプルなテキストエディターのスクリーンショット](/images/LazarusDay010.png)
+![シンプルなテキストエディターのスクリーンショット](/images/LazarusDay010png.png)
 
 - ✅ **テキスト編集エリア**: シンプルなテキスト編集機能
 - ✅ **新規作成**: 新しいファイルを作成する機能

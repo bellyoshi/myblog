@@ -134,7 +134,7 @@ Lazarusのメニューから「パッケージ」→「パッケージマネー�
 
 作成したアプリは以下のリンクからダウンロードできます：
 
-[Day022_spread.zip](/downloads/Day022_spread.zip)
+[Day022_spread.zip](/downloads/day022_speread.zip)
 
 次回は、また別のアプリに挑戦します。
 

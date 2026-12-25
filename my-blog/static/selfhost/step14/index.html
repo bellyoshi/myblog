@@ -28,7 +28,7 @@
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">abc のソースは、借りたコンパイラーでもコンパイルするし、abc でもコンパイルするんだよね。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。仕様書には「同じ .abp が ActiveBasic 4.20 と abc の両方でビルドできること」と書いてある。最初の abc（stage0）は借りたコンパイラーで作るしかないし、そのあとは abc 自身で作るからね。作者さんは ActiveBasic 4.20 を借りた。この講座のソースは、今の ActBa64 を借りられるように直してある（このページの最後で説明するよ）。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">つまり、ソースは <b>2 つのコンパイラーが両方とも正しく訳せる書き方</b>だけで書かないといけない。片方にバグや足りない機能があれば、そこを避けて書く。ソースのあちこちに、その工夫のコメントが残っているよ。</div></div>
-<h2>4.20 の弱点を避ける</h2>
+<h2>4.20 で気をつけたこと</h2>
 <div class="cap">StringBuffer.abp より</div>
 <pre class="code">' 十進即値を追記（負数・&amp;H80000000 対応）
 ' 注意: AB420 の / と Mod は大きな Long で精度が崩れる（例: &amp;H40000000 → 1073741764）。
@@ -85,7 +85,7 @@ Sub LoadFileToGlobal(path As *Byte)
     gLoadPtr = 0
     gLastLoadSize = 0</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ポインターや String を返す Function の答えが、こわれることもあった。そういうところは、答えをグローバル変数に入れて受け渡している。</div></div>
-<h2>abc の弱点を避ける</h2>
+<h2>abc で気をつけたこと</h2>
 <div class="cap">abcCompile.abp より</div>
 <pre class="code">    ' stdcall: 右から push（Step -1 の For は生成コードが怪しいので While を使う）
     If gNArgs &gt; 0 Then
