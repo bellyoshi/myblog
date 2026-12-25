@@ -7,20 +7,18 @@
 <link rel="stylesheet" href="style.css?v=1">
 <style>
 table.idx td:first-child { width: 36%; }
-table.idx td code { background: none; padding: 0; overflow-wrap: anywhere; }
+table.idx td code { background: none; padding: 0; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 560px) { table.idx td.lk { white-space: normal; } }
 table.idx td.lk { width: 22%; font-size: 0.88em; white-space: nowrap; }
 h2 small { font-size: 0.7em; font-weight: normal; color: #666; }
 .find { display: flex; gap: 8px; align-items: center; margin: 1em 0; }
 .find input { flex: 1; font-size: 1em; padding: 5px 8px; border: 1px solid #8fc3cb; border-radius: 4px; }
 .toc2 a { margin-right: 12px; font-size: 0.9em; white-space: nowrap; }
-ul.api { list-style: none; padding: 0; margin: 0.4em 0 1.4em; columns: 4 215px; column-gap: 20px; font-size: 0.9em; }
-ul.api li { break-inside: avoid; padding: 1px 0; overflow-wrap: anywhere; }
-ul.api code { background: none; padding: 0; }
-ul.api li.u code::after { content: "U8"; display: inline-block; margin-left: 4px; padding: 0 4px; font-size: 0.72em; border-radius: 3px; background: #fff1d6; color: #a06a00; vertical-align: 1px; }
 .u8 { display: inline-block; padding: 0 4px; font-size: 0.72em; border-radius: 3px; background: #fff1d6; color: #a06a00; vertical-align: 1px; }
 .apis summary { cursor: pointer; color: #2e7d8c; font-weight: bold; margin: 0.4em 0; }
-.apis h3 { font-size: 1.05em; margin: 1.2em 0 0.3em; }
-.apis h3 small { font-size: 0.8em; font-weight: normal; color: #666; }
+.apis summary small { font-weight: normal; color: #666; }
+table.api td:first-child small { color: #666; }
+table.api .u8 { margin-left: 4px; }
 </style>
 <link rel="stylesheet" href="/css/head.css?v=f9025f2a">
 </head>
@@ -229,33 +227,594 @@ ul.api li.u code::after { content: "U8"; display: inline-block; margin-left: 4px
 <tr><td><code>Data / Read</code></td><td>データ文</td><td class="lk"><a href="ab2data/">リファレンス</a></td></tr>
 </table>
 
-<h2 id="win32api">Win32 API <small>（781）</small></h2>
-<p>Declare を書かずに呼べる API です。<span class="u8">U8</span> は UTF-8 の文字列をそのまま渡せるもの。上の検索欄でさがせます。</p>
-<details class="apis" id="apis"><summary>一覧を開く</summary>
-<h3 id="api-user32">user32.dll <small>窓・メッセージ・メニュー・キーとマウス（271）</small></h3>
-<ul class="api"><li><code>AdjustWindowRect</code></li><li class="u"><code>AppendMenu</code></li><li><code>AppendMenuA</code></li><li><code>AppendMenuW</code></li><li><code>BeginPaint</code></li><li><code>BringWindowToTop</code></li><li class="u"><code>CallWindowProc</code></li><li class="u"><code>CharLower</code></li><li><code>CharLowerA</code></li><li><code>CharLowerW</code></li><li class="u"><code>CharUpper</code></li><li><code>CharUpperA</code></li><li><code>CharUpperW</code></li><li><code>CheckMenuItem</code></li><li><code>CheckMenuRadioItem</code></li><li><code>ChildWindowFromPoint</code></li><li><code>ChildWindowFromPointEx</code></li><li><code>ClientToScreen</code></li><li><code>ClipCursor</code></li><li><code>CloseClipboard</code></li><li><code>CloseWindow</code></li><li><code>CopyImage</code></li><li><code>CountClipboardFormats</code></li><li><code>CreateCaret</code></li><li><code>CreateCursor</code></li><li><code>CreateIcon</code></li><li><code>CreateIconIndirect</code></li><li><code>CreateMenu</code></li><li><code>CreatePopupMenu</code></li><li class="u"><code>CreateWindowEx</code></li><li><code>CreateWindowExA</code></li><li><code>CreateWindowExW</code></li><li class="u"><code>DefFrameProc</code></li><li><code>DefFrameProcA</code></li><li class="u"><code>DefMDIChildProc</code></li><li><code>DefMDIChildProcA</code></li><li class="u"><code>DefWindowProc</code></li><li><code>DefWindowProcA</code></li><li><code>DefWindowProcW</code></li><li><code>DeleteMenu</code></li><li><code>DestroyCaret</code></li><li><code>DestroyCursor</code></li><li><code>DestroyIcon</code></li><li><code>DestroyMenu</code></li><li><code>DestroyWindow</code></li><li class="u"><code>DispatchMessage</code></li><li><code>DispatchMessageA</code></li><li><code>DrawEdge</code></li><li><code>DrawFrameControl</code></li><li><code>DrawIcon</code></li><li><code>DrawIconEx</code></li><li><code>DrawMenuBar</code></li><li class="u"><code>DrawText</code></li><li><code>DrawTextA</code></li><li class="u"><code>DrawTextEx</code></li><li><code>DrawTextExA</code></li><li><code>DrawTextExW</code></li><li><code>DrawTextW</code></li><li><code>EmptyClipboard</code></li><li><code>EnableMenuItem</code></li><li><code>EnableScrollBar</code></li><li><code>EnableWindow</code></li><li><code>EndPaint</code></li><li><code>EnumClipboardFormats</code></li><li><code>FillRect</code></li><li class="u"><code>FindWindow</code></li><li><code>FindWindowA</code></li><li><code>FindWindowW</code></li><li><code>FlashWindow</code></li><li><code>FrameRect</code></li><li><code>GetActiveWindow</code></li><li><code>GetAsyncKeyState</code></li><li><code>GetCapture</code></li><li><code>GetCaretPos</code></li><li class="u"><code>GetClassInfoEx</code></li><li><code>GetClassInfoExA</code></li><li><code>GetClassInfoExW</code></li><li class="u"><code>GetClassLong</code></li><li class="u"><code>GetClassName</code></li><li><code>GetClassNameA</code></li><li><code>GetClassNameW</code></li><li><code>GetClientRect</code></li><li><code>GetClipboardData</code></li><li class="u"><code>GetClipboardFormatName</code></li><li><code>GetClipboardFormatNameA</code></li><li><code>GetClipboardFormatNameW</code></li><li><code>GetClipCursor</code></li><li><code>GetCursor</code></li><li><code>GetCursorPos</code></li><li><code>GetDC</code></li><li><code>GetDCEx</code></li><li><code>GetDesktopWindow</code></li><li><code>GetDlgCtrlID</code></li><li><code>GetDlgItem</code></li><li class="u"><code>GetDlgItemText</code></li><li><code>GetDlgItemTextA</code></li><li><code>GetDoubleClickTime</code></li><li><code>GetFocus</code></li><li><code>GetForegroundWindow</code></li><li><code>GetIconInfo</code></li><li><code>GetKeyboardState</code></li><li><code>GetKeyState</code></li><li><code>GetMenu</code></li><li><code>GetMenuDefaultItem</code></li><li class="u"><code>GetMenuItemInfo</code></li><li><code>GetMenuItemInfoA</code></li><li><code>GetMenuItemInfoW</code></li><li class="u"><code>GetMenuString</code></li><li><code>GetMenuStringA</code></li><li><code>GetMenuStringW</code></li><li class="u"><code>GetMessage</code></li><li><code>GetMessageA</code></li><li><code>GetParent</code></li><li class="u"><code>GetProp</code></li><li><code>GetPropA</code></li><li><code>GetPropW</code></li><li><code>GetScrollInfo</code></li><li><code>GetSubMenu</code></li><li><code>GetSysColor</code></li><li><code>GetSysColorBrush</code></li><li><code>GetSystemMenu</code></li><li><code>GetSystemMetrics</code></li><li><code>GetUpdateRect</code></li><li><code>GetUpdateRgn</code></li><li><code>GetWindow</code></li><li><code>GetWindowDC</code></li><li class="u"><code>GetWindowLong</code></li><li><code>GetWindowPlacement</code></li><li><code>GetWindowRect</code></li><li><code>GetWindowRgn</code></li><li class="u"><code>GetWindowText</code></li><li><code>GetWindowTextA</code></li><li class="u"><code>GetWindowTextLength</code></li><li><code>GetWindowTextLengthA</code></li><li><code>GetWindowTextLengthW</code></li><li><code>GetWindowTextW</code></li><li><code>GetWindowThreadProcessId</code></li><li><code>HideCaret</code></li><li class="u"><code>InsertMenu</code></li><li><code>InsertMenuA</code></li><li class="u"><code>InsertMenuItem</code></li><li><code>InsertMenuItemA</code></li><li><code>InsertMenuItemW</code></li><li><code>InsertMenuW</code></li><li><code>InvalidateRect</code></li><li><code>InvalidateRgn</code></li><li><code>InvertRect</code></li><li><code>IsCharAlpha</code></li><li><code>IsCharAlphaNumeric</code></li><li><code>IsCharLower</code></li><li><code>IsCharUpper</code></li><li><code>IsChild</code></li><li><code>IsClipboardFormatAvailable</code></li><li><code>IsDialogMessage</code></li><li><code>IsDialogMessageA</code></li><li><code>IsDialogMessageW</code></li><li><code>IsIconic</code></li><li><code>IsWindow</code></li><li><code>IsWindowEnabled</code></li><li><code>IsWindowVisible</code></li><li><code>IsZoomed</code></li><li><code>keybd_event</code></li><li><code>KillTimer</code></li><li><code>LoadBitmap</code></li><li><code>LoadCursor</code></li><li><code>LoadCursorA</code></li><li class="u"><code>LoadCursorFromFile</code></li><li><code>LoadCursorFromFileA</code></li><li><code>LoadCursorFromFileW</code></li><li><code>LoadIcon</code></li><li><code>LoadIconA</code></li><li class="u"><code>LoadImage</code></li><li><code>LoadImageA</code></li><li><code>LoadImageW</code></li><li><code>LockWindowUpdate</code></li><li><code>MessageBeep</code></li><li class="u"><code>MessageBox</code></li><li><code>MessageBoxA</code></li><li><code>MessageBoxW</code></li><li class="u"><code>ModifyMenu</code></li><li><code>ModifyMenuA</code></li><li><code>ModifyMenuW</code></li><li><code>mouse_event</code></li><li><code>MoveWindow</code></li><li><code>MsgWaitForMultipleObjects</code></li><li><code>OpenClipboard</code></li><li><code>OpenIcon</code></li><li class="u"><code>PeekMessage</code></li><li><code>PeekMessageA</code></li><li class="u"><code>PostMessage</code></li><li><code>PostMessageA</code></li><li><code>PostQuitMessage</code></li><li class="u"><code>PostThreadMessage</code></li><li><code>RedrawWindow</code></li><li class="u"><code>RegisterClassEx</code></li><li><code>RegisterClassExA</code></li><li><code>RegisterClassExW</code></li><li class="u"><code>RegisterClipboardFormat</code></li><li><code>RegisterClipboardFormatA</code></li><li><code>RegisterClipboardFormatW</code></li><li class="u"><code>RegisterWindowMessage</code></li><li><code>RegisterWindowMessageA</code></li><li><code>RegisterWindowMessageW</code></li><li><code>ReleaseCapture</code></li><li><code>ReleaseDC</code></li><li><code>RemoveMenu</code></li><li class="u"><code>RemoveProp</code></li><li><code>RemovePropA</code></li><li><code>RemovePropW</code></li><li><code>ScreenToClient</code></li><li><code>ScrollDC</code></li><li><code>ScrollWindowEx</code></li><li class="u"><code>SendDlgItemMessage</code></li><li><code>SendDlgItemMessageA</code></li><li class="u"><code>SendMessage</code></li><li><code>SendMessageA</code></li><li><code>SendMessageW</code></li><li><code>SetActiveWindow</code></li><li><code>SetCapture</code></li><li><code>SetCaretPos</code></li><li class="u"><code>SetClassLong</code></li><li><code>SetClipboardData</code></li><li><code>SetCursor</code></li><li><code>SetCursorPos</code></li><li class="u"><code>SetDlgItemText</code></li><li><code>SetDlgItemTextA</code></li><li><code>SetDoubleClickTime</code></li><li><code>SetFocus</code></li><li><code>SetForegroundWindow</code></li><li><code>SetKeyboardState</code></li><li><code>SetMenu</code></li><li><code>SetMenuDefaultItem</code></li><li class="u"><code>SetMenuItemInfo</code></li><li><code>SetMenuItemInfoA</code></li><li><code>SetMenuItemInfoW</code></li><li><code>SetParent</code></li><li class="u"><code>SetProp</code></li><li><code>SetPropA</code></li><li><code>SetPropW</code></li><li><code>SetScrollInfo</code></li><li><code>SetSysColors</code></li><li><code>SetTimer</code></li><li class="u"><code>SetWindowLong</code></li><li><code>SetWindowLongA</code></li><li class="u"><code>SetWindowLongPtr</code></li><li><code>SetWindowLongPtrA</code></li><li><code>SetWindowPlacement</code></li><li><code>SetWindowPos</code></li><li><code>SetWindowRgn</code></li><li class="u"><code>SetWindowText</code></li><li><code>SetWindowTextA</code></li><li><code>SetWindowTextW</code></li><li><code>ShowCaret</code></li><li><code>ShowCursor</code></li><li><code>ShowScrollBar</code></li><li><code>ShowWindow</code></li><li class="u"><code>SystemParametersInfo</code></li><li><code>SystemParametersInfoA</code></li><li><code>SystemParametersInfoW</code></li><li><code>TrackPopupMenu</code></li><li><code>TranslateMessage</code></li><li class="u"><code>UnregisterClass</code></li><li><code>UnregisterClassA</code></li><li><code>UnregisterClassW</code></li><li><code>UpdateWindow</code></li><li><code>ValidateRect</code></li><li><code>ValidateRgn</code></li><li><code>WaitForInputIdle</code></li><li><code>WaitMessage</code></li><li><code>WindowFromPoint</code></li><li><code>wvsprintf</code></li></ul>
-<h3 id="api-kernel32">kernel32.dll <small>ファイル・メモリ・プロセス・時刻（216）</small></h3>
-<ul class="api"><li><code>AllocConsole</code></li><li><code>Beep</code></li><li><code>CloseHandle</code></li><li class="u"><code>CompareString</code></li><li><code>CompareStringA</code></li><li><code>CompareStringW</code></li><li class="u"><code>CopyFile</code></li><li><code>CopyFileA</code></li><li><code>CopyFileW</code></li><li class="u"><code>CreateDirectory</code></li><li class="u"><code>CreateDirectoryA</code></li><li><code>CreateDirectoryW</code></li><li class="u"><code>CreateFile</code></li><li><code>CreateFileA</code></li><li><code>CreateFileW</code></li><li class="u"><code>CreateMailslot</code></li><li><code>CreateMailslotA</code></li><li><code>CreateMailslotW</code></li><li><code>CreatePipe</code></li><li class="u"><code>CreateProcess</code></li><li class="u"><code>CreateProcessA</code></li><li><code>CreateProcessW</code></li><li><code>CreateThread</code></li><li><code>DebugBreak</code></li><li><code>DeleteCriticalSection</code></li><li class="u"><code>DeleteFile</code></li><li class="u"><code>DeleteFileA</code></li><li><code>DeleteFileW</code></li><li><code>DosDateTimeToFileTime</code></li><li><code>DuplicateHandle</code></li><li><code>EnterCriticalSection</code></li><li><code>ExitProcess</code></li><li><code>ExitThread</code></li><li><code>FileTimeToDosDateTime</code></li><li><code>FileTimeToLocalFileTime</code></li><li><code>FileTimeToSystemTime</code></li><li><code>FillConsoleOutputCharacterA</code></li><li><code>FindClose</code></li><li class="u"><code>FindFirstFile</code></li><li><code>FindFirstFileA</code></li><li><code>FindFirstFileW</code></li><li class="u"><code>FindNextFile</code></li><li><code>FindNextFileA</code></li><li><code>FindNextFileW</code></li><li><code>FlushFileBuffers</code></li><li class="u"><code>FormatMessage</code></li><li><code>FormatMessageA</code></li><li><code>FormatMessageW</code></li><li><code>FreeConsole</code></li><li><code>FreeLibrary</code></li><li class="u"><code>GetCommandLine</code></li><li><code>GetCommandLineA</code></li><li class="u"><code>GetCommandLineW</code></li><li class="u"><code>GetCompressedFileSize</code></li><li><code>GetCompressedFileSizeA</code></li><li><code>GetCompressedFileSizeW</code></li><li class="u"><code>GetComputerName</code></li><li><code>GetComputerNameA</code></li><li><code>GetComputerNameW</code></li><li><code>GetConsoleScreenBufferInfo</code></li><li class="u"><code>GetCurrentDirectory</code></li><li><code>GetCurrentDirectoryA</code></li><li><code>GetCurrentDirectoryW</code></li><li><code>GetCurrentProcess</code></li><li><code>GetCurrentProcessId</code></li><li><code>GetCurrentThread</code></li><li><code>GetCurrentThreadId</code></li><li class="u"><code>GetDateFormat</code></li><li><code>GetDateFormatW</code></li><li class="u"><code>GetDiskFreeSpace</code></li><li><code>GetDiskFreeSpaceA</code></li><li class="u"><code>GetDiskFreeSpaceEx</code></li><li><code>GetDiskFreeSpaceExA</code></li><li><code>GetDiskFreeSpaceExW</code></li><li><code>GetDiskFreeSpaceW</code></li><li class="u"><code>GetDriveType</code></li><li><code>GetDriveTypeA</code></li><li><code>GetDriveTypeW</code></li><li class="u"><code>GetEnvironmentVariable</code></li><li><code>GetEnvironmentVariableA</code></li><li><code>GetEnvironmentVariableW</code></li><li><code>GetExitCodeProcess</code></li><li><code>GetExitCodeThread</code></li><li class="u"><code>GetFileAttributes</code></li><li><code>GetFileAttributesA</code></li><li><code>GetFileAttributesW</code></li><li><code>GetFileSize</code></li><li><code>GetFileTime</code></li><li><code>GetFileType</code></li><li class="u"><code>GetFullPathName</code></li><li class="u"><code>GetFullPathNameA</code></li><li><code>GetFullPathNameW</code></li><li><code>GetLastError</code></li><li><code>GetLocalTime</code></li><li><code>GetLogicalDrives</code></li><li><code>GetLogicalDriveStrings</code></li><li class="u"><code>GetModuleFileName</code></li><li class="u"><code>GetModuleFileNameA</code></li><li><code>GetModuleFileNameW</code></li><li><code>GetModuleHandle</code></li><li><code>GetModuleHandleA</code></li><li><code>GetPriorityClass</code></li><li><code>GetProcAddress</code></li><li><code>GetProcessHeap</code></li><li class="u"><code>GetStartupInfo</code></li><li><code>GetStartupInfoA</code></li><li><code>GetStartupInfoW</code></li><li><code>GetStdHandle</code></li><li class="u"><code>GetSystemDefaultLangID</code></li><li class="u"><code>GetSystemDefaultLCID</code></li><li class="u"><code>GetSystemDirectory</code></li><li><code>GetSystemDirectoryA</code></li><li><code>GetSystemDirectoryW</code></li><li><code>GetSystemInfo</code></li><li class="u"><code>GetTempPath</code></li><li class="u"><code>GetTempPathA</code></li><li><code>GetTempPathW</code></li><li class="u"><code>GetThreadLocale</code></li><li><code>GetThreadPriority</code></li><li><code>GetTickCount</code></li><li class="u"><code>GetTimeFormat</code></li><li><code>GetTimeFormatW</code></li><li class="u"><code>GetUserDefaultLangID</code></li><li class="u"><code>GetUserDefaultLCID</code></li><li><code>GetVersionEx</code></li><li class="u"><code>GetWindowsDirectory</code></li><li><code>GetWindowsDirectoryA</code></li><li><code>GetWindowsDirectoryW</code></li><li><code>GlobalAlloc</code></li><li><code>GlobalFree</code></li><li><code>GlobalLock</code></li><li><code>GlobalMemoryStatus</code></li><li><code>GlobalReAlloc</code></li><li><code>GlobalSize</code></li><li><code>GlobalUnlock</code></li><li><code>HeapAlloc</code></li><li><code>HeapCreate</code></li><li><code>HeapDestroy</code></li><li><code>HeapFree</code></li><li><code>HeapReAlloc</code></li><li><code>HeapSize</code></li><li><code>InitializeCriticalSection</code></li><li><code>IsBadReadPtr</code></li><li><code>IsBadWritePtr</code></li><li><code>IsDebuggerPresent</code></li><li class="u"><code>LCMapString</code></li><li><code>LCMapStringA</code></li><li><code>LCMapStringW</code></li><li><code>LeaveCriticalSection</code></li><li class="u"><code>LoadLibrary</code></li><li><code>LoadLibraryA</code></li><li><code>LoadLibraryW</code></li><li class="u"><code>LocalAlloc</code></li><li><code>LocalFileTimeToFileTime</code></li><li class="u"><code>LocalFree</code></li><li><code>LockFile</code></li><li><code>lstrcat</code></li><li><code>lstrcatA</code></li><li><code>lstrcmp</code></li><li><code>lstrcmpA</code></li><li class="u"><code>lstrcmpi</code></li><li><code>lstrcmpiA</code></li><li><code>lstrcmpiW</code></li><li><code>lstrcpy</code></li><li><code>lstrcpyA</code></li><li><code>lstrlen</code></li><li><code>lstrlenA</code></li><li class="u"><code>MoveFile</code></li><li><code>MoveFileA</code></li><li><code>MoveFileW</code></li><li><code>MultiByteToWideChar</code></li><li><code>OpenProcess</code></li><li class="u"><code>OutputDebugString</code></li><li><code>OutputDebugStringA</code></li><li><code>OutputDebugStringW</code></li><li><code>ReadFile</code></li><li class="u"><code>RemoveDirectory</code></li><li class="u"><code>RemoveDirectoryA</code></li><li><code>RemoveDirectoryW</code></li><li><code>ResumeThread</code></li><li><code>RtlFillMemory</code></li><li><code>RtlMoveMemory</code></li><li class="u"><code>SetComputerName</code></li><li><code>SetComputerNameA</code></li><li><code>SetComputerNameW</code></li><li><code>SetConsoleCursorPosition</code></li><li class="u"><code>SetCurrentDirectory</code></li><li><code>SetCurrentDirectoryA</code></li><li><code>SetCurrentDirectoryW</code></li><li><code>SetEndOfFile</code></li><li class="u"><code>SetEnvironmentVariable</code></li><li><code>SetEnvironmentVariableA</code></li><li><code>SetEnvironmentVariableW</code></li><li class="u"><code>SetFileAttributes</code></li><li><code>SetFileAttributesA</code></li><li><code>SetFileAttributesW</code></li><li><code>SetFilePointer</code></li><li><code>SetFileTime</code></li><li><code>SetHandleInformation</code></li><li><code>SetLastError</code></li><li><code>SetLocalTime</code></li><li><code>SetPriorityClass</code></li><li><code>SetThreadPriority</code></li><li><code>SuspendThread</code></li><li><code>SystemTimeToFileTime</code></li><li><code>TerminateProcess</code></li><li><code>TerminateThread</code></li><li><code>UnlockFile</code></li><li><code>VirtualAlloc</code></li><li><code>VirtualFree</code></li><li><code>VirtualLock</code></li><li><code>VirtualUnlock</code></li><li><code>WaitForSingleObject</code></li><li><code>WideCharToMultiByte</code></li><li><code>WriteFile</code></li><li><code>ZeroMemory</code></li></ul>
-<h3 id="api-gdi32">gdi32.dll <small>絵と文字を描く（150）</small></h3>
-<ul class="api"><li><code>AbortDoc</code></li><li><code>AbortPath</code></li><li><code>AddFontResourceExA</code></li><li><code>Arc</code></li><li><code>BeginPath</code></li><li><code>BitBlt</code></li><li><code>CancelDC</code></li><li><code>Chord</code></li><li><code>CloseFigure</code></li><li><code>CombineRgn</code></li><li><code>CreateBitmap</code></li><li><code>CreateBitmapIndirect</code></li><li><code>CreateBrushIndirect</code></li><li><code>CreateCompatibleBitmap</code></li><li><code>CreateCompatibleDC</code></li><li class="u"><code>CreateDC</code></li><li><code>CreateDCA</code></li><li><code>CreateDCW</code></li><li><code>CreateDIBitmap</code></li><li><code>CreateDIBPatternBrushPt</code></li><li><code>CreateEllipticRgn</code></li><li><code>CreateEllipticRgnIndirect</code></li><li class="u"><code>CreateFont</code></li><li><code>CreateFontA</code></li><li class="u"><code>CreateFontIndirect</code></li><li><code>CreateFontIndirectA</code></li><li><code>CreateFontIndirectW</code></li><li><code>CreateFontW</code></li><li><code>CreateHatchBrush</code></li><li><code>CreatePatternBrush</code></li><li><code>CreatePen</code></li><li><code>CreatePenIndirect</code></li><li><code>CreatePolygonRgn</code></li><li><code>CreateRectRgn</code></li><li><code>CreateRectRgnIndirect</code></li><li><code>CreateRoundRectRgn</code></li><li><code>CreateSolidBrush</code></li><li><code>DeleteDC</code></li><li><code>DeleteObject</code></li><li><code>DPtoLP</code></li><li><code>Ellipse</code></li><li><code>EndDoc</code></li><li><code>EndPage</code></li><li><code>EndPath</code></li><li><code>EqualRgn</code></li><li><code>ExcludeClipRect</code></li><li><code>ExtCreatePen</code></li><li><code>ExtFloodFill</code></li><li><code>ExtSelectClipRgn</code></li><li><code>FillPath</code></li><li><code>FillRgn</code></li><li><code>FrameRgn</code></li><li><code>GetBitmapBits</code></li><li><code>GetBkColor</code></li><li><code>GetBkMode</code></li><li><code>GetBrushOrgEx</code></li><li><code>GetCharWidth32</code></li><li><code>GetClipBox</code></li><li><code>GetClipRgn</code></li><li><code>GetCurrentObject</code></li><li><code>GetCurrentPositionEx</code></li><li><code>GetDeviceCaps</code></li><li><code>GetDIBits</code></li><li><code>GetMapMode</code></li><li><code>GetMiterLimit</code></li><li class="u"><code>GetObject</code></li><li><code>GetObjectA</code></li><li><code>GetObjectType</code></li><li><code>GetObjectW</code></li><li><code>GetPath</code></li><li><code>GetPixel</code></li><li><code>GetPolyFillMode</code></li><li><code>GetRgnBox</code></li><li><code>GetROP2</code></li><li><code>GetStockObject</code></li><li><code>GetStretchBltMode</code></li><li><code>GetTextAlign</code></li><li><code>GetTextColor</code></li><li class="u"><code>GetTextExtentPoint32</code></li><li><code>GetTextExtentPoint32A</code></li><li><code>GetTextExtentPoint32W</code></li><li><code>GetTextMetrics</code></li><li><code>GetViewportExtEx</code></li><li><code>GetViewportOrgEx</code></li><li><code>GetWindowExtEx</code></li><li><code>GetWindowOrgEx</code></li><li><code>IntersectClipRect</code></li><li><code>InvertRgn</code></li><li><code>LineTo</code></li><li><code>LPtoDP</code></li><li><code>MoveToEx</code></li><li><code>OffsetClipRgn</code></li><li><code>OffsetRgn</code></li><li><code>OffsetViewportOrgEx</code></li><li><code>OffsetWindowOrgEx</code></li><li><code>PaintRgn</code></li><li><code>PatBlt</code></li><li><code>PathToRegion</code></li><li><code>Pie</code></li><li><code>PlgBlt</code></li><li><code>PolyBezier</code></li><li><code>PolyBezierTo</code></li><li><code>Polygon</code></li><li><code>Polyline</code></li><li><code>PolylineTo</code></li><li><code>PtInRegion</code></li><li><code>PtVisible</code></li><li><code>Rectangle</code></li><li><code>RectInRegion</code></li><li><code>RectVisible</code></li><li><code>RemoveFontResourceExA</code></li><li class="u"><code>ResetDC</code></li><li><code>ResetDCA</code></li><li><code>ResetDCW</code></li><li><code>RestoreDC</code></li><li><code>RoundRect</code></li><li><code>SaveDC</code></li><li><code>ScaleViewportExtEx</code></li><li><code>ScaleWindowExtEx</code></li><li><code>SelectClipPath</code></li><li><code>SelectClipRgn</code></li><li><code>SelectObject</code></li><li><code>SetBkColor</code></li><li><code>SetBkMode</code></li><li><code>SetBrushOrgEx</code></li><li><code>SetDIBits</code></li><li><code>SetMapMode</code></li><li><code>SetMiterLimit</code></li><li><code>SetPixel</code></li><li><code>SetPolyFillMode</code></li><li><code>SetRectRgn</code></li><li><code>SetROP2</code></li><li><code>SetStretchBltMode</code></li><li><code>SetTextAlign</code></li><li><code>SetTextColor</code></li><li><code>SetViewportExtEx</code></li><li><code>SetViewportOrgEx</code></li><li><code>SetWindowExtEx</code></li><li><code>SetWindowOrgEx</code></li><li class="u"><code>StartDoc</code></li><li><code>StartDocA</code></li><li><code>StartDocW</code></li><li><code>StartPage</code></li><li><code>StretchBlt</code></li><li><code>StretchDIBits</code></li><li><code>StrokeAndFillPath</code></li><li><code>StrokePath</code></li><li class="u"><code>TextOut</code></li><li><code>TextOutA</code></li><li><code>TextOutW</code></li></ul>
-<h3 id="api-comctl32">comctl32.dll <small>コモン コントロール（14）</small></h3>
-<ul class="api"><li><code>BasicCreateToolbarEx</code></li><li class="u"><code>CreateStatusWindow</code></li><li><code>CreateStatusWindowA</code></li><li><code>CreateStatusWindowW</code></li><li class="u"><code>CreateToolbarEx</code></li><li><code>CreateUpDownControl</code></li><li><code>ImageList_AddIcon</code></li><li><code>ImageList_Create</code></li><li><code>ImageList_Destroy</code></li><li><code>ImageList_GetIcon</code></li><li><code>ImageList_GetImageCount</code></li><li><code>ImageList_LoadImage</code></li><li><code>InitCommonControls</code></li><li><code>InitCommonControlsEx</code></li></ul>
-<h3 id="api-comdlg32">comdlg32.dll <small>「開く」「色」「フォント」などのダイアログ（23）</small></h3>
-<ul class="api"><li><code>ChooseColor</code></li><li class="u"><code>ChooseFont</code></li><li><code>ChooseFontA</code></li><li><code>ChooseFontW</code></li><li><code>CommDlgExtendedError</code></li><li class="u"><code>FindText</code></li><li><code>FindTextA</code></li><li><code>FindTextW</code></li><li class="u"><code>GetFileTitle</code></li><li><code>GetFileTitleA</code></li><li><code>GetFileTitleW</code></li><li class="u"><code>GetOpenFileName</code></li><li><code>GetOpenFileNameA</code></li><li><code>GetOpenFileNameW</code></li><li class="u"><code>GetSaveFileName</code></li><li><code>GetSaveFileNameA</code></li><li><code>GetSaveFileNameW</code></li><li class="u"><code>PageSetupDlg</code></li><li><code>PageSetupDlgA</code></li><li><code>PageSetupDlgW</code></li><li class="u"><code>PrintDlg</code></li><li><code>PrintDlgA</code></li><li><code>PrintDlgW</code></li></ul>
-<h3 id="api-shell32">shell32.dll <small>エクスプローラーとシェル（30）</small></h3>
-<ul class="api"><li><code>DragAcceptFiles</code></li><li><code>DragFinish</code></li><li class="u"><code>DragQueryFile</code></li><li><code>DragQueryFileA</code></li><li><code>DragQueryFileW</code></li><li><code>DragQueryPoint</code></li><li class="u"><code>ExtractAssociatedIcon</code></li><li><code>ExtractAssociatedIconA</code></li><li><code>ExtractAssociatedIconW</code></li><li class="u"><code>ExtractIcon</code></li><li><code>ExtractIconA</code></li><li class="u"><code>ExtractIconEx</code></li><li><code>ExtractIconExA</code></li><li><code>ExtractIconExW</code></li><li><code>ExtractIconW</code></li><li class="u"><code>SHBrowseForFolder</code></li><li><code>SHBrowseForFolderA</code></li><li><code>SHBrowseForFolderW</code></li><li class="u"><code>ShellAbout</code></li><li><code>ShellAboutA</code></li><li><code>ShellAboutW</code></li><li class="u"><code>ShellExecute</code></li><li><code>ShellExecuteA</code></li><li><code>ShellExecuteW</code></li><li class="u"><code>SHFileOperation</code></li><li><code>SHFileOperationA</code></li><li><code>SHFileOperationW</code></li><li class="u"><code>SHGetPathFromIDList</code></li><li><code>SHGetPathFromIDListA</code></li><li><code>SHGetPathFromIDListW</code></li></ul>
-<h3 id="api-advapi32">advapi32.dll <small>レジストリ・ユーザー（22）</small></h3>
-<ul class="api"><li class="u"><code>GetUserName</code></li><li><code>GetUserNameA</code></li><li><code>GetUserNameW</code></li><li><code>RegCloseKey</code></li><li class="u"><code>RegCreateKeyEx</code></li><li><code>RegCreateKeyExA</code></li><li><code>RegCreateKeyExW</code></li><li class="u"><code>RegDeleteKey</code></li><li><code>RegDeleteKeyA</code></li><li><code>RegDeleteKeyW</code></li><li class="u"><code>RegDeleteValue</code></li><li><code>RegDeleteValueA</code></li><li><code>RegDeleteValueW</code></li><li class="u"><code>RegOpenKeyEx</code></li><li><code>RegOpenKeyExA</code></li><li><code>RegOpenKeyExW</code></li><li class="u"><code>RegQueryValueEx</code></li><li><code>RegQueryValueExA</code></li><li><code>RegQueryValueExW</code></li><li class="u"><code>RegSetValueEx</code></li><li><code>RegSetValueExA</code></li><li><code>RegSetValueExW</code></li></ul>
-<h3 id="api-winmm">winmm.dll <small>音・MCI（9）</small></h3>
-<ul class="api"><li class="u"><code>mciGetErrorString</code></li><li><code>mciGetErrorStringA</code></li><li><code>mciGetErrorStringW</code></li><li class="u"><code>mciSendCommand</code></li><li><code>mciSendCommandA</code></li><li><code>mciSendCommandW</code></li><li class="u"><code>PlaySound</code></li><li><code>PlaySoundA</code></li><li><code>PlaySoundW</code></li></ul>
-<h3 id="api-wininet">wininet.dll <small>インターネット（FTP）（22）</small></h3>
-<ul class="api"><li class="u"><code>FtpFindFirstFile</code></li><li><code>FtpFindFirstFileA</code></li><li><code>FtpFindFirstFileW</code></li><li class="u"><code>FtpGetCurrentDirectory</code></li><li><code>FtpGetCurrentDirectoryA</code></li><li><code>FtpGetCurrentDirectoryW</code></li><li class="u"><code>FtpGetFile</code></li><li><code>FtpGetFileA</code></li><li><code>FtpGetFileW</code></li><li class="u"><code>FtpSetCurrentDirectory</code></li><li><code>FtpSetCurrentDirectoryA</code></li><li><code>FtpSetCurrentDirectoryW</code></li><li><code>InternetCloseHandle</code></li><li class="u"><code>InternetConnect</code></li><li><code>InternetConnectA</code></li><li><code>InternetConnectW</code></li><li class="u"><code>InternetFindNextFile</code></li><li><code>InternetFindNextFileA</code></li><li><code>InternetFindNextFileW</code></li><li class="u"><code>InternetOpen</code></li><li><code>InternetOpenA</code></li><li><code>InternetOpenW</code></li></ul>
-<h3 id="api-ws2_32">ws2_32.dll <small>ソケット（WinSock 2）（12）</small></h3>
-<ul class="api"><li><code>closesocket</code></li><li><code>connect</code></li><li><code>gethostbyname</code></li><li><code>getservbyname</code></li><li><code>htonl</code></li><li><code>htons</code></li><li><code>recv</code></li><li><code>send</code></li><li><code>shutdown</code></li><li><code>socket</code></li><li><code>WSACleanup</code></li><li><code>WSAStartup</code></li></ul>
-<h3 id="api-imm32">imm32.dll <small>日本語入力（IME）（8）</small></h3>
-<ul class="api"><li><code>ImmGetCompositionStringA</code></li><li><code>ImmGetCompositionStringW</code></li><li><code>ImmGetContext</code></li><li><code>ImmReleaseContext</code></li><li class="u"><code>ImmSetCompositionFont</code></li><li><code>ImmSetCompositionFontA</code></li><li><code>ImmSetCompositionFontW</code></li><li><code>ImmSetCompositionWindow</code></li></ul>
-<h3 id="api-ole32">ole32.dll <small>COM（4）</small></h3>
-<ul class="api"><li><code>CoCreateInstance</code></li><li><code>CoInitialize</code></li><li><code>CoTaskMemFree</code></li><li><code>CoUninitialize</code></li></ul>
+<h2 id="win32api">Win32 API <small>（538）</small></h2>
+<p>Declare を書かずに呼べる API です。DLL の名前を押すと一覧が開きます。上の検索欄でもさがせます。</p>
+<p>「なし・A・W」の組は 1 行にまとめました（全部で 781 個）。<span class="u8">U8</span> は UTF-8 の文字列をそのまま渡せるもの。ふつうは、いちばん上の A も W も付かない名前を使います。「くわしく」は、その API が出てくる講座の回です。空いているところは、講座にはまだ出てきません。</p>
+<details class="apis" id="api-user32"><summary>user32.dll <small>窓・メッセージ・メニュー・キーとマウス（192）</small></summary>
+<table class="t idx api"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>AdjustWindowRect</code></td><td>中身の大きさから、枠を含めた窓の大きさを計算する</td><td class="lk"><a href="../win32/step31/">Win32 31</a></td></tr>
+<tr><td><code>AppendMenu</code><span class="u8">U8</span><br><small><code>AppendMenuA</code> / <code>AppendMenuW</code></small></td><td>メニューの最後に項目を足す</td><td class="lk"></td></tr>
+<tr><td><code>BeginPaint</code></td><td>WM_PAINT で描き始める</td><td class="lk"><a href="../editor/step02/">裏側02</a></td></tr>
+<tr><td><code>BringWindowToTop</code></td><td>窓をいちばん手前に出す</td><td class="lk"></td></tr>
+<tr><td><code>CallWindowProc</code><span class="u8">U8</span></td><td>元のウィンドウ プロシージャを呼ぶ</td><td class="lk"><a href="../editor/step13/">裏側13</a></td></tr>
+<tr><td><code>CharLower</code><span class="u8">U8</span><br><small><code>CharLowerA</code> / <code>CharLowerW</code></small></td><td>文字列を小文字にする</td><td class="lk"></td></tr>
+<tr><td><code>CharUpper</code><span class="u8">U8</span><br><small><code>CharUpperA</code> / <code>CharUpperW</code></small></td><td>文字列を大文字にする</td><td class="lk"></td></tr>
+<tr><td><code>CheckMenuItem</code></td><td>メニューの項目にチェックを付ける・外す</td><td class="lk"><a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>CheckMenuRadioItem</code></td><td>メニューの項目を、組の中で 1 つだけ選んだ印にする</td><td class="lk"></td></tr>
+<tr><td><code>ChildWindowFromPoint</code></td><td>指定した位置にある子窓を調べる</td><td class="lk"></td></tr>
+<tr><td><code>ChildWindowFromPointEx</code></td><td>指定した位置にある子窓を、条件を付けて調べる</td><td class="lk"></td></tr>
+<tr><td><code>ClientToScreen</code></td><td>窓の中の座標を、画面の座標に直す</td><td class="lk"></td></tr>
+<tr><td><code>ClipCursor</code></td><td>マウス カーソルの動ける範囲を決める</td><td class="lk"></td></tr>
+<tr><td><code>CloseClipboard</code></td><td>クリップボードを閉じる</td><td class="lk"><a href="../editor/step05/">裏側05</a></td></tr>
+<tr><td><code>CloseWindow</code></td><td>窓を最小化する（閉じるのではない）</td><td class="lk"></td></tr>
+<tr><td><code>CopyImage</code></td><td>ビットマップやアイコンの写しを作る</td><td class="lk"></td></tr>
+<tr><td><code>CountClipboardFormats</code></td><td>クリップボードにある形式の数を調べる</td><td class="lk"></td></tr>
+<tr><td><code>CreateCaret</code></td><td>キャレット（文字を打つ位置の印）を作る</td><td class="lk"><a href="../editor/step03/">裏側03</a></td></tr>
+<tr><td><code>CreateCursor</code></td><td>マウス カーソルの形を作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateIcon</code></td><td>アイコンを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateIconIndirect</code></td><td>構造体（ICONINFO）からアイコンやカーソルを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateMenu</code></td><td>メニュー バー用の空のメニューを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreatePopupMenu</code></td><td>ポップアップ用の空のメニューを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateWindowEx</code><span class="u8">U8</span><br><small><code>CreateWindowExA</code> / <code>CreateWindowExW</code></small></td><td>窓やコントロールを作る</td><td class="lk"><a href="../editor/step02/">裏側02</a></td></tr>
+<tr><td><code>DefFrameProc</code><span class="u8">U8</span><br><small><code>DefFrameProcA</code></small></td><td>MDI の外側の窓で、自分で扱わないメッセージを任せる</td><td class="lk"></td></tr>
+<tr><td><code>DefMDIChildProc</code><span class="u8">U8</span><br><small><code>DefMDIChildProcA</code></small></td><td>MDI の子窓で、自分で扱わないメッセージを任せる</td><td class="lk"></td></tr>
+<tr><td><code>DefWindowProc</code><span class="u8">U8</span><br><small><code>DefWindowProcA</code> / <code>DefWindowProcW</code></small></td><td>自分で扱わないメッセージを Windows に任せる</td><td class="lk"><a href="../editor/step02/">裏側02</a></td></tr>
+<tr><td><code>DeleteMenu</code></td><td>メニューの項目を消す（ぶら下がるメニューも消える）</td><td class="lk"></td></tr>
+<tr><td><code>DestroyCaret</code></td><td>キャレットを消す</td><td class="lk"><a href="../editor/step03/">裏側03</a></td></tr>
+<tr><td><code>DestroyCursor</code></td><td>作ったマウス カーソルを捨てる</td><td class="lk"></td></tr>
+<tr><td><code>DestroyIcon</code></td><td>作ったアイコンを捨てる</td><td class="lk"><a href="../win32/step16/">Win32 16</a></td></tr>
+<tr><td><code>DestroyMenu</code></td><td>メニューを捨てる</td><td class="lk"></td></tr>
+<tr><td><code>DestroyWindow</code></td><td>窓を壊す</td><td class="lk"><a href="../win32/step07/">Win32 07</a></td></tr>
+<tr><td><code>DispatchMessage</code><span class="u8">U8</span><br><small><code>DispatchMessageA</code></small></td><td>メッセージをウィンドウ プロシージャに渡す</td><td class="lk"><a href="../editor/step10/">裏側10</a></td></tr>
+<tr><td><code>DrawEdge</code></td><td>立体的な枠を描く</td><td class="lk"></td></tr>
+<tr><td><code>DrawFrameControl</code></td><td>ボタンやスクロール バーの見た目を描く</td><td class="lk"></td></tr>
+<tr><td><code>DrawIcon</code></td><td>アイコンを描く</td><td class="lk"></td></tr>
+<tr><td><code>DrawIconEx</code></td><td>アイコンを、大きさを決めて描く</td><td class="lk"></td></tr>
+<tr><td><code>DrawMenuBar</code></td><td>メニュー バーを描き直す</td><td class="lk"></td></tr>
+<tr><td><code>DrawText</code><span class="u8">U8</span><br><small><code>DrawTextA</code> / <code>DrawTextW</code></small></td><td>四角形の中に文字を描く（中央ぞろえや折り返し）</td><td class="lk"><a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>DrawTextEx</code><span class="u8">U8</span><br><small><code>DrawTextExA</code> / <code>DrawTextExW</code></small></td><td>DrawText に、余白などの指定を足したもの</td><td class="lk"></td></tr>
+<tr><td><code>EmptyClipboard</code></td><td>クリップボードを空にする</td><td class="lk"><a href="../editor/step05/">裏側05</a></td></tr>
+<tr><td><code>EnableMenuItem</code></td><td>メニューの項目を選べるようにする・灰色にする</td><td class="lk"></td></tr>
+<tr><td><code>EnableScrollBar</code></td><td>スクロール バーの矢印を使えるようにする・止める</td><td class="lk"></td></tr>
+<tr><td><code>EnableWindow</code></td><td>窓やボタンを使えるようにする・使えなくする</td><td class="lk"><a href="../win32/step11/">Win32 11</a></td></tr>
+<tr><td><code>EndPaint</code></td><td>BeginPaint で始めた描画を終える</td><td class="lk"><a href="../editor/step02/">裏側02</a></td></tr>
+<tr><td><code>EnumClipboardFormats</code></td><td>クリップボードにある形式を順に調べる</td><td class="lk"></td></tr>
+<tr><td><code>FillRect</code></td><td>四角形をブラシで塗りつぶす</td><td class="lk"><a href="../win32/step17/">Win32 17</a>　<a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>FindWindow</code><span class="u8">U8</span><br><small><code>FindWindowA</code> / <code>FindWindowW</code></small></td><td>クラス名や題名から窓を探す</td><td class="lk"></td></tr>
+<tr><td><code>FlashWindow</code></td><td>題名の部分を点滅させて知らせる</td><td class="lk"></td></tr>
+<tr><td><code>FrameRect</code></td><td>四角形の枠をブラシで描く</td><td class="lk"></td></tr>
+<tr><td><code>GetActiveWindow</code></td><td>自分のスレッドのアクティブな窓を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetAsyncKeyState</code></td><td>いまキーが押されているか調べる</td><td class="lk"><a href="../win32/step32/">Win32 32</a>　<a href="../diff/step12/">発表12</a></td></tr>
+<tr><td><code>GetCapture</code></td><td>マウスの入力を捕まえている窓を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetCaretPos</code></td><td>キャレットの位置を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetClassInfoEx</code><span class="u8">U8</span><br><small><code>GetClassInfoExA</code> / <code>GetClassInfoExW</code></small></td><td>ウィンドウ クラスの情報を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetClassLong</code><span class="u8">U8</span></td><td>ウィンドウ クラスの設定値を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetClassName</code><span class="u8">U8</span><br><small><code>GetClassNameA</code> / <code>GetClassNameW</code></small></td><td>窓のクラス名を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetClientRect</code></td><td>窓の中身の部分の大きさを調べる</td><td class="lk"><a href="../win32/step10/">Win32 10</a>　<a href="../win32/step17/">Win32 17</a></td></tr>
+<tr><td><code>GetClipboardData</code></td><td>クリップボードの中身を取る</td><td class="lk"><a href="../editor/step05/">裏側05</a></td></tr>
+<tr><td><code>GetClipboardFormatName</code><span class="u8">U8</span><br><small><code>GetClipboardFormatNameA</code> / <code>GetClipboardFormatNameW</code></small></td><td>クリップボードの形式の名前を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetClipCursor</code></td><td>マウス カーソルの動ける範囲を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetCursor</code></td><td>いまのマウス カーソルの形を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetCursorPos</code></td><td>マウス カーソルの位置を、画面の座標で取る</td><td class="lk"><a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>GetDC</code></td><td>窓に描くためのデバイス コンテキストを取る</td><td class="lk"><a href="../win32/step31/">Win32 31</a>　<a href="../editor/step03/">裏側03</a></td></tr>
+<tr><td><code>GetDCEx</code></td><td>描く範囲の条件を付けて、デバイス コンテキストを取る</td><td class="lk"></td></tr>
+<tr><td><code>GetDesktopWindow</code></td><td>デスクトップの窓を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetDlgCtrlID</code></td><td>コントロールの ID を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetDlgItem</code></td><td>ID からコントロールのハンドルを取る</td><td class="lk"><a href="../win32/step06/">Win32 06</a></td></tr>
+<tr><td><code>GetDlgItemText</code><span class="u8">U8</span><br><small><code>GetDlgItemTextA</code></small></td><td>ID で指定したコントロールの文字を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetDoubleClickTime</code></td><td>ダブルクリックと見なす間隔（ミリ秒）を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetFocus</code></td><td>キー入力を受け取る窓を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetForegroundWindow</code></td><td>いま使われている、いちばん手前の窓を調べる</td><td class="lk"><a href="../win32/step32/">Win32 32</a></td></tr>
+<tr><td><code>GetIconInfo</code></td><td>アイコンやカーソルの情報を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetKeyboardState</code></td><td>全部のキーの状態を、まとめて取る</td><td class="lk"></td></tr>
+<tr><td><code>GetKeyState</code></td><td>メッセージを受け取ったときのキーの状態を調べる</td><td class="lk"><a href="../editor/step05/">裏側05</a>　<a href="../editor/step11/">裏側11</a></td></tr>
+<tr><td><code>GetMenu</code></td><td>窓に付いているメニューを取る</td><td class="lk"></td></tr>
+<tr><td><code>GetMenuDefaultItem</code></td><td>メニューの既定の項目を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetMenuItemInfo</code><span class="u8">U8</span><br><small><code>GetMenuItemInfoA</code> / <code>GetMenuItemInfoW</code></small></td><td>メニューの項目の情報を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetMenuString</code><span class="u8">U8</span><br><small><code>GetMenuStringA</code> / <code>GetMenuStringW</code></small></td><td>メニューの項目の文字を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetMessage</code><span class="u8">U8</span><br><small><code>GetMessageA</code></small></td><td>メッセージを 1 つ受け取る。来るまで待つ</td><td class="lk"><a href="../editor/step10/">裏側10</a></td></tr>
+<tr><td><code>GetParent</code></td><td>親の窓を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetProp</code><span class="u8">U8</span><br><small><code>GetPropA</code> / <code>GetPropW</code></small></td><td>SetProp で窓に付けた値を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetScrollInfo</code></td><td>スクロール バーの範囲や位置を取る</td><td class="lk"><a href="../editor/step02/">裏側02</a></td></tr>
+<tr><td><code>GetSubMenu</code></td><td>ぶら下がっているメニューを取る</td><td class="lk"></td></tr>
+<tr><td><code>GetSysColor</code></td><td>Windows の部品の色を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetSysColorBrush</code></td><td>Windows の部品の色のブラシを取る</td><td class="lk"></td></tr>
+<tr><td><code>GetSystemMenu</code></td><td>システム メニュー（窓の左上のメニュー）を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetSystemMetrics</code></td><td>画面の大きさや枠の太さなどを調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetUpdateRect</code></td><td>描き直しが必要な四角形を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetUpdateRgn</code></td><td>描き直しが必要な範囲を、リージョンで調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetWindow</code></td><td>親・となり・子など、関係のある窓を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetWindowDC</code></td><td>枠や題名も含めた、窓全体のデバイス コンテキストを取る</td><td class="lk"></td></tr>
+<tr><td><code>GetWindowLong</code><span class="u8">U8</span></td><td>窓のスタイルなどの設定値を取る</td><td class="lk"><a href="../win32/step18/">Win32 18</a></td></tr>
+<tr><td><code>GetWindowPlacement</code></td><td>窓の位置と、最大化・最小化の状態を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetWindowRect</code></td><td>窓全体の位置と大きさを、画面の座標で取る</td><td class="lk"><a href="../win32/step17/">Win32 17</a></td></tr>
+<tr><td><code>GetWindowRgn</code></td><td>SetWindowRgn で決めた窓の形を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetWindowText</code><span class="u8">U8</span><br><small><code>GetWindowTextA</code> / <code>GetWindowTextW</code></small></td><td>窓の題名やコントロールの文字を取る</td><td class="lk"><a href="../win32/step11/">Win32 11</a>　<a href="../win32/step12/">Win32 12</a></td></tr>
+<tr><td><code>GetWindowTextLength</code><span class="u8">U8</span><br><small><code>GetWindowTextLengthA</code> / <code>GetWindowTextLengthW</code></small></td><td>窓の文字の長さを調べる</td><td class="lk"><a href="../win32/step12/">Win32 12</a></td></tr>
+<tr><td><code>GetWindowThreadProcessId</code></td><td>窓を作ったスレッドとプロセスの番号を調べる</td><td class="lk"></td></tr>
+<tr><td><code>HideCaret</code></td><td>キャレットを隠す</td><td class="lk"></td></tr>
+<tr><td><code>InsertMenu</code><span class="u8">U8</span><br><small><code>InsertMenuA</code> / <code>InsertMenuW</code></small></td><td>メニューの途中に項目を入れる</td><td class="lk"></td></tr>
+<tr><td><code>InsertMenuItem</code><span class="u8">U8</span><br><small><code>InsertMenuItemA</code> / <code>InsertMenuItemW</code></small></td><td>構造体（MENUITEMINFO）で、メニューに項目を入れる</td><td class="lk"></td></tr>
+<tr><td><code>InvalidateRect</code></td><td>四角形の範囲を、描き直しが必要だと知らせる</td><td class="lk"><a href="../win32/step10/">Win32 10</a>　<a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>InvalidateRgn</code></td><td>リージョンの範囲を、描き直しが必要だと知らせる</td><td class="lk"></td></tr>
+<tr><td><code>InvertRect</code></td><td>四角形の中の色を反転する</td><td class="lk"></td></tr>
+<tr><td><code>IsCharAlpha</code></td><td>文字がアルファベットなどの字か調べる</td><td class="lk"></td></tr>
+<tr><td><code>IsCharAlphaNumeric</code></td><td>文字が字か数字か調べる</td><td class="lk"></td></tr>
+<tr><td><code>IsCharLower</code></td><td>文字が小文字か調べる</td><td class="lk"></td></tr>
+<tr><td><code>IsCharUpper</code></td><td>文字が大文字か調べる</td><td class="lk"></td></tr>
+<tr><td><code>IsChild</code></td><td>ある窓の子（孫も含む）か調べる</td><td class="lk"></td></tr>
+<tr><td><code>IsClipboardFormatAvailable</code></td><td>クリップボードに、その形式のデータがあるか調べる</td><td class="lk"></td></tr>
+<tr><td><code>IsDialogMessage</code><br><small><code>IsDialogMessageA</code> / <code>IsDialogMessageW</code></small></td><td>Tab キーなど、ダイアログ用のキー操作を処理する</td><td class="lk"></td></tr>
+<tr><td><code>IsIconic</code></td><td>窓が最小化されているか調べる</td><td class="lk"></td></tr>
+<tr><td><code>IsWindow</code></td><td>その番号の窓があるか調べる</td><td class="lk"></td></tr>
+<tr><td><code>IsWindowEnabled</code></td><td>窓やボタンが使える状態か調べる</td><td class="lk"></td></tr>
+<tr><td><code>IsWindowVisible</code></td><td>窓が見える設定か調べる</td><td class="lk"></td></tr>
+<tr><td><code>IsZoomed</code></td><td>窓が最大化されているか調べる</td><td class="lk"></td></tr>
+<tr><td><code>keybd_event</code></td><td>キーを押した・離したことにする</td><td class="lk"></td></tr>
+<tr><td><code>KillTimer</code></td><td>タイマーを止める</td><td class="lk"><a href="../win32/step11/">Win32 11</a></td></tr>
+<tr><td><code>LoadBitmap</code></td><td>リソースからビットマップを読み込む</td><td class="lk"></td></tr>
+<tr><td><code>LoadCursor</code><br><small><code>LoadCursorA</code></small></td><td>マウス カーソルを読み込む</td><td class="lk"><a href="../editor/step02/">裏側02</a></td></tr>
+<tr><td><code>LoadCursorFromFile</code><span class="u8">U8</span><br><small><code>LoadCursorFromFileA</code> / <code>LoadCursorFromFileW</code></small></td><td>ファイルからマウス カーソルを読み込む</td><td class="lk"></td></tr>
+<tr><td><code>LoadIcon</code><br><small><code>LoadIconA</code></small></td><td>アイコンを読み込む</td><td class="lk"></td></tr>
+<tr><td><code>LoadImage</code><span class="u8">U8</span><br><small><code>LoadImageA</code> / <code>LoadImageW</code></small></td><td>ビットマップ・アイコン・カーソルを、リソースやファイルから読み込む</td><td class="lk"><a href="../win32/step10/">Win32 10</a>　<a href="../win32/step16/">Win32 16</a></td></tr>
+<tr><td><code>LockWindowUpdate</code></td><td>窓の描き直しを、しばらく止める</td><td class="lk"></td></tr>
+<tr><td><code>MessageBeep</code></td><td>Windows の通知音を鳴らす</td><td class="lk"><a href="../win32/step11/">Win32 11</a>　<a href="../editor/step11/">裏側11</a></td></tr>
+<tr><td><code>MessageBox</code><span class="u8">U8</span><br><small><code>MessageBoxA</code> / <code>MessageBoxW</code></small></td><td>メッセージ ボックスを出す</td><td class="lk"><a href="../win32/step01/">Win32 01</a>　<a href="../win32/step03/">Win32 03</a>　<a href="../diff/step05/">発表5</a></td></tr>
+<tr><td><code>ModifyMenu</code><span class="u8">U8</span><br><small><code>ModifyMenuA</code> / <code>ModifyMenuW</code></small></td><td>メニューの項目を変える</td><td class="lk"></td></tr>
+<tr><td><code>mouse_event</code></td><td>マウスを動かした・押したことにする</td><td class="lk"></td></tr>
+<tr><td><code>MoveWindow</code></td><td>窓の位置と大きさを変える</td><td class="lk"><a href="../win32/step12/">Win32 12</a>　<a href="../editor/step02/">裏側02</a></td></tr>
+<tr><td><code>MsgWaitForMultipleObjects</code></td><td>オブジェクトの合図か、メッセージが来るまで待つ</td><td class="lk"></td></tr>
+<tr><td><code>OpenClipboard</code></td><td>クリップボードを開く</td><td class="lk"><a href="../editor/step05/">裏側05</a></td></tr>
+<tr><td><code>OpenIcon</code></td><td>最小化した窓を元に戻す</td><td class="lk"></td></tr>
+<tr><td><code>PeekMessage</code><span class="u8">U8</span><br><small><code>PeekMessageA</code></small></td><td>メッセージが来ているか、待たずに調べる</td><td class="lk"></td></tr>
+<tr><td><code>PostMessage</code><span class="u8">U8</span><br><small><code>PostMessageA</code></small></td><td>メッセージを送る。処理が終わるのを待たない</td><td class="lk"></td></tr>
+<tr><td><code>PostQuitMessage</code></td><td>メッセージ ループを終わらせる合図を出す</td><td class="lk"><a href="../win32/step07/">Win32 07</a>　<a href="../directx/step03/">DX 03</a></td></tr>
+<tr><td><code>PostThreadMessage</code><span class="u8">U8</span></td><td>スレッドにメッセージを送る</td><td class="lk"></td></tr>
+<tr><td><code>RedrawWindow</code></td><td>範囲や方法を決めて、窓を描き直す</td><td class="lk"></td></tr>
+<tr><td><code>RegisterClassEx</code><span class="u8">U8</span><br><small><code>RegisterClassExA</code> / <code>RegisterClassExW</code></small></td><td>ウィンドウ クラスを登録する</td><td class="lk"><a href="../editor/step02/">裏側02</a>　<a href="../editor/step04/">裏側04</a></td></tr>
+<tr><td><code>RegisterClipboardFormat</code><span class="u8">U8</span><br><small><code>RegisterClipboardFormatA</code> / <code>RegisterClipboardFormatW</code></small></td><td>自分用のクリップボードの形式を登録する</td><td class="lk"></td></tr>
+<tr><td><code>RegisterWindowMessage</code><span class="u8">U8</span><br><small><code>RegisterWindowMessageA</code> / <code>RegisterWindowMessageW</code></small></td><td>ほかと重ならないメッセージの番号をもらう</td><td class="lk"></td></tr>
+<tr><td><code>ReleaseCapture</code></td><td>SetCapture で捕まえたマウスの入力を放す</td><td class="lk"><a href="../editor/step05/">裏側05</a></td></tr>
+<tr><td><code>ReleaseDC</code></td><td>GetDC で取ったデバイス コンテキストを返す</td><td class="lk"><a href="../win32/step31/">Win32 31</a>　<a href="../editor/step03/">裏側03</a></td></tr>
+<tr><td><code>RemoveMenu</code></td><td>メニューの項目を外す（ぶら下がるメニューは残る）</td><td class="lk"></td></tr>
+<tr><td><code>RemoveProp</code><span class="u8">U8</span><br><small><code>RemovePropA</code> / <code>RemovePropW</code></small></td><td>SetProp で窓に付けた値を外す</td><td class="lk"></td></tr>
+<tr><td><code>ScreenToClient</code></td><td>画面の座標を、窓の中の座標に直す</td><td class="lk"></td></tr>
+<tr><td><code>ScrollDC</code></td><td>デバイス コンテキストの絵を、ずらして動かす</td><td class="lk"></td></tr>
+<tr><td><code>ScrollWindowEx</code></td><td>窓の中身を、ずらして動かす</td><td class="lk"></td></tr>
+<tr><td><code>SendDlgItemMessage</code><span class="u8">U8</span><br><small><code>SendDlgItemMessageA</code></small></td><td>ID で指定したコントロールにメッセージを送る</td><td class="lk"></td></tr>
+<tr><td><code>SendMessage</code><span class="u8">U8</span><br><small><code>SendMessageA</code> / <code>SendMessageW</code></small></td><td>メッセージを送って、処理が終わるまで待つ</td><td class="lk"><a href="../win32/step11/">Win32 11</a>　<a href="../win32/step14/">Win32 14</a></td></tr>
+<tr><td><code>SetActiveWindow</code></td><td>窓をアクティブにする</td><td class="lk"></td></tr>
+<tr><td><code>SetCapture</code></td><td>窓の外に出ても、マウスの入力を受け取るようにする</td><td class="lk"><a href="../editor/step05/">裏側05</a></td></tr>
+<tr><td><code>SetCaretPos</code></td><td>キャレットを動かす</td><td class="lk"><a href="../editor/step03/">裏側03</a></td></tr>
+<tr><td><code>SetClassLong</code><span class="u8">U8</span></td><td>ウィンドウ クラスの設定値を変える</td><td class="lk"></td></tr>
+<tr><td><code>SetClipboardData</code></td><td>クリップボードにデータを入れる</td><td class="lk"><a href="../editor/step05/">裏側05</a></td></tr>
+<tr><td><code>SetCursor</code></td><td>マウス カーソルの形を変える</td><td class="lk"></td></tr>
+<tr><td><code>SetCursorPos</code></td><td>マウス カーソルを動かす</td><td class="lk"></td></tr>
+<tr><td><code>SetDlgItemText</code><span class="u8">U8</span><br><small><code>SetDlgItemTextA</code></small></td><td>ID で指定したコントロールの文字を変える</td><td class="lk"></td></tr>
+<tr><td><code>SetDoubleClickTime</code></td><td>ダブルクリックと見なす間隔を変える</td><td class="lk"></td></tr>
+<tr><td><code>SetFocus</code></td><td>キー入力を受け取る窓を決める</td><td class="lk"><a href="../editor/step02/">裏側02</a></td></tr>
+<tr><td><code>SetForegroundWindow</code></td><td>窓を手前に出して、使う窓にする</td><td class="lk"></td></tr>
+<tr><td><code>SetKeyboardState</code></td><td>自分のスレッドのキーの状態を、まとめて変える</td><td class="lk"></td></tr>
+<tr><td><code>SetMenu</code></td><td>窓のメニューを取り替える</td><td class="lk"></td></tr>
+<tr><td><code>SetMenuDefaultItem</code></td><td>メニューの既定の項目（太字）を決める</td><td class="lk"></td></tr>
+<tr><td><code>SetMenuItemInfo</code><span class="u8">U8</span><br><small><code>SetMenuItemInfoA</code> / <code>SetMenuItemInfoW</code></small></td><td>メニューの項目の情報を変える</td><td class="lk"></td></tr>
+<tr><td><code>SetParent</code></td><td>親の窓を変える</td><td class="lk"></td></tr>
+<tr><td><code>SetProp</code><span class="u8">U8</span><br><small><code>SetPropA</code> / <code>SetPropW</code></small></td><td>窓に、名前を付けて値を持たせる</td><td class="lk"></td></tr>
+<tr><td><code>SetScrollInfo</code></td><td>スクロール バーの範囲や位置を決める</td><td class="lk"><a href="../editor/step02/">裏側02</a></td></tr>
+<tr><td><code>SetSysColors</code></td><td>Windows の部品の色を変える</td><td class="lk"></td></tr>
+<tr><td><code>SetTimer</code></td><td>決まった時間ごとに知らせるタイマーを始める</td><td class="lk"><a href="../win32/step11/">Win32 11</a></td></tr>
+<tr><td><code>SetWindowLong</code><span class="u8">U8</span><br><small><code>SetWindowLongA</code></small></td><td>窓のスタイルなどの設定値を変える</td><td class="lk"><a href="../win32/step18/">Win32 18</a></td></tr>
+<tr><td><code>SetWindowLongPtr</code><span class="u8">U8</span><br><small><code>SetWindowLongPtrA</code></small></td><td>SetWindowLong の、64 ビットの番地も入れられるもの</td><td class="lk"><a href="../editor/step13/">裏側13</a></td></tr>
+<tr><td><code>SetWindowPlacement</code></td><td>窓の位置と、最大化・最小化の状態を決める</td><td class="lk"></td></tr>
+<tr><td><code>SetWindowPos</code></td><td>窓の位置・大きさ・重なりの順を変える</td><td class="lk"><a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>SetWindowRgn</code></td><td>窓の形を、四角以外の形にする</td><td class="lk"></td></tr>
+<tr><td><code>SetWindowText</code><span class="u8">U8</span><br><small><code>SetWindowTextA</code> / <code>SetWindowTextW</code></small></td><td>窓の題名やコントロールの文字を変える</td><td class="lk"><a href="../win32/step06/">Win32 06</a>　<a href="../win32/step12/">Win32 12</a>　<a href="../diff/step05/">発表5</a></td></tr>
+<tr><td><code>ShowCaret</code></td><td>キャレットを見えるようにする</td><td class="lk"><a href="../editor/step03/">裏側03</a></td></tr>
+<tr><td><code>ShowCursor</code></td><td>マウス カーソルを見せる・隠す</td><td class="lk"><a href="../directx/step02/">DX 02</a></td></tr>
+<tr><td><code>ShowScrollBar</code></td><td>スクロール バーを見せる・隠す</td><td class="lk"></td></tr>
+<tr><td><code>ShowWindow</code></td><td>窓を見せる・隠す・最大化・最小化する</td><td class="lk"><a href="../directx/step01/">DX 01</a></td></tr>
+<tr><td><code>SystemParametersInfo</code><span class="u8">U8</span><br><small><code>SystemParametersInfoA</code> / <code>SystemParametersInfoW</code></small></td><td>壁紙など、Windows 全体の設定を取る・変える</td><td class="lk"></td></tr>
+<tr><td><code>TrackPopupMenu</code></td><td>右クリックのメニューなどを出す</td><td class="lk"><a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>TranslateMessage</code></td><td>キーのメッセージから、文字のメッセージを作る</td><td class="lk"><a href="../editor/step10/">裏側10</a></td></tr>
+<tr><td><code>UnregisterClass</code><span class="u8">U8</span><br><small><code>UnregisterClassA</code> / <code>UnregisterClassW</code></small></td><td>ウィンドウ クラスの登録を消す</td><td class="lk"></td></tr>
+<tr><td><code>UpdateWindow</code></td><td>描き直しが必要なら、すぐに描かせる</td><td class="lk"><a href="../editor/step12/">裏側12</a></td></tr>
+<tr><td><code>ValidateRect</code></td><td>四角形の範囲を、描き直さなくてよいことにする</td><td class="lk"></td></tr>
+<tr><td><code>ValidateRgn</code></td><td>リージョンの範囲を、描き直さなくてよいことにする</td><td class="lk"></td></tr>
+<tr><td><code>WaitForInputIdle</code></td><td>起動したプログラムが、入力を待つ状態になるまで待つ</td><td class="lk"></td></tr>
+<tr><td><code>WaitMessage</code></td><td>次のメッセージが来るまで待つ</td><td class="lk"></td></tr>
+<tr><td><code>WindowFromPoint</code></td><td>画面のその位置にある窓を調べる</td><td class="lk"></td></tr>
+<tr><td><code>wvsprintf</code></td><td>書式を決めて文字列を作る</td><td class="lk"></td></tr>
+</table>
+</details>
+<details class="apis" id="api-kernel32"><summary>kernel32.dll <small>ファイル・メモリ・プロセス・時刻（139）</small></summary>
+<table class="t idx api"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>AllocConsole</code></td><td>コンソールの画面を作る</td><td class="lk"></td></tr>
+<tr><td><code>Beep</code></td><td>高さと長さを決めて音を鳴らす</td><td class="lk"><a href="beep/">リファレンス</a></td></tr>
+<tr><td><code>CloseHandle</code></td><td>ファイルやプロセスなどのハンドルを閉じる</td><td class="lk"><a href="../editor/step12/">裏側12</a></td></tr>
+<tr><td><code>CompareString</code><span class="u8">U8</span><br><small><code>CompareStringA</code> / <code>CompareStringW</code></small></td><td>言語のきまりに合わせて、文字列をくらべる</td><td class="lk"></td></tr>
+<tr><td><code>CopyFile</code><span class="u8">U8</span><br><small><code>CopyFileA</code> / <code>CopyFileW</code></small></td><td>ファイルをコピーする</td><td class="lk"></td></tr>
+<tr><td><code>CreateDirectory</code><span class="u8">U8</span><br><small><code>CreateDirectoryA</code><span class="u8">U8</span> / <code>CreateDirectoryW</code></small></td><td>フォルダーを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateFile</code><span class="u8">U8</span><br><small><code>CreateFileA</code> / <code>CreateFileW</code></small></td><td>ファイルを開く・作る</td><td class="lk"><a href="../win32/step12/">Win32 12</a>　<a href="../compiler/step06/">コンパイラ06</a></td></tr>
+<tr><td><code>CreateMailslot</code><span class="u8">U8</span><br><small><code>CreateMailslotA</code> / <code>CreateMailslotW</code></small></td><td>メールスロット（プログラムどうしの通信口）を作る</td><td class="lk"></td></tr>
+<tr><td><code>CreatePipe</code></td><td>パイプ（プログラムどうしのデータの通り道）を作る</td><td class="lk"><a href="../editor/step12/">裏側12</a></td></tr>
+<tr><td><code>CreateProcess</code><span class="u8">U8</span><br><small><code>CreateProcessA</code><span class="u8">U8</span> / <code>CreateProcessW</code></small></td><td>ほかのプログラムを起動する</td><td class="lk"><a href="../editor/step12/">裏側12</a>　<a href="../selfhost/step12/">セルフ12</a>　<a href="../selfhost/step15/">セルフ15</a></td></tr>
+<tr><td><code>CreateThread</code></td><td>スレッドを作って動かす</td><td class="lk"></td></tr>
+<tr><td><code>DebugBreak</code></td><td>デバッガーで止める</td><td class="lk"></td></tr>
+<tr><td><code>DeleteCriticalSection</code></td><td>クリティカル セクションを片付ける</td><td class="lk"></td></tr>
+<tr><td><code>DeleteFile</code><span class="u8">U8</span><br><small><code>DeleteFileA</code><span class="u8">U8</span> / <code>DeleteFileW</code></small></td><td>ファイルを消す</td><td class="lk"><a href="../selfhost/step12/">セルフ12</a></td></tr>
+<tr><td><code>DosDateTimeToFileTime</code></td><td>MS-DOS 形式の日時を FILETIME に直す</td><td class="lk"></td></tr>
+<tr><td><code>DuplicateHandle</code></td><td>ハンドルの写しを作る</td><td class="lk"></td></tr>
+<tr><td><code>EnterCriticalSection</code></td><td>1 つのスレッドだけが通れる区間に入る</td><td class="lk"></td></tr>
+<tr><td><code>ExitProcess</code></td><td>終了コードを付けて、プログラムを終える</td><td class="lk"><a href="../test/step02/">テスト02</a>　<a href="../selfhost/step04/">セルフ04</a>　<a href="../selfhost/step14/">セルフ14</a></td></tr>
+<tr><td><code>ExitThread</code></td><td>いまのスレッドを終える</td><td class="lk"></td></tr>
+<tr><td><code>FileTimeToDosDateTime</code></td><td>FILETIME を MS-DOS 形式の日時に直す</td><td class="lk"></td></tr>
+<tr><td><code>FileTimeToLocalFileTime</code></td><td>世界標準時の FILETIME を、その土地の時刻に直す</td><td class="lk"><a href="../win32/step09/">Win32 09</a></td></tr>
+<tr><td><code>FileTimeToSystemTime</code></td><td>FILETIME を、年月日と時分秒に分ける</td><td class="lk"><a href="../win32/step09/">Win32 09</a></td></tr>
+<tr><td><code>FillConsoleOutputCharacterA</code></td><td>コンソールの画面を、同じ文字で埋める</td><td class="lk"></td></tr>
+<tr><td><code>FindClose</code></td><td>ファイル探しを終える</td><td class="lk"><a href="../win32/step09/">Win32 09</a></td></tr>
+<tr><td><code>FindFirstFile</code><span class="u8">U8</span><br><small><code>FindFirstFileA</code> / <code>FindFirstFileW</code></small></td><td>ファイルを探し始める。大きさや日時も分かる</td><td class="lk"><a href="../win32/step09/">Win32 09</a></td></tr>
+<tr><td><code>FindNextFile</code><span class="u8">U8</span><br><small><code>FindNextFileA</code> / <code>FindNextFileW</code></small></td><td>次に見つかったファイルを取る</td><td class="lk"></td></tr>
+<tr><td><code>FlushFileBuffers</code></td><td>書いた内容を、すぐディスクに送る</td><td class="lk"></td></tr>
+<tr><td><code>FormatMessage</code><span class="u8">U8</span><br><small><code>FormatMessageA</code> / <code>FormatMessageW</code></small></td><td>エラー番号などから、説明の文を作る</td><td class="lk"></td></tr>
+<tr><td><code>FreeConsole</code></td><td>コンソールの画面を切り離す</td><td class="lk"></td></tr>
+<tr><td><code>FreeLibrary</code></td><td>読み込んだ DLL を放す</td><td class="lk"></td></tr>
+<tr><td><code>GetCommandLine</code><span class="u8">U8</span><br><small><code>GetCommandLineA</code> / <code>GetCommandLineW</code><span class="u8">U8</span></small></td><td>コマンドラインを丸ごと取る</td><td class="lk"><a href="../bf/step03/">BF03</a>　<a href="../bf/step10/">BF10</a></td></tr>
+<tr><td><code>GetCompressedFileSize</code><span class="u8">U8</span><br><small><code>GetCompressedFileSizeA</code> / <code>GetCompressedFileSizeW</code></small></td><td>ファイルが、ディスクで実際に使う大きさを調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetComputerName</code><span class="u8">U8</span><br><small><code>GetComputerNameA</code> / <code>GetComputerNameW</code></small></td><td>パソコンの名前を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetConsoleScreenBufferInfo</code></td><td>コンソールの大きさやカーソルの位置を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetCurrentDirectory</code><span class="u8">U8</span><br><small><code>GetCurrentDirectoryA</code> / <code>GetCurrentDirectoryW</code></small></td><td>カレント フォルダーを調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetCurrentProcess</code></td><td>自分のプロセスを表すハンドルを取る</td><td class="lk"></td></tr>
+<tr><td><code>GetCurrentProcessId</code></td><td>自分のプロセスの番号を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetCurrentThread</code></td><td>いまのスレッドを表すハンドルを取る</td><td class="lk"></td></tr>
+<tr><td><code>GetCurrentThreadId</code></td><td>いまのスレッドの番号を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetDateFormat</code><span class="u8">U8</span><br><small><code>GetDateFormatW</code></small></td><td>日付を、決めた形の文字列にする</td><td class="lk"></td></tr>
+<tr><td><code>GetDiskFreeSpace</code><span class="u8">U8</span><br><small><code>GetDiskFreeSpaceA</code> / <code>GetDiskFreeSpaceW</code></small></td><td>ディスクの空きを、クラスターの数で調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetDiskFreeSpaceEx</code><span class="u8">U8</span><br><small><code>GetDiskFreeSpaceExA</code> / <code>GetDiskFreeSpaceExW</code></small></td><td>ディスクの空きと全体の大きさを、バイト数で調べる</td><td class="lk"><a href="../win32/step21/">Win32 21</a></td></tr>
+<tr><td><code>GetDriveType</code><span class="u8">U8</span><br><small><code>GetDriveTypeA</code> / <code>GetDriveTypeW</code></small></td><td>ドライブの種類（固定・取り外し・CD など）を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetEnvironmentVariable</code><span class="u8">U8</span><br><small><code>GetEnvironmentVariableA</code> / <code>GetEnvironmentVariableW</code></small></td><td>環境変数の値を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetExitCodeProcess</code></td><td>プロセスの終了コードを取る</td><td class="lk"><a href="../editor/step12/">裏側12</a></td></tr>
+<tr><td><code>GetExitCodeThread</code></td><td>スレッドの終了コードを取る</td><td class="lk"></td></tr>
+<tr><td><code>GetFileAttributes</code><span class="u8">U8</span><br><small><code>GetFileAttributesA</code> / <code>GetFileAttributesW</code></small></td><td>ファイルの属性を調べる。ファイルがあるか確かめるのにも使う</td><td class="lk"><a href="../basic/step21/">基本21</a></td></tr>
+<tr><td><code>GetFileSize</code></td><td>ファイルの大きさを調べる</td><td class="lk"><a href="../win32/step12/">Win32 12</a>　<a href="../compiler/step06/">コンパイラ06</a></td></tr>
+<tr><td><code>GetFileTime</code></td><td>ファイルの作成・アクセス・更新の日時を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetFileType</code></td><td>ハンドルの種類（ファイル・コンソール・パイプ）を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetFullPathName</code><span class="u8">U8</span><br><small><code>GetFullPathNameA</code><span class="u8">U8</span> / <code>GetFullPathNameW</code></small></td><td>ファイル名を、フォルダー付きの完全な名前にする</td><td class="lk"></td></tr>
+<tr><td><code>GetLastError</code></td><td>直前に失敗した API のエラー番号を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetLocalTime</code></td><td>今の日時を取る</td><td class="lk"><a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>GetLogicalDrives</code></td><td>使えるドライブを、ビットの並びで取る</td><td class="lk"></td></tr>
+<tr><td><code>GetLogicalDriveStrings</code></td><td>使えるドライブの名前を、並べて取る</td><td class="lk"></td></tr>
+<tr><td><code>GetModuleFileName</code><span class="u8">U8</span><br><small><code>GetModuleFileNameA</code><span class="u8">U8</span> / <code>GetModuleFileNameW</code></small></td><td>自分の exe や DLL のファイル名を、フォルダー付きで取る</td><td class="lk"><a href="../editor/step12/">裏側12</a></td></tr>
+<tr><td><code>GetModuleHandle</code><br><small><code>GetModuleHandleA</code></small></td><td>自分の exe や、読み込み済みの DLL のハンドルを取る</td><td class="lk"><a href="../win32/step16/">Win32 16</a>　<a href="../win32/step17/">Win32 17</a></td></tr>
+<tr><td><code>GetPriorityClass</code></td><td>プロセスの優先度を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetProcAddress</code></td><td>DLL の中の関数の番地を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetProcessHeap</code></td><td>プロセスに最初からあるヒープを取る</td><td class="lk"><a href="../inside/step15/">しくみ15</a></td></tr>
+<tr><td><code>GetStartupInfo</code><span class="u8">U8</span><br><small><code>GetStartupInfoA</code> / <code>GetStartupInfoW</code></small></td><td>自分が起動されたときの指定を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetStdHandle</code></td><td>標準入力・標準出力・標準エラーのハンドルを取る</td><td class="lk"><a href="../compiler/step13/">コンパイラ13</a>　<a href="../compiler2/step13/">パート2 13</a></td></tr>
+<tr><td><code>GetSystemDefaultLangID</code><span class="u8">U8</span></td><td>Windows の既定の言語を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetSystemDefaultLCID</code><span class="u8">U8</span></td><td>Windows の既定のロケール（言語と地域）を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetSystemDirectory</code><span class="u8">U8</span><br><small><code>GetSystemDirectoryA</code> / <code>GetSystemDirectoryW</code></small></td><td>Windows の System32 フォルダーの場所を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetSystemInfo</code></td><td>CPU の数やページの大きさなどを調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetTempPath</code><span class="u8">U8</span><br><small><code>GetTempPathA</code><span class="u8">U8</span> / <code>GetTempPathW</code></small></td><td>一時ファイル用のフォルダーの場所を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetThreadLocale</code><span class="u8">U8</span></td><td>いまのスレッドのロケールを調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetThreadPriority</code></td><td>スレッドの優先度を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetTickCount</code></td><td>Windows が起動してからの時間（ミリ秒）を取る</td><td class="lk"><a href="../directx/step03/">DX 03</a>　<a href="../directx/step05/">DX 05</a></td></tr>
+<tr><td><code>GetTimeFormat</code><span class="u8">U8</span><br><small><code>GetTimeFormatW</code></small></td><td>時刻を、決めた形の文字列にする</td><td class="lk"></td></tr>
+<tr><td><code>GetUserDefaultLangID</code><span class="u8">U8</span></td><td>使う人の既定の言語を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetUserDefaultLCID</code><span class="u8">U8</span></td><td>使う人の既定のロケールを調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetVersionEx</code></td><td>Windows の版を調べる（新しい Windows では、古い版を返すことがある）</td><td class="lk"></td></tr>
+<tr><td><code>GetWindowsDirectory</code><span class="u8">U8</span><br><small><code>GetWindowsDirectoryA</code> / <code>GetWindowsDirectoryW</code></small></td><td>Windows フォルダーの場所を取る</td><td class="lk"></td></tr>
+<tr><td><code>GlobalAlloc</code></td><td>メモリーを借りる。クリップボードに渡すときに使う</td><td class="lk"><a href="../editor/step05/">裏側05</a></td></tr>
+<tr><td><code>GlobalFree</code></td><td>GlobalAlloc で借りたメモリーを返す</td><td class="lk"><a href="../editor/step05/">裏側05</a></td></tr>
+<tr><td><code>GlobalLock</code></td><td>GlobalAlloc のメモリーを固定して、番地を取る</td><td class="lk"><a href="../editor/step05/">裏側05</a></td></tr>
+<tr><td><code>GlobalMemoryStatus</code></td><td>メモリーの全体の大きさと空きを調べる</td><td class="lk"></td></tr>
+<tr><td><code>GlobalReAlloc</code></td><td>GlobalAlloc のメモリーの大きさを変える</td><td class="lk"></td></tr>
+<tr><td><code>GlobalSize</code></td><td>GlobalAlloc のメモリーの大きさを調べる</td><td class="lk"></td></tr>
+<tr><td><code>GlobalUnlock</code></td><td>GlobalLock の固定を外す</td><td class="lk"><a href="../editor/step05/">裏側05</a></td></tr>
+<tr><td><code>HeapAlloc</code></td><td>ヒープからメモリーを借りる</td><td class="lk"><a href="../selfhost/step11/">セルフ11</a>　<a href="../inside/step15/">しくみ15</a>　<a href="../inside/step16/">しくみ16</a></td></tr>
+<tr><td><code>HeapCreate</code></td><td>自分用のヒープを作る</td><td class="lk"></td></tr>
+<tr><td><code>HeapDestroy</code></td><td>自分用のヒープを捨てる</td><td class="lk"></td></tr>
+<tr><td><code>HeapFree</code></td><td>HeapAlloc で借りたメモリーを返す</td><td class="lk"><a href="../inside/step15/">しくみ15</a>　<a href="../inside/step16/">しくみ16</a></td></tr>
+<tr><td><code>HeapReAlloc</code></td><td>HeapAlloc のメモリーの大きさを変える</td><td class="lk"></td></tr>
+<tr><td><code>HeapSize</code></td><td>HeapAlloc のメモリーの大きさを調べる</td><td class="lk"></td></tr>
+<tr><td><code>InitializeCriticalSection</code></td><td>クリティカル セクションを使えるようにする</td><td class="lk"></td></tr>
+<tr><td><code>IsBadReadPtr</code></td><td>番地が読めるか調べる（古い API。いまは勧められていない）</td><td class="lk"></td></tr>
+<tr><td><code>IsBadWritePtr</code></td><td>番地に書けるか調べる（古い API。いまは勧められていない）</td><td class="lk"></td></tr>
+<tr><td><code>IsDebuggerPresent</code></td><td>デバッガーの下で動いているか調べる</td><td class="lk"></td></tr>
+<tr><td><code>LCMapString</code><span class="u8">U8</span><br><small><code>LCMapStringA</code> / <code>LCMapStringW</code></small></td><td>文字列を、大文字・小文字・全角・半角・ひらがな・カタカナなどに変える</td><td class="lk"></td></tr>
+<tr><td><code>LeaveCriticalSection</code></td><td>EnterCriticalSection で入った区間から出る</td><td class="lk"></td></tr>
+<tr><td><code>LoadLibrary</code><span class="u8">U8</span><br><small><code>LoadLibraryA</code> / <code>LoadLibraryW</code></small></td><td>DLL を読み込む</td><td class="lk"></td></tr>
+<tr><td><code>LocalAlloc</code><span class="u8">U8</span></td><td>メモリーを借りる</td><td class="lk"></td></tr>
+<tr><td><code>LocalFileTimeToFileTime</code></td><td>その土地の時刻の FILETIME を、世界標準時に直す</td><td class="lk"></td></tr>
+<tr><td><code>LocalFree</code><span class="u8">U8</span></td><td>LocalAlloc で借りたメモリーを返す</td><td class="lk"></td></tr>
+<tr><td><code>LockFile</code></td><td>ファイルの一部を、ほかから使えなくする</td><td class="lk"></td></tr>
+<tr><td><code>lstrcat</code><br><small><code>lstrcatA</code></small></td><td>文字列の後ろに、文字列をつなぐ</td><td class="lk"><a href="../selfhost/step11/">セルフ11</a></td></tr>
+<tr><td><code>lstrcmp</code><br><small><code>lstrcmpA</code></small></td><td>文字列をくらべる</td><td class="lk"></td></tr>
+<tr><td><code>lstrcmpi</code><span class="u8">U8</span><br><small><code>lstrcmpiA</code> / <code>lstrcmpiW</code></small></td><td>大文字・小文字を区別しないで、文字列をくらべる</td><td class="lk"></td></tr>
+<tr><td><code>lstrcpy</code><br><small><code>lstrcpyA</code></small></td><td>文字列を写す</td><td class="lk"><a href="../win32/step28/">Win32 28</a>　<a href="../selfhost/step11/">セルフ11</a></td></tr>
+<tr><td><code>lstrlen</code><br><small><code>lstrlenA</code></small></td><td>文字列の長さを調べる</td><td class="lk"><a href="../selfhost/step05/">セルフ05</a>　<a href="../selfhost/step11/">セルフ11</a></td></tr>
+<tr><td><code>MoveFile</code><span class="u8">U8</span><br><small><code>MoveFileA</code> / <code>MoveFileW</code></small></td><td>ファイルやフォルダーを動かす・名前を変える</td><td class="lk"></td></tr>
+<tr><td><code>MultiByteToWideChar</code></td><td>UTF-8 や Shift_JIS の文字列を UTF-16 に直す</td><td class="lk"><a href="../editor/step05/">裏側05</a></td></tr>
+<tr><td><code>OpenProcess</code></td><td>番号から、動いているプロセスを開く</td><td class="lk"></td></tr>
+<tr><td><code>OutputDebugString</code><span class="u8">U8</span><br><small><code>OutputDebugStringA</code> / <code>OutputDebugStringW</code></small></td><td>デバッガーに文字列を送る</td><td class="lk"></td></tr>
+<tr><td><code>ReadFile</code></td><td>ファイルから読む</td><td class="lk"><a href="../win32/step12/">Win32 12</a>　<a href="../editor/step12/">裏側12</a>　<a href="../compiler/step06/">コンパイラ06</a></td></tr>
+<tr><td><code>RemoveDirectory</code><span class="u8">U8</span><br><small><code>RemoveDirectoryA</code><span class="u8">U8</span> / <code>RemoveDirectoryW</code></small></td><td>空のフォルダーを消す</td><td class="lk"></td></tr>
+<tr><td><code>ResumeThread</code></td><td>止めたスレッドを動かす</td><td class="lk"></td></tr>
+<tr><td><code>RtlFillMemory</code></td><td>メモリーを同じ値で埋める</td><td class="lk"></td></tr>
+<tr><td><code>RtlMoveMemory</code></td><td>メモリーの中身を写す</td><td class="lk"></td></tr>
+<tr><td><code>SetComputerName</code><span class="u8">U8</span><br><small><code>SetComputerNameA</code> / <code>SetComputerNameW</code></small></td><td>パソコンの名前を変える（次に起動したときから）</td><td class="lk"></td></tr>
+<tr><td><code>SetConsoleCursorPosition</code></td><td>コンソールのカーソルを動かす</td><td class="lk"></td></tr>
+<tr><td><code>SetCurrentDirectory</code><span class="u8">U8</span><br><small><code>SetCurrentDirectoryA</code> / <code>SetCurrentDirectoryW</code></small></td><td>カレント フォルダーを変える</td><td class="lk"></td></tr>
+<tr><td><code>SetEndOfFile</code></td><td>いまの位置を、ファイルの終わりにする</td><td class="lk"></td></tr>
+<tr><td><code>SetEnvironmentVariable</code><span class="u8">U8</span><br><small><code>SetEnvironmentVariableA</code> / <code>SetEnvironmentVariableW</code></small></td><td>自分のプロセスの環境変数を変える</td><td class="lk"></td></tr>
+<tr><td><code>SetFileAttributes</code><span class="u8">U8</span><br><small><code>SetFileAttributesA</code> / <code>SetFileAttributesW</code></small></td><td>ファイルの属性を変える</td><td class="lk"></td></tr>
+<tr><td><code>SetFilePointer</code></td><td>ファイルを読み書きする位置を動かす</td><td class="lk"></td></tr>
+<tr><td><code>SetFileTime</code></td><td>ファイルの日時を変える</td><td class="lk"></td></tr>
+<tr><td><code>SetHandleInformation</code></td><td>子プロセスに渡すかどうかなど、ハンドルの設定を変える</td><td class="lk"><a href="../editor/step12/">裏側12</a></td></tr>
+<tr><td><code>SetLastError</code></td><td>GetLastError で取れるエラー番号を決める</td><td class="lk"></td></tr>
+<tr><td><code>SetLocalTime</code></td><td>パソコンの日時を変える</td><td class="lk"></td></tr>
+<tr><td><code>SetPriorityClass</code></td><td>プロセスの優先度を変える</td><td class="lk"></td></tr>
+<tr><td><code>SetThreadPriority</code></td><td>スレッドの優先度を変える</td><td class="lk"></td></tr>
+<tr><td><code>SuspendThread</code></td><td>スレッドを止める</td><td class="lk"></td></tr>
+<tr><td><code>SystemTimeToFileTime</code></td><td>年月日と時分秒を FILETIME に直す</td><td class="lk"></td></tr>
+<tr><td><code>TerminateProcess</code></td><td>プロセスを無理に終わらせる</td><td class="lk"></td></tr>
+<tr><td><code>TerminateThread</code></td><td>スレッドを無理に終わらせる</td><td class="lk"></td></tr>
+<tr><td><code>UnlockFile</code></td><td>LockFile でかけた鍵を外す</td><td class="lk"></td></tr>
+<tr><td><code>VirtualAlloc</code></td><td>メモリーをページ単位で借りる。実行できるメモリーも借りられる</td><td class="lk"><a href="../asm/step01/">機械語01</a>　<a href="../compiler/step01/">コンパイラ01</a></td></tr>
+<tr><td><code>VirtualFree</code></td><td>VirtualAlloc で借りたメモリーを返す</td><td class="lk"><a href="../compiler/step01/">コンパイラ01</a></td></tr>
+<tr><td><code>VirtualLock</code></td><td>メモリーを、ディスクに追い出されないようにする</td><td class="lk"></td></tr>
+<tr><td><code>VirtualUnlock</code></td><td>VirtualLock を取り消す</td><td class="lk"></td></tr>
+<tr><td><code>WaitForSingleObject</code></td><td>プロセスの終わりなど、合図が来るまで待つ</td><td class="lk"><a href="../selfhost/step12/">セルフ12</a></td></tr>
+<tr><td><code>WideCharToMultiByte</code></td><td>UTF-16 の文字列を UTF-8 や Shift_JIS に直す</td><td class="lk"><a href="../editor/step05/">裏側05</a></td></tr>
+<tr><td><code>WriteFile</code></td><td>ファイルに書く</td><td class="lk"><a href="../win32/step12/">Win32 12</a>　<a href="../diff/step13/">発表13</a>　<a href="../compiler/step13/">コンパイラ13</a></td></tr>
+<tr><td><code>ZeroMemory</code></td><td>メモリーを 0 で埋める</td><td class="lk"></td></tr>
+</table>
+</details>
+<details class="apis" id="api-gdi32"><summary>gdi32.dll <small>絵と文字を描く（134）</small></summary>
+<table class="t idx api"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>AbortDoc</code></td><td>印刷をやめる</td><td class="lk"></td></tr>
+<tr><td><code>AbortPath</code></td><td>作っているパスを捨てる</td><td class="lk"></td></tr>
+<tr><td><code>AddFontResourceExA</code></td><td>フォントのファイルを使えるようにする</td><td class="lk"></td></tr>
+<tr><td><code>Arc</code></td><td>円弧を描く</td><td class="lk"></td></tr>
+<tr><td><code>BeginPath</code></td><td>パス（線でたどった形）を作り始める</td><td class="lk"></td></tr>
+<tr><td><code>BitBlt</code></td><td>絵を写す</td><td class="lk"><a href="../win32/step25/">Win32 25</a>　<a href="../win32/step31/">Win32 31</a>　<a href="../editor/step02/">裏側02</a></td></tr>
+<tr><td><code>CancelDC</code></td><td>ほかのスレッドで続いている描画をやめさせる</td><td class="lk"></td></tr>
+<tr><td><code>Chord</code></td><td>弓形（円弧と、両端を結ぶ線）を描く</td><td class="lk"></td></tr>
+<tr><td><code>CloseFigure</code></td><td>パスの形を閉じる</td><td class="lk"></td></tr>
+<tr><td><code>CombineRgn</code></td><td>2 つのリージョンを組み合わせる</td><td class="lk"></td></tr>
+<tr><td><code>CreateBitmap</code></td><td>大きさと色の数を決めて、ビットマップを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateBitmapIndirect</code></td><td>構造体（BITMAP）からビットマップを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateBrushIndirect</code></td><td>構造体（LOGBRUSH）からブラシを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateCompatibleBitmap</code></td><td>画面と同じ形式のビットマップを作る</td><td class="lk"><a href="../win32/step25/">Win32 25</a>　<a href="../win32/step31/">Win32 31</a></td></tr>
+<tr><td><code>CreateCompatibleDC</code></td><td>裏で描くためのデバイス コンテキストを作る</td><td class="lk"><a href="../win32/step10/">Win32 10</a></td></tr>
+<tr><td><code>CreateDC</code><span class="u8">U8</span><br><small><code>CreateDCA</code> / <code>CreateDCW</code></small></td><td>プリンターなどのデバイス コンテキストを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateDIBitmap</code></td><td>DIB（色の並びのデータ）からビットマップを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateDIBPatternBrushPt</code></td><td>DIB の模様のブラシを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateEllipticRgn</code></td><td>だ円のリージョンを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateEllipticRgnIndirect</code></td><td>RECT から、だ円のリージョンを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateFont</code><span class="u8">U8</span><br><small><code>CreateFontA</code> / <code>CreateFontW</code></small></td><td>フォントを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateFontIndirect</code><span class="u8">U8</span><br><small><code>CreateFontIndirectA</code> / <code>CreateFontIndirectW</code></small></td><td>構造体（LOGFONT）からフォントを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateHatchBrush</code></td><td>斜線や格子の模様のブラシを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreatePatternBrush</code></td><td>ビットマップの模様のブラシを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreatePen</code></td><td>線を引くペンを作る</td><td class="lk"><a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>CreatePenIndirect</code></td><td>構造体（LOGPEN）からペンを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreatePolygonRgn</code></td><td>多角形のリージョンを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateRectRgn</code></td><td>四角形のリージョンを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateRectRgnIndirect</code></td><td>RECT から、四角形のリージョンを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateRoundRectRgn</code></td><td>角の丸い四角形のリージョンを作る</td><td class="lk"></td></tr>
+<tr><td><code>CreateSolidBrush</code></td><td>1 色で塗るブラシを作る</td><td class="lk"><a href="../win32/step17/">Win32 17</a>　<a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>DeleteDC</code></td><td>作ったデバイス コンテキストを捨てる</td><td class="lk"><a href="../win32/step10/">Win32 10</a></td></tr>
+<tr><td><code>DeleteObject</code></td><td>ペン・ブラシ・フォント・ビットマップなどを捨てる</td><td class="lk"><a href="../win32/step10/">Win32 10</a>　<a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>DPtoLP</code></td><td>デバイスの座標を、論理座標に直す</td><td class="lk"></td></tr>
+<tr><td><code>Ellipse</code></td><td>円やだ円を描く</td><td class="lk"><a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>EndDoc</code></td><td>印刷する文書を終える</td><td class="lk"></td></tr>
+<tr><td><code>EndPage</code></td><td>印刷のページを終える</td><td class="lk"></td></tr>
+<tr><td><code>EndPath</code></td><td>パスを作り終える</td><td class="lk"></td></tr>
+<tr><td><code>EqualRgn</code></td><td>2 つのリージョンが同じ形か調べる</td><td class="lk"></td></tr>
+<tr><td><code>ExcludeClipRect</code></td><td>描ける範囲から、四角形をのぞく</td><td class="lk"></td></tr>
+<tr><td><code>ExtCreatePen</code></td><td>線の端や角の形も決めて、ペンを作る</td><td class="lk"></td></tr>
+<tr><td><code>ExtFloodFill</code></td><td>色の境目まで塗りつぶす</td><td class="lk"></td></tr>
+<tr><td><code>ExtSelectClipRgn</code></td><td>描ける範囲に、リージョンを組み合わせる</td><td class="lk"></td></tr>
+<tr><td><code>FillPath</code></td><td>パスの中を塗りつぶす</td><td class="lk"></td></tr>
+<tr><td><code>FillRgn</code></td><td>リージョンをブラシで塗りつぶす</td><td class="lk"></td></tr>
+<tr><td><code>FrameRgn</code></td><td>リージョンの枠を描く</td><td class="lk"></td></tr>
+<tr><td><code>GetBitmapBits</code></td><td>ビットマップのデータを取る（古い API）</td><td class="lk"></td></tr>
+<tr><td><code>GetBkColor</code></td><td>文字の背景の色を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetBkMode</code></td><td>文字の背景を塗るかどうかの設定を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetBrushOrgEx</code></td><td>ブラシの模様の始まりの位置を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetCharWidth32</code></td><td>文字の幅を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetClipBox</code></td><td>描ける範囲を囲む四角形を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetClipRgn</code></td><td>描ける範囲のリージョンを取る</td><td class="lk"></td></tr>
+<tr><td><code>GetCurrentObject</code></td><td>いま選んでいるペンやブラシなどを取る</td><td class="lk"></td></tr>
+<tr><td><code>GetCurrentPositionEx</code></td><td>線を引き始める位置を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetDeviceCaps</code></td><td>画面やプリンターの、大きさや色の数を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetDIBits</code></td><td>ビットマップのデータを DIB の形で取る</td><td class="lk"></td></tr>
+<tr><td><code>GetMapMode</code></td><td>座標の単位の決め方を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetMiterLimit</code></td><td>線の角のとがりの上限を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetObject</code><span class="u8">U8</span><br><small><code>GetObjectA</code> / <code>GetObjectW</code></small></td><td>ビットマップやフォントなどの情報を取る</td><td class="lk"><a href="../win32/step10/">Win32 10</a></td></tr>
+<tr><td><code>GetObjectType</code></td><td>GDI のオブジェクトの種類を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetPath</code></td><td>パスの点の並びを取る</td><td class="lk"></td></tr>
+<tr><td><code>GetPixel</code></td><td>1 つの点の色を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetPolyFillMode</code></td><td>多角形の塗り方の設定を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetRgnBox</code></td><td>リージョンを囲む四角形を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetROP2</code></td><td>線や塗りの色の重ね方を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetStockObject</code></td><td>Windows に用意されているペンやブラシ、フォントを取る</td><td class="lk"><a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>GetStretchBltMode</code></td><td>絵を縮めるときのやり方を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetTextAlign</code></td><td>文字のそろえ方を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetTextColor</code></td><td>文字の色を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetTextExtentPoint32</code><span class="u8">U8</span><br><small><code>GetTextExtentPoint32A</code> / <code>GetTextExtentPoint32W</code></small></td><td>文字列を描いたときの幅と高さを調べる</td><td class="lk"><a href="../editor/step02/">裏側02</a>　<a href="../editor/step03/">裏側03</a></td></tr>
+<tr><td><code>GetTextMetrics</code></td><td>フォントの高さなどの情報を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetViewportExtEx</code></td><td>ビューポートの大きさを調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetViewportOrgEx</code></td><td>ビューポートの原点を調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetWindowExtEx</code></td><td>論理座標の範囲の大きさを調べる</td><td class="lk"></td></tr>
+<tr><td><code>GetWindowOrgEx</code></td><td>論理座標の原点を調べる</td><td class="lk"></td></tr>
+<tr><td><code>IntersectClipRect</code></td><td>描ける範囲を、四角形と重なる所だけにする</td><td class="lk"></td></tr>
+<tr><td><code>InvertRgn</code></td><td>リージョンの中の色を反転する</td><td class="lk"></td></tr>
+<tr><td><code>LineTo</code></td><td>いまの位置から線を引く</td><td class="lk"><a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>LPtoDP</code></td><td>論理座標を、デバイスの座標に直す</td><td class="lk"></td></tr>
+<tr><td><code>MoveToEx</code></td><td>線を引き始める位置を決める</td><td class="lk"><a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>OffsetClipRgn</code></td><td>描ける範囲をずらす</td><td class="lk"></td></tr>
+<tr><td><code>OffsetRgn</code></td><td>リージョンをずらす</td><td class="lk"></td></tr>
+<tr><td><code>OffsetViewportOrgEx</code></td><td>ビューポートの原点をずらす</td><td class="lk"></td></tr>
+<tr><td><code>OffsetWindowOrgEx</code></td><td>論理座標の原点をずらす</td><td class="lk"></td></tr>
+<tr><td><code>PaintRgn</code></td><td>いま選んでいるブラシで、リージョンを塗る</td><td class="lk"></td></tr>
+<tr><td><code>PatBlt</code></td><td>いま選んでいるブラシで、四角形を塗る</td><td class="lk"></td></tr>
+<tr><td><code>PathToRegion</code></td><td>パスをリージョンに直す</td><td class="lk"></td></tr>
+<tr><td><code>Pie</code></td><td>扇形を描く</td><td class="lk"></td></tr>
+<tr><td><code>PlgBlt</code></td><td>絵を、平行四辺形にゆがめて写す</td><td class="lk"></td></tr>
+<tr><td><code>PolyBezier</code></td><td>ベジエ曲線を描く</td><td class="lk"></td></tr>
+<tr><td><code>PolyBezierTo</code></td><td>いまの位置から続けて、ベジエ曲線を描く</td><td class="lk"></td></tr>
+<tr><td><code>Polygon</code></td><td>多角形を描く</td><td class="lk"></td></tr>
+<tr><td><code>Polyline</code></td><td>折れ線を描く</td><td class="lk"></td></tr>
+<tr><td><code>PolylineTo</code></td><td>いまの位置から続けて、折れ線を描く</td><td class="lk"></td></tr>
+<tr><td><code>PtInRegion</code></td><td>点がリージョンの中にあるか調べる</td><td class="lk"></td></tr>
+<tr><td><code>PtVisible</code></td><td>点が描ける範囲の中にあるか調べる</td><td class="lk"></td></tr>
+<tr><td><code>Rectangle</code></td><td>四角形を描く</td><td class="lk"></td></tr>
+<tr><td><code>RectInRegion</code></td><td>四角形がリージョンと重なるか調べる</td><td class="lk"></td></tr>
+<tr><td><code>RectVisible</code></td><td>四角形が描ける範囲と重なるか調べる</td><td class="lk"></td></tr>
+<tr><td><code>RemoveFontResourceExA</code></td><td>AddFontResourceEx で足したフォントを外す</td><td class="lk"></td></tr>
+<tr><td><code>ResetDC</code><span class="u8">U8</span><br><small><code>ResetDCA</code> / <code>ResetDCW</code></small></td><td>プリンターの設定を変える</td><td class="lk"></td></tr>
+<tr><td><code>RestoreDC</code></td><td>SaveDC で覚えた設定に戻す</td><td class="lk"></td></tr>
+<tr><td><code>RoundRect</code></td><td>角の丸い四角形を描く</td><td class="lk"></td></tr>
+<tr><td><code>SaveDC</code></td><td>デバイス コンテキストの設定を覚えておく</td><td class="lk"></td></tr>
+<tr><td><code>ScaleViewportExtEx</code></td><td>ビューポートの大きさを、比で変える</td><td class="lk"></td></tr>
+<tr><td><code>ScaleWindowExtEx</code></td><td>論理座標の範囲を、比で変える</td><td class="lk"></td></tr>
+<tr><td><code>SelectClipPath</code></td><td>パスを、描ける範囲にする</td><td class="lk"></td></tr>
+<tr><td><code>SelectClipRgn</code></td><td>リージョンを、描ける範囲にする</td><td class="lk"></td></tr>
+<tr><td><code>SelectObject</code></td><td>使うペン・ブラシ・フォント・ビットマップを選ぶ</td><td class="lk"><a href="../win32/step10/">Win32 10</a>　<a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>SetBkColor</code></td><td>文字の背景の色を決める</td><td class="lk"></td></tr>
+<tr><td><code>SetBkMode</code></td><td>文字の背景を塗るか、透かすかを決める</td><td class="lk"><a href="../win32/step10/">Win32 10</a>　<a href="../win32/step25/">Win32 25</a></td></tr>
+<tr><td><code>SetBrushOrgEx</code></td><td>ブラシの模様の始まりの位置を決める</td><td class="lk"></td></tr>
+<tr><td><code>SetDIBits</code></td><td>DIB のデータをビットマップに入れる</td><td class="lk"></td></tr>
+<tr><td><code>SetMapMode</code></td><td>座標の単位の決め方を変える</td><td class="lk"></td></tr>
+<tr><td><code>SetMiterLimit</code></td><td>線の角のとがりの上限を決める</td><td class="lk"></td></tr>
+<tr><td><code>SetPixel</code></td><td>点を 1 つ描く</td><td class="lk"></td></tr>
+<tr><td><code>SetPolyFillMode</code></td><td>多角形の塗り方を決める</td><td class="lk"></td></tr>
+<tr><td><code>SetRectRgn</code></td><td>リージョンを、決めた四角形に変える</td><td class="lk"></td></tr>
+<tr><td><code>SetROP2</code></td><td>線や塗りの色の重ね方を決める</td><td class="lk"></td></tr>
+<tr><td><code>SetStretchBltMode</code></td><td>絵を縮めるときのやり方を決める</td><td class="lk"><a href="../win32/step10/">Win32 10</a></td></tr>
+<tr><td><code>SetTextAlign</code></td><td>文字のそろえ方を決める</td><td class="lk"></td></tr>
+<tr><td><code>SetTextColor</code></td><td>文字の色を決める</td><td class="lk"><a href="../editor/step02/">裏側02</a>　<a href="../editor/step06/">裏側06</a></td></tr>
+<tr><td><code>SetViewportExtEx</code></td><td>ビューポートの大きさを決める</td><td class="lk"></td></tr>
+<tr><td><code>SetViewportOrgEx</code></td><td>ビューポートの原点を決める</td><td class="lk"></td></tr>
+<tr><td><code>SetWindowExtEx</code></td><td>論理座標の範囲の大きさを決める</td><td class="lk"></td></tr>
+<tr><td><code>SetWindowOrgEx</code></td><td>論理座標の原点を決める</td><td class="lk"></td></tr>
+<tr><td><code>StartDoc</code><span class="u8">U8</span><br><small><code>StartDocA</code> / <code>StartDocW</code></small></td><td>印刷する文書を始める</td><td class="lk"></td></tr>
+<tr><td><code>StartPage</code></td><td>印刷のページを始める</td><td class="lk"></td></tr>
+<tr><td><code>StretchBlt</code></td><td>絵を、大きさを変えて写す</td><td class="lk"><a href="../win32/step10/">Win32 10</a></td></tr>
+<tr><td><code>StretchDIBits</code></td><td>DIB の絵を、大きさを変えて描く</td><td class="lk"></td></tr>
+<tr><td><code>StrokeAndFillPath</code></td><td>パスの線を引いて、中も塗る</td><td class="lk"></td></tr>
+<tr><td><code>StrokePath</code></td><td>パスの線を引く</td><td class="lk"></td></tr>
+<tr><td><code>TextOut</code><span class="u8">U8</span><br><small><code>TextOutA</code> / <code>TextOutW</code></small></td><td>文字を描く</td><td class="lk"><a href="../editor/step02/">裏側02</a>　<a href="../editor/step06/">裏側06</a></td></tr>
+</table>
+</details>
+<details class="apis" id="api-comctl32"><summary>comctl32.dll <small>コモン コントロール（12）</small></summary>
+<table class="t idx api"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>BasicCreateToolbarEx</code></td><td>CreateToolbarEx を、そのまま呼ぶための別名</td><td class="lk"></td></tr>
+<tr><td><code>CreateStatusWindow</code><span class="u8">U8</span><br><small><code>CreateStatusWindowA</code> / <code>CreateStatusWindowW</code></small></td><td>ステータス バーを作る</td><td class="lk"><a href="../win32/step14/">Win32 14</a></td></tr>
+<tr><td><code>CreateToolbarEx</code><span class="u8">U8</span></td><td>ツール バーを、ボタン付きで作る</td><td class="lk"><a href="../win32/step17/">Win32 17</a>　<a href="../win32/step18/">Win32 18</a>　<a href="../win32/step19/">Win32 19</a></td></tr>
+<tr><td><code>CreateUpDownControl</code></td><td>上下の矢印ボタン（アップダウン コントロール）を作る</td><td class="lk"></td></tr>
+<tr><td><code>ImageList_AddIcon</code></td><td>イメージ リストにアイコンを足す</td><td class="lk"></td></tr>
+<tr><td><code>ImageList_Create</code></td><td>イメージ リスト（同じ大きさの絵の集まり）を作る</td><td class="lk"></td></tr>
+<tr><td><code>ImageList_Destroy</code></td><td>イメージ リストを捨てる</td><td class="lk"><a href="../win32/step19/">Win32 19</a></td></tr>
+<tr><td><code>ImageList_GetIcon</code></td><td>イメージ リストの絵から、アイコンを作る</td><td class="lk"></td></tr>
+<tr><td><code>ImageList_GetImageCount</code></td><td>イメージ リストの絵の数を調べる</td><td class="lk"></td></tr>
+<tr><td><code>ImageList_LoadImage</code></td><td>1 枚の絵を読み込んで、イメージ リストを作る</td><td class="lk"><a href="../win32/step19/">Win32 19</a></td></tr>
+<tr><td><code>InitCommonControls</code></td><td>コモン コントロールを使えるようにする</td><td class="lk"></td></tr>
+<tr><td><code>InitCommonControlsEx</code></td><td>種類を選んで、コモン コントロールを使えるようにする</td><td class="lk"></td></tr>
+</table>
+</details>
+<details class="apis" id="api-comdlg32"><summary>comdlg32.dll <small>「開く」「色」「フォント」などのダイアログ（9）</small></summary>
+<table class="t idx api"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>ChooseColor</code></td><td>「色の設定」ダイアログを出す</td><td class="lk"></td></tr>
+<tr><td><code>ChooseFont</code><span class="u8">U8</span><br><small><code>ChooseFontA</code> / <code>ChooseFontW</code></small></td><td>「フォント」ダイアログを出す</td><td class="lk"></td></tr>
+<tr><td><code>CommDlgExtendedError</code></td><td>「開く」などのダイアログのエラー番号を取る</td><td class="lk"></td></tr>
+<tr><td><code>FindText</code><span class="u8">U8</span><br><small><code>FindTextA</code> / <code>FindTextW</code></small></td><td>「検索」ダイアログを出す</td><td class="lk"></td></tr>
+<tr><td><code>GetFileTitle</code><span class="u8">U8</span><br><small><code>GetFileTitleA</code> / <code>GetFileTitleW</code></small></td><td>フォルダー付きの名前から、表示用のファイル名を取る</td><td class="lk"></td></tr>
+<tr><td><code>GetOpenFileName</code><span class="u8">U8</span><br><small><code>GetOpenFileNameA</code> / <code>GetOpenFileNameW</code></small></td><td>「ファイルを開く」ダイアログを出す</td><td class="lk"><a href="../win32/step09/">Win32 09</a>　<a href="../editor/step14/">裏側14</a></td></tr>
+<tr><td><code>GetSaveFileName</code><span class="u8">U8</span><br><small><code>GetSaveFileNameA</code> / <code>GetSaveFileNameW</code></small></td><td>「名前を付けて保存」ダイアログを出す</td><td class="lk"></td></tr>
+<tr><td><code>PageSetupDlg</code><span class="u8">U8</span><br><small><code>PageSetupDlgA</code> / <code>PageSetupDlgW</code></small></td><td>「ページ設定」ダイアログを出す</td><td class="lk"></td></tr>
+<tr><td><code>PrintDlg</code><span class="u8">U8</span><br><small><code>PrintDlgA</code> / <code>PrintDlgW</code></small></td><td>「印刷」ダイアログを出す</td><td class="lk"></td></tr>
+</table>
+</details>
+<details class="apis" id="api-shell32"><summary>shell32.dll <small>エクスプローラーとシェル（12）</small></summary>
+<table class="t idx api"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>DragAcceptFiles</code></td><td>ファイルを落とせる（ドロップできる）窓にする</td><td class="lk"></td></tr>
+<tr><td><code>DragFinish</code></td><td>落とされたファイルの情報を片付ける</td><td class="lk"></td></tr>
+<tr><td><code>DragQueryFile</code><span class="u8">U8</span><br><small><code>DragQueryFileA</code> / <code>DragQueryFileW</code></small></td><td>落とされたファイルの名前や数を取る</td><td class="lk"></td></tr>
+<tr><td><code>DragQueryPoint</code></td><td>ファイルが落とされた位置を調べる</td><td class="lk"></td></tr>
+<tr><td><code>ExtractAssociatedIcon</code><span class="u8">U8</span><br><small><code>ExtractAssociatedIconA</code> / <code>ExtractAssociatedIconW</code></small></td><td>ファイルに結び付いたアイコンを取る</td><td class="lk"></td></tr>
+<tr><td><code>ExtractIcon</code><span class="u8">U8</span><br><small><code>ExtractIconA</code> / <code>ExtractIconW</code></small></td><td>exe や DLL、.ico からアイコンを取り出す</td><td class="lk"></td></tr>
+<tr><td><code>ExtractIconEx</code><span class="u8">U8</span><br><small><code>ExtractIconExA</code> / <code>ExtractIconExW</code></small></td><td>大きいアイコンと小さいアイコンを、まとめて取り出す</td><td class="lk"></td></tr>
+<tr><td><code>SHBrowseForFolder</code><span class="u8">U8</span><br><small><code>SHBrowseForFolderA</code> / <code>SHBrowseForFolderW</code></small></td><td>フォルダーを選ぶダイアログを出す</td><td class="lk"></td></tr>
+<tr><td><code>ShellAbout</code><span class="u8">U8</span><br><small><code>ShellAboutA</code> / <code>ShellAboutW</code></small></td><td>「バージョン情報」のダイアログを出す</td><td class="lk"></td></tr>
+<tr><td><code>ShellExecute</code><span class="u8">U8</span><br><small><code>ShellExecuteA</code> / <code>ShellExecuteW</code></small></td><td>ファイルや URL を、結び付いたアプリで開く</td><td class="lk"><a href="../editor/step12/">裏側12</a></td></tr>
+<tr><td><code>SHFileOperation</code><span class="u8">U8</span><br><small><code>SHFileOperationA</code> / <code>SHFileOperationW</code></small></td><td>ファイルを、まとめてコピー・移動・削除する（ごみ箱も使える）</td><td class="lk"></td></tr>
+<tr><td><code>SHGetPathFromIDList</code><span class="u8">U8</span><br><small><code>SHGetPathFromIDListA</code> / <code>SHGetPathFromIDListW</code></small></td><td>SHBrowseForFolder の結果から、フォルダーの場所を取る</td><td class="lk"></td></tr>
+</table>
+</details>
+<details class="apis" id="api-advapi32"><summary>advapi32.dll <small>レジストリ・ユーザー（8）</small></summary>
+<table class="t idx api"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>GetUserName</code><span class="u8">U8</span><br><small><code>GetUserNameA</code> / <code>GetUserNameW</code></small></td><td>使っている人のユーザー名を取る</td><td class="lk"></td></tr>
+<tr><td><code>RegCloseKey</code></td><td>開いたレジストリ キーを閉じる</td><td class="lk"><a href="../win32/step22/">Win32 22</a></td></tr>
+<tr><td><code>RegCreateKeyEx</code><span class="u8">U8</span><br><small><code>RegCreateKeyExA</code> / <code>RegCreateKeyExW</code></small></td><td>レジストリ キーを作る。あれば開く</td><td class="lk"><a href="../win32/step22/">Win32 22</a></td></tr>
+<tr><td><code>RegDeleteKey</code><span class="u8">U8</span><br><small><code>RegDeleteKeyA</code> / <code>RegDeleteKeyW</code></small></td><td>レジストリ キーを消す</td><td class="lk"></td></tr>
+<tr><td><code>RegDeleteValue</code><span class="u8">U8</span><br><small><code>RegDeleteValueA</code> / <code>RegDeleteValueW</code></small></td><td>レジストリの値を消す</td><td class="lk"></td></tr>
+<tr><td><code>RegOpenKeyEx</code><span class="u8">U8</span><br><small><code>RegOpenKeyExA</code> / <code>RegOpenKeyExW</code></small></td><td>レジストリ キーを開く</td><td class="lk"><a href="../win32/step22/">Win32 22</a></td></tr>
+<tr><td><code>RegQueryValueEx</code><span class="u8">U8</span><br><small><code>RegQueryValueExA</code> / <code>RegQueryValueExW</code></small></td><td>レジストリの値を読む</td><td class="lk"><a href="../win32/step22/">Win32 22</a></td></tr>
+<tr><td><code>RegSetValueEx</code><span class="u8">U8</span><br><small><code>RegSetValueExA</code> / <code>RegSetValueExW</code></small></td><td>レジストリの値を書く</td><td class="lk"><a href="../win32/step22/">Win32 22</a></td></tr>
+</table>
+</details>
+<details class="apis" id="api-winmm"><summary>winmm.dll <small>音・MCI（3）</small></summary>
+<table class="t idx api"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>mciGetErrorString</code><span class="u8">U8</span><br><small><code>mciGetErrorStringA</code> / <code>mciGetErrorStringW</code></small></td><td>MCI のエラー番号から、説明の文を取る</td><td class="lk"><a href="../win32/step24/">Win32 24</a></td></tr>
+<tr><td><code>mciSendCommand</code><span class="u8">U8</span><br><small><code>mciSendCommandA</code> / <code>mciSendCommandW</code></small></td><td>音楽や動画の再生を、MCI に命令する</td><td class="lk"><a href="../win32/step24/">Win32 24</a></td></tr>
+<tr><td><code>PlaySound</code><span class="u8">U8</span><br><small><code>PlaySoundA</code> / <code>PlaySoundW</code></small></td><td>WAVE の音を鳴らす</td><td class="lk"><a href="../win32/step22/">Win32 22</a>　<a href="../win32/step23/">Win32 23</a>　<a href="../win32/step24/">Win32 24</a></td></tr>
+</table>
+</details>
+<details class="apis" id="api-wininet"><summary>wininet.dll <small>インターネット（FTP）（8）</small></summary>
+<table class="t idx api"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>FtpFindFirstFile</code><span class="u8">U8</span><br><small><code>FtpFindFirstFileA</code> / <code>FtpFindFirstFileW</code></small></td><td>FTP サーバーのファイルを探し始める</td><td class="lk"></td></tr>
+<tr><td><code>FtpGetCurrentDirectory</code><span class="u8">U8</span><br><small><code>FtpGetCurrentDirectoryA</code> / <code>FtpGetCurrentDirectoryW</code></small></td><td>FTP サーバーで、いまいるフォルダーを調べる</td><td class="lk"></td></tr>
+<tr><td><code>FtpGetFile</code><span class="u8">U8</span><br><small><code>FtpGetFileA</code> / <code>FtpGetFileW</code></small></td><td>FTP サーバーからファイルを取ってくる</td><td class="lk"></td></tr>
+<tr><td><code>FtpSetCurrentDirectory</code><span class="u8">U8</span><br><small><code>FtpSetCurrentDirectoryA</code> / <code>FtpSetCurrentDirectoryW</code></small></td><td>FTP サーバーで、いるフォルダーを変える</td><td class="lk"></td></tr>
+<tr><td><code>InternetCloseHandle</code></td><td>InternetOpen などで開いたハンドルを閉じる</td><td class="lk"></td></tr>
+<tr><td><code>InternetConnect</code><span class="u8">U8</span><br><small><code>InternetConnectA</code> / <code>InternetConnectW</code></small></td><td>FTP などのサーバーにつなぐ</td><td class="lk"></td></tr>
+<tr><td><code>InternetFindNextFile</code><span class="u8">U8</span><br><small><code>InternetFindNextFileA</code> / <code>InternetFindNextFileW</code></small></td><td>FtpFindFirstFile の続きを探す</td><td class="lk"></td></tr>
+<tr><td><code>InternetOpen</code><span class="u8">U8</span><br><small><code>InternetOpenA</code> / <code>InternetOpenW</code></small></td><td>インターネットの機能（WinINet）を使い始める</td><td class="lk"></td></tr>
+</table>
+</details>
+<details class="apis" id="api-ws2_32"><summary>ws2_32.dll <small>ソケット（WinSock 2）（12）</small></summary>
+<table class="t idx api"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>closesocket</code></td><td>ソケットを閉じる</td><td class="lk"></td></tr>
+<tr><td><code>connect</code></td><td>相手につなぐ</td><td class="lk"></td></tr>
+<tr><td><code>gethostbyname</code></td><td>名前から IP アドレスを調べる（古い API）</td><td class="lk"></td></tr>
+<tr><td><code>getservbyname</code></td><td>サービスの名前から、ポート番号を調べる</td><td class="lk"></td></tr>
+<tr><td><code>htonl</code></td><td>4 バイトの整数を、ネットワークのバイト順に直す</td><td class="lk"></td></tr>
+<tr><td><code>htons</code></td><td>2 バイトの整数を、ネットワークのバイト順に直す</td><td class="lk"></td></tr>
+<tr><td><code>recv</code></td><td>データを受け取る</td><td class="lk"></td></tr>
+<tr><td><code>send</code></td><td>データを送る</td><td class="lk"></td></tr>
+<tr><td><code>shutdown</code></td><td>ソケットの送信や受信を止める</td><td class="lk"></td></tr>
+<tr><td><code>socket</code></td><td>ソケット（通信の口）を作る</td><td class="lk"></td></tr>
+<tr><td><code>WSACleanup</code></td><td>ソケットの機能を使い終える</td><td class="lk"></td></tr>
+<tr><td><code>WSAStartup</code></td><td>ソケットの機能を使い始める</td><td class="lk"></td></tr>
+</table>
+</details>
+<details class="apis" id="api-imm32"><summary>imm32.dll <small>日本語入力（IME）（5）</small></summary>
+<table class="t idx api"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>ImmGetCompositionStringA</code><br><small><code>ImmGetCompositionStringW</code></small></td><td>日本語入力で、変換中の文字や決まった文字を取る</td><td class="lk"><a href="../editor/step04/">裏側04</a></td></tr>
+<tr><td><code>ImmGetContext</code></td><td>窓の日本語入力の状態を取る</td><td class="lk"><a href="../editor/step04/">裏側04</a></td></tr>
+<tr><td><code>ImmReleaseContext</code></td><td>ImmGetContext で取ったものを返す</td><td class="lk"><a href="../editor/step04/">裏側04</a></td></tr>
+<tr><td><code>ImmSetCompositionFont</code><span class="u8">U8</span><br><small><code>ImmSetCompositionFontA</code> / <code>ImmSetCompositionFontW</code></small></td><td>変換中の文字のフォントを決める</td><td class="lk"></td></tr>
+<tr><td><code>ImmSetCompositionWindow</code></td><td>変換中の文字を出す位置を決める</td><td class="lk"><a href="../editor/step04/">裏側04</a></td></tr>
+</table>
+</details>
+<details class="apis" id="api-ole32"><summary>ole32.dll <small>COM（4）</small></summary>
+<table class="t idx api"><tr><th>名前</th><th>はたらき</th><th>くわしく</th></tr>
+<tr><td><code>CoCreateInstance</code></td><td>COM の部品を作る</td><td class="lk"></td></tr>
+<tr><td><code>CoInitialize</code></td><td>COM を使い始める</td><td class="lk"></td></tr>
+<tr><td><code>CoTaskMemFree</code></td><td>COM が用意したメモリーを返す</td><td class="lk"></td></tr>
+<tr><td><code>CoUninitialize</code></td><td>COM を使い終える</td><td class="lk"></td></tr>
+</table>
 </details>
 
 <div class="foot">
@@ -264,24 +823,19 @@ ul.api li.u code::after { content: "U8"; display: inline-block; margin-left: 4px
 </div>
 <script>
 (function () {
-  var q = document.getElementById("q"), n = document.getElementById("n"), det = document.getElementById("apis");
-  var trs = document.querySelectorAll("table.idx tr"), hs = document.querySelectorAll("h2[id]:not(#win32api)");
-  var lis = document.querySelectorAll("ul.api li"), h3s = document.querySelectorAll(".apis h3");
-  var wh = document.getElementById("win32api");
+  var q = document.getElementById("q"), n = document.getElementById("n");
+  var hs = document.querySelectorAll("h2[id]:not(#win32api)"), ds = document.querySelectorAll("details.apis");
+  var wh = document.getElementById("win32api"), notes = [wh, wh.nextElementSibling, wh.nextElementSibling.nextElementSibling];
+  function filter(t, s) { var c = 0;
+    t.querySelectorAll("tr").forEach(function (tr) { if (tr.querySelector("th")) return;
+      var hit = !s || tr.textContent.toLowerCase().indexOf(s) >= 0; tr.style.display = hit ? "" : "none"; if (hit) c++; });
+    return c; }
   function run() {
     var s = q.value.trim().toLowerCase(), c = 0, ca = 0;
-    trs.forEach(function (tr) { if (tr.querySelector("th")) return;
-      var hit = !s || tr.textContent.toLowerCase().indexOf(s) >= 0; tr.style.display = hit ? "" : "none"; if (hit) c++; });
-    hs.forEach(function (h) { var t = h.nextElementSibling, any = false;
-      t.querySelectorAll("tr").forEach(function (tr) { if (!tr.querySelector("th") && tr.style.display !== "none") any = true; });
-      h.style.display = t.style.display = any ? "" : "none"; });
-    lis.forEach(function (li) { var hit = !s || li.textContent.toLowerCase().indexOf(s) >= 0; li.style.display = hit ? "" : "none"; if (hit) ca++; });
-    h3s.forEach(function (h) { var ul = h.nextElementSibling, any = false;
-      ul.querySelectorAll("li").forEach(function (li) { if (li.style.display !== "none") any = true; });
-      h.style.display = ul.style.display = any ? "" : "none"; });
-    if (s) { det.open = ca > 0; wh.style.display = det.style.display = wh.nextElementSibling.style.display = ca > 0 ? "" : "none"; }
-    else { det.open = false; wh.style.display = det.style.display = wh.nextElementSibling.style.display = ""; }
-    n.textContent = s ? "命令 " + c + " 件・API " + ca + " 個" : "";
+    hs.forEach(function (h) { var t = h.nextElementSibling, k = filter(t, s); c += k; h.style.display = t.style.display = k ? "" : "none"; });
+    ds.forEach(function (d) { var k = filter(d, s); ca += k; d.style.display = k ? "" : "none"; d.open = !!s && k > 0; });
+    notes.forEach(function (e) { e.style.display = ca ? "" : "none"; });
+    n.textContent = s ? "命令 " + c + " 件・API " + ca + " 件" : "";
   }
   q.addEventListener("input", run);
 })();
