@@ -1,9 +1,0 @@
-#console
-#include "assert.sbp"
-#include "ryoukin.sbp"
-
-Assert(0, Ryoukin(3), "3 才")
-Assert(300, Ryoukin(9), "9 才")
-Assert(500, Ryoukin(30), "30 才")
-Assert(300, Ryoukin(80), "80 才")
-AssertEnd()

@@ -1,6 +1,0 @@
-#console
-#include "meter.sbp"
-' ロクヨンの歩数計
-Dim ho As Long
-Input "歩数"; ho
-Print "ロクヨンは" & Str$(Meter(ho)) & " m 歩いた"

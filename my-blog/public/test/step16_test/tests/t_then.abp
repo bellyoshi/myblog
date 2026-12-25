@@ -1,9 +1,0 @@
-' CompileFail: 1
-' 亀講座 Vol10 の「わざとまちがえる」。Then がない
-#console
-Dim ho As Long
-Input "今日は何歩歩いた"; ho
-If ho >= 100
-    Print "よくがんばりました！"
-End If
-Print "また明日"

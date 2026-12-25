@@ -1,8 +1,0 @@
-#console
-#include "assert.sbp"
-#include "goukei.sbp"
-
-Assert(55, Goukei(10), "Goukei(10)")
-Assert(5050, Goukei(100), "Goukei(100)")
-Assert(1, Goukei(1), "Goukei(1)")
-Print "おわり"

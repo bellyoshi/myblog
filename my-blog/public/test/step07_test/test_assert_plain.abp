@@ -1,3 +1,0 @@
-#console
-#include "hyouji.sbp"
-If Hyouji$("ロクヨン", 80) <> "ロクヨン 80点" Then Print "NG: " & Hyouji$("ロクヨン", 80)

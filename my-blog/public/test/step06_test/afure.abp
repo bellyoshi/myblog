@@ -1,4 +1,0 @@
-#console
-#include "goukei.sbp"
-Print Goukei(65535)
-Print Goukei(65536)

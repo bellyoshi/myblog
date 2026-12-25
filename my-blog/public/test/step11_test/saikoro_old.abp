@@ -1,6 +1,0 @@
-#console
-Dim i As Long
-Randomize
-For i = 1 To 5
-    Print Int(Rnd() * 6) + 1
-Next

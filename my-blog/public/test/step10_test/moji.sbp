@@ -1,8 +1,0 @@
-' moji.sbp - レースのうさぎの文字
-Function UsagiMoji$(neta As Long) As String
-    If neta = 1 Then
-        UsagiMoji$ = "うさぎは昼寝中 Zzz"
-    Else
-        UsagiMoji$ = "うさぎが目をさました！"
-    End If
-End Function

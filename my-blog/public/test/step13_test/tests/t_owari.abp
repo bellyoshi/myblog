@@ -1,6 +1,0 @@
-' Expect: 55
-#console
-#include "..\goukei.sbp"
-
-' 合計をそのまま終了コードにする
-ExitProcess(Goukei(10))

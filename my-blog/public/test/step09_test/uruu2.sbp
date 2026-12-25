@@ -1,8 +1,0 @@
-' uruu.sbp - うるう年なら 1
-Function Uruu(y As Long) As Long
-    If y Mod 4 = 0 Then
-        Uruu = 1
-    Else
-        Uruu = 0
-    End If
-End Function

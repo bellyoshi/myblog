@@ -1,4 +1,0 @@
-' uruu.sbp - うるう年なら 1
-Function Uruu(y As Long) As Long
-    Uruu = 0
-End Function
