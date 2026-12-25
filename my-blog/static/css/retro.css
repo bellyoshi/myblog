@@ -18,11 +18,14 @@ body > .site-head { margin: -8px -8px 16px; }
 
 /* トップ */
 .top { max-width: 900px; margin: 0 auto; }
-.top-head { width: 640px; max-width: 100%; margin: 16px auto 8px; }
+/* 左にキャッチフレーズ、右に紹介文。狭い画面では縦に並べる */
+.top-head { display: flex; gap: 28px; align-items: center; margin: 16px 2px 8px; }
+.top-catch { flex: 0 1 494px; text-wrap: balance; }
+.top-intro { flex: 1 1 0; min-width: 0; }
 .top-head p { margin: 0; }
 .top-head .catch { font-size: 22px; font-weight: bold; line-height: 1.5; color: #0a1128; }
-.top-head .catch span { display: inline-block; }
-.top-head .catch-sub { margin: 4px 0 12px; font-weight: bold; color: #ee1188; }
+.top-head .catch span { display: inline-block; text-wrap: balance; }
+.top-head .catch-sub { margin: 4px 0 0; font-weight: bold; color: #ee1188; }
 .cols { display: flex; justify-content: center; align-items: flex-start; }
 .col.side { width: 240px; flex: none; }
 .col.main-col { flex: 1 1 0; min-width: 0; margin: 0 20px 0 0; }
@@ -102,6 +105,10 @@ small { font-size: 0.8em; }
 body > .site-foot { margin: 40px -8px -8px; }
 
 /* せまい画面では 1 段にして、講座 → 新着 → そのほか の順に並べる */
+@media (max-width: 860px) {
+  .top-head { flex-direction: column; align-items: stretch; gap: 12px; }
+  .top-catch, .top-intro { flex: none; }
+}
 @media (max-width: 700px) {
   .cols { flex-direction: column; align-items: stretch; }
   .col.main-col { flex: none; margin: 0; }

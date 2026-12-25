@@ -9,10 +9,14 @@
 {{ range $posts }}{{ if and .File (hasPrefix .File.BaseFileName "lazarus-day") }}{{ $lazarus = $lazarus | append . }}{{ end }}{{ end }}
 <div class="top">
   <div class="top-head">
+    <div class="top-catch">
     <p class="catch">{{ range $i, $s := split .Site.Params.catch "、" }}<span>{{ $s }}{{ if lt (add $i 1) (len (split $.Site.Params.catch "、")) }}、{{ end }}</span>{{ end }}</p>
     <p class="catch-sub">{{ .Site.Params.catchSub }}</p>
+    </div>
+    <div class="top-intro">
     <p>{{ .Site.Params.intro }}</p>
     <p><small>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。</small></p>
+    </div>
   </div>
 
   <div class="start">
