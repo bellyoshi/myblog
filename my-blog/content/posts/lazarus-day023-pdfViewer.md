@@ -160,7 +160,7 @@ AIは強力なツールですが、それに頼れなくなったとき、最後
 作成したアプリは以下のリンクからダウンロードできます：
 
 
-[day010_SimpleEditor.zip](/downloads/day023_pdfViewer.zip)
+[day010_SimpleEditor.zip](/downloads/day023_pdfviewer.zip)
 ※実行するには、`pdfium.dll`を同じフォルダに配置する必要があります。
 
 次回のDay24では、また別のアプリに挑戦します。

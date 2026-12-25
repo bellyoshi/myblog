@@ -309,7 +309,7 @@ OnPaintのイベントが紐づけされていなかったのでOnPaintのプロ
 
 作成したアプリは以下のリンクからダウンロードできます：
 
-[day025_colorpop.zip](/downloads/day025_colorpop.zip)
+[day025_ColorPop.zip](/downloads/day025_colorpop.zip)
 
 BFS（幅優先探索）はグラフ探索の基本なので、実際に動くパズルゲームとして実装してみると理解が深まりますね。
 
