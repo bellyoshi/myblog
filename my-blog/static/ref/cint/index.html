@@ -27,7 +27,7 @@
 
 <div class="ref">
 <div class="hd">早見</div>
-<table><tr><th>書式</th><td><pre class="code">CInt(数) / CDbl(数) / CSng(数) / CDWord(数)</pre></td></tr><tr><th>はたらき</th><td><code>CInt</code> は四捨五入した Long。<code>CDbl</code> は Double、<code>CSng</code> は Single、<code>CDWord</code> は切り捨てた DWord。</td></tr><tr><th>ちょうど半分</th><td><code>CInt</code> は 0 から遠いほうへ（2.5 → 3、-2.5 → -3）。</td></tr><tr><th>くわしく</th><td><code>Int</code> / <code>Fix</code> は <a href="../../basic/step12/">基本講座 Vol12. 数の関数と乱数</a></td></tr></table>
+<table><tr><th>書式</th><td><pre class="code">CInt(数) / CDbl(数) / CSng(数) / CDWord(数)</pre></td></tr><tr><th>はたらき</th><td><code>CInt</code> は小数を切り捨てた Long。<code>CDbl</code> は Double、<code>CSng</code> は Single、<code>CDWord</code> は切り捨てた DWord。</td></tr><tr><th>四捨五入</th><td><code>Int(x + 0.5)</code> と書く。<code>CInt</code> も v0.3.4 までは四捨五入だったが、v0.3.5 から ActiveBasic 4.24 と同じ切り捨てになった。</td></tr><tr><th>くわしく</th><td><code>Int</code> / <code>Fix</code> は <a href="../../basic/step12/">基本講座 Vol12. 数の関数と乱数</a></td></tr></table>
 </div>
 <div class="cap">s_cint.abp</div><pre class="code">Print CInt(2.4)
 Print CInt(2.5)
@@ -39,17 +39,17 @@ Print CSng(1.0 / 3.0)
 Print Int(-2.5)
 Print Fix(-2.5)</pre>
 <div class="cap">実行したところ</div><pre class="cmd">2
+2
 3
-4
--3
+-2
 2
 3.5
 0.333333
 -3
 -2</pre>
-<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">-2.5 ヲ CInt ニスルト -3、Int ハ -3、Fix ハ -2 デス。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">-2.5 ヲ CInt ニスルト -2、Int ハ -3、Fix ハ -2 デス。</div></div>
 
-<p class="dl">サンプルは ActBa64 v0.3.1 でコンパイルして動かした結果です。</p>
+<p class="dl">サンプルは ActBa64 v0.3.5 でコンパイルして動かした結果です。</p>
 
 <div class="nav"><span><a href="../">早見表へ戻る</a></span></div>
 <div class="foot">
