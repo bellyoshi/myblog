@@ -7,7 +7,11 @@ disableKinds = ["taxonomy", "term"]
 enableRobotsTXT = true
 
 [params]
-  description = 'BASIC でプログラムを書いて、Windows で動くソフトを作ってみませんか。無料の開発ソフト ActBa64 と、はじめての人から読める講座を公開している個人サイトです。ActBa64 は、BASIC の開発ソフト ActiveBasic との互換を目指した 64 ビット版です。'
+  # catch と catchSub はトップのいちばん上に出すキャッチフレーズ。intro はその下の紹介文。description は検索結果や共有のときに出る文
+  catch = 'BASICから始めて、ゲームを作り、コンパイラーを作り、最後は自分のブラウザーで自分の言語を動かす。'
+  catchSub = 'プログラミングの仕組みを、実際に作りながら学ぶ技術サイト。'
+  intro = 'BASIC で Windows のソフトを作れる無料の開発ソフト ActBa64 と、はじめての人から読める講座を公開している個人サイトです。ActBa64 は、BASIC の開発ソフト ActiveBasic との互換を目指した 64 ビット版です。'
+  description = 'BASICから始めて、ゲームを作り、コンパイラーを作り、最後は自分のブラウザーで自分の言語を動かす。プログラミングの仕組みを、実際に作りながら学ぶ技術サイト。無料の開発ソフト ActBa64 と、はじめての人から読める講座を公開しています。'
   author = 'ブログ管理者'
   # ActBa64 の最新版。新しい版を出したら、ここだけ直す（ダウンロードのリンクと Ver の表示に使う）
   actba64Version = '0.3.4'
