@@ -4,3 +4,6 @@ _llmeval_*
 # hugo が作り直すもの
 my-blog/public/
 my-blog/.hugo_build.lock
+
+# Claude Code の手元の設定
+.claude/
