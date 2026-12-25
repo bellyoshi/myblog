@@ -8,7 +8,6 @@
 <style>
 table.idx td:first-child { width: 36%; }
 table.idx td code { background: none; padding: 0; white-space: normal; overflow-wrap: anywhere; }
-@media (max-width: 560px) { table.idx td.lk { white-space: normal; } }
 table.idx td.lk { width: 22%; font-size: 0.88em; white-space: nowrap; }
 h2 small { font-size: 0.7em; font-weight: normal; color: #666; }
 .find { display: flex; gap: 8px; align-items: center; margin: 1em 0; }
@@ -19,6 +18,13 @@ h2 small { font-size: 0.7em; font-weight: normal; color: #666; }
 .apis summary small { font-weight: normal; color: #666; }
 table.api td:first-child small { color: #666; }
 table.api .u8 { margin-left: 4px; }
+@media (max-width: 560px) {
+  table.idx { table-layout: fixed; font-size: 0.88em; }
+  table.idx th:first-child { width: 38%; }
+  table.idx th:last-child { width: 20%; }
+  table.idx td.lk { width: auto; white-space: normal; }
+  table.idx th, table.idx td { padding: 4px 5px; }
+}
 </style>
 <link rel="stylesheet" href="/css/head.css?v=f9025f2a">
 </head>
