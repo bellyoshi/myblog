@@ -2,13 +2,15 @@
 {{/* 講座ページ（static）の js/copy.js が読むフッター */}}
 {{ (partial "retro-footer.html" . | resources.FromString "js/site-foot.html").Publish }}
 {{/* 講座からリンクする /download/actba64.zip を、いつも最新版へつなぐ（Netlify の _redirects） */}}
-{{ (printf "/download/actba64.zip %s 302\n" (partial "actba64-zip.html" .) | resources.FromString "_redirects").Publish }}
+{{/* 旧 /console/ 講座は /basic/ へ送る */}}
+{{ (printf "/download/actba64.zip %s 302\n/console/* /basic/:splat 301\n" (partial "actba64-zip.html" .) | resources.FromString "_redirects").Publish }}
 {{ $posts := where .Site.RegularPages "Section" "in" .Site.Params.mainSections }}
 {{ $lazarus := slice }}
 {{ range $posts }}{{ if and .File (hasPrefix .File.BaseFileName "lazarus-day") }}{{ $lazarus = $lazarus | append . }}{{ end }}{{ end }}
 <div class="top">
   <div class="top-head">
     <p>{{ .Site.Params.description }}</p>
+    <p><small>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。</small></p>
   </div>
 
   <div class="start">
