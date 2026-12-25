@@ -1,5 +1,5 @@
 // コードの枠（pre.code）の右上に「コピー」ボタンを付ける
-// 亀講座では、枠の下に「プレイグラウンドで確かめる」のリンクも付ける
+// 亀講座と基本講座では、枠の下に「プレイグラウンドで確かめる」のリンクも付ける
 (function () {
   var css = document.createElement("style");
   css.textContent =
@@ -48,14 +48,28 @@
     return c.textContent;
   }
 
-  // ソースを # のあとに入れて渡す。単独では動かない部分だけのソースは、data-play に開く先（#5-race など）を書いておく
+  // ソースを # のあとに入れて渡す（受け取るのは /actba64/playground/page.js）
+  //   data-play="#5-race"      単独では動かないソースの、かわりに開く先
+  //   data-file="seiseki.txt"  プログラムが Open するファイル（ページと同じフォルダー）
+  //   「a.abp で足す・変える所」  ページと同じフォルダーに置いた a.abp の全体を開く
   function playLink(pre) {
+    var dir = location.pathname.replace(/[^\/]*$/, "");
+    var cap = pre.parentNode.previousElementSibling;
+    var part = cap && cap.className === "cap" && /^(\S+\.abp) で足す/.exec(cap.textContent);
+    var code = codeText(pre), hash = pre.getAttribute("data-play");
+    if (!hash && part) hash = "#src=" + encodeURIComponent(dir + part[1]);
+    // 基本講座で #console の無いソースは、動かないまちがいの例
+    if (!hash && dir.indexOf("/basic/") === 0 && code.indexOf("#console") < 0) return null;
+    if (!hash) hash = "#code=" + encodeURIComponent(code);
+    var file = pre.getAttribute("data-file");
+    if (file) hash += "&file=" + encodeURIComponent(dir + file);
+
     var p = document.createElement("div"), a = document.createElement("a");
     p.className = "playlink";
-    a.href = "/actba64/playground/" + (pre.getAttribute("data-play") || "#code=" + encodeURIComponent(codeText(pre)));
+    a.href = "/actba64/playground/" + hash;
     a.target = "_blank";
     a.rel = "noopener";
-    a.textContent = "▶ プレイグラウンドで確かめる";
+    a.textContent = part ? "▶ " + part[1] + " の全体をプレイグラウンドで確かめる" : "▶ プレイグラウンドで確かめる";
     p.appendChild(a);
     return p;
   }
@@ -82,7 +96,10 @@
       });
     });
     wrap.appendChild(btn);
-    if (location.pathname.indexOf("/kame/") === 0) wrap.appendChild(playLink(pre));
+    if (/^\/(kame|basic)\//.test(location.pathname)) {
+      var link = playLink(pre);
+      if (link) wrap.appendChild(link);
+    }
   });
 })();
 

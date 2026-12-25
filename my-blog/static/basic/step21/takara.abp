@@ -1,0 +1,175 @@
+#console
+' まとめ: 宝探しゲーム
+' W A S D で動き、宝の場所を当てる。歩数が少ないほどよい記録
+
+Declare Function _getch Lib "msvcrt.dll" () As Long          ' キーを 1 つ待って、その文字コードを返す
+Declare Function SetConsoleTextAttribute Lib "kernel32.dll" (ByVal hOut As HANDLE, ByVal attr As Word) As Long
+
+Const STD_OUT = &HFFFFFFF5
+Const MAP_W = 24
+Const MAP_H = 10
+Const ROCKS = 30
+Const LIMIT = 60                ' 歩ける数
+Const LEFT_X = 2                ' 画面の上でのマップの左上
+Const TOP_Y = 3
+
+Type Pos
+    x As Long
+    y As Long
+End Type
+
+Dim field[MAP_W - 1, MAP_H - 1] As Long      ' 0: 草  1: 岩
+Dim seen[MAP_W - 1, MAP_H - 1] As Long       ' 歩いた所は 1
+Dim player As Pos, treasure As Pos
+Dim steps As Long, best As Long
+
+Sub SetColor(fore As Long)
+    SetConsoleTextAttribute(GetStdHandle(STD_OUT), fore)
+End Sub
+
+' マップの 1 マスを描く
+Sub DrawCell(x As Long, y As Long)
+    Locate LEFT_X + x * 2, TOP_Y + y
+    If x = player.x And y = player.y Then
+        SetColor(14)
+        Print "@";
+    ElseIf field[x, y] = 1 Then
+        SetColor(8)
+        Print "#";
+    ElseIf seen[x, y] Then
+        SetColor(2)
+        Print ",";
+    Else
+        SetColor(10)
+        Print ".";
+    End If
+    SetColor(7)
+End Sub
+
+' 宝までの近さ（縦と横の差の合計）
+Function Distance(ByRef a As Pos, ByRef b As Pos) As Long
+    Distance = Abs(a.x - b.x) + Abs(a.y - b.y)
+End Function
+
+' 下の行にメッセージを出す
+Sub ShowStatus()
+    Dim d As Long
+    d = Distance(player, treasure)
+    Locate 0, TOP_Y + MAP_H + 1
+    Print "歩数: " + Str$(steps) + " / " + Str$(LIMIT) + "    宝は ";
+    If d <= 2 Then
+        SetColor(12) : Print "すぐそば！  ";
+    ElseIf d <= 6 Then
+        SetColor(14) : Print "近い        ";
+    ElseIf d <= 12 Then
+        SetColor(11) : Print "少し遠い    ";
+    Else
+        SetColor(9) : Print "遠い        ";
+    End If
+    SetColor(7)
+End Sub
+
+' 前の記録を読む。ファイルが無ければ 0
+Function LoadBest() As Long
+    Dim n As Long
+    LoadBest = 0
+    If GetFileAttributes("best.txt") = &HFFFFFFFF Then Exit Function
+    Open "best.txt" For Input As #1
+    Input #1, n
+    Close #1
+    LoadBest = n
+End Function
+
+Sub SaveBest(n As Long)
+    Open "best.txt" For Output As #1
+    Print #1, n
+    Close #1
+End Sub
+
+' 宝と岩を置く
+Sub MakeField()
+    Dim i As Long, x As Long, y As Long
+    player.x = 0 : player.y = 0
+    Do
+        treasure.x = Int(Rnd() * MAP_W)
+        treasure.y = Int(Rnd() * MAP_H)
+    Loop While Distance(player, treasure) < 12          ' 近すぎない所に置く
+    For i = 1 To ROCKS
+        x = Int(Rnd() * MAP_W)
+        y = Int(Rnd() * MAP_H)
+        ' 宝の上と、スタートのそば（左上の 3 マス）には置かない
+        If (x <> treasure.x Or y <> treasure.y) And x + y > 1 Then field[x, y] = 1
+    Next
+End Sub
+
+Dim key As Long, x As Long, y As Long, nx As Long, ny As Long
+
+Randomize
+MakeField()
+best = LoadBest()
+seen[0, 0] = 1
+
+Cls
+SetColor(15)
+Print "宝探し  W:上 A:左 S:下 D:右  Q:やめる"
+SetColor(7)
+If best > 0 Then
+    Print "これまでの最高記録: " + Str$(best) + " 歩"
+Else
+    Print "まだ記録はありません"
+End If
+For y = 0 To MAP_H - 1
+    For x = 0 To MAP_W - 1
+        DrawCell(x, y)
+    Next
+Next
+ShowStatus()
+
+Do
+    key = _getch()
+    nx = player.x
+    ny = player.y
+    Select Case key
+        Case &H77, &H57         ' w W
+            ny = ny - 1
+        Case &H73, &H53         ' s S
+            ny = ny + 1
+        Case &H61, &H41         ' a A
+            nx = nx - 1
+        Case &H64, &H44         ' d D
+            nx = nx + 1
+        Case &H71, &H51         ' q Q
+            Exit Do
+        Case Else
+            Continue Do
+    End Select
+    If nx < 0 Or nx >= MAP_W Or ny < 0 Or ny >= MAP_H Then Continue Do   ' 外へは出られない
+    If field[nx, ny] = 1 Then Continue Do                                   ' 岩は通れない
+
+    x = player.x : y = player.y
+    player.x = nx : player.y = ny
+    seen[nx, ny] = 1
+    steps = steps + 1
+    DrawCell(x, y)
+    DrawCell(nx, ny)
+    ShowStatus()
+
+    If Distance(player, treasure) = 0 Then
+        Locate 0, TOP_Y + MAP_H + 3
+        SetColor(14)
+        Print "宝を見つけました！ " + Str$(steps) + " 歩でした。"
+        SetColor(7)
+        If best = 0 Or steps < best Then
+            SaveBest(steps)
+            Print "最高記録です。best.txt に残しました。"
+        End If
+        Exit Do
+    End If
+    If steps >= LIMIT Then
+        Locate 0, TOP_Y + MAP_H + 3
+        Print "歩けなくなりました。宝は ("; treasure.x; ","; treasure.y; ") にありました。"
+        Exit Do
+    End If
+Loop
+Locate 0, TOP_Y + MAP_H + 5
+Print "おしまい"

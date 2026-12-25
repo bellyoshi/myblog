@@ -1,0 +1,37 @@
+#console
+' 宝探し 2: @ を置く
+Const MAP_W = 24
+Const MAP_H = 10
+Const LEFT_X = 2                ' 画面の上でのマップの左上
+Const TOP_Y = 3
+
+Type Pos
+    x As Long
+    y As Long
+End Type
+
+Dim player As Pos
+
+' マップの 1 マスを描く
+Sub DrawCell(x As Long, y As Long)
+    Locate LEFT_X + x * 2, TOP_Y + y
+    If x = player.x And y = player.y Then
+        Print "@";
+    Else
+        Print ".";
+    End If
+End Sub
+
+Dim x As Long, y As Long
+
+player.x = 3 : player.y = 2
+
+Cls
+Print "宝探し  W:上 A:左 S:下 D:右  Q:やめる"
+For y = 0 To MAP_H - 1
+    For x = 0 To MAP_W - 1
+        DrawCell(x, y)
+    Next
+Next
+Locate 0, TOP_Y + MAP_H + 1
+Print "おしまい"

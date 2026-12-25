@@ -1,0 +1,56 @@
+#console
+' ランダム アクセス ファイル: 決まった長さの「レコード」を番号で読み書きする
+' 単語帳。1 レコードは 40 バイト（英単語 15 バイト + 意味 25 バイト）
+Const REC_LEN = 40
+Const WORD_LEN = 15
+
+' 後ろの空白を取る
+Function TrimRight$(s As String) As String
+    Dim n As Long
+    n = Len(s)
+    While n > 0
+        If Mid$(s, n, 1) <> " " Then Exit While
+        n = n - 1
+    Wend
+    TrimRight$ = Left$(s, n)
+End Function
+
+' 英単語を WORD_LEN バイトにそろえて、意味とつなげる
+Function MakeRec$(eng As String, jpn As String) As String
+    MakeRec$ = Left$(eng + Space$(WORD_LEN), WORD_LEN) + jpn
+End Function
+
+Dim rec As String, eng As String, jpn As String
+Dim cmd As Long, no As Long, count As Long
+
+Open "tango.dat" As #1                  ' For を書かないと、読み書きの両方ができる
+Field #1, REC_LEN
+Do
+    count = Lof(1)                      ' レコードの数
+    Print
+    Print "単語帳（" + Str$(count) + " 語）  1: 足す  2: 見る  3: 直す  0: 終わり"
+    Input "番号"; cmd
+    Select Case cmd
+        Case 1
+            Input "英単語"; eng
+            Input "意味"; jpn
+            Put #1, count + 1, MakeRec$(eng, jpn)       ' 最後の次に書く
+        Case 2
+            For no = 1 To count
+                Get #1, no, rec
+                Print Str$(no) + ". " + TrimRight$(Left$(rec, WORD_LEN)) + " = " + TrimRight$(Mid$(rec, WORD_LEN + 1))
+            Next
+        Case 3
+            Input "何番を直しますか"; no
+            If no >= 1 And no <= count Then
+                Get #1, no, rec
+                Print "いま: " + TrimRight$(rec)
+                Input "英単語"; eng
+                Input "意味"; jpn
+                Put #1, no, MakeRec$(eng, jpn)          ' 同じ番号に上書きする
+            End If
+        Case 0
+            Exit Do
+    End Select
+Loop
+Close #1

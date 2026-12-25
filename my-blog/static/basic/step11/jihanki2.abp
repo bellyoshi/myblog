@@ -1,0 +1,31 @@
+#console
+' ローカル変数: Sub の中で Dim すると、その Sub の中だけで使える
+Dim money As Long               ' Sub の外の Dim: どこからでも使える（グローバル変数）
+Dim sold As Long
+
+' お金を入れる
+Sub PutCoin(coin As Long)
+    money = money + coin
+    Print Str$(coin) + " 円を入れました。（いま " + Str$(money) + " 円）"
+End Sub
+
+' 買う。足りなければ買えない
+Sub Buy(name As String, price As Long)
+    Dim change As Long          ' Sub の中の Dim: この Sub の中だけ（ローカル変数）
+    If money < price Then
+        Print name + "は " + Str$(price) + " 円です。あと " + Str$(price - money) + " 円入れてください。"
+        Exit Sub
+    End If
+    change = money - price
+    money = 0
+    sold = sold + 1
+    Print name + "を買いました。おつりは " + Str$(change) + " 円です。"
+End Sub
+
+PutCoin(100)
+Buy("お茶", 130)
+PutCoin(50)
+Buy("お茶", 130)
+PutCoin(100)
+Buy("水", 100)
+Print "売れた数:"; sold

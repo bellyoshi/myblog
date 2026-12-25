@@ -1,0 +1,21 @@
+#console
+' Sub の中から、別の Sub を呼ぶ
+
+' 文字 mark を n 個並べた線を出す
+Sub DrawRule(n As Long, mark As String)
+    Dim i As Long
+    For i = 1 To n
+        Print mark;
+    Next
+    Print
+End Sub
+
+' 見出しを線で囲んで出す
+Sub ShowTitle(text As String)
+    DrawRule(30, "=")
+    Print "  " + text
+    DrawRule(30, "=")
+End Sub
+
+ShowTitle("図書室で借りた本の数")
+ShowTitle("好きな本ランキング")

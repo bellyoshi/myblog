@@ -23,7 +23,7 @@ textarea, pre { width: 100%; margin: 0; padding: 8px; border: 1px solid var(--li
 #out.grid { white-space: pre; overflow-wrap: normal; }
 #out.grid i { display: inline-block; width: 2ch; font-style: normal; }
 #stdin { height: 5em; }
-#line { width: 100%; padding: 8px; }
+#line, #key { width: 100%; padding: 8px; }
 button, select { font: inherit; padding: 4px 12px; }
 label { font-size: .85rem; }
 @media (max-width: 700px) { main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
@@ -41,9 +41,10 @@ label { font-size: .85rem; }
 <main>
   <div class="col"><textarea id="src" spellcheck="false" aria-label="ソース"></textarea></div>
   <div class="col">
-    <pre id="out" aria-label="出力"></pre>
+    <pre id="out" aria-label="出力" tabindex="0"></pre>
     <label id="stdinBox">Input に渡す入力（1 行ずつ、実行の前に書く）<textarea id="stdin" spellcheck="false"></textarea></label>
     <form id="lineBox" hidden><input id="line" autocomplete="off" aria-label="入力" placeholder="ここに入力して Enter"></form>
+    <div id="keyBox" hidden><input id="key" type="url" autocomplete="off" autocapitalize="off" aria-label="キー" placeholder="ここをタップして、キーを打つ"></div>
   </div>
 </main>
 <script src="data.js"></script>

@@ -1,0 +1,46 @@
+#console
+' 配列: 1 週間の最高気温をまとめて扱う
+Const DAYS = 7
+Dim names[DAYS - 1] As String      ' [6] は 0〜6 の 7 個
+Dim temp[DAYS - 1] As Double
+Dim i As Long, j As Long
+Dim sum As Double, hi As Long, lo As Long
+Dim t As Double, s As String
+
+names[0] = "月" : names[1] = "火" : names[2] = "水" : names[3] = "木"
+names[4] = "金" : names[5] = "土" : names[6] = "日"
+
+For i = 0 To DAYS - 1
+    Print names[i] + "曜の最高気温? ";
+    Input t                         ' 配列の要素へは直接 Input できないので、変数に受けてから入れる
+    temp[i] = t
+Next
+
+' 合計・一番高い日・一番低い日
+sum = 0
+hi = 0
+lo = 0
+For i = 0 To DAYS - 1
+    sum = sum + temp[i]
+    If temp[i] > temp[hi] Then hi = i
+    If temp[i] < temp[lo] Then lo = i
+Next
+Print
+Print "平均:"; Int(sum / DAYS * 10 + 0.5) / 10; "度"
+Print "一番暑い日: " + names[hi] + "曜（" + StrD$(temp[hi]) + " 度）"
+Print "一番涼しい日: " + names[lo] + "曜（" + StrD$(temp[lo]) + " 度）"
+
+' 高い順に並べかえる（選択ソート）
+For i = 0 To DAYS - 2
+    For j = i + 1 To DAYS - 1
+        If temp[j] > temp[i] Then
+            t = temp[i] : temp[i] = temp[j] : temp[j] = t
+            s = names[i] : names[i] = names[j] : names[j] = s
+        End If
+    Next
+Next
+Print "高い順:";
+For i = 0 To DAYS - 1
+    Print " " + names[i] + "(" + StrD$(temp[i]) + ")";
+Next
+Print

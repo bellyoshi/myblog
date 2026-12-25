@@ -1,0 +1,32 @@
+#console
+' Sub で「見出し」と「棒グラフ」を作って使う
+
+' 文字 mark を n 個並べた線を出す
+Sub DrawRule(n As Long, mark As String)
+    Dim i As Long
+    For i = 1 To n
+        Print mark;
+    Next
+    Print
+End Sub
+
+' 見出しを線で囲んで出す
+Sub ShowTitle(text As String)
+    DrawRule(30, "=")
+    Print "  " + text
+    DrawRule(30, "=")
+End Sub
+
+' 名前と棒を 1 行で出す。■ 1 つが 10
+Sub ShowBar(label As String, value As Long)
+    Print label + " ";
+    DrawRule(value \ 10, "■")
+End Sub
+
+ShowTitle("図書室で借りた本の数")
+ShowBar("4 月", 40)
+ShowBar("5 月", 70)
+ShowBar("6 月", 30)
+ShowBar("7 月", 90)
+DrawRule(30, "-")
+Print "■ 1 つで 10 冊"
