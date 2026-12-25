@@ -21,7 +21,7 @@ body > .site-head { margin: -8px -8px 16px; }
 /* 左にキャッチフレーズ、右に紹介文。狭い画面では縦に並べる */
 .top-head { display: flex; gap: 28px; align-items: center; margin: 16px 2px 8px; }
 .top-catch { flex: 0 1 494px; text-wrap: balance; }
-.top-intro { flex: 1 1 0; min-width: 0; }
+.top-intro { flex: 1 1 0; min-width: 0; color: #555; }
 .top-head p { margin: 0; }
 .top-head .catch { font-size: 22px; font-weight: bold; line-height: 1.5; color: #0a1128; }
 .top-head .catch span { display: inline-block; text-wrap: balance; }
