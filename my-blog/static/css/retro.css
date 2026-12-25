@@ -105,6 +105,10 @@ small { font-size: 0.8em; }
 body > .site-foot { margin: 40px -8px -8px; }
 
 /* せまい画面では 1 段にして、講座 → 新着 → そのほか の順に並べる */
+/* 新着記事の下の「過去の記事はこちら」 */
+.main-col .more { text-align: right; }
+.more .years span:last-child { margin-right: 0; }
+
 @media (max-width: 860px) {
   .top-head { flex-direction: column; align-items: stretch; gap: 12px; }
   .top-catch, .top-intro { flex: none; }

@@ -91,7 +91,7 @@
           {{ range first 8 $posts }}
             <p class="news"><span class="date">{{ .Date.Format "2006/01/02" }}</span> <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
           {{ end }}
-          <p><a href="{{ "/posts/" | relURL }}">→ 過去の記事はこちら</a>（全{{ len $posts }}件）<br>
+          <p class="more"><a href="{{ "/posts/" | relURL }}">→ 過去の記事はこちら</a>（全{{ len $posts }}件）<br>
           <span class="years">{{ range $posts.GroupByDate "2006" }}<span><a href="{{ "/posts/" | relURL }}#y{{ .Key }}">{{ .Key }}年</a> ({{ len .Pages }})</span> {{ end }}</span></p>
         </div>
       </div>
