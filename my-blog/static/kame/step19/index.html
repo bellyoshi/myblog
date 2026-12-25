@@ -147,7 +147,7 @@ End If</pre>
 <div class="talk r"><div class="who"><img src="../img/r_surprised.png" alt=""><span>ロクヨン</span></div><div class="say">……あれ？　うさぎは起きて走ってきたのに、まだ「昼寝中」って出てる！</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">寝ているときに書いた文字は、だれかが消すまで、ずっと画面に残るの。起きたあとは何も書いていないからね。</div></div>
 <div class="talk r"><div class="who"><img src="../img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">じゃあ、起きたら、同じ場所に別の文字を書けばいい！</div></div>
-<div class="cap">直したところ</div><pre class="code">    Locate 0, 8
+<div class="cap">直したところ</div><pre class="code" data-play="#5-race">    Locate 0, 8
     If hirune = 1 Then
         Print "うさぎは昼寝中 Zzz    "
     ElseIf neta = 1 Then
@@ -160,7 +160,7 @@ End If</pre>
 <div class="talk r"><div class="who"><img src="../img/r_idea.png" alt=""><span>ロクヨン</span></div><div class="say">……そうだ！　ぼくのしっぽには、<b>BASIC の推進ノズル</b> がある！</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">ロケット ブースター！</div></div>
 <div class="talk r"><div class="who"><img src="../img/r_excited.png" alt=""><span>ロクヨン</span></div><div class="say">レースの後半で 1 回だけ、ブースターに火がつく。火がついたら、20 コマのあいだ、1 コマに 1 マス進む！</div></div>
-<div class="cap">亀を進めるところ</div><pre class="code">    ' 亀を進める
+<div class="cap">亀を進めるところ</div><pre class="code" data-play="#5-race">    ' 亀を進める
     If booster &gt; 0 Then
         kame = kame + 1
         booster = booster - 1

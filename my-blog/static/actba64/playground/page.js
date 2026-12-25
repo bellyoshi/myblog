@@ -14,6 +14,12 @@ function makeWorker(js, mem, stack) {
 }
 
 $('stdinBox').hidden = LIVE;
+// #code=（encodeURIComponent したソース）で開くと、そのソースが入った状態になる。動かすのは「実行」を押してから
+if (location.hash.indexOf('#code=') === 0) {
+  try {
+    DATA.samples.unshift({ name: 'リンクのソース', source: decodeURIComponent(location.hash.slice(6)), stdin: '' });
+  } catch (e) { /* 壊れたリンクなら、いつものサンプルで開く */ }
+}
 DATA.samples.forEach(function (s, i) { $('sample').add(new Option(s.name, i)); });
 // playground/#5-race のように、開くときのサンプルを選べる
 DATA.samples.forEach(function (s, i) { if ('#' + s.name === location.hash + '.abp') $('sample').value = i; });

@@ -1,4 +1,5 @@
 // コードの枠（pre.code）の右上に「コピー」ボタンを付ける
+// 亀講座では、枠の下に「プレイグラウンドで確かめる」のリンクも付ける
 (function () {
   var css = document.createElement("style");
   css.textContent =
@@ -8,6 +9,7 @@
     "border:1px solid rgba(255,255,255,.35);border-radius:4px;cursor:pointer;opacity:.75}" +
     ".codewrap .copybtn:hover{opacity:1;background:rgba(255,255,255,.22)}" +
     ".codewrap .copybtn.done{background:#2f7d4f;border-color:#2f7d4f;opacity:1}" +
+    ".codewrap .playlink{margin:-.9em 0 1.4em;text-align:right;font-size:13px}" +
     "pre.code details.fold summary{cursor:pointer;color:#9fb3c8;list-style-position:inside}" +
     "pre.code details.fold[open] summary{margin-bottom:.2em}";
   document.head.appendChild(css);
@@ -46,6 +48,18 @@
     return c.textContent;
   }
 
+  // ソースを # のあとに入れて渡す。単独では動かない部分だけのソースは、data-play に開く先（#5-race など）を書いておく
+  function playLink(pre) {
+    var p = document.createElement("div"), a = document.createElement("a");
+    p.className = "playlink";
+    a.href = "/actba64/playground/" + (pre.getAttribute("data-play") || "#code=" + encodeURIComponent(codeText(pre)));
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "▶ プレイグラウンドで確かめる";
+    p.appendChild(a);
+    return p;
+  }
+
   document.querySelectorAll("pre.code").forEach(function (pre) {
     var wrap = document.createElement("div");
     wrap.className = "codewrap";
@@ -68,6 +82,7 @@
       });
     });
     wrap.appendChild(btn);
+    if (location.pathname.indexOf("/kame/") === 0) wrap.appendChild(playLink(pre));
   });
 })();
 
