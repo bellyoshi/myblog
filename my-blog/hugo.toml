@@ -14,7 +14,7 @@ enableRobotsTXT = true
   description = 'BASICから始めて、ゲームを作り、コンパイラーを作り、最後は自分のブラウザーで自分の言語を動かす。プログラミングの仕組みを、実際に作りながら学ぶ技術サイト。無料の開発ソフト ActBa64 と、はじめての人から読める講座を公開しています。'
   author = 'ブログ管理者'
   # ActBa64 の最新版。新しい版を出したら、ここだけ直す（ダウンロードのリンクと Ver の表示に使う）
-  actba64Version = '0.3.5'
+  actba64Version = '0.3.6'
   github = 'your-github-username'
   twitter = 'your-twitter-username'
   showSummary = true
