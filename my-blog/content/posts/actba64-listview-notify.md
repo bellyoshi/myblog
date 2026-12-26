@@ -3,7 +3,7 @@ title: "ActBa64 で仮想リストビューに何も出なかった話（LVN_GET
 date: 2026-12-18T23:00:00+09:00
 draft: false
 featured_image: "/images/notify-after.webp"
-description: "ActiveBasic 4.24 で動く仮想リストビューのサンプルが、ActBa64 では空のまま。原因は、ActBa64 の窓が Unicode なのでリストビューの通知が W 版（LVN_GETDISPINFOW）で来ること。WM_NOTIFYFORMAT と NFR_ANSI のしくみ、日本語まで出す方法、AB4 と同じ Shift_JIS の文字列と A 版の API にするコンパイルオプション -sjis。サンプルのダウンロード付き。"
+description: "ActiveBasic 4.24 で動く仮想リストビューのサンプルが、ActBa64 では空のまま。原因は、ActBa64 の窓が Unicode なのでリストビューの通知が W 版（LVN_GETDISPINFOW）で来ること。WM_NOTIFYFORMAT と NFR_ANSI のしくみ、日本語まで出す方法、AB4 と同じ Shift_JIS の文字列と A 版の API にするコンパイルオプション /sjis。サンプルのダウンロード付き。"
 tags: ["Actba64", "ActiveBasic", "リストビュー", "Unicode", "WM_NOTIFY"]
 categories: ["技術"]
 author: "ブログ管理者"
@@ -91,7 +91,7 @@ A 版の通知では、リストビューは `pszText` の中身を Shift-JIS（
 日本語も出す方法は 2 つあります。
 
 - ソースを直して、W 版の通知に W 版で答える。UTF-8 のまま使えます。
-- ソースを変えずに、コンパイルオプション `-sjis` で文字列ごと Shift_JIS にする（ActBa64 v0.3.6 から）。
+- ソースを変えずに、コンパイルオプション `/sjis` で文字列ごと Shift_JIS にする（ActBa64 v0.3.6 から）。
 
 ## 日本語も出す方法 1（W 版で答える）
 
@@ -150,13 +150,15 @@ wsprintf(buf,"データ0:%d",i)
 
 同じソースで、AB4.24・ActBa64 の 32 ビット・64 ビットの 3 つとも「データ0:2」「データ0:3」…と日本語で出ました。
 
-## 日本語も出す方法 2（-sjis でビルドする）
+## 日本語も出す方法 2（/sjis でビルドする）
 
-ActBa64 v0.3.6 には、**コンパイルオプション `-sjis`**（`/sjis` でも同じ）が入りました。AB4 のソースを変えずに、AB4 と同じ動きにするためのものです。
+ActBa64 v0.3.6 には、**コンパイルオプション `/sjis`**（`-sjis` でも同じ）が入りました。AB4 のソースを変えずに、AB4 と同じ動きにするためのものです。
 
 ```
-actba64 win1.pj -actba32 -sjis -o win1.exe
+actba64 win1.pj -actba32 /sjis -o win1.exe
 ```
+
+64 ビットの exe にするときは `-actba32` を外します。ProjectEditor では、Basic メニューの「文字列を Shift_JIS にする・AB4 互換(-sjis)」にチェックを入れてからコンパイルします。
 
 付けると、次のように変わります。
 
@@ -166,9 +168,9 @@ actba64 win1.pj -actba32 -sjis -o win1.exe
 
 通知が A 版で来て、`lstrcpy` で書く文字列も Shift_JIS なので、元の `Case LVN_GETDISPINFO` のままで日本語が化けません。
 
-![左が -sjis なし、中が -sjis の 32 ビット、右が -sjis の 64 ビット](/images/notify-sjis.webp)
+![左が /sjis なし、中が /sjis の 32 ビット、右が /sjis の 64 ビット](/images/notify-sjis.webp)
 
-3 つとも、W 版の通知を待たず `Case LVN_GETDISPINFO` だけにした同じソースです。`-sjis` なしでは空のままで、`-sjis` を付けると 32 ビットでも 64 ビットでも日本語が出ました。
+3 つとも、W 版の通知を待たず `Case LVN_GETDISPINFO` だけにした同じソースです。`/sjis` なしでは空のままで、`/sjis` を付けると 32 ビットでも 64 ビットでも日本語が出ました。
 
 気をつける点もあります。
 
@@ -177,11 +179,23 @@ actba64 win1.pj -actba32 -sjis -o win1.exe
 
 付けなければ、これまでどおり UTF-8 と W 版です。
 
-> **`-notifyansi` について:** この記事では以前、通知だけを A 版にする `-notifyansi` を紹介していました（v0.3.3〜v0.3.5 にあります）。日本語が化けるので、v0.3.6 で `-sjis` に置き換えて削除しました。使っている場合は `-sjis` に変えてください。`#ifdef _NOTIFY_ANSI` と書いたところは `#ifdef _SJIS` になります。
+文字列の中身がどう変わるかは、発表会の[発表 5「文字は UTF-8」](/diff/step05/)で、同じソースを `/sjis` ありとなしで動かしてくらべています。
+
+## どちらを選ぶか
+
+| | 方法 1（W 版で答える） | 方法 2（`/sjis`） |
+|---|---|---|
+| ソース | 直す | そのまま |
+| 文字列の中身 | UTF-8 | Shift_JIS |
+| Shift_JIS に無い文字（韓国語や絵文字など） | 出せる | 出せない |
+
+昔の AB4 のソースをそのまま動かしたいなら方法 2、これから手を入れていくなら方法 1 が向いています。
+
+> **`-notifyansi` について:** この記事では以前、通知だけを A 版にする `-notifyansi` を紹介していました（v0.3.3〜v0.3.5 にあります）。日本語が化けるので、v0.3.6 で `/sjis` に置き換えて削除しました。使っている場合は `/sjis` に変えてください。`#ifdef _NOTIFY_ANSI` と書いたところは `#ifdef _SJIS` になります。
 
 ## まとめ
 
 - ActBa64 の窓は Unicode なので、コモンコントロールの通知は W 版（`LVN_GETDISPINFOW` = -177 など）で来ます。
 - 通知の形は、コントロールが親に `WM_NOTIFYFORMAT` で尋ねて決めます。`NFR_ANSI` と答えれば A 版になります。
 - ただし、ActBa64 の文字列は UTF-8 なので、通知だけを A 版にすると日本語が化けます。
-- 日本語を出すには、W 版の通知を受けて `MultiByteToWideChar` で書きます。AB4 のソースを変えずに使いたいときは、ActBa64 v0.3.6 からの `-sjis` でビルドします。
+- 日本語を出すには、W 版の通知を受けて `MultiByteToWideChar` で書きます。AB4 のソースを変えずに使いたいときは、ActBa64 v0.3.6 からの `/sjis` でビルドします。

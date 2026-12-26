@@ -50,12 +50,34 @@ ActBa64 の文字は UTF-8 です</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">そうだったんだね。で、「取り替えて呼んでる」ってどういうこと？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">Windows の API には、名前の最後が A のもの（Shift_JIS などで渡す）と W のもの（UTF-16 で渡す）がある。ActiveBasic の <code>SetWindowText</code> は A 版。ActBa64 の <code>SetWindowText</code> は、UTF-8 を UTF-16 に直してから W 版を呼ぶ関数なんだ。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">だから気をつけることが 1 つ。昔のソースで、自分で <code>Declare Function SetWindowTextA ...</code> のように A 版を宣言していると、UTF-8 の文字を Shift_JIS だと思って出すから、文字化けする。そういう <code>Declare</code> は消して、ActBa64 が用意しているものを使ってね。</div></div>
+<h2>Shift_JIS のまま動かす <code>/sjis</code></h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">昔のプログラムが、Shift_JIS のつもりで作ってあったら？ 「あ」は 2 バイト、って決めてあるとか。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バクスビー</span></div><div class="say">そのために、v0.3.6 で <code>/sjis</code> というオプションを付けたんだ。コンパイルするときに付けると、文字列の中身が ActiveBasic と同じ Shift_JIS になる。<code>-sjis</code> と書いても同じ。</div></div>
+<div class="cap">sjis.abp</div><pre class="code">Print "「あ」は"; Len("あ"); " バイト"
+#ifdef _SJIS
+Print "文字列は Shift_JIS です"
+#else
+Print "文字列は UTF-8 です"
+#endif</pre>
+<div class="cap">何も付けないとき（ActBa64）</div><pre class="cmd">&gt; actba64 sjis.abp -o sjis.exe
+&gt; sjis.exe
+「あ」は 3  バイト
+文字列は UTF-8 です</pre>
+<div class="cap"><code>/sjis</code> を付けたとき（ActBa64）</div><pre class="cmd">&gt; actba64 sjis.abp /sjis -o sjis.exe
+&gt; sjis.exe
+「あ」は 2  バイト
+文字列は Shift_JIS です</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">同じソースなのに、「あ」が 3 バイトから 2 バイトになった！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>SetWindowText</code> みたいな API も、ActiveBasic と同じ A 版を呼ぶようになる。だから、さっきの <code>SetWindowTextA</code> を自分で宣言しているソースも、消さずにそのままで化けない。<code>_SJIS</code> が定義されるから、<code>#ifdef _SJIS</code> で分けることもできるよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、いつも付けておけばいい？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">ううん。Shift_JIS に無い文字は使えなくなるから、さっきの韓国語は出せない。それに、使えるのは Windows の exe を作るときだけ。新しく作るなら何も付けない、昔のソースを直さずに動かしたいなら <code>/sjis</code>、と選んでね。</div></div>
+<p>ProjectEditor では、Basic メニューの「文字列を Shift_JIS にする・AB4 互換(-sjis)」にチェックを入れます。リストビューの日本語が化ける例は、<a href="/posts/actba64-listview-notify/">仮想リストビューの記事</a>にあります。</p>
 <h2>まとめ</h2>
-<table class="t"><tr><th></th><th>ActiveBasic</th><th>ActBa64</th></tr>
-<tr><td>文字列の中身</td><td>Shift_JIS</td><td>UTF-8</td></tr>
-<tr><td>読めるソース</td><td>Shift_JIS</td><td>UTF-8 と Shift_JIS</td></tr>
-<tr><td>窓の文字（API）</td><td>A 版</td><td>W 版に取り替えて呼ぶ</td></tr></table>
-<p class="dl">サンプル: <a href="step05_utf8.zip">step05_utf8.zip</a>（hello_world.abp、utf8.abp）</p>
+<table class="t"><tr><th></th><th>ActiveBasic</th><th>ActBa64</th><th>ActBa64（<code>/sjis</code>）</th></tr>
+<tr><td>文字列の中身</td><td>Shift_JIS</td><td>UTF-8</td><td>Shift_JIS</td></tr>
+<tr><td>読めるソース</td><td>Shift_JIS</td><td>UTF-8 と Shift_JIS</td><td>UTF-8 と Shift_JIS</td></tr>
+<tr><td>窓の文字（API）</td><td>A 版</td><td>W 版に取り替えて呼ぶ</td><td>A 版</td></tr></table>
+<p class="dl">サンプル: <a href="step05_utf8.zip">step05_utf8.zip</a>（hello_world.abp、utf8.abp、sjis.abp）</p>
 
 <div class="nav"><span><a href="../step04/">&lt;&lt; 発表 4. 64 ビットの exe</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step06/">発表 6. 大きな数が、ちゃんと出る &gt;&gt;</a></span></div>
 <div class="foot">
