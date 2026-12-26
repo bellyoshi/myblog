@@ -25,7 +25,7 @@
 <p class="vol">発表 16</p>
 <h1>まだ同じところ・まだ足りないところ</h1>
 
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">発表 16 は、正直に。まだ直していないところ、ActiveBasic と同じで「できない」ところの話。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">発表 16 は、正直に。まだ直していないところ、ActiveBasic と同じで「できない」ところ、それから、わざと同じにしたところの話。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">発表会なのに？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_wink.png" alt=""><span>バクスビー</span></div><div class="say">いいところだけ言うのは、ずるいからね。</div></div>
 <h2>ActiveBasic と同じで、できないこと</h2>
@@ -42,9 +42,53 @@ error: エラー 1 件</pre>
 Print "green"</pre>
 <div class="cap">ActBa64 でコンパイルしたところ</div><pre class="cmd">&gt; actba64 color.abp -o color.exe
 error: color.abp(1): API / 関数 'Color' が見つかりません
-error: コード生成に失敗しました (AstToIr)</pre>
+error: エラー 1 件</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">キーを 1 つ読む <code>Inkey$</code> は？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">それも <code>#prompt</code> の画面だけ。コンソールでは使えない。これも ActiveBasic と同じだよ。</div></div>
+<h2>わざと ActiveBasic と同じにしたこと</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">次は、改善ではなくて、わざと ActiveBasic 4.24 に合わせたところ。200 + 100 はいくつ？</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">300！</div></div>
+<div class="cap">byte.abp</div><pre class="code">#console
+Dim b As Byte
+Dim d As DWord
+b = 200
+d = b + 100
+Print d
+d = 100 + b
+Print d
+d = (b As Long) + 100
+Print d</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">44
+300
+300</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">44!?　足し算をまちがえてる！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActiveBasic 4.24 でも 44 だよ。整数の変数に入れるとき、式のいちばん左の型に合わせて切るんだ。<code>b</code> は <code>Byte</code> で、255 までしか入らない。300 は入りきらないから、300 - 256 で 44 になる。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>100 + b</code> だと 300 なのに？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">いちばん左が <code>100</code> だから、切られない。300 がほしいときは、3 つ目のように <code>(b As Long) + 100</code> と、先に広げておけばいい。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">300 のほうが正しいなら、300 にすればいいのに。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 も v0.3.4 までは 300 だった。でも、あふれて 0 に戻ることを当てにした計算が、昔のプログラムにはあるんだ。答えが変わったら、そのプログラムは動かなくなる。だから v0.3.5 で、ActiveBasic と同じ 44 にしたんだよ。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">「タダシイ」ト「オナジ」ハ、ベツノ モノデス。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">もう 1 つ。ループの中に <code>Dim</code> を書いたら？</div></div>
+<div class="cap">loop.abp</div><pre class="code">#console
+Sub Main()
+    Dim k As Long
+    For k = 1 To 3
+        Dim x As Long
+        x = x + 1
+        Print x
+    Next k
+End Sub
+Main()</pre>
+<div class="cap">実行したところ（ActBa64）</div><pre class="cmd">1
+1
+1</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Sub</code> や <code>Function</code> の中の <code>Dim</code> は、通るたびに 0 に戻る。これも v0.3.5 で ActiveBasic と同じにしたところ。前は 1、2、3 と増えていたんだ。</div></div>
+<table class="t"><tr><th>書き方</th><th>前の ActBa64（v0.3.4 まで）</th><th>ActiveBasic 4.24 と今の ActBa64</th></tr>
+<tr><td><code>b = 200</code>（<code>Byte</code>）で <code>d = b + 100</code></td><td>300</td><td>44</td></tr>
+<tr><td>手続きの中の、ループの中の <code>Dim</code></td><td>前の回の値が残る</td><td>毎回 0 に戻る</td></tr>
+<tr><td><code>String</code> の変数に数を入れる（<code>s = 64</code>）</td><td>コンパイルが通ってしまう</td><td>「型が違います」のエラー</td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">ただし、まだ全部は合わせていない。<code>Byte</code> で始まる式を切るのは、変数に入れるときだけ。配列の要素や <code>Type</code> のメンバに入れるときは、ActiveBasic 4.24 でどうなるかをまだ確かめていないから、切らずに 300 のままだよ。</div></div>
+<p>ほかの違いと、見つけたいきさつは、<a href="/posts/actba64-ab424-compat/">200 + 100 が 44 になる</a>の記事にまとめてあります。</p>
 <h2>まだ足りないこと</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_troubled.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 にまだ無いものもある。</div></div>
 <ul><li>リソースとして書くメニュー（MENU）とダイアログ（DIALOG）。アイコンと画像は入れられる。プロジェクトの <code>.wnd</code> に書くメニューは使える（<a href="../../win32/step07/">Win32 講座 Vol7</a>）。</li>
@@ -55,12 +99,12 @@ error: コード生成に失敗しました (AstToIr)</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">昔の ActiveBasic のソースを ActBa64 に持ってくるとき、気をつけることは？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">3 つ覚えておけば、だいたい大丈夫。</div></div>
 <table class="t"><tr><th>昔のソースにあったら</th><th>起きること</th><th>直し方</th></tr>
-<tr><td>A 版の API を自分で <code>Declare</code>（<code>SetWindowTextA</code> など）</td><td>文字化けする（発表 5）</td><td>その <code>Declare</code> を消す</td></tr>
+<tr><td>A 版の API を自分で <code>Declare</code>（<code>SetWindowTextA</code> など）</td><td>文字化けする（発表 5）</td><td>その <code>Declare</code> を消す。または <code>/sjis</code> を付けてコンパイルする</td></tr>
 <tr><td>番地を <code>DWord</code> で持つ、<code>GetDWord</code> で読む</td><td>64 ビットで番地が切れる（発表 4）</td><td><code>VoidPtr</code> にする</td></tr>
 <tr><td>vtable を自分で書きかえる</td><td>64 ビットで落ちる（発表 7）</td><td><code>Virtual</code> と <code>Override</code> にする</td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">32 ビットのままでいいなら？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>-actba32</code> を付ければ、2 つ目と 3 つ目は昔のまま動くことが多いよ。</div></div>
-<p class="dl">サンプル: <a href="step16_mada.zip">step16_mada.zip</a>（color.abp、onerror.abp）</p>
+<p class="dl">サンプル: <a href="step16_mada.zip">step16_mada.zip</a>（byte.abp、color.abp、loop.abp、onerror.abp）</p>
 
 <div class="nav"><span><a href="../step15/">&lt;&lt; 発表 15. デバッガー</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step17/">発表 17. 20 年前の入門講座を動かす &gt;&gt;</a></span></div>
 <div class="foot">
