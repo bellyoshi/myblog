@@ -27,7 +27,8 @@
       <small>プログラムを一度も書いたことがない人向け。ActBa64 の用意のしかたから、1 回に 1 つずつ進みます。</small>
       <ul>
         <li>ほかの BASIC を少し知っている人は → <a href="{{ "/basic/" | relURL }}">ActBa64 基本講座</a></li>
-        <li>すぐに使ってみたい人は → <a href="{{ partial "actba64-zip.html" . }}">ActBa64 をダウンロード</a> Ver{{ .Site.Params.actba64Version }}（<a href="{{ "/kame/step02/" | relURL }}">動かし方</a>）</li>
+        <li>いますぐ使ってみたい人は → <a href="{{ "/actba64/playground/" | relURL }}">プレイグラウンド</a></li>
+        <li>ダウンロードして使ってみたい人は → <a href="{{ partial "actba64-zip.html" . }}">ActBa64 をダウンロード</a> Ver{{ .Site.Params.actba64Version }}（<a href="{{ "/kame/step02/" | relURL }}">動かし方</a>）</li>
         {{ with .Site.GetPage "/posts/actba64-course-reading-order" }}<li>どの講座を読むか迷ったら → <a href="{{ .RelPermalink }}">ActBa64 講座の読み順</a></li>{{ end }}
         {{ with .Site.GetPage "/posts/about-this-site" }}<li>このサイトをもっと知りたい人は → <a href="{{ .RelPermalink }}">このサイトは何？</a></li>{{ end }}
       </ul>
