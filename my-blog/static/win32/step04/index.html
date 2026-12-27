@@ -26,40 +26,40 @@
 <h1>Sub と Function を作る</h1>
 
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">まとまった処理に名前を付けておくと、何度でも呼び出せて、プログラムが読みやすくなるよ。値を返さないものが <code>Sub</code>、値を返すものが <code>Function</code>（まとめて「プロシージャ」）だったね。</div></div>
-<h2>BMI を求める</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">身長と体重から体格指数（BMI）を求めて、ことばにして表示するプログラムだよ。</div></div>
-<div class="cap">bmi.abp</div><pre class="code">' 体格指数（BMI）を求める Function と、結果を出す Sub
+<h2>華氏の気温を摂氏に直す</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">アメリカなどで使われている華氏（°F）の気温を、日本で使う摂氏（℃）に直して、ことばを付けて表示するプログラムだよ。</div></div>
+<div class="cap">kion.abp</div><pre class="code">' 華氏を摂氏に直す Function と、結果を出す Sub
 
-' 身長（cm）と体重（kg）から BMI を返す
-Function Bmi(heightCm As Double, weightKg As Double) As Double
-    Dim m As Double
-    m = heightCm / 100
-    Bmi = weightKg / (m * m)
+' 華氏（°F）の気温から、摂氏（℃）の気温を返す
+Function ToCelsius(f As Double) As Double
+    Dim d As Double
+    d = f - 32
+    ToCelsius = d * 5 / 9
 End Function
 
-' BMI の値をことばにする
-Function BmiWord(b As Double) As String
-    If b &lt; 18.5 Then
-        BmiWord = "やせ"
-    ElseIf b &lt; 25 Then
-        BmiWord = "ふつう"
+' 摂氏の気温をことばにする
+Function KionWord(c As Double) As String
+    If c &lt; 15 Then
+        KionWord = "寒い"
+    ElseIf c &lt; 28 Then
+        KionWord = "ちょうどいい"
     Else
-        BmiWord = "肥満"
+        KionWord = "暑い"
     End If
 End Function
 
-' 1 人分の結果をメッセージ ボックスに出す
-Sub ShowResult(who As String, heightCm As Double, weightKg As Double)
-    Dim b As Double
-    b = Bmi(heightCm, weightKg)
-    MessageBox(0, who + " さんの BMI は " + Str$(Int(b * 10) / 10) + "（" + BmiWord(b) + "）です。", "BMI", MB_OK)
+' 1 回分の結果をメッセージ ボックスに出す
+Sub ShowResult(when As String, f As Double)
+    Dim c As Double
+    c = ToCelsius(f)
+    MessageBox(0, when + "の気温は " + Str$(Int(c * 10) / 10) + " ℃（" + KionWord(c) + "）です。", "気温", MB_OK)
 End Sub
 
-ShowResult("たろう", 172, 64)
-ShowResult("はなこ", 158, 43)
-ShowResult("じろう", 180, 90)</pre>
-<p class="shot"><img src="scr.png" alt="BMI のメッセージ ボックス"></p>
-<ul><li><code>Function 名前(引数 As 型, ...) As 戻り値の型</code> で作ります。関数の名前に値を入れると、それが戻り値になります（<code>Bmi = ...</code>）。</li><li><code>Sub</code> は戻り値がありません。<code>ShowResult(...)</code> のように呼び出すだけです。</li><li>プロシージャの中で <code>Dim</code> した変数（<code>m</code> や <code>b</code>）は、その中だけで使えます（ローカル変数）。</li></ul>
+ShowResult("朝", 50)
+ShowResult("昼", 86)
+ShowResult("夕方", 68)</pre>
+<p class="shot"><img src="scr.png" alt="気温のメッセージ ボックス"></p>
+<ul><li><code>Function 名前(引数 As 型, ...) As 戻り値の型</code> で作ります。関数の名前に値を入れると、それが戻り値になります（<code>ToCelsius = ...</code>）。</li><li><code>Sub</code> は戻り値がありません。<code>ShowResult(...)</code> のように呼び出すだけです。</li><li>プロシージャの中で <code>Dim</code> した変数（<code>d</code> や <code>c</code>）は、その中だけで使えます（ローカル変数）。</li></ul>
 <h2>引数の渡し方</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">引数は、ふつうは値の写しが渡るよ（<code>ByVal</code>）。<code>ByRef</code> を付けると変数そのものが渡って、プロシージャの中で書き換えると呼んだ側の変数も変わるんだ。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">Vol9 では、<code>ByRef</code> で構造体に値を入れてもらう使い方をするよ。</div></div>
@@ -70,7 +70,7 @@ End Sub
 Dim p As Long
 p = 1000
 AddTax(p)       'p は 1100 になる</pre>
-<p class="dl">サンプル プロジェクト: <a href="step04_procedure.zip">step04_procedure.zip</a>（bmi.abp）</p>
+<p class="dl">サンプル プロジェクト: <a href="step04_procedure.zip">step04_procedure.zip</a>（kion.abp）</p>
 
 <div class="nav"><span><a href="../step03/">&lt;&lt; Vol3. If・Select Case・くり返し</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step05/">Vol5. RAD でウィンドウを作る &gt;&gt;</a></span></div>
 <div class="foot">
