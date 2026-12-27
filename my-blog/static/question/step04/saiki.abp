@@ -1,0 +1,93 @@
+#console
+' 4 つの数から 2 つを選んで計算し、1 つにまとめる。これを再帰でくり返して、42 になる式をぜんぶ探す
+' 割り算は分数のまま計算するので、とちゅうで割り切れなくてもよい
+
+' 段ごとに、残っている数（分子・分母）と、その数を作った式を置く
+Dim vn[4, 3] As Int64, vd[4, 3] As Int64, vs[4, 3] As String
+Dim found[999] As String, foundCount As Long, tried As Long
+
+Function Gcd(a As Int64, b As Int64) As Int64
+	Dim t As Int64
+	If a < 0 Then a = -a
+	If b < 0 Then b = -b
+	While b <> 0
+		t = a Mod b
+		a = b
+		b = t
+	Wend
+	Gcd = a
+End Function
+
+' 式をまだ見つけていなければ、覚えておく
+Sub AddFound(s As String)
+	Dim i As Long
+	For i = 1 To foundCount
+		If found[i] = s Then Exit Sub
+	Next
+	foundCount = foundCount + 1
+	found[foundCount] = s
+End Sub
+
+' lv 段目に k 個の数があるとき、2 つを選んでまとめ、lv + 1 段目へ進む
+Sub Solve(lv As Long, k As Long)
+	Dim i As Long, j As Long, m As Long, t As Long, op As Long
+	Dim an As Int64, ad As Int64, bn As Int64, bd As Int64, rn As Int64, rd As Int64, g As Int64
+	Dim sa As String, sb As String, rs As String
+	If k = 1 Then
+		tried = tried + 1
+		If vn[lv, 0] = 42 * vd[lv, 0] Then AddFound(vs[lv, 0])
+		Exit Sub
+	End If
+	For i = 0 To k - 2
+		For j = i + 1 To k - 1
+			' 選ばなかった数を、次の段へ写す
+			t = 0
+			For m = 0 To k - 1
+				If m <> i And m <> j Then
+					vn[lv + 1, t] = vn[lv, m]
+					vd[lv + 1, t] = vd[lv, m]
+					vs[lv + 1, t] = vs[lv, m]
+					t = t + 1
+				End If
+			Next
+			an = vn[lv, i] : ad = vd[lv, i] : sa = vs[lv, i]
+			bn = vn[lv, j] : bd = vd[lv, j] : sb = vs[lv, j]
+			For op = 0 To 5
+				rd = 0
+				Select Case op
+					Case 0 : rn = an * bd + bn * ad : rd = ad * bd : rs = "(" + sa + " + " + sb + ")"
+					Case 1 : rn = an * bd - bn * ad : rd = ad * bd : rs = "(" + sa + " - " + sb + ")"
+					Case 2 : rn = bn * ad - an * bd : rd = ad * bd : rs = "(" + sb + " - " + sa + ")"
+					Case 3 : rn = an * bn : rd = ad * bd : rs = "(" + sa + " × " + sb + ")"
+					Case 4
+						If bn <> 0 Then rn = an * bd : rd = ad * bn : rs = "(" + sa + " ÷ " + sb + ")"
+					Case 5
+						If an <> 0 Then rn = bn * ad : rd = bd * an : rs = "(" + sb + " ÷ " + sa + ")"
+				End Select
+				If rd <> 0 Then
+					If rd < 0 Then rn = -rn : rd = -rd
+					g = Gcd(rn, rd)
+					If g = 0 Then g = 1
+					vn[lv + 1, t] = rn \ g
+					vd[lv + 1, t] = rd \ g
+					vs[lv + 1, t] = rs
+					Solve(lv + 1, k - 1)
+				End If
+			Next
+		Next
+	Next
+End Sub
+
+Dim i As Long, a As Long, b As Long, c As Long, d As Long
+Input "4 つの数（カンマで区切る）"; a, b, c, d
+vn[0, 0] = a : vn[0, 1] = b : vn[0, 2] = c : vn[0, 3] = d
+For i = 0 To 3
+	vd[0, i] = 1
+	vs[0, i] = Str$(vn[0, i])
+Next
+Solve(0, 4)
+For i = 1 To foundCount
+	If i <= 10 Then Print "  " + Mid$(found[i], 2, Len(found[i]) - 2) + " = 42"
+Next
+If foundCount > 10 Then Print "  ……ほか " + Str$(foundCount - 10) + " 個"
+Print Str$(tried) + " 通りを調べて、ちがう式が " + Str$(foundCount) + " 個見つかりました。"

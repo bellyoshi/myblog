@@ -1,0 +1,138 @@
+#console
+' 2019 年に見つかった「42 = 3 つの立方数の和」を、多倍長整数で確かめる
+' 42 = (-80538738812075974)^3 + 80435758145817515^3 + 12602123297335631^3
+
+Const BASE = 10000      ' 1 つの箱に 4 けたずつ入れる
+Const MAXL = 40         ' 箱の数（4 × 40 = 160 けたまで）
+
+' 大きな数を 10 個まで置ける。big[番号, i] が下から i 番目の 4 けた、blen[番号] が使っている箱の数
+Dim big[9, MAXL] As Long, blen[9] As Long
+Dim tmp[MAXL * 2] As Long
+
+' 10 進の文字列から、大きな数を作る
+Sub SetBig(r As Long, s As String)
+	Dim p As Long, i As Long, v As Long, st As Long
+	blen[r] = 0
+	p = Len(s)
+	While p > 0
+		st = p - 3
+		If st < 1 Then st = 1
+		v = 0
+		For i = st To p
+			v = v * 10 + (Asc(Mid$(s, i, 1)) - Asc("0"))
+		Next
+		big[r, blen[r]] = v
+		blen[r] = blen[r] + 1
+		p = st - 1
+	Wend
+End Sub
+
+' 大きな数を 10 進の文字列にする。上の箱から、4 けたずつそろえてつなぐ
+Function BigStr(r As Long) As String
+	Dim i As Long, s As String
+	s = Str$(big[r, blen[r] - 1])
+	For i = blen[r] - 2 To 0 Step -1
+		s = s + Right$("000" + Str$(big[r, i]), 4)
+	Next
+	BigStr = s
+End Function
+
+' tmp の中身を r 番に写す。上の 0 の箱は数えない
+Sub FromTmp(r As Long, n As Long)
+	Dim i As Long
+	While n > 1 And tmp[n - 1] = 0
+		n = n - 1
+	Wend
+	For i = 0 To n - 1
+		big[r, i] = tmp[i]
+	Next
+	blen[r] = n
+End Sub
+
+' r = a × b（筆算と同じ。箱どうしをかけて、くり上がりを次の箱へ）
+Sub BigMul(r As Long, a As Long, b As Long)
+	Dim i As Long, j As Long, carry As Long, t As Long
+	For i = 0 To blen[a] + blen[b]
+		tmp[i] = 0
+	Next
+	For i = 0 To blen[a] - 1
+		carry = 0
+		For j = 0 To blen[b] - 1
+			t = tmp[i + j] + big[a, i] * big[b, j] + carry
+			tmp[i + j] = t Mod BASE
+			carry = t \ BASE
+		Next
+		tmp[i + blen[b]] = tmp[i + blen[b]] + carry
+	Next
+	FromTmp(r, blen[a] + blen[b])
+End Sub
+
+' r = a + b
+Sub BigAdd(r As Long, a As Long, b As Long)
+	Dim i As Long, n As Long, carry As Long, t As Long
+	n = blen[a]
+	If blen[b] > n Then n = blen[b]
+	For i = 0 To n - 1
+		t = carry
+		If i < blen[a] Then t = t + big[a, i]
+		If i < blen[b] Then t = t + big[b, i]
+		tmp[i] = t Mod BASE
+		carry = t \ BASE
+	Next
+	tmp[n] = carry
+	FromTmp(r, n + 1)
+End Sub
+
+' r = a - b（a が b 以上のとき）。足りなければ上の箱から借りる
+Sub BigSub(r As Long, a As Long, b As Long)
+	Dim i As Long, borrow As Long, t As Long
+	For i = 0 To blen[a] - 1
+		t = big[a, i] - borrow
+		If i < blen[b] Then t = t - big[b, i]
+		If t < 0 Then
+			t = t + BASE
+			borrow = 1
+		Else
+			borrow = 0
+		End If
+		tmp[i] = t
+	Next
+	FromTmp(r, blen[a])
+End Sub
+
+' a と b をくらべる。a が大きければ 1、同じなら 0、小さければ -1
+Function BigCmp(a As Long, b As Long) As Long
+	Dim i As Long
+	If blen[a] <> blen[b] Then
+		If blen[a] > blen[b] Then BigCmp = 1 Else BigCmp = -1
+		Exit Function
+	End If
+	For i = blen[a] - 1 To 0 Step -1
+		If big[a, i] <> big[b, i] Then
+			If big[a, i] > big[b, i] Then BigCmp = 1 Else BigCmp = -1
+			Exit Function
+		End If
+	Next
+	BigCmp = 0
+End Function
+
+SetBig(0, "80538738812075974")   ' x（本当はマイナス）
+SetBig(1, "80435758145817515")   ' y
+SetBig(2, "12602123297335631")   ' z
+BigMul(3, 0, 0) : BigMul(3, 3, 0)   ' x^3
+BigMul(4, 1, 1) : BigMul(4, 4, 1)   ' y^3
+BigMul(5, 2, 2) : BigMul(5, 5, 2)   ' z^3
+Print "x^3 = -" + BigStr(3)
+Print "y^3 =  " + BigStr(4)
+Print "z^3 =  " + BigStr(5)
+
+' x はマイナスなので、y^3 + z^3 - (x の大きさ)^3 を計算する
+BigAdd(6, 4, 5)
+Print "y^3 + z^3 = " + BigStr(6)
+If BigCmp(6, 3) >= 0 Then
+	BigSub(7, 6, 3)
+	Print "x^3 + y^3 + z^3 = " + BigStr(7)
+Else
+	BigSub(7, 3, 6)
+	Print "x^3 + y^3 + z^3 = -" + BigStr(7)
+End If

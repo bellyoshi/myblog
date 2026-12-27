@@ -1,5 +1,5 @@
 // コードの枠（pre.code）の右上に「コピー」ボタンを付ける
-// 亀講座と基本講座では、枠の下に「プレイグラウンドで確かめる」のリンクも付ける
+// 亀講座・基本講座・究極の疑問講座では、枠の下に「プレイグラウンドで確かめる」のリンクも付ける
 (function () {
   var css = document.createElement("style");
   css.textContent =
@@ -51,11 +51,11 @@
   // ソースを # のあとに入れて渡す（受け取るのは /actba64/playground/page.js）
   //   data-play="#5-race"      単独では動かないソースの、かわりに開く先
   //   data-file="seiseki.txt"  プログラムが Open するファイル（ページと同じフォルダー）
-  //   「a.abp で足す・変える所」  ページと同じフォルダーに置いた a.abp の全体を開く
+  //   「a.abp で足す・変える所」「a.abp より」  ページと同じフォルダーに置いた a.abp の全体を開く
   function playLink(pre) {
     var dir = location.pathname.replace(/[^\/]*$/, "");
     var cap = pre.parentNode.previousElementSibling;
-    var part = cap && cap.className === "cap" && /^(\S+\.abp) で足す/.exec(cap.textContent);
+    var part = cap && cap.className === "cap" && /^(\S+\.abp) (?:で足す|より)/.exec(cap.textContent);
     var code = codeText(pre), hash = pre.getAttribute("data-play");
     if (!hash && part) hash = "#src=" + encodeURIComponent(dir + part[1]);
     // 基本講座で #console の無いソースは、動かないまちがいの例
@@ -96,7 +96,7 @@
       });
     });
     wrap.appendChild(btn);
-    if (/^\/(kame|basic)\//.test(location.pathname)) {
+    if (/^\/(kame|basic|question)\//.test(location.pathname)) {
       var link = playLink(pre);
       if (link) wrap.appendChild(link);
     }

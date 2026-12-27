@@ -1,0 +1,35 @@
+#console
+' 6 × 9 = 54 を、いろいろな進数で書いてみる。「42」と書く進数はある？
+
+' n を base 進数の文字列にする
+Function ToBase(n As Long, base As Long) As String
+	Dim s As String, d As Long
+	Const DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	If n = 0 Then ToBase = "0" : Exit Function
+	While n > 0
+		d = n Mod base
+		s = Mid$(DIGITS, d + 1, 1) + s
+		n = n \ base
+	Wend
+	ToBase = s
+End Function
+
+Dim base As Long, a As Long, b As Long, count As Long
+Print "6 × 9 = 54 を書くと"
+For base = 2 To 16
+	Print "  " + Right$(" " + Str$(base), 2) + " 進数: " + ToBase(54, base)
+Next
+
+Print
+Print "a × b の答えが「42」と書ける進数（a, b は 1 けた）"
+For base = 5 To 36
+	For a = 2 To base - 1
+		For b = a To base - 1
+			If ToBase(a * b, base) = "42" Then
+				Print "  " + Str$(base) + " 進数で " + ToBase(a, base) + " × " + ToBase(b, base) + " = 42"
+				count = count + 1
+			End If
+		Next
+	Next
+Next
+Print Str$(count) + " 個見つかりました。"

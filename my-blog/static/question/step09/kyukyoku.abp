@@ -1,0 +1,91 @@
+#console
+' 答えを 1 つ決めると、その答えになる「究極の疑問」をいろいろな方法で探す
+' 最後に、答えをこのプログラムの終了コードにして終わる
+
+Const R = 100
+
+Function ToBase(n As Long, base As Long) As String
+	Dim s As String, d As Long
+	Const DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	If n = 0 Then ToBase = "0" : Exit Function
+	While n > 0
+		d = n Mod base
+		s = Mid$(DIGITS, d + 1, 1) + s
+		n = n \ base
+	Wend
+	ToBase = s
+End Function
+
+' かけ算の質問
+Sub AskMul(n As Long)
+	Dim a As Long, shown As Long
+	Print "■ かけ算の質問"
+	For a = 2 To n - 1
+		If a * a > n Then Exit For
+		If n Mod a = 0 Then
+			Print "  " + Str$(a) + " × " + Str$(n \ a) + " は？"
+			shown = shown + 1
+		End If
+	Next
+	If shown = 0 Then Print "  1 とその数のほかに約数が無い（素数）ので、ありません"
+End Sub
+
+' 進数の質問。a × b を、その進数で書くと答えの数字の並びになる
+Sub AskBase(n As Long)
+	Dim base As Long, a As Long, b As Long, want As String, shown As Long
+	want = Str$(n)
+	Print "■ 進数の質問"
+	For base = 2 To 36
+		If base <> 10 Then
+			For a = 2 To base - 1
+				For b = a To base - 1
+					If ToBase(a * b, base) = want And shown < 5 Then
+						Print "  " + Str$(base) + " 進数で " + ToBase(a, base) + " × " + ToBase(b, base) + " は？"
+						shown = shown + 1
+					End If
+				Next
+			Next
+		End If
+	Next
+	If shown = 0 Then Print "  見つかりませんでした"
+End Sub
+
+' 3 つの立方数の質問（-R〜R で探す）
+Sub AskCubes(n As Long)
+	Dim x As Long, y As Long, z As Long, v As Int64
+	Print "■ 3 つの立方数の質問"
+	If n Mod 9 = 4 Or n Mod 9 = 5 Then
+		Print "  9 で割った余りが " + Str$(n Mod 9) + " なので、ありません"
+		Exit Sub
+	End If
+	For x = -R To R
+		For y = x To R
+			For z = y To R
+				v = x As Int64 * x * x + y As Int64 * y * y + z As Int64 * z * z
+				If v = n Then
+					Print "  (" + Str$(x) + ")^3 + (" + Str$(y) + ")^3 + (" + Str$(z) + ")^3 は？"
+					Exit Sub
+				End If
+				If v > n Then Exit For
+			Next
+		Next
+	Next
+	Print "  -" + Str$(R) + "〜" + Str$(R) + " では見つかりません。もっと大きな数で探そう"
+End Sub
+
+' 文字の質問
+Sub AskChar(n As Long)
+	If n >= 33 And n <= 126 Then
+		Print "■ 文字の質問"
+		Print "  文字コードが " + Str$(n) + " の文字「" + Chr$(n) + "」は何番？"
+	End If
+End Sub
+
+Dim n As Long
+Input "究極の答え"; n
+AskMul(n)
+AskBase(n)
+AskCubes(n)
+AskChar(n)
+Print "このプログラムの終了コードも " + Str$(n) + " にして終わります。"
+ExitProcess(n)
