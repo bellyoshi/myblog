@@ -68,7 +68,7 @@ push ebp             ; 256 KB 先に、いきなり書く → 落ちる</pre>
 <h2>何 KB から落ちる？</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、ページ 1 枚の 4 KB を超えたら落ちるの？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">配列の大きさを変えて、両方で試したよ。</div></div>
-<table class="t"><tr><th>関数の中の配列</th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
+<table class="t"><tr><th>関数の中の配列</th><th>ActiveBasic 4.24</th><th>ActBa64（64 ビット）</th></tr>
 <tr><td>4 KB、8 KB、16 KB</td><td>動く</td><td>動く</td></tr>
 <tr><td>20 KB、24 KB、28 KB、32 KB</td><td>落ちる（C0000005）</td><td>動く</td></tr>
 <tr><td>64 KB、128 KB、256 KB</td><td>落ちる（C0000005）</td><td>動く</td></tr>
@@ -88,14 +88,48 @@ sub  rsp, 1000h
 test [rsp], eax
 ……                  ; 256 KB なら 64 回</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">1 ページずつさわるから、ガードページを飛びこさないんだ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。2 つめ、スタックの予約を多めにした。exe の頭（PE ヘッダー）に、スタックをどれだけ予約するかを書く欄がある。</div></div>
-<table class="t"><tr><th>exe の PE ヘッダー</th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。2 つめ、64 ビットの exe では、スタックの予約を多めにした。exe の頭（PE ヘッダー）に、スタックをどれだけ予約するかを書く欄がある。</div></div>
+<table class="t"><tr><th>exe の PE ヘッダー</th><th>ActiveBasic 4.24</th><th>ActBa64（64 ビット）</th></tr>
 <tr><td>スタックの予約（SizeOfStackReserve）</td><td>1 MB</td><td>8 MB</td></tr>
 <tr><td>はじめに使えるようにする分（SizeOfStackCommit）</td><td>4 KB</td><td>4 KB</td></tr></table>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">8 倍！ だから 7.875 MB まで動いたんだ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">ただ、1 MB は Visual C++ で作った exe と同じ、Windows のふつうの大きさなんだ。ActiveBasic の予約が少なかったわけじゃない。落ちた原因は、入口で 1 ページずつさわっていなかったことだけ。ActBa64 は、大きな配列を置きやすいように、予約を多めにしたんだよ。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">8 MB ちょうどだと、プログラムがもう使っている分と合わせて予約を超えるから、ActBa64 でも落ちる。でも落ち方がちがう。<code>C00000FD</code> は「スタック オーバーフロー」。どこで、なぜ落ちたかが分かる落ち方なんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">ただ、1 MB は Visual C++ で作った exe と同じ、Windows のふつうの大きさなんだ。ActiveBasic の予約が少なかったわけじゃない。落ちた原因は、入口で 1 ページずつさわっていなかったことだけ。ActBa64 の 64 ビットの exe は、大きな配列を置きやすいように、予約を多めにしたんだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">8 MB ちょうどだと、プログラムがもう使っている分と合わせて予約を超えるから、ActBa64 の 64 ビットの exe でも落ちる。でも落ち方がちがう。<code>C00000FD</code> は「スタック オーバーフロー」。どこで、なぜ落ちたかが分かる落ち方なんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">ActBa64 は、32 ビットの exe も作れるよね。そっちも 8 MB？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">ううん。<code>-actba32</code> で作る 32 ビットの exe は 1 MB。ActiveBasic 4.24 や Visual C++ のふつうの大きさと同じだよ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、32 ビットだと、大きな配列はやっぱり落ちるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バクスビー</span></div><div class="say">32 ビットでも、入口で 1 ページずつさわるのは同じ。だから 1 MB の近くまで使える。試したら、1 つの配列は 100 万バイトまで動いて、104 万バイトで落ちた。落ち方は、こっちも <code>C00000FD</code> だ。</div></div>
 <div class="talk t"><div class="who"><img src="../../basic/img/t_victory.png" alt=""><span>ビット</span></div><div class="say">256 KB ノ ハイレツ、ラクラク デス。</div></div>
+
+<h2>再帰の深さもスタックで決まる</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">スタックを使うのは、大きな配列だけ？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">小さくても、積み重なれば同じだよ。関数が自分自身を呼ぶ<b>再帰</b>では、呼ぶたびにスタックを使って、戻るまで返さない。だから、深く呼びすぎると落ちる。何回で落ちるか、関数の中の配列の大きさを変えて測ってみた。</div></div>
+<div class="cap">落ちるまでの、およその再帰の回数（ActBa64、スタックの大きさは既定のまま）</div>
+<table class="t"><tr><th>関数の中の配列</th><th>64 ビット（8 MB）</th><th>32 ビット（1 MB）</th></tr>
+<tr><td>なし</td><td>10 万回</td><td>1.7 万回</td></tr>
+<tr><td>100 バイト</td><td>4.7 万回</td><td>6,500 回</td></tr>
+<tr><td>1,000 バイト</td><td>7,800 回</td><td>960 回</td></tr>
+<tr><td>4,000 バイト</td><td>2,000 回</td><td>200 回</td></tr>
+<tr><td>10,000 バイト</td><td>770 回</td><td>60 回</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_serious.png" alt=""><span>あくとば</span></div><div class="say">配列が大きいほど、早く落ちるんだ。ActiveBasic は？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_serious.png" alt=""><span>バクスビー</span></div><div class="say">ActiveBasic 4.24 では、1,000 バイトの配列を持つ関数で試した。900 回は動いて、1,100 回で落ちた。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smile.png" alt=""><span>ビット</span></div><div class="say">フカイ サイキデハ、ハイレツヲ チイサク。</div></div>
+
+<h2>スタックの大きさを変える -stack</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">もっと深く再帰したいときや、もっと大きな配列を置きたいときは？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_excited.png" alt=""><span>バクスビー</span></div><div class="say">そのために、スタックの大きさを変えるオプション <code>-stack</code> を足したよ。まだ公開していなくて、<b>次の版から使える</b>。いまダウンロードできる v0.3.9 にはないから、気をつけてね。</div></div>
+<div class="cap">スタックを 16 MB にしてビルドする（次の版から）</div><pre class="cmd">actba64 a.abp -stack 16M -o a.exe</pre>
+<table class="t"><tr><th>-stack の決まり</th><th></th></tr>
+<tr><td>大きさの書き方</td><td><code>16M</code>、<code>512K</code>、<code>8388608</code>（バイト）</td></tr>
+<tr><td>使える範囲</td><td>64K ～ 1024M</td></tr>
+<tr><td>付けないとき</td><td>64 ビットは 8 MB、32 ビットは 1 MB</td></tr>
+<tr><td>効くもの</td><td>exe。<code>CreateThread</code> に大きさ 0 を渡して作ったスレッドにも効く</td></tr>
+<tr><td>効かないもの</td><td>DLL</td></tr>
+<tr><td>一緒に使えないもの</td><td><code>-linux</code>、<code>-js</code>、<code>-wasm</code></td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_smile.png" alt=""><span>バクスビー</span></div><div class="say">していることは、Visual C++ のリンカーの <code>/STACK</code> と同じ。さっきの PE ヘッダーの、予約の大きさを変えるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">それで、さっきの再帰はもっと深くできるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/bt_laugh.png" alt=""><span>バクスビー</span></div><div class="say">できるよ。1,000 バイトの配列を持つ関数を 1.2 万回再帰すると、既定の大きさでは 64 ビットも 32 ビットも落ちる。<code>-stack 32M</code> を付けたら、両方とも最後まで動いた。</div></div>
+<div class="talk t"><div class="who"><img src="../../basic/img/t_smug.png" alt=""><span>ビット</span></div><div class="say">スタック、マシマシ デス。</div></div>
 
 <h2>ActiveBasic では、グローバルに</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ActiveBasic でも動かしたいときは？</div></div>
@@ -122,7 +156,8 @@ end</pre>
 <table class="t"><tr><th></th><th>ActiveBasic 4.24</th><th>ActBa64</th></tr>
 <tr><td>関数の中の 256 KB の配列</td><td>関数に入ったとたんに落ちる</td><td>動く</td></tr>
 <tr><td>関数の入口</td><td>スタックを一気に進める</td><td>4 KB ずつ進めて、1 ページずつさわる</td></tr>
-<tr><td>スタックの予約</td><td>1 MB</td><td>8 MB</td></tr>
+<tr><td>スタックの予約</td><td>1 MB</td><td>64 ビットの exe は 8 MB、32 ビットの exe は 1 MB（次の版からは <code>-stack</code> で変えられる）</td></tr>
+<tr><td>1,000 バイトの配列を持つ関数の再帰</td><td>900 回は動き、1,100 回で落ちる</td><td>およそ 7,800 回（64 ビット）、960 回（32 ビット）で落ちる</td></tr>
 <tr><td>グローバルの 256 KB の配列</td><td>動く</td><td>動く</td></tr></table>
 <p class="dl">サンプル: <a href="step11_stack.zip">step11_stack.zip</a>（local.abp、global.abp）</p>
 
