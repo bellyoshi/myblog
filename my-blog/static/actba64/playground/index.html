@@ -23,10 +23,19 @@ textarea, pre { width: 100%; margin: 0; padding: 8px; border: 1px solid var(--li
 #out.grid { white-space: pre; overflow-wrap: normal; }
 #out.grid i { display: inline-block; width: 2ch; font-style: normal; }
 #stdin { height: 5em; }
+#files { display: flex; gap: 8px; }
+#file { flex: 1; min-width: 0; }
+/* 窓のプログラム。出力欄は、何か出たときだけ下に小さく出す */
+#win { flex: 1; width: 100%; min-height: 0; border: 1px solid var(--line); border-radius: 4px; background: #14110f; }
+.win #out { flex: none; height: 7em; }
+.win #out:empty, .win #stdinBox { display: none; }
+main.win { grid-template-columns: 1fr 2fr; }
+main.win.big { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+main.win.big .col:first-child { display: none; }
 #line, #key { width: 100%; padding: 8px; }
 button, select { font: inherit; padding: 4px 12px; }
 label { font-size: .85rem; }
-@media (max-width: 700px) { main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
+@media (max-width: 700px) { main, main.win { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
 </style>
 </head>
 <body>
@@ -35,11 +44,15 @@ label { font-size: .85rem; }
   <select id="sample" aria-label="サンプル"></select>
   <button id="run" disabled>実行 (Ctrl+Enter)</button>
   <button id="stop" disabled>停止</button>
-  <a href="/" style="order:1; margin-left:auto; font-size:.85rem;">Active Basic By Yoshi 2nd</a>
+  <button id="big" hidden aria-pressed="false">窓を大きく</button>
   <span id="status" role="status">コンパイラーを読み込み中…</span>
+  <a href="/" style="order:1; margin-left:auto; font-size:.85rem;">Active Basic By Yoshi 2nd</a>
 </header>
 <main>
-  <div class="col"><textarea id="src" spellcheck="false" aria-label="ソース"></textarea></div>
+  <div class="col">
+    <div id="files"><select id="file" aria-label="ファイル"></select><button id="add" title="#include で読むファイルを足す">ファイルを足す</button></div>
+    <textarea id="src" spellcheck="false" aria-label="ソース"></textarea>
+  </div>
   <div class="col">
     <pre id="out" aria-label="出力" tabindex="0"></pre>
     <label id="stdinBox">Input に渡す入力（1 行ずつ、実行の前に書く）<textarea id="stdin" spellcheck="false"></textarea></label>

@@ -45,7 +45,30 @@ function sameSite(url) {
 })();
 DATA.samples.forEach(function (s, i) { $('sample').add(new Option(s.name, i)); });
 DATA.samples.forEach(function (s, i) { if ('#' + s.name === location.hash + '.abp') $('sample').value = i; });
-function pick() { var s = DATA.samples[$('sample').value]; $('src').value = s.source; $('stdin').value = s.stdin; }
+// 今のソース。名前 → 中身。main.abp をコンパイルし、ほかは #include で読む
+var sources = {}, shown = 'main.abp';
+function listFiles() {
+  $('file').textContent = '';
+  Object.keys(sources).forEach(function (f) { $('file').add(new Option(f, f)); });
+  $('file').hidden = Object.keys(sources).length < 2;
+}
+function showFile(f) { shown = f; $('file').value = f; $('src').value = sources[f]; $('src').scrollTop = 0; }
+function pick() {
+  var s = DATA.samples[$('sample').value];
+  sources = Object.assign({ 'main.abp': s.source }, s.files);
+  listFiles(); showFile('main.abp'); $('stdin').value = s.stdin;
+}
+$('file').onchange = function () { sources[shown] = $('src').value; showFile($('file').value); };
+$('add').onclick = function () {
+  var f = (prompt('足すファイルの名前（#include "名前" で読みます）', 'sub.sbp') || '').trim();
+  if (f === '') return;
+  if (/[\\\/:*?"<>|]/.test(f)) { alert('ファイルの名前に使えない文字があります: ' + f); return; }
+  sources[shown] = $('src').value;
+  // Windows と同じく、大文字と小文字だけが違う名前は同じファイル
+  var same = Object.keys(sources).find(function (k) { return k.toLowerCase() === f.toLowerCase(); });
+  if (!same) sources[same = f] = '';
+  listFiles(); showFile(same); $('src').focus();
+};
 $('sample').onchange = pick; pick();
 
 // 出力の画面。1 行は { c: マスの配列, a: マスの色, el: 表示している div, err }。全角の字は 2 マスを使い、右のマスは ''
@@ -153,6 +176,7 @@ function onOut(m) { print(m.chunks.map(function (c) { return decoder.decode(c, {
 function idle(msg) {
   $('run').disabled = false; $('stop').disabled = true; $('lineBox').hidden = $('keyBox').hidden = true; $('status').textContent = msg;
   if (runner) { runner.terminate(); runner = null; }
+  closeWindow();
 }
 
 var compiler = makeWorker(DATA.compiler, 512, 64);
@@ -171,6 +195,8 @@ compiler.postMessage({ type: 'initCompiler', files: DATA.files });
 function startProgram(js, ms) {
   $('status').textContent = 'コンパイル ' + ms + ' ms / 実行中…'; $('stop').disabled = false;
   decoder = new TextDecoder();
+  js = decoder.decode(js);
+  if (js.indexOf('"CreateWindowExW"') >= 0) { startWindow(js, ms); return; }
   runner = makeWorker(js, 128, 16);
   runner.onerror = function (e) { printErr(e.message); idle('実行エラー'); };
   runner.onmessage = function (ev) {
@@ -189,6 +215,81 @@ function startProgram(js, ms) {
   runner.postMessage({ type: 'run', sab: sab, lines: v === '' ? [] : v.split('\n'), files: userFiles });
   keyQueue = []; keyWanted = keyUsed = false;
 }
+
+// ---- 窓のプログラム（webgui の部品を使う） ----
+// Worker からは canvas に描けないので、iframe の中で動かす。sandbox で別の生まれ（オリジン）にして、
+// プログラムがこのページに触れないようにする。Chrome や Edge では別のプロセスになり、無限ループでも「停止」できる。
+// iframe からは localStorage が使えないので、ファイルはこのページが預かる
+var frame = null, frameMs = 0, STORE = 'playground/';
+// iframe の中で、webgui/host.js のすぐ後に動く
+function frameSetup(name, files) {
+  function tell(m) { parent.postMessage(m, '*'); }
+  GUI.name = name;
+  GUI.store = {
+    get: function (k) { return Object.prototype.hasOwnProperty.call(files, k) ? files[k] : null; },
+    set: function (k, s) { files[k] = s; tell({ type: 'save', key: k, data: s }); },
+    remove: function (k) { delete files[k]; tell({ type: 'save', key: k, data: null }); }
+  };
+  GUI.notice = function (s) { tell({ type: 'notice', text: s }); };
+  GUI.write = function (bytes) { tell({ type: 'out', chunks: [bytes.slice()] }); };
+  GUI.error = function (e) { tell({ type: 'done', code: -1, error: String(e && e.message || e) }); };
+  GUI.quit = function (code) { tell({ type: 'done', code: code, error: null }); };
+}
+// プログラムに渡すファイル。前に書いた記録と、リンクの &file= で読んだもの
+function filesFor(name) {
+  var dir = 'actba64/' + name + '/', files = {};
+  Object.keys(userFiles).forEach(function (k) {
+    var s = ''; userFiles[k].forEach(function (b) { s += String.fromCharCode(b); });
+    files[dir + k.replace(/^c:\/work\//, 'c:/app/')] = JSON.stringify({ time: Date.now(), data: s });
+  });
+  try {
+    Object.keys(localStorage).forEach(function (k) {
+      if (k.indexOf(STORE + dir) === 0) files[k.slice(STORE.length)] = localStorage.getItem(k);
+    });
+  } catch (e) { /* 使えないブラウザーでは、記録なしで始める */ }
+  return files;
+}
+function startWindow(js, ms) {
+  var name = DATA.samples[$('sample').value].name.replace(/^\d+-|\.abp$/g, ''), g = DATA.gui;
+  // HTML の中に置くので、スクリプトの終わりやコメントに見える並びを崩す（webgui/build.mjs と同じ）
+  var scripts = [g['host.js'], '(' + frameSetup + ')(' + JSON.stringify(name) + ',' + JSON.stringify(filesFor(name)) + ');',
+    js, g['gdi.js'], g['window.js'], 'GUI.start();'].map(function (s) {
+    return '<script>\n' + s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--') + '\n</' + 'script>';
+  }).join('\n');
+  frameMs = ms;
+  frame = document.createElement('iframe');
+  frame.id = 'win'; frame.title = '窓'; frame.setAttribute('sandbox', 'allow-scripts');
+  frame.srcdoc = g['page.html'].replace('@TITLE@', '').replace('@SCRIPTS@', function () { return scripts; });
+  frame.onload = function () { if (frame) frame.focus(); };
+  document.querySelector('main').classList.add('win'); $('big').hidden = false;
+  $('out').before(frame);
+}
+function closeWindow() {
+  if (!frame) return;
+  frame.remove(); frame = null;
+  document.querySelector('main').classList.remove('win'); $('big').hidden = true;
+}
+function keep(key, data) {
+  try {
+    if (data === null) localStorage.removeItem(STORE + key); else localStorage.setItem(STORE + key, data);
+  } catch (e) { $('status').textContent = 'このブラウザーには記録を残せません。停止すると、記録は消えます。'; }
+}
+window.addEventListener('message', function (ev) {
+  var m = ev.data;
+  if (!frame || ev.source !== frame.contentWindow) return;
+  if (m.type === 'out') onOut(m);
+  else if (m.type === 'notice') $('status').textContent = m.text;
+  else if (m.type === 'save' && m.key.indexOf('actba64/') === 0) keep(m.key, m.data);
+  else if (m.type === 'done') {
+    if (m.error) printErr(m.error);
+    idle('コンパイル ' + frameMs + ' ms / 終了コード ' + m.code);
+  }
+});
+$('big').onclick = function () {
+  var on = document.querySelector('main').classList.toggle('big');
+  $('big').textContent = on ? '元の大きさ' : '窓を大きく'; $('big').setAttribute('aria-pressed', on);
+  if (frame) frame.focus();
+};
 
 // _getch。押したキーをためておき、プログラムが待っているときに 1 つずつ渡す
 var keyQueue = [], keyWanted = false, keyUsed = false;
@@ -218,7 +319,8 @@ $('run').onclick = function () {
   if ($('run').disabled) return;
   $('run').disabled = true; clearOut(); $('status').textContent = 'コンパイル中…';
   decoder = new TextDecoder(); t0 = performance.now();
-  compiler.postMessage({ type: 'compile', source: $('src').value });
+  sources[shown] = $('src').value;
+  compiler.postMessage({ type: 'compile', files: sources });
 };
 $('stop').onclick = function () { idle('停止しました'); };
 $('lineBox').onsubmit = function (e) {
