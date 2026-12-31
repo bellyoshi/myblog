@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N88-BASIC プレイグラウンド（ActBa64）</title>
+<style>
+:root { color-scheme: light dark; --line: light-dark(#ccc, #444); --err: light-dark(#b3261e, #ff9a8a); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; font-family: system-ui, sans-serif; display: flex; flex-direction: column; gap: 8px; height: 100dvh; }
+header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+h1 { font-size: 1.1rem; margin: 0 8px 0 0; }
+button, select { font: inherit; padding: 4px 12px; }
+label { font-size: .85rem; }
+#status { font-size: .85rem; opacity: .75; }
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; min-height: 0; }
+.col { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
+textarea, pre { font: 14px/1.5 "MS Gothic", ui-monospace, Consolas, monospace; width: 100%; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 4px; }
+#src { flex: 1; resize: none; tab-size: 4; }
+#lines { height: 5em; }
+#err { color: var(--err); white-space: pre-wrap; overflow: auto; max-height: 10em; flex: none; }
+/* 画面。4:3 のまま、空いているところいっぱいに広げる */
+#box { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; background: #000; border: 1px solid var(--line); border-radius: 4px; }
+#tube { position: relative; width: min(100cqw, 133.333cqh); aspect-ratio: 4 / 3; }
+#box:focus-within { outline: 2px solid #3b78ff; outline-offset: 1px; }
+#screen { display: block; width: 100%; height: 100%; }
+#caret { position: absolute; width: 1.25%; height: 3.334%; background: #fff; animation: blink 1s steps(1) infinite; pointer-events: none; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #caret { animation: none; opacity: .7; } }
+/* キーを受け取る欄。画面の上に透明で重ねる（日本語入力と、タッチの画面のキーボードのため） */
+#keys { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; resize: none; font-size: 16px; cursor: default; }
+@media (max-width: 700px) { main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>N88-BASIC プレイグラウンド</h1>
+  <select id="sample" aria-label="サンプル"></select>
+  <select id="mode" aria-label="ソースの種類"><option value="-pN88">N88-BASIC</option><option value="-pAB2">ActiveBasic 2.62</option></select>
+  <button id="run" disabled>実行 (Ctrl+Enter)</button>
+  <button id="stop" disabled>停止</button>
+  <span id="status" role="status">コンパイラーを読み込み中…</span>
+  <a href="/" style="order:1; margin-left:auto; font-size:.85rem;">Active Basic By Yoshi 2nd</a>
+</header>
+<main>
+  <div class="col">
+    <textarea id="src" spellcheck="false" aria-label="ソース"></textarea>
+    <label id="linesBox">先に書いておく入力（INPUT に 1 行ずつ、INKEY$ に 1 文字ずつ渡す）<textarea id="lines" spellcheck="false"></textarea></label>
+  </div>
+  <div class="col">
+    <div id="box"><div id="tube">
+      <canvas id="screen" width="640" height="480"></canvas>
+      <div id="caret" hidden></div>
+      <textarea id="keys" aria-label="プログラムの画面。ここでキーを打つ" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    </div></div>
+    <pre id="err" role="alert" hidden></pre>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
