@@ -47,19 +47,19 @@ Print "おわり"</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">もとの ActiveBasic 4 では、<code>#console</code> がないと <code>Print</code> が使えないんだ。だから、この講座ではここから先、いつも 1 行目に書くよ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">それから、プログラムは <b>上の行から順に</b> 動くよ。行を入れかえると、出る順番も変わる。</div></div>
 <div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say"><code>print</code> って小文字で書いてもいい？</div></div>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">命令の名前は、大文字でも小文字でも同じ。ためしてみよう。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say"><code>Print</code> は、大文字でも小文字でも同じ。ためしてみよう。</div></div>
 <div class="cap">kame.abp</div><pre class="code">#console
 print "ぼくは亀です"
 PRINT "ゆっくり歩きます"</pre>
 <div class="cap">実行したところ</div><pre class="cmd">ぼくは亀です
 ゆっくり歩きます</pre>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">でも、この講座では <code>Print</code> みたいに、先頭だけ大文字で書くね。読みやすいから。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">でも、この講座では <code>Print</code> みたいに、先頭だけ大文字で書くね。読みやすいし、あとで出てくる <code>Sleep</code> や <code>Rnd</code> は、大文字と小文字をこのとおりに書かないとエラーになるの。</div></div>
 <h2>まちがえたときは</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_determined.png" alt=""><span>あくとば</span></div><div class="say">ここからが今日の本番。<code>"</code> を閉じ忘れることって、よくあるの。もし 2 行目の最後の <code>"</code> がなかったら、こんなエラーが出るよ。</div></div>
 <div class="cap">kame.abp</div><pre class="code">#console
 Print "ぼくは亀です
 Print "ゆっくり歩きます"</pre>
-<p class="shot"><img src="../img/pe_err_quote.jpg" alt="最後の &quot; がないまま実行したところ。下の Message の欄にエラーが出ている"></p>
+<p class="shot"><img src="../img/pe_err_quote.jpg?v=2" alt="最後の &quot; がないまま実行したところ。下の Message の欄にエラーが出ている"></p>
 <div class="cap">Message の欄</div><pre class="err">error: C:\Users\Public\Documents\kame\work\kame.abp(2): 字句解析に失敗しました
 error: エラー 1 件
 Compile failed. (exit=1)</pre>
@@ -73,7 +73,7 @@ Compile failed. (exit=1)</pre>
 Prnit "ぼくは亀です"
 Print "ゆっくり歩きます"</pre>
 <div class="cap">Message の欄</div><pre class="err">error: C:\Users\Public\Documents\kame\work\kame.abp(2): API / 関数 'Prnit' が見つかりません
-error: コード生成に失敗しました (AstToIr)
+error: エラー 1 件
 Compile failed. (exit=1)</pre>
 <div class="talk r"><div class="who"><img src="../img/r_troubled.png" alt=""><span>ロクヨン</span></div><div class="say">「API / 関数 'Prnit' が見つかりません」……。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_wink.png" alt=""><span>あくとば</span></div><div class="say">「<code>Prnit</code> なんて命令は知りません」っていうこと。やっぱり 2 行目って教えてくれてるね。</div></div>

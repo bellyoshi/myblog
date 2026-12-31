@@ -12,7 +12,7 @@ names[4] = "金" : names[5] = "土" : names[6] = "日"
 
 For i = 0 To DAYS - 1
     Print names[i] + "曜の最高気温? ";
-    Input t                         ' 配列の要素へは直接 Input できないので、変数に受けてから入れる
+    Input t                         ' 変数に受けてから、配列の要素へ入れる
     temp[i] = t
 Next
 

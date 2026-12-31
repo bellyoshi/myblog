@@ -45,7 +45,7 @@ names[4] = "金" : names[5] = "土" : names[6] = "日"
 
 For i = 0 To DAYS - 1
     Print names[i] + "曜の最高気温? ";
-    Input t                         ' 配列の要素へは直接 Input できないので、変数に受けてから入れる
+    Input t                         ' 変数に受けてから、配列の要素へ入れる
     temp[i] = t
 Next
 
@@ -67,8 +67,8 @@ Print "平均:"; Int(sum / DAYS * 10 + 0.5) / 10; "度"</pre>
 平均: 20.1 度</pre>
 <div class="talk a"><div class="who"><img src="../img/a_blushing.png" alt=""><span>あくとば</span></div><div class="say">6 って書いて 7 個なんだね。まちがえそう！</div></div>
 <div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">添え字には変数や式も書けるよ。<code>For i = 0 To DAYS - 1</code> の中で <code>temp[i]</code> と書けば、7 個を順に扱える。これが配列のいちばんの強みだね。</div></div>
-<div class="talk a"><div class="who"><img src="../img/a_crying.png" alt=""><span>あくとば</span></div><div class="say"><code>Input temp[i]</code> って書いたら、エラーになっちゃった。</div></div>
-<div class="talk b"><div class="who"><img src="../img/b_troubled.png" alt=""><span>バクスビー</span></div><div class="say"><code>Input</code> で配列の要素へ直接入れることはできないんだ。kion1.abp のように、ふつうの変数 <code>t</code> で受け取ってから <code>temp[i] = t</code> と入れてね。それと、作った数より大きい番号を使うと、ほかの変数をこわしたり、プログラムが止まったりするから、番号の範囲に気をつけて。</div></div>
+<div class="talk a"><div class="who"><img src="../img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>Input temp[i]</code> って、配列へ直接入れることはできないの？</div></div>
+<div class="talk b"><div class="who"><img src="../img/b_troubled.png" alt=""><span>バクスビー</span></div><div class="say">できるよ。でも、古い版の ActBa64 ではエラーになるんだ。kion1.abp のように、ふつうの変数 <code>t</code> で受け取ってから <code>temp[i] = t</code> と入れれば、どの版でも動くよ。それと、作った数より大きい番号を使うと、ほかの変数をこわしたり、プログラムが止まったりするから、番号の範囲に気をつけて。</div></div>
 <h2>一番大きい値を探す</h2>
 <div class="talk b"><div class="who"><img src="../img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">次は、一番暑い日と一番涼しい日を探すよ。kion1.abp の合計を出す <code>For</code> に、2 行足すんだ。</div></div>
 <div class="cap">kion2.abp で足す・変える所</div><pre class="code">Dim sum As Double, hi As Long, lo As Long
