@@ -31,25 +31,21 @@ body > .site-head { margin: -8px -8px 16px; }
 .col.side { width: 240px; flex: none; }
 .col.main-col { flex: 1 1 0; min-width: 0; margin: 0 20px 0 0; }
 
-/* いちばん上の 3 択（ブラウザで試す・Windows で入れる・中身を読む） */
+/* いちばん上の 3 択（初めて書く・まず動かす・手元で使う） */
 .choices { grid-area: choices; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.choice { --c: #1177bb; --bg: #cceeff; display: flex; flex-direction: column; background: var(--bg); border: 3px solid var(--c); text-decoration: none; }
+.choice-col { display: flex; flex-direction: column; }
+.choice { flex: 1; --c: #1177bb; --bg: #cceeff; display: flex; flex-direction: column; background: var(--bg); border: 3px solid var(--c); text-decoration: none; }
 .choice.green { --c: #008800; --bg: #eeffee; }
 .choice.pink { --c: #dd0077; --bg: #ffeeff; }
 .choice-title { background: var(--c); color: #fff; padding: 10px 4px; text-align: center; font-size: 22px; font-weight: bold; line-height: 1.3; }
-.choice-text { flex: 1; padding: 10px 10px 6px; color: #000; font-size: 14px; }
+.choice-body { flex: 1; display: flex; gap: 10px; align-items: center; padding: 10px 10px 6px; }
+.choice-body img { flex: none; border-radius: 50%; background: #fff; }
+.choice-text { color: #000; font-size: 14px; }
+.choice-text b { font-size: 16px; }
+.top-head .choice-sub { margin: 6px 2px 0; font-size: 14px; }
 .choice-go { padding: 0 10px 10px; color: var(--c); font-weight: bold; text-align: right; text-decoration: underline; }
 .choice:hover, .choice:focus-visible { outline: 3px solid var(--c); }
 .choice:hover .choice-go { text-decoration: none; }
-
-/* はじめての人への入口（2 段の上） */
-.start { display: flex; gap: 12px; align-items: center; box-sizing: border-box; margin: 12px 2px 18px; padding: 8px; background: #ffeeff; border: 2px solid #ee1188; }
-.start-img { flex: 0 0 260px; }
-.start-img img { display: block; width: 100%; height: auto; }
-.start-label { display: block; color: #ee1188; font-weight: bold; }
-.start-link { font-size: 1.25em; font-weight: bold; }
-.start-text > small { display: block; color: #555; }
-.start ul { margin: 6px 0 0; padding-left: 1.2em; }
 
 /* 講座の一覧 */
 .course-groups { columns: 2; column-gap: 12px; }
@@ -57,8 +53,23 @@ body > .site-head { margin: -8px -8px 16px; }
 .course-group { font-weight: bold; }
 .course-list { margin: 0; padding-left: 1.2em; }
 /* ★は右側の決まった幅に置いて、始まりを揃える */
-.course-list li { position: relative; padding-right: 72px; }
-.course-list small { position: absolute; top: 0; right: 0; width: 68px; line-height: 1.75; color: #a05000; white-space: nowrap; }
+.course-list li { position: relative; padding-right: 72px; margin-bottom: 3px; }
+.course-list .goal { display: block; color: #444; }
+.course-list .stars { position: absolute; top: 0; right: 0; width: 68px; line-height: 1.75; color: #a05000; white-space: nowrap; }
+
+/* 目的別の最短ルート */
+.routes { margin: 2px 2px 10px; padding: 6px 8px; background: #fff; border: 1px solid #1190dd; }
+.routes dl { margin: 4px 0; }
+.routes dt { font-weight: bold; color: #cc0066; }
+.routes dd { margin: 0 0 6px 1em; }
+.routes .more { margin: 0; font-size: 0.9em; }
+
+.nowrap { white-space: nowrap; }
+
+/* サンプル作品 */
+.samples { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; padding: 8px; }
+.samples img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 4px; }
+.samples small { display: block; color: #444; }
 
 /* 色付きの見出し帯と淡い地の箱 */
 .box { margin: 0 0 18px; padding: 2px; }
@@ -72,11 +83,15 @@ body > .site-head { margin: -8px -8px 16px; }
 .blue .box-title { background: #1190dd; }
 .blue .box-body { background: #cceeff; }
 
-/* トップのキャラクター */
-.cast-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 2px; }
-.cast-grid figure { margin: 0; text-align: center; font-size: 0.85em; line-height: 1.2; }
-.cast-grid img { display: block; margin: 0 auto 2px; }
-.cast-grid small { color: #555; }
+/* トップのキャラクター（細い帯） */
+.cast-band { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 6px 10px; padding: 6px 10px; background: #ffeeff; border-top: 2px solid #ee1188; }
+.cast-band > span { display: flex; gap: 6px; align-items: center; font-size: 14px; line-height: 1.3; }
+.cast-band img { flex: none; border-radius: 50%; background: #fff; }
+.cast-band small { display: block; color: #555; }
+
+/* 過去の連載。現役の箱より控えめに */
+.archive { margin: 18px 2px 0; padding-top: 8px; border-top: 1px solid #bbb; font-size: 14px; color: #555; }
+.archive p { margin: 2px 0 0; }
 
 .news .date, .post-list .date { font-size: 0.8em; color: #555; }
 .box-body p.news { margin: 0 0 0.3em; display: flex; align-items: baseline; }
@@ -133,10 +148,8 @@ body > .site-foot { margin: 40px -8px -8px; }
 @media (max-width: 560px) {
   .choices { grid-template-columns: 1fr; gap: 10px; }
   .choice-title { padding: 6px 4px; font-size: 20px; }
-  .choice-text { padding: 6px 10px 2px; }
+  .choice-body { padding: 6px 10px 2px; }
   .choice-go { padding-bottom: 6px; }
-  .start { flex-direction: column; align-items: stretch; }
-  .start-img { flex: none; }
   .course-groups { columns: 1; }
-  .cast-grid { grid-template-columns: 1fr 1fr; }
+  .cast-band { grid-template-columns: 1fr 1fr; }
 }
