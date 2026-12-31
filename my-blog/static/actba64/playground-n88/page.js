@@ -29,8 +29,38 @@ $('linesBox').hidden = LIVE;
   if (m) try { DATA.samples.unshift({ name: 'リンクのソース', source: decodeURIComponent(m[1]), mode: m[2] ? '-pAB2' : '-pN88', lines: '' }); } catch (e) { /* 壊れたリンク */ }
 })();
 DATA.samples.forEach(function (s, i) { $('sample').add(new Option(s.name, i)); if ('#' + s.name === location.hash) $('sample').value = i; });
-function pick() { var s = DATA.samples[$('sample').value]; $('src').value = s.source; $('src').scrollTop = 0; $('mode').value = s.mode; $('lines').value = s.lines; }
-$('sample').onchange = pick; pick();
+function pick() { var s = DATA.samples[$('sample').value]; $('src').value = s.source; $('src').scrollTop = 0; $('mode').value = s.mode; $('lines').value = s.lines; picked = $('sample').value; clean = $('src').value; }
+$('sample').onchange = function () {
+  if (DATA.samples[picked].mine && $('src').value !== clean && !confirm(LOSE)) { $('sample').value = picked; return; }
+  pick();
+};
+
+// ---- 手元のファイル（../playground/files.js） ----
+// 開いたプログラムは、サンプルの一覧に足して選ぶ。{ mine: true, info: 文字コードと改行 }
+var picked, clean, LOSE = '保存していない変更があります。消してもよいですか？';
+// 行番号で始まれば N88-BASIC、# の命令や Dim ... As があれば ActiveBasic。分からなければ今のまま
+function guessMode(text) {
+  var first = text.split('\n').find(function (l) { return !/^\s*('|$)/.test(l); }) || '';
+  if (/^\s*\d/.test(first)) return '-pN88';
+  return /^\s*(#\w+|Dim\s.*\sAs\s)/im.test(text) ? '-pAB2' : $('mode').value;
+}
+function openFiles(list) {
+  if (list.length > 1) throw new Error('このページで開けるのは、1 度に 1 つだけです');
+  if ($('src').value !== clean && !confirm(LOSE)) return;
+  var f = list[0], s = { name: f.name, source: f.text, mode: guessMode(f.text), lines: '', info: f, mine: true };
+  var at = DATA.samples.findIndex(function (o) { return o.mine && o.name === s.name; });
+  if (at < 0) { at = DATA.samples.push(s) - 1; $('sample').add(new Option(s.name, at)); } else DATA.samples[at] = s;
+  $('sample').value = at; pick();
+  $('status').textContent = f.name + ' を開きました（' + f.enc + '）';
+}
+function saveFile() {
+  var s = DATA.samples[picked], ab2 = $('mode').value === '-pAB2';
+  $('status').textContent = FILES.save(s.mine ? s.name : (/^\d/.test(s.name) ? s.name : 'main') + (ab2 ? '.abp' : '.bas'), $('src').value, s.info);
+  clean = $('src').value;
+  if (s.mine) { s.source = clean; s.mode = $('mode').value; }
+}
+pick();
+FILES.setup({ openButton: $('open'), saveButton: $('save'), input: $('openFile'), open: openFiles, save: saveFile, status: function (t) { $('status').textContent = t; } });
 
 // ---- コンパイル ----
 var compiler = makeWorker([DATA.worker, DATA.compiler], 512, 64), out = null;

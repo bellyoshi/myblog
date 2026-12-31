@@ -42,6 +42,9 @@ label { font-size: .85rem; }
 <header>
   <h1>ActBa64 プレイグラウンド</h1>
   <select id="sample" aria-label="サンプル"></select>
+  <button id="open" title="手元のファイルを開く（.sbp もいっしょに選べます）。ここへドラッグしても開けます">開く</button>
+  <button id="save" title="今見ているファイルを保存する (Ctrl+S)">保存</button>
+  <input id="openFile" type="file" multiple accept=".abp,.sbp,.bas,.txt" hidden>
   <button id="run" disabled>実行 (Ctrl+Enter)</button>
   <button id="stop" disabled>停止</button>
   <button id="big" hidden aria-pressed="false">窓を大きく</button>
@@ -61,6 +64,7 @@ label { font-size: .85rem; }
   </div>
 </main>
 <script src="data.js"></script>
+<script src="files.js"></script>
 <script src="page.js"></script>
 </body>
 </html>

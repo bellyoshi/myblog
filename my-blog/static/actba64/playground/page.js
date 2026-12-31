@@ -49,14 +49,15 @@ DATA.samples.forEach(function (s, i) { if ('#' + s.name === location.hash + '.ab
 var sources = {}, shown = 'main.abp';
 function listFiles() {
   $('file').textContent = '';
-  Object.keys(sources).forEach(function (f) { $('file').add(new Option(f, f)); });
+  Object.keys(sources).forEach(function (f) { $('file').add(new Option(fileName(f), f)); });
   $('file').hidden = Object.keys(sources).length < 2;
 }
 function showFile(f) { shown = f; $('file').value = f; $('src').value = sources[f]; $('src').scrollTop = 0; }
 function pick() {
   var s = DATA.samples[$('sample').value];
   sources = Object.assign({ 'main.abp': s.source }, s.files);
-  listFiles(); showFile('main.abp'); $('stdin').value = s.stdin;
+  infos = Object.assign({}, s.infos); picked = $('sample').value;
+  listFiles(); showFile('main.abp'); $('stdin').value = s.stdin; mark();
 }
 $('file').onchange = function () { sources[shown] = $('src').value; showFile($('file').value); };
 $('add').onclick = function () {
@@ -69,7 +70,72 @@ $('add').onclick = function () {
   if (!same) sources[same = f] = '';
   listFiles(); showFile(same); $('src').focus();
 };
-$('sample').onchange = pick; pick();
+$('sample').onchange = function () {
+  if (DATA.samples[picked].mine && edited() && !confirm(LOSE)) { $('sample').value = picked; return; }
+  pick();
+};
+
+// ---- 手元のファイル（files.js） ----
+// 開いたプログラムは、サンプルの一覧に足して選ぶ。{ mine: true, infos: 名前 → 文字コードと改行 }
+var infos, picked, clean, LOSE = '保存していない変更があります。消してもよいですか？';
+function mark() { clean = Object.assign({}, sources); }   // 最後に開いたか保存した中身
+function edited() { sources[shown] = $('src').value; return Object.keys(sources).some(function (k) { return sources[k] !== clean[k]; }); }
+// ファイル f の今の中身を、保存ずみとして覚える。一覧で選びなおしても残す
+function keepFile(f) {
+  var s = DATA.samples[picked];
+  clean[f] = sources[f];
+  if (!s.mine) return;
+  if (f === 'main.abp') s.source = sources[f]; else s.files[f] = sources[f];
+  s.infos[f] = infos[f];
+}
+// main.abp は、開いたファイルやサンプルの名前で見せる
+function fileName(f) {
+  var s = DATA.samples[$('sample').value];
+  return f === 'main.abp' && /\.\w+$/.test(s.name) ? s.name : f;
+}
+function sameName(names, f) { return names.find(function (k) { return k.toLowerCase() === f.toLowerCase(); }); }
+function includesOf(text) { return Array.from(text.matchAll(/^[ \t]*#include[ \t]+"([^"]+)"/gim), function (m) { return m[1]; }); }
+// #include で読むのに、まだ無いファイル
+function missing() {
+  var have = Object.keys(sources).concat(Object.keys(DATA.files).map(function (k) { return k.replace(/^Include\//, ''); }), Object.keys(DATA.files).map(function (k) { return k.split('/').pop(); }));
+  var need = [];
+  Object.keys(sources).forEach(function (k) {
+    includesOf(sources[k]).forEach(function (f) { if (!sameName(have, f.replace(/\\/g, '/')) && !sameName(need, f)) need.push(f); });
+  });
+  return need;
+}
+// 開いた中で、最初に動かすもの。ほかから #include されていない .abp / .bas
+function findMain(list) {
+  var inc = [].concat.apply([], list.map(function (f) { return includesOf(f.text); }));
+  var progs = list.filter(function (f) { return !/\.sbp$/i.test(f.name); });
+  return progs.find(function (f) { return !sameName(inc, f.name); }) || progs[0];
+}
+function openFiles(list) {
+  var main = findMain(list), rest = list.filter(function (f) { return f !== main; }), show = 'main.abp';
+  if (rest.some(function (f) { return f.name.toLowerCase() === 'main.abp'; })) throw new Error('main.abp は、ほかのプログラムといっしょには開けません');
+  if (edited() && (main || rest.some(function (f) { return sameName(Object.keys(sources), f.name); })) && !confirm(LOSE)) return;
+  if (main) {
+    var s = { name: main.name, source: main.text, files: {}, infos: { 'main.abp': main }, stdin: '', mine: true };
+    rest.forEach(function (f) { s.files[f.name] = f.text; s.infos[f.name] = f; });
+    var at = DATA.samples.findIndex(function (o) { return o.mine && o.name === s.name; });
+    if (at < 0) { at = DATA.samples.push(s) - 1; $('sample').add(new Option(s.name, at)); } else DATA.samples[at] = s;
+    $('sample').value = at; pick();
+  } else {
+    // .sbp だけなら、今のプログラムに足す
+    rest.forEach(function (f) { show = sameName(Object.keys(sources), f.name) || f.name; sources[show] = f.text; infos[show] = f; keepFile(show); });
+    listFiles(); showFile(show);
+  }
+  var need = missing(), first = main || rest[0];
+  $('status').textContent = first.name + (list.length > 1 ? ' など ' + list.length + ' 個を' : ' を') + '開きました（' + first.enc + '）' +
+    (need.length ? '。見当たらない #include: ' + need.join(', ') : '');
+}
+function saveFile() {
+  sources[shown] = $('src').value;
+  $('status').textContent = FILES.save(fileName(shown), sources[shown], infos[shown]);
+  keepFile(shown);
+}
+pick();
+FILES.setup({ openButton: $('open'), saveButton: $('save'), input: $('openFile'), open: openFiles, save: saveFile, status: function (t) { $('status').textContent = t; } });
 
 // 出力の画面。1 行は { c: マスの配列, a: マスの色, el: 表示している div, err }。全角の字は 2 マスを使い、右のマスは ''
 var ROWS = 30, MAXLINES = 2000;
@@ -250,7 +316,8 @@ function filesFor(name) {
   return files;
 }
 function startWindow(js, ms) {
-  var name = DATA.samples[$('sample').value].name.replace(/^\d+-|\.abp$/g, ''), g = DATA.gui;
+  // 開いたプログラムの記録は、同じ名前のサンプルと分ける
+  var s0 = DATA.samples[$('sample').value], name = (s0.mine ? 'file-' : '') + s0.name.replace(/^\d+-|\.abp$/g, ''), g = DATA.gui;
   // HTML の中に置くので、スクリプトの終わりやコメントに見える並びを崩す（webgui/build.mjs と同じ）
   var scripts = [g['host.js'], '(' + frameSetup + ')(' + JSON.stringify(name) + ',' + JSON.stringify(filesFor(name)) + ');',
     js, g['gdi.js'], g['window.js'], 'GUI.start();'].map(function (s) {
