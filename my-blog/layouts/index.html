@@ -13,6 +13,24 @@
     <p class="catch">{{ range $i, $s := split .Site.Params.catch "、" }}<span>{{ $s }}{{ if lt (add $i 1) (len (split $.Site.Params.catch "、")) }}、{{ end }}</span>{{ end }}</p>
     <p class="catch-sub">{{ .Site.Params.catchSub }}</p>
     </div>
+    {{/* はじめて来た人の 3 択。狭い画面では紹介文より先に出る */}}
+    <nav class="choices" aria-label="はじめての方の入口">
+      <a class="choice green" href="{{ "/actba64/playground/" | relURL }}">
+        <span class="choice-title">ブラウザで試す</span>
+        <span class="choice-text">何も入れずに、プログラムを書いてその場で動かせます。</span>
+        <span class="choice-go">プレイグラウンドを開く →</span>
+      </a>
+      <a class="choice pink" href="{{ "/kame/step02/" | relURL }}">
+        <span class="choice-title">Windows で入れる</span>
+        <span class="choice-text">無料の ActBa64 Ver{{ .Site.Params.actba64Version }}。ダウンロードから動かすまでを説明します。</span>
+        <span class="choice-go">入れ方を見る →</span>
+      </a>
+      <a class="choice blue" href="{{ "/inside/" | relURL }}">
+        <span class="choice-title">処理系の中身を読む</span>
+        <span class="choice-text">BASIC のソースが exe になるまでを、ActBa64 自身のソースでたどります。</span>
+        <span class="choice-go">しくみ講座を読む →</span>
+      </a>
+    </nav>
     <div class="top-intro">
     <p>{{ .Site.Params.intro }}</p>
     <p><small>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。</small></p>
@@ -27,8 +45,6 @@
       <small>プログラムを一度も書いたことがない人向け。ActBa64 の用意のしかたから、1 回に 1 つずつ進みます。</small>
       <ul>
         <li>ほかの BASIC を少し知っている人は → <a href="{{ "/basic/" | relURL }}">ActBa64 基本講座</a></li>
-        <li>今すぐ試してみたい人は → <a href="{{ "/actba64/playground/" | relURL }}">プレイグラウンド</a></li>
-        <li>ダウンロードして使ってみたい人は → <a href="{{ partial "actba64-zip.html" . }}">ActBa64 をダウンロード</a> Ver{{ .Site.Params.actba64Version }}（<a href="{{ "/kame/step02/" | relURL }}">動かし方</a>）</li>
         {{ with .Site.GetPage "/posts/actba64-course-reading-order" }}<li>どの講座を読むか迷ったら → <a href="{{ .RelPermalink }}">ActBa64 講座の読み順</a></li>{{ end }}
         {{ with .Site.GetPage "/posts/about-this-site" }}<li>このサイトをもっと知りたい人は → <a href="{{ .RelPermalink }}">このサイトは何？</a></li>{{ end }}
       </ul>

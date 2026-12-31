@@ -19,9 +19,9 @@ body > .site-head { margin: -8px -8px 16px; }
 /* トップ */
 .top { max-width: 900px; margin: 0 auto; }
 /* 左にキャッチフレーズ、右に紹介文。狭い画面では縦に並べる */
-.top-head { display: flex; gap: 28px; align-items: center; margin: 16px 2px 8px; }
-.top-catch { flex: 0 1 494px; text-wrap: balance; }
-.top-intro { flex: 1 1 0; min-width: 0; font-size: 14px; color: #6b6b6b; }
+.top-head { display: grid; grid-template: "catch intro" "choices choices" / minmax(0, 494px) minmax(0, 1fr); gap: 18px 28px; align-items: center; margin: 16px 2px 18px; }
+.top-catch { grid-area: catch; text-wrap: balance; }
+.top-intro { grid-area: intro; font-size: 14px; color: #6b6b6b; }
 .top-intro small { font-size: 12px; }
 .top-head p { margin: 0; }
 .top-head .catch { font-size: 22px; font-weight: bold; line-height: 1.5; color: #0a1128; }
@@ -30,6 +30,17 @@ body > .site-head { margin: -8px -8px 16px; }
 .cols { display: flex; justify-content: center; align-items: flex-start; }
 .col.side { width: 240px; flex: none; }
 .col.main-col { flex: 1 1 0; min-width: 0; margin: 0 20px 0 0; }
+
+/* いちばん上の 3 択（ブラウザで試す・Windows で入れる・中身を読む） */
+.choices { grid-area: choices; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.choice { --c: #1177bb; --bg: #cceeff; display: flex; flex-direction: column; background: var(--bg); border: 3px solid var(--c); text-decoration: none; }
+.choice.green { --c: #008800; --bg: #eeffee; }
+.choice.pink { --c: #dd0077; --bg: #ffeeff; }
+.choice-title { background: var(--c); color: #fff; padding: 10px 4px; text-align: center; font-size: 22px; font-weight: bold; line-height: 1.3; }
+.choice-text { flex: 1; padding: 10px 10px 6px; color: #000; font-size: 14px; }
+.choice-go { padding: 0 10px 10px; color: var(--c); font-weight: bold; text-align: right; text-decoration: underline; }
+.choice:hover, .choice:focus-visible { outline: 3px solid var(--c); }
+.choice:hover .choice-go { text-decoration: none; }
 
 /* はじめての人への入口（2 段の上） */
 .start { display: flex; gap: 12px; align-items: center; box-sizing: border-box; margin: 12px 2px 18px; padding: 8px; background: #ffeeff; border: 2px solid #ee1188; }
@@ -111,8 +122,8 @@ body > .site-foot { margin: 40px -8px -8px; }
 .more .years span:last-child { margin-right: 0; }
 
 @media (max-width: 860px) {
-  .top-head { flex-direction: column; align-items: stretch; gap: 12px; }
-  .top-catch, .top-intro { flex: none; }
+  .top-head { grid-template: "catch" "choices" "intro" / minmax(0, 1fr); gap: 14px; }
+  .choice-title { font-size: 19px; }
 }
 @media (max-width: 700px) {
   .cols { flex-direction: column; align-items: stretch; }
@@ -120,6 +131,10 @@ body > .site-foot { margin: 40px -8px -8px; }
   .col.side { width: 100%; }
 }
 @media (max-width: 560px) {
+  .choices { grid-template-columns: 1fr; gap: 10px; }
+  .choice-title { padding: 6px 4px; font-size: 20px; }
+  .choice-text { padding: 6px 10px 2px; }
+  .choice-go { padding-bottom: 6px; }
   .start { flex-direction: column; align-items: stretch; }
   .start-img { flex: none; }
   .course-groups { columns: 1; }
