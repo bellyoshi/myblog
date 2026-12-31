@@ -115,16 +115,6 @@
           <div><a href="{{ "/viewerby2nd/" | relURL }}"><img src="{{ "/images/viewerby2nd.webp" | relURL }}" alt="" loading="lazy">Viewer By 2nd Monitor</a><small>画像・PDF・動画を 2 台目のモニターに映すソフト</small></div>
         </div>
       </div>
-      <div class="box green">
-        <div class="box-title">新着記事</div>
-        <div class="box-body">
-          {{ range first 8 $posts }}
-            <p class="news"><span class="date">{{ .Date.Format "2006/01/02" }}</span> <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
-          {{ end }}
-          <p class="more"><a href="{{ "/posts/" | relURL }}">→ 過去の記事はこちら</a>（全{{ len $posts }}件）<br>
-          <span class="years">{{ range $posts.GroupByDate "2006" }}<span><a href="{{ "/posts/" | relURL }}#y{{ .Key }}">{{ .Key }}年</a> ({{ len .Pages }})</span> {{ end }}</span></p>
-        </div>
-      </div>
     </div>
 
     <div class="col side">
@@ -143,6 +133,16 @@
         <div class="box-body">
           <a href="https://github.com/bellyoshi/ActBa64/releases">更新内容と前の版</a> <small>（GitHub）</small><br>
           ブラウザーで試す昔の BASIC：<a href="{{ "/actba64/playground-n88/#7-ab2" | relURL }}">AB2</a> / <a class="nowrap" href="{{ "/actba64/playground-n88/" | relURL }}">N88-BASIC</a>
+        </div>
+      </div>
+      <div class="box green">
+        <div class="box-title">新着記事</div>
+        <div class="box-body">
+          {{ range first 8 $posts }}
+            <p class="news"><span class="date">{{ .Date.Format "2006/01/02" }}</span> <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
+          {{ end }}
+          <p class="more"><a href="{{ "/posts/" | relURL }}">→ 過去の記事はこちら</a>（全{{ len $posts }}件）<br>
+          <span class="years">{{ range $posts.GroupByDate "2006" }}<span><a href="{{ "/posts/" | relURL }}#y{{ .Key }}">{{ .Key }}年</a> ({{ len .Pages }})</span> {{ end }}</span></p>
         </div>
       </div>
     </div>

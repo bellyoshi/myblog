@@ -136,11 +136,16 @@ small { font-size: 0.8em; }
 /* フッターの見た目は foot.css。body の余白のぶんだけ外へ広げる */
 body > .site-foot { margin: 40px -8px -8px; }
 
-/* せまい画面では 1 段にして、講座 → 新着 → そのほか の順に並べる */
+/* せまい画面では 1 段にして、講座 → 作品 → 調べる → ほかの版 → 新着 の順に並べる */
 /* 新着記事の下の「過去の記事はこちら」 */
-.main-col .more { text-align: right; }
+.main-col .more, .side .more { text-align: right; }
 .more .years span:last-child { margin-right: 0; }
 
+/* 右の列は狭いので、日付を題の上に置く */
+@media (min-width: 701px) {
+  .side .box-body p.news { display: block; margin-bottom: 0.6em; }
+  .side .news .date { display: block; margin: 0; }
+}
 @media (max-width: 860px) {
   .top-head { grid-template: "catch" "choices" "intro" / minmax(0, 1fr); gap: 14px; }
   .choice-title { font-size: 19px; }
