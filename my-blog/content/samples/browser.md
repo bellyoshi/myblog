@@ -8,10 +8,10 @@ featured_image: "/images/actba64_browser.webp"
 keywords: ["HTML", "CSS", "JavaScript", "インターネット", "Web", "じさく"]
 ops:
   - "アドレス欄に URL を入れて Enter"
-lines: 19019
+lines: 26913
 src: "browser"
-post: "/posts/actba64-browser"
-download: "/downloads/actba64browser0.0.8.zip"
+post: "/posts/actba64-browser-v009"
+download: "/downloads/actba64browser0.0.9.zip"
 ---
 
 URL を分けるところから、HTTP、HTML、CSS、レイアウト、JavaScript まで、全部 ActBa64 で書いています。ほかのブラウザーの部品は使っていません。
