@@ -41,7 +41,7 @@ author: "ブログ管理者"
 | [3-class](/actba64/playground/#3-class) | クラスを使う |
 | [4-sleep](/actba64/playground/#4-sleep) | カウントダウン |
 | [5-race](/actba64/playground/#5-race) | うさぎと亀のレース |
-| [6-badon](/actba64/playground/#6-badon) | 窓のゲーム「赤竜の槍」 |
+| [6-daifugo](/actba64/playground/#6-daifugo) | 窓のゲーム「大富豪」 |
 
 ## 自分で書いて動かす
 
@@ -108,7 +108,7 @@ Print Twice(21)
 
 ## 窓のプログラムを動かす
 
-[6-badon](/actba64/playground/#6-badon) のような窓を出すプログラムは、「実行」を押すと、右側に窓が出ます。「窓を大きく」を押すと、ソースが隠れて窓が広がります。やめるときは「停止」を押します。
+[6-daifugo](/actba64/playground/#6-daifugo) のような窓を出すプログラムは、「実行」を押すと、右側に窓が出ます。「窓を大きく」を押すと、ソースが隠れて窓が広がります。やめるときは「停止」を押します。
 
 ボタンや入力欄、メニュー、DirectX を使うプログラムは、まだ動きません。
 
