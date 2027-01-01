@@ -2,18 +2,22 @@
 ' #include で分けてあるファイルも、ここでは 1 つにまとめてあります
 
 ' ============================================================
-' day016_sokoban - 倉庫番（Lazarusチャレンジ Day16 の ActBa64 版。コンソール）
+' day016_sokoban - 倉庫番（Lazarusチャレンジ Day16 の ActBa64 版）
 '
 ' 操作:
-'   矢印キーで人（@）を動かし、箱（$）を 2 つともゴール（.）へ押す。
-'   ゴールに乗った箱は * になる。Q で終わる
+'   矢印キーか WASD   人を動かす。箱は押せるが、引けない
+'   盤を押す          押した所の方へ 1 マス動く
+'   Z 1 手戻す   R やり直す   N 次の面   P 前の面
+'   箱を全部ゴールへ運ぶとクリア。Enter で次の面へ進む
+'
+' 絵は sokoban.bmp から読む。exe と同じ場所に置く
 '
 ' Build:
 '   actba64 day016_sokoban.abp -o day016_sokoban.exe
 '   （Windows のみ）
 ' ============================================================
 
-#console
+#include <Forms.sbp>
 ' ======== SokobanUnit.sbp ========
 ' ============================================================
 ' SokobanUnit.sbp - 倉庫番の規則（画面を使わない部分）
@@ -21,52 +25,102 @@
 ' 壁・ゴール・箱を別々に持つので、箱をゴールから押し出してもゴールは残る
 ' ============================================================
 
-Const SK_W = 8
-Const SK_H = 5
-Const SK_LAST = 39                  ' SK_W * SK_H - 1
+Const SK_W = 8                      ' いちばん大きい面の幅と高さ
+Const SK_H = 8
+Const SK_LAST = 63                  ' SK_W * SK_H - 1
+Const SK_STAGES = 10
+Const SK_UNDO = 1000                ' 戻せる手数
 
 Class Sokoban
 Public
     Sub Sokoban()
+        LoadStage(1)
+    End Sub
+
+    ' 面 n（1〜SK_STAGES）を始める
+    Sub LoadStage(n As Long)
+        stage = n
         Reset()
     End Sub
 
-    ' 面を初めの形にする（# 壁、. ゴール、$ 箱、@ 人、* ゴールの上の箱）
+    ' 面を初めの形にする（# 壁、. ゴール、$ 箱、@ 人、* ゴールの上の箱、/ 行の終わり）
     Sub Reset()
-        Dim y As Long, x As Long, row As String, ch As Long, p As Long
+        Dim i As Long, x As Long, y As Long, p As Long, ch As Long, map As String
+        For i = 0 To SK_LAST
+            walls[i] = 1
+            goals[i] = 0
+            boxes[i] = 0
+        Next
         goalCount = 0
-        For y = 0 To SK_H - 1
-            row = MapRow$(y)
-            For x = 0 To SK_W - 1
-                ch = row[x]
+        moves = 0
+        pushes = 0
+        undoCount = 0
+        stageW = 0
+        map = StageMap$(stage)
+        x = 0
+        y = 0
+        For i = 0 To Len(map) - 1
+            ch = map[i]
+            If ch = 47 Then                                     ' /
+                x = 0
+                y = y + 1
+            Else
                 p = y * SK_W + x
-                walls[p] = 0
-                goals[p] = 0
-                boxes[p] = 0
-                If ch = 35 Then walls[p] = 1                    ' #
+                If ch <> 35 Then walls[p] = 0                   ' #
                 If ch = 46 Or ch = 42 Then goals[p] = 1         ' . *
                 If ch = 36 Or ch = 42 Then boxes[p] = 1         ' $ *
                 If ch = 64 Then player = p                      ' @
                 goalCount = goalCount + goals[p]
-            Next
+                x = x + 1
+                If x > stageW Then stageW = x
+            End If
         Next
+        stageH = y + 1
     End Sub
 
-    ' 人を (dx, dy) へ 1 マス動かす。箱があれば押す。動けたら 1
+    ' 人を (dx, dy) へ 1 マス動かす。箱があれば押す。
+    ' 動けなければ 0、歩いたら 1、箱を押したら 2
     Function MovePlayer(dx As Long, dy As Long) As Long
         Dim stride As Long, p As Long, q As Long
         MovePlayer = 0
         stride = dy * SK_W + dx
         p = player + stride
         If walls[p] <> 0 Then Exit Function     ' 面は壁で囲んであるので、外には出ない
+        MovePlayer = 1
         If boxes[p] <> 0 Then
             q = p + stride
-            If walls[q] <> 0 Or boxes[q] <> 0 Then Exit Function
+            If walls[q] <> 0 Or boxes[q] <> 0 Then
+                MovePlayer = 0
+                Exit Function
+            End If
             boxes[p] = 0
             boxes[q] = 1
+            pushes = pushes + 1
+            MovePlayer = 2
         End If
+        undoStride[moves Mod SK_UNDO] = stride
+        undoPush[moves Mod SK_UNDO] = MovePlayer - 1
+        If undoCount < SK_UNDO Then undoCount = undoCount + 1
+        moves = moves + 1
         player = p
-        MovePlayer = 1
+    End Function
+
+    ' 1 手戻す。戻せたら 1
+    Function Undo() As Long
+        Dim stride As Long, i As Long
+        Undo = 0
+        If undoCount = 0 Then Exit Function
+        undoCount = undoCount - 1
+        moves = moves - 1
+        i = moves Mod SK_UNDO
+        stride = undoStride[i]
+        If undoPush[i] <> 0 Then
+            boxes[player + stride] = 0
+            boxes[player] = 1
+            pushes = pushes - 1
+        End If
+        player = player - stride
+        Undo = 1
     End Function
 
     ' (x, y) に見える文字
@@ -88,6 +142,46 @@ Public
         End If
     End Function
 
+    Function IsWall(x As Long, y As Long) As Long
+        IsWall = walls[y * SK_W + x]
+    End Function
+
+    Function IsGoal(x As Long, y As Long) As Long
+        IsGoal = goals[y * SK_W + x]
+    End Function
+
+    Function IsBox(x As Long, y As Long) As Long
+        IsBox = boxes[y * SK_W + x]
+    End Function
+
+    Function PlayerX() As Long
+        PlayerX = player Mod SK_W
+    End Function
+
+    Function PlayerY() As Long
+        PlayerY = player \ SK_W
+    End Function
+
+    Function StageNo() As Long
+        StageNo = stage
+    End Function
+
+    Function StageWidth() As Long
+        StageWidth = stageW
+    End Function
+
+    Function StageHeight() As Long
+        StageHeight = stageH
+    End Function
+
+    Function MoveCount() As Long
+        MoveCount = moves
+    End Function
+
+    Function PushCount() As Long
+        PushCount = pushes
+    End Function
+
     Function Goals() As Long
         Goals = goalCount
     End Function
@@ -107,74 +201,461 @@ Public
         If BoxesOnGoal() = goalCount Then IsCleared = 1
     End Function
 
+    ' ゴールでない隅に入って、もう動かせない箱があれば 1（ほかの手詰まりは調べない）
+    Function IsStuck() As Long
+        Dim i As Long
+        IsStuck = 0
+        For i = 0 To SK_LAST
+            If boxes[i] <> 0 And goals[i] = 0 Then
+                If (walls[i - 1] <> 0 Or walls[i + 1] <> 0) And (walls[i - SK_W] <> 0 Or walls[i + SK_W] <> 0) Then IsStuck = 1
+            End If
+        Next
+    End Function
+
 Private
     walls[SK_LAST] As Long
     goals[SK_LAST] As Long
     boxes[SK_LAST] As Long
+    undoStride[999] As Long         ' SK_UNDO - 1。古いものから上書きする
+    undoPush[999] As Long
+    undoCount As Long
     player As Long
     goalCount As Long
+    moves As Long
+    pushes As Long
+    stage As Long
+    stageW As Long
+    stageH As Long
 
-    Function MapRow$(y As Long) As String
-        Select Case y
+    ' 面は、SK_W × SK_H までの大きさで、まわりを壁で囲む
+    Function StageMap$(n As Long) As String
+        Select Case n
             Case 1
-                MapRow$ = "#   .  #"
+                StageMap$ = "########/#   .  #/# $$@  #/#   .  #/########"
             Case 2
-                MapRow$ = "# $$@  #"
+                StageMap$ = "#######/#.  @ #/# $   #/#  $$.#/#   #.#/#######"
             Case 3
-                MapRow$ = "#   .  #"
+                StageMap$ = "#######/#   ###/#  . .#/# $ $ #/#   # #/##.$# #/#@$ . #/#######"
+            Case 4
+                StageMap$ = "#######/# .$  #/#@ #$.#/# $ . #/#   $.#/#######"
+            Case 5
+                StageMap$ = "######/#    #/##@ ##/# .$ #/# . ##/##$  #/#    #/######"
+            Case 6
+                StageMap$ = "########/#   @ ##/# .    #/###.#  #/#      #/# $#$  #/#  $.  #/########"
+            Case 7
+                StageMap$ = "#######/# @ . #/#. # .#/# $ $ #/#  #$ #/## #  #/#######"
+            Case 8
+                StageMap$ = "########/#. .   #/#@#  $ #/## #$  #/#  $ $ #/# . .  #/########"
+            Case 9
+                StageMap$ = "########/#.@ #  #/#. $ #.#/# $ ## #/##  ## #/#  $$  #/#  .   #/########"
             Case Else
-                MapRow$ = "########"
+                StageMap$ = "########/#  $ .##/#   $###/## $   #/# . $###/## .  .#/##@. $ #/########"
         End Select
     End Function
 End Class
 
 
-' 1 キー読む。矢印キーなどは、0 か 224 のあとにもう 1 回読むと番号が返る（元の ReadKey と同じ）
-Declare Function GetKey Lib "msvcrt.dll" Alias "_getch" () As Long
+Const FORM_STYLE = &HCF0000         ' WS_OVERLAPPEDWINDOW
+Const TILE = 64
+Const BOARD_SIZE = 512              ' TILE * 8
+Const PANEL_W = 192
+Const PANEL_X = 528                 ' 右の欄の中身の左端
+Const PANEL_IN = 160                ' 右の欄の中身の幅
 
-Dim game As Sokoban
+' sokoban.bmp の中の並び。上の 3 段は 64 × 64 の絵が 8 つずつ、その下は 128 × 128 の顔が 4 つずつ
+Const PIC_WALL = 0
+Const PIC_FLOOR = 1
+Const PIC_GOAL = 2
+Const PIC_BOX = 3
+Const PIC_BOX_ON = 4
+Const PIC_MAN = 5                   ' ここから姿が 8 つ（床の上）
+Const PIC_MAN_GOAL = 13             ' ここから姿が 8 つ（ゴールの上）
+Const PIC_MOVES = 21
+Const PIC_PUSHES = 22
+Const PIC_CROWN = 23
+Const FACE_Y = 192
 
-Sub DrawMap()
-    Dim x As Long, y As Long, row As String
-    Cls
-    Print "=== Sokoban Game ==="
-    Print "Controls: Arrow keys to move, Q to quit"
-    Print ""
-    For y = 0 To SK_H - 1
-        row = ""
-        For x = 0 To SK_W - 1
-            row = row + game.CharAt$(x, y)
+' 姿
+Const POSE_FRONT = 0
+Const POSE_BACK = 1
+Const POSE_RIGHT = 2
+Const POSE_LEFT = 3
+Const POSE_PUSH_RIGHT = 4
+Const POSE_PUSH_LEFT = 5
+Const POSE_WIN = 6
+Const POSE_STUCK = 7
+
+' 顔
+Const FACE_SMILE = 0
+Const FACE_PUSH = 1
+Const FACE_THINK = 2
+Const FACE_STUCK = 3
+Const FACE_BUMP = 4
+Const FACE_WIN = 5
+Const FACE_SLEEPY = 6
+Const FACE_RESET = 7
+
+Const THINK_SECONDS = 10            ' 手が止まって、考え顔になるまで
+Const SLEEP_SECONDS = 30            ' 眠くなるまで
+
+' 右の欄のボタン
+Const BTN_UNDO = 0
+Const BTN_RESET = 1
+Const BTN_PREV = 2
+Const BTN_NEXT = 3
+
+Class SokobanForm
+    Inherits Form
+Private
+    game As Sokoban
+    picture As HBITMAP
+    bigFont As HFONT
+    textFont As HFONT
+    smallFont As HFONT
+    pose As Long
+    face As Long
+    idle As Long                    ' 手が止まってからの秒数
+
+Public
+    Override Function WndProc(msg As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+        WndProc = 0
+        If msg = WM_CREATE Then FormCreate()
+        If msg = WM_PAINT Then
+            FormPaint()
+            Exit Function
+        End If
+        If msg = WM_ERASEBKGND Then
+            WndProc = 1
+            Exit Function
+        End If
+        If msg = WM_KEYDOWN Then FormKeyDown(wParam As Long)
+        If msg = WM_LBUTTONDOWN Then FormClick(LOWORD(lParam), HIWORD(lParam))
+        If msg = WM_TIMER Then FormTimer()
+        WndProc = Super.WndProc(msg, wParam, lParam)
+        If msg = WM_DESTROY Then FormDestroy()
+    End Function
+
+    ' 絵を読む。読めたら 1
+    Function LoadPicture(file As String) As Long
+        picture = LoadImage(0, StrPtr(file), IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE)
+        LoadPicture = 0
+        If picture <> 0 Then LoadPicture = 1
+    End Function
+
+Private
+    Override Sub InitializeComponent()
+        Dim rc As RECT
+        rc.left = 0 : rc.top = 0 : rc.right = BOARD_SIZE + PANEL_W : rc.bottom = BOARD_SIZE
+        AdjustWindowRect(rc, FORM_STYLE, FALSE)
+        Width = rc.right - rc.left
+        Height = rc.bottom - rc.top
+        Caption = "倉庫番"
+    End Sub
+
+    Sub FormCreate()
+        bigFont = CreateFont(-22, 0, 0, 0, FW_BOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Yu Gothic UI")
+        textFont = CreateFont(-16, 0, 0, 0, FW_BOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Yu Gothic UI")
+        smallFont = CreateFont(-13, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Yu Gothic UI")
+        SetTimer(Handle, 1, 1000, 0)
+    End Sub
+
+    Sub FormDestroy()
+        KillTimer(Handle, 1)
+        DeleteObject(bigFont)
+        DeleteObject(textFont)
+        DeleteObject(smallFont)
+        DeleteObject(picture)
+    End Sub
+
+    ' ---- 操作 ----
+
+    Sub FormKeyDown(key As Long)
+        Select Case key
+            Case VK_LEFT, 65            ' A
+                Walk(-1, 0)
+            Case VK_RIGHT, 68           ' D
+                Walk(1, 0)
+            Case VK_UP, 87              ' W
+                Walk(0, -1)
+            Case VK_DOWN, 83            ' S
+                Walk(0, 1)
+            Case 90                     ' Z
+                PushButton(BTN_UNDO)
+            Case 82                     ' R
+                PushButton(BTN_RESET)
+            Case 80                     ' P
+                PushButton(BTN_PREV)
+            Case 78                     ' N
+                PushButton(BTN_NEXT)
+            Case VK_RETURN
+                If game.IsCleared() Then PushButton(BTN_NEXT)
+        End Select
+    End Sub
+
+    Sub FormClick(px As Long, py As Long)
+        Dim i As Long, rc As RECT, dx As Long, dy As Long
+        For i = BTN_UNDO To BTN_NEXT
+            ButtonRect(i, rc)
+            If px >= rc.left And px < rc.right And py >= rc.top And py < rc.bottom Then
+                PushButton(i)
+                Exit Sub
+            End If
         Next
-        Print row
-    Next
-    Print ""
-    Print "Goals: " + Str$(game.BoxesOnGoal()) + " / " + Str$(game.Goals())
-End Sub
+        If px >= BOARD_SIZE Or py >= BOARD_SIZE Then Exit Sub
+        If game.IsCleared() Then
+            PushButton(BTN_NEXT)
+            Exit Sub
+        End If
+        ' 人から見て、縦と横の遠い方へ 1 マス
+        dx = px - (BoardX() + game.PlayerX() * TILE + TILE \ 2)
+        dy = py - (BoardY() + game.PlayerY() * TILE + TILE \ 2)
+        If Abs(dx) < TILE \ 2 And Abs(dy) < TILE \ 2 Then Exit Sub
+        If Abs(dx) >= Abs(dy) Then
+            If dx > 0 Then Walk(1, 0) Else Walk(-1, 0)
+        Else
+            If dy > 0 Then Walk(0, 1) Else Walk(0, -1)
+        End If
+    End Sub
 
-Sub ArrowKey(code As Long)
-    Select Case code
-        Case 72
-            game.MovePlayer(0, -1)
-        Case 80
-            game.MovePlayer(0, 1)
-        Case 75
-            game.MovePlayer(-1, 0)
-        Case 77
-            game.MovePlayer(1, 0)
-    End Select
-End Sub
+    Sub Walk(dx As Long, dy As Long)
+        Dim result As Long
+        If game.IsCleared() Then Exit Sub
+        result = game.MovePlayer(dx, dy)
+        pose = POSE_FRONT
+        If dy < 0 Then pose = POSE_BACK
+        If dx > 0 Then pose = POSE_RIGHT
+        If dx < 0 Then pose = POSE_LEFT
+        face = FACE_SMILE
+        If result = 0 Then face = FACE_BUMP
+        If result = 2 Then
+            face = FACE_PUSH
+            If dx > 0 Then pose = POSE_PUSH_RIGHT
+            If dx < 0 Then pose = POSE_PUSH_LEFT
+            If game.IsStuck() Then pose = POSE_STUCK
+        End If
+        If game.IsStuck() Then face = FACE_STUCK
+        If game.IsCleared() Then
+            pose = POSE_WIN
+            face = FACE_WIN
+        End If
+        Refresh()
+    End Sub
 
-Dim key As Long
-Do
-    DrawMap()
-    key = GetKey()
-    If key = 0 Or key = 224 Then ArrowKey(GetKey())
-Loop While key <> 81 And key <> 113 And game.IsCleared() = 0
+    Sub PushButton(button As Long)
+        Dim n As Long
+        pose = POSE_FRONT
+        face = FACE_SMILE
+        n = game.StageNo()
+        Select Case button
+            Case BTN_UNDO
+                game.Undo()
+                If game.IsStuck() Then face = FACE_STUCK
+            Case BTN_RESET
+                If game.MoveCount() > 0 And game.IsCleared() = 0 Then face = FACE_RESET
+                game.Reset()
+            Case BTN_PREV
+                n = n - 1
+                If n < 1 Then n = SK_STAGES
+                game.LoadStage(n)
+            Case BTN_NEXT
+                n = n + 1
+                If n > SK_STAGES Then n = 1
+                game.LoadStage(n)
+        End Select
+        Refresh()
+    End Sub
 
-If game.IsCleared() Then
-    DrawMap()
-    Print ""
-    Print "*** Congratulations! You cleared the level! ***"
-    Print ""
-    Print "CLEAR!"
+    Sub Refresh()
+        idle = 0
+        InvalidateRect(Handle, 0, FALSE)
+    End Sub
+
+    ' 1 秒ごと。手が止まっていると、考え顔、眠い顔になる
+    Sub FormTimer()
+        If game.IsCleared() Or face = FACE_STUCK Then Exit Sub
+        idle = idle + 1
+        If idle = THINK_SECONDS Then face = FACE_THINK
+        If idle = SLEEP_SECONDS Then face = FACE_SLEEPY
+        If idle = THINK_SECONDS Or idle = SLEEP_SECONDS Then InvalidateRect(Handle, 0, FALSE)
+    End Sub
+
+    ' ---- 描く ----
+
+    ' 面を盤のまん中に置いたときの左上
+    Function BoardX() As Long
+        BoardX = (BOARD_SIZE - game.StageWidth() * TILE) \ 2
+    End Function
+
+    Function BoardY() As Long
+        BoardY = (BOARD_SIZE - game.StageHeight() * TILE) \ 2
+    End Function
+
+    ' 裏の画用紙に描いてから写す（ちらつかないように）
+    Sub FormPaint()
+        Dim ps As PAINTSTRUCT, hdc As HDC, mem As HDC, pic As HDC, rc As RECT
+        Dim bmp As HBITMAP, oldBmp As HANDLE, oldPic As HANDLE, oldFont As HANDLE
+        hdc = BeginPaint(Handle, ps)
+        GetClientRect(Handle, rc)
+        mem = CreateCompatibleDC(hdc)
+        bmp = CreateCompatibleBitmap(hdc, rc.right, rc.bottom)
+        oldBmp = SelectObject(mem, bmp)
+        pic = CreateCompatibleDC(hdc)
+        oldPic = SelectObject(pic, picture)
+        oldFont = SelectObject(mem, textFont)
+        SetBkMode(mem, TRANSPARENT)
+        FillBox(mem, 0, 0, rc.right, rc.bottom, &HFAF5EC)
+        FillBox(mem, 0, 0, BOARD_SIZE, BOARD_SIZE, &H584A3E)
+        DrawBoard(mem, pic)
+        DrawPanel(mem, pic)
+        BitBlt(hdc, 0, 0, rc.right, rc.bottom, mem, 0, 0, SRCCOPY)
+        SelectObject(mem, oldFont)
+        SelectObject(pic, oldPic)
+        DeleteDC(pic)
+        SelectObject(mem, oldBmp)
+        DeleteObject(bmp)
+        DeleteDC(mem)
+        EndPaint(Handle, ps)
+    End Sub
+
+    Sub DrawBoard(hdc As HDC, pic As HDC)
+        Dim x As Long, y As Long, s As String
+        For y = 0 To game.StageHeight() - 1
+            For x = 0 To game.StageWidth() - 1
+                DrawPicture(hdc, pic, BoardX() + x * TILE, BoardY() + y * TILE, PictureAt(x, y))
+            Next
+        Next
+        If game.IsCleared() = 0 Then Exit Sub
+        s = "クリア！　Enter か盤を押すと次の面へ"
+        If game.StageNo() = SK_STAGES Then s = "全部の面をクリア！　Enter で 1 面へ"
+        FillBox(hdc, 0, 0, BOARD_SIZE, 48, &H4C9A2E)
+        DrawLabel(hdc, bigFont, 0, 0, BOARD_SIZE, 48, s, &HFFFFFF)
+    End Sub
+
+    ' マス (x, y) に置く絵の番号
+    Function PictureAt(x As Long, y As Long) As Long
+        If x = game.PlayerX() And y = game.PlayerY() Then
+            PictureAt = PIC_MAN + pose
+            If game.IsGoal(x, y) Then PictureAt = PIC_MAN_GOAL + pose
+        ElseIf game.IsWall(x, y) Then
+            PictureAt = PIC_WALL
+        ElseIf game.IsBox(x, y) Then
+            PictureAt = PIC_BOX
+            If game.IsGoal(x, y) Then PictureAt = PIC_BOX_ON
+        ElseIf game.IsGoal(x, y) Then
+            PictureAt = PIC_GOAL
+        Else
+            PictureAt = PIC_FLOOR
+        End If
+    End Function
+
+    Sub DrawPicture(hdc As HDC, pic As HDC, x As Long, y As Long, n As Long)
+        BitBlt(hdc, x, y, TILE, TILE, pic, (n Mod 8) * TILE, (n \ 8) * TILE, SRCCOPY)
+    End Sub
+
+    Sub DrawPanel(hdc As HDC, pic As HDC)
+        Dim i As Long, rc As RECT, back As DWord
+        DrawLabel(hdc, bigFont, PANEL_X, 6, PANEL_IN, 32, "面 " + Str$(game.StageNo()) + " / " + Str$(SK_STAGES), &H584A3E)
+        BitBlt(hdc, PANEL_X + 16, 42, 128, 128, pic, (face Mod 4) * 128, FACE_Y + (face \ 4) * 128, SRCCOPY)
+        DrawLabel(hdc, textFont, BOARD_SIZE, 174, PANEL_W, 24, FaceText$(), &H584A3E)
+        DrawCount(hdc, pic, 202, PIC_MOVES, "歩数  " + Str$(game.MoveCount()))
+        DrawCount(hdc, pic, 238, PIC_PUSHES, "押し  " + Str$(game.PushCount()))
+        DrawCount(hdc, pic, 274, PIC_CROWN, "ゴール  " + Str$(game.BoxesOnGoal()) + " / " + Str$(game.Goals()))
+        For i = BTN_UNDO To BTN_NEXT
+            ButtonRect(i, rc)
+            back = &HA8783C
+            If i = BTN_NEXT And game.IsCleared() <> 0 Then back = &H4C9A2E
+            FillBox(hdc, rc.left, rc.top, rc.right, rc.bottom, back)
+            DrawLabel(hdc, textFont, rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top, ButtonText$(i), &HFFFFFF)
+        Next
+        DrawLabel(hdc, smallFont, BOARD_SIZE, 454, PANEL_W, 20, "矢印キーか WASD で動く", &H584A3E)
+        DrawLabel(hdc, smallFont, BOARD_SIZE, 476, PANEL_W, 20, "盤を押しても動けます", &H584A3E)
+    End Sub
+
+    ' 小さい絵（64 × 64 のまん中の 32 × 32）と、その右の字
+    Sub DrawCount(hdc As HDC, pic As HDC, y As Long, n As Long, s As String)
+        BitBlt(hdc, PANEL_X, y, 32, 32, pic, (n Mod 8) * TILE + 16, (n \ 8) * TILE + 16, SRCCOPY)
+        SelectObject(hdc, textFont)
+        SetTextColor(hdc, &H584A3E)
+        TextOut(hdc, PANEL_X + 44, y + 5, StrPtr(s), Len(s))
+    End Sub
+
+    Sub ButtonRect(button As Long, ByRef rc As RECT)
+        rc.left = PANEL_X
+        rc.right = PANEL_X + PANEL_IN
+        rc.top = 318 + button * 44
+        If button = BTN_PREV Then rc.right = PANEL_X + 76
+        If button = BTN_NEXT Then
+            rc.left = PANEL_X + 84
+            rc.top = 406
+        End If
+        rc.bottom = rc.top + 36
+    End Sub
+
+    Function ButtonText$(button As Long) As String
+        Select Case button
+            Case BTN_UNDO
+                ButtonText$ = "1 手戻す (Z)"
+            Case BTN_RESET
+                ButtonText$ = "やり直す (R)"
+            Case BTN_PREV
+                ButtonText$ = "前 (P)"
+            Case Else
+                ButtonText$ = "次 (N)"
+        End Select
+    End Function
+
+    Function FaceText$() As String
+        Select Case face
+            Case FACE_PUSH
+                FaceText$ = "よいしょ！"
+            Case FACE_THINK
+                FaceText$ = "うーん…"
+            Case FACE_STUCK
+                FaceText$ = "箱が動かせない！"
+            Case FACE_BUMP
+                FaceText$ = "通れない！"
+            Case FACE_WIN
+                FaceText$ = "できた！"
+            Case FACE_SLEEPY
+                FaceText$ = "ねむい…"
+            Case FACE_RESET
+                FaceText$ = "もう 1 回…"
+            Case Else
+                FaceText$ = "全部ゴールへ運ぼう"
+        End Select
+    End Function
+
+    Sub FillBox(hdc As HDC, x1 As Long, y1 As Long, x2 As Long, y2 As Long, col As DWord)
+        Dim rc As RECT, brush As HBRUSH
+        rc.left = x1 : rc.top = y1 : rc.right = x2 : rc.bottom = y2
+        brush = CreateSolidBrush(col)
+        FillRect(hdc, rc, brush)
+        DeleteObject(brush)
+    End Sub
+
+    ' 枠のまん中に 1 行
+    Sub DrawLabel(hdc As HDC, font As HFONT, x As Long, y As Long, w As Long, h As Long, s As String, col As DWord)
+        Dim rc As RECT
+        rc.left = x : rc.top = y : rc.right = x + w : rc.bottom = y + h
+        SelectObject(hdc, font)
+        SetTextColor(hdc, col)
+        DrawText(hdc, StrPtr(s), -1, rc, DT_CENTER Or DT_VCENTER Or DT_SINGLELINE)
+    End Sub
+End Class
+
+Dim mainForm As SokobanForm
+If mainForm.LoadPicture("sokoban.bmp") = 0 Then
+    MessageBox(0, "sokoban.bmp が読めません。exe と同じ場所に置いてください。", "倉庫番", MB_OK)
+    End
 End If
+Application.Initialize()
+mainForm.Show()
+
+' Application.Run は手続きの中で回るので、使い終えた文字列が回収されない。
+' ここで回して、メッセージごとに回収する
+Dim appMsg As MSG
+While GetMessage(appMsg, 0, 0, 0) > 0
+    StrCollect()
+    TranslateMessage(appMsg)
+    DispatchMessage(appMsg)
+Wend
