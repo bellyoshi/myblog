@@ -53,8 +53,30 @@ function openFiles(list) {
   $('sample').value = at; pick();
   $('status').textContent = f.name + ' を開きました（' + f.enc + '）';
 }
+// 新規で作ったものの拡張子を、ソースの種類に合わせる
+function nameBlank(at) {
+  var s = DATA.samples[at];
+  s.name = s.name.replace(/\.\w+$/, '') + ($('mode').value === '-pAB2' ? '.abp' : '.bas');
+  $('sample').options[at].textContent = s.name;
+}
+// 空のプログラムを一覧に足して選ぶ。ソースの種類は今のまま。まだ保存していない空のものが一覧にあれば、それを使う
+$('new').onclick = function () {
+  if ($('src').value !== clean && !confirm(LOSE)) return;
+  var at = DATA.samples.findIndex(function (o) { return o.blank && o.source === ''; });
+  if (at < 0) {
+    var n = 1, name = 'new', used = DATA.samples.map(function (o) { return o.name.replace(/\.\w+$/, '').toLowerCase(); });
+    while (used.indexOf(name) >= 0) name = 'new' + ++n;
+    at = DATA.samples.push({ name: name, source: '', lines: '', mine: true, blank: true }) - 1;
+    $('sample').add(new Option(name, at));
+  }
+  DATA.samples[at].mode = $('mode').value; nameBlank(at);
+  $('sample').value = at; pick();
+  if ($('stop').disabled) clear();   // 動いている間は、画面を残す
+  $('src').focus();
+};
 function saveFile() {
   var s = DATA.samples[picked], ab2 = $('mode').value === '-pAB2';
+  if (s.blank) nameBlank(picked);
   $('status').textContent = FILES.save(s.mine ? s.name : (/^\d/.test(s.name) ? s.name : 'main') + (ab2 ? '.abp' : '.bas'), $('src').value, s.info);
   clean = $('src').value;
   if (s.mine) { s.source = clean; s.mode = $('mode').value; }

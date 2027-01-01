@@ -79,7 +79,8 @@ $('sample').onchange = function () {
 // 開いたプログラムは、サンプルの一覧に足して選ぶ。{ mine: true, infos: 名前 → 文字コードと改行 }
 var infos, picked, clean, LOSE = '保存していない変更があります。消してもよいですか？';
 function mark() { clean = Object.assign({}, sources); }   // 最後に開いたか保存した中身
-function edited() { sources[shown] = $('src').value; return Object.keys(sources).some(function (k) { return sources[k] !== clean[k]; }); }
+function edited() { sources[shown] = $('src').value; return Object.keys(sources).some(function (k) { return clean[k] === undefined || lf(sources[k]) !== lf(clean[k]); }); }
+function lf(s) { return s.replace(/\r\n?/g, '\n'); }   // 入力欄を通ると改行が LF になる。それだけなら変更とみなさない
 // ファイル f の今の中身を、保存ずみとして覚える。一覧で選びなおしても残す
 function keepFile(f) {
   var s = DATA.samples[picked];
@@ -129,6 +130,20 @@ function openFiles(list) {
   $('status').textContent = first.name + (list.length > 1 ? ' など ' + list.length + ' 個を' : ' を') + '開きました（' + first.enc + '）' +
     (need.length ? '。見当たらない #include: ' + need.join(', ') : '');
 }
+// 空のプログラムを一覧に足して選ぶ。まだ保存していない空のものが一覧にあれば、それを使う
+$('new').onclick = function () {
+  if (edited() && !confirm(LOSE)) return;
+  var at = DATA.samples.findIndex(function (o) { return o.blank && o.source === '' && Object.keys(o.files).length === 0; });
+  if (at < 0) {
+    var n = 1, name = 'new.abp';
+    while (sameName(DATA.samples.map(function (o) { return o.name; }), name)) name = 'new' + ++n + '.abp';
+    at = DATA.samples.push({ name: name, source: '', files: {}, infos: {}, stdin: '', mine: true, blank: true }) - 1;
+    $('sample').add(new Option(name, at));
+  }
+  $('sample').value = at; pick();
+  if ($('stop').disabled) clearOut();   // 動いている間は、出力を残す
+  $('src').focus();
+};
 function saveFile() {
   sources[shown] = $('src').value;
   $('status').textContent = FILES.save(fileName(shown), sources[shown], infos[shown]);
