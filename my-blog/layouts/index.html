@@ -29,7 +29,7 @@
           <span class="choice-body"><img src="{{ "/basic/img/t_smile.png" | relURL }}" alt="" width="56" height="56"><span class="choice-text"><b>プレイグラウンド</b><br>インストール不要・ブラウザーで実行</span></span>
           <span class="choice-go">プレイグラウンドを開く →</span>
         </a>
-        <p class="choice-sub">続けて <a href="{{ "/actba64/web/" | relURL }}">ブラウザーで exe を作る</a></p>
+        {{ with .Site.GetPage "/posts/actba64-playground-howto" }}<p class="choice-sub">はじめての人は <a href="{{ .RelPermalink }}">プレイグラウンドの使い方</a></p>{{ end }}
       </div>
       <div class="choice-col">
         <a class="choice blue" href="{{ partial "actba64-zip.html" . }}">
@@ -133,6 +133,7 @@
         <div class="box-title">ほかの版</div>
         <div class="box-body">
           <a href="https://github.com/bellyoshi/ActBa64/releases">更新内容と前の版</a> <small>（GitHub）</small><br>
+          <a href="{{ "/actba64/web/" | relURL }}">ブラウザーで exe を作る</a><br>
           ブラウザーで試す昔の BASIC：<a href="{{ "/actba64/playground-n88/#7-ab2" | relURL }}">AB2</a> / <a class="nowrap" href="{{ "/actba64/playground-n88/" | relURL }}">N88-BASIC</a>
         </div>
       </div>
