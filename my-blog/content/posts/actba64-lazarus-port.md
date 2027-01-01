@@ -1,7 +1,7 @@
 ---
 title: "Lazarus チャレンジの 40 本を、自分のコンパイラーで作り直した"
-date: 2027-01-02T08:00:00+09:00
-draft: true
+date: 2027-01-01T11:00:00+09:00
+draft: false
 featured_image: "/images/samples/pixel-art.webp"
 description: "2026 年の 1 月から 2 月に Lazarus と Pas2JS で毎日 1 本ずつ作ったアプリのうち 40 本を、ActBa64 の Windows アプリに移植した。移植で残したもの、直したもの、見つかったコンパイラーの不具合と、移植しなかった 4 日分の話。"
 tags: ["Actba64", "ActiveBasic", "Lazarus", "Pas2JS", "移植", "チャレンジ"]
@@ -20,6 +20,16 @@ author: "ブログ管理者"
 全部に画面写真と説明のページを付けました。
 
 **[移植した 40 本を見る](/samples/?g=lazarus)**
+
+## ダウンロード
+
+- **[menu100.zip](/downloads/samples/menu100.zip)**（約 2 MB）: 40 本の exe とソースの全部入り
+- 1 本ずつの zip は、それぞれの作品のページにあります
+- ソースは [GitHub](https://github.com/bellyoshi/ActBa64/tree/main/src/actba64/samples/lazarus) でも読めます
+
+全部入りの zip は、展開して `day019_Menu100` フォルダーの `day019_Menu100.exe` を実行します。一覧から選んで「実行」を押すと、そのアプリが動きます（64 ビットの Windows 用）。
+
+[![40 本を一覧から動かすランチャー](/images/samples/menu100.webp)](/samples/menu100/)
 
 ## 何を移したか
 
@@ -63,7 +73,7 @@ Lazarus には、部品がたくさん付いてきます。ActBa64 にはあり�
 
 ## 残した癖、直した癖
 
-作り直してみると、もとのアプリのおかしな所が見えてきます。直すかどうかは、1 つずつ決めました。
+作り直してみると、もとのアプリのおかしな所が見えてきます。そのまま残したものと、直したものがあります。
 
 **残したもの**
 

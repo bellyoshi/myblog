@@ -16,7 +16,7 @@ enableRobotsTXT = true
   # ActBa64 の最新版。新しい版を出したら、ここだけ直す（ダウンロードのリンクと Ver の表示に使う）
   actba64Version = '0.4.1'
   # サンプル作品集で、まだ GitHub の main に無いソース（src の先頭で見る）。push したら、ここから消すとリンクが付く
-  samplesPendingSource = ['lazarus/', 'tetris', 'daifugo', 'n88_hanabi']
+  samplesPendingSource = ['tetris', 'daifugo', 'n88_hanabi']
   github = 'your-github-username'
   twitter = 'your-twitter-username'
   showSummary = true
