@@ -47,10 +47,61 @@ author: "ブログ管理者"
 | [4-move](/actba64/playground-n88/#4-move) | W・A・S・D のキーで円を動かす。Q で終わり |
 | [5-ball](/actba64/playground-n88/#5-ball) | はね返る玉。「停止」で止める |
 | [6-data](/actba64/playground-n88/#6-data) | `DATA`・`READ`・`RESTORE` |
+| [8-hanabi](/actba64/playground-n88/#8-hanabi) | 花火。くわしくは[下](#花火を上げる)で |
 
 ![2-graph を動かしたところ](/images/n88/graph.webp)
 
 キーを使うサンプルで反応がないときは、黒い画面を 1 回押してから打ってください。
+
+## 花火を上げる
+
+[![夜空に開いた黄色い花火](/images/n88/hanabi.webp)](/actba64/playground-n88/#8-hanabi)
+
+`LINE` だけで描いた花火です。**[花火を開く](/actba64/playground-n88/#8-hanabi)** から「実行」を押すと、色と形を変えながら上がり続けます。止めるときは「停止」を押します。
+
+```basic
+10 REM 花火。キーを押すと終わり
+20 SCREEN 3:CLS 3:RANDOMIZE
+30 LINE(0,450)-(639,479),9,BF
+40 LOCATE 2,29:PRINT "HIT ANY KEY TO QUIT";
+50 REM ---- 打ち上げ
+60 X=130+INT(RND*380):Y=110+INT(RND*90)
+70 C=INT(RND*7)+1:B=INT(RND*7)+1:K=INT(RND*3)
+80 FOR Q=424 TO Y STEP -8
+90 LINE(X,Q+8)-(X,Q+20),0:LINE(X,Q)-(X,Q+8),7
+100 SLEEP 12
+110 NEXT Q
+120 LINE(X,Y-8)-(X,Y+24),0
+130 REM ---- 開く。D は広がり、G は落ちた分。E,H は 1 つ前、P,O は 2 つ前
+140 D=0:G=0:E=0:H=0:V=9
+150 FOR T=1 TO 50
+160 P=E:O=H:E=D:H=G
+170 D=D+V:V=V*.94:G=T*T*.03
+180 FOR I=0 TO 89
+190 A=I*2.4:R=1:F=C
+200 IF K>0 THEN R=SQR(1-I*I/8100)
+210 IF K=2 AND I MOD 3=0 THEN R=R*.5:F=B
+220 IF T>32 THEN F=F+8
+230 IF T=50 THEN F=0
+240 U=COS(A)*R:W=SIN(A)*R
+250 LINE(X+U*P,Y+W*P+O)-(X+U*E,Y+W*E+H),0
+260 LINE(X+U*E,Y+W*E+H)-(X+U*D,Y+W*D+G),F
+270 NEXT I
+280 SLEEP 20
+290 IF INKEY$<>"" THEN END
+300 NEXT T
+310 GOTO 60
+```
+
+火花の 1 つずつの位置は、覚えていません。`190` 〜 `240` 行で火花の向きを決め、中心からの広がり `D` と落ちた分 `G` から、毎回計算しています。だから `DIM` の配列が無くても、90 個を動かせます。
+
+動いて見えるのは、`250` 行で 1 つ前の線を黒く消し、`260` 行で次の線を引いているからです。
+
+- `140` 行の `V=9` を `12` にすると、大きく開く
+- `170` 行の `.03` を `.08` にすると、早く垂れる
+- `280` 行の `20` を `60` にすると、ゆっくりになる
+
+街の上に何発も重なって上がる Windows 版は、[サンプル作品集](/samples/n88-hanabi/)にあります。
 
 ## 手元のファイルを開く・保存する
 

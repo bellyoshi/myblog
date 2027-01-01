@@ -1,0 +1,75 @@
+{{ define "main" }}
+{{ $genres := slice "ゲーム" "パズル" "盤・カード" "エディター" "ビューアー" "道具" "音" "絵と図形" "部品の見本" }}
+<div class="page works">
+  <div class="post-head">
+    <h1 class="post-title">{{ .Title }}</h1>
+  </div>
+  <p>ActBa64 で作った作品を集めました。画面写真か名前を押すと、遊び方や使い方、ソースの読みどころを見られます。exe とソースの zip も、作品のページから保存できます。</p>
+  {{/* JavaScript が無いときは、全部の作品がそのまま並ぶ */}}
+  <form class="works-find" id="find" role="search" hidden>
+    <label for="q">作品をさがす</label>
+    <input type="search" id="q" autocomplete="off" placeholder="例: 将棋、MIDI、3D、電卓">
+    <div class="works-genres" role="group" aria-label="ジャンル">
+      <button type="button" data-g="" aria-pressed="true">すべて ({{ len .Pages }})</button>
+      {{ range $g := $genres }}{{ with where $.Pages "Params.genre" $g }}<button type="button" data-g="{{ $g }}" aria-pressed="false">{{ $g }} ({{ len . }})</button>
+      {{ end }}{{ end }}
+      {{ with where .Pages "Params.lazarus_day" "!=" nil }}<button type="button" data-g="lazarus" aria-pressed="false">Lazarus から移植 ({{ len . }})</button>{{ end }}
+    </div>
+  </form>
+  <p class="works-count" id="count" role="status">{{ len .Pages }} 作品</p>
+  <ul class="works-list" id="works">
+    {{ range .Pages.ByWeight }}
+    {{ if not (in $genres .Params.genre) }}{{ errorf "samples: 知らないジャンルです: %s (%s)" .Params.genre .File.Path }}{{ end }}
+    <li data-g="{{ .Params.genre }}{{ if .Params.lazarus_day }}|lazarus{{ end }}" data-k="{{ delimit .Params.keywords " " }} {{ .File.ContentBaseName }}{{ with .Params.lazarus_day }} Lazarus day{{ printf "%03d" . }}{{ end }}">
+      <div class="work">
+        <a href="{{ .RelPermalink }}"><img src="{{ .Params.featured_image | relURL }}" alt="" width="400" height="300" loading="lazy"><span class="work-title">{{ .Title }}</span></a>
+        <small>{{ .Params.lead }}</small>
+        <small class="work-genre">{{ .Params.genre }}</small>
+      </div>
+    </li>
+    {{ end }}
+  </ul>
+  <p class="back">[<a href="{{ "/" | relURL }}">トップへ戻る</a>]</p>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("find"), q = document.getElementById("q"), count = document.getElementById("count");
+  var items = [].slice.call(document.querySelectorAll("#works > li")), buttons = [].slice.call(form.querySelectorAll("button"));
+  var genre = "";
+  // 全角と半角、大文字と小文字、ひらがなとカタカナを区別しない
+  function norm(s) {
+    return s.normalize("NFKC").toLowerCase().replace(/[\u3041-\u3096]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 96); });
+  }
+  items.forEach(function (li) { li.text = norm(li.textContent + " " + li.dataset.k); li.genres = li.dataset.g.split("|"); });
+  function show() {
+    var words = norm(q.value).split(/\s+/).filter(Boolean), n = 0;
+    items.forEach(function (li) {
+      var ok = (!genre || li.genres.indexOf(genre) >= 0) && words.every(function (w) { return li.text.indexOf(w) >= 0; });
+      li.hidden = !ok;
+      if (ok) n++;
+    });
+    buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.g === genre)); });
+    count.textContent = n ? n + " 作品" : "見つかりませんでした。言葉を短くするか、ジャンルを「すべて」にしてみてください。";
+  }
+  // さがした結果を URL に残す（作品から戻ったときや、リンクを渡すとき）
+  function save() {
+    var p = new URLSearchParams();
+    if (q.value.trim()) p.set("q", q.value.trim());
+    if (genre) p.set("g", genre);
+    var s = p.toString();
+    history.replaceState(null, "", location.pathname + (s ? "?" + s : ""));
+  }
+  q.addEventListener("input", function () { show(); save(); });
+  form.addEventListener("submit", function (e) { e.preventDefault(); });
+  form.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (b) { genre = b.dataset.g; show(); save(); }
+  });
+  var p = new URLSearchParams(location.search);
+  q.value = p.get("q") || "";
+  if (buttons.some(function (b) { return b.dataset.g === p.get("g"); })) genre = p.get("g");
+  form.hidden = false;
+  show();
+})();
+</script>
+{{ end }}

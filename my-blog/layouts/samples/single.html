@@ -1,0 +1,33 @@
+{{ define "main" }}
+{{ $p := .Params }}
+{{ $pending := false }}
+{{ range .Site.Params.samplesPendingSource }}{{ if and $p.src (hasPrefix $p.src .) }}{{ $pending = true }}{{ end }}{{ end }}
+<div class="page">
+  <div class="post-head">
+    <h1 class="post-title">{{ .Title }}</h1>
+    <div class="post-meta"><a href="{{ "/samples/" | relURL }}">サンプル作品集</a> ／ <a href="{{ "/samples/" | relURL }}?g={{ $p.genre }}">{{ $p.genre }}</a></div>
+  </div>
+  <div class="post-body">
+    <p>{{ $p.lead }}。</p>
+    <p class="work-shot"><img src="{{ $p.featured_image | relURL }}" alt="{{ .Title }} の画面"></p>
+    {{ with $p.play }}<p class="work-play"><a href="{{ . | relURL }}">{{ $p.play_label }} →</a></p>{{ end }}
+    <h2>どんな作品？</h2>
+    {{ .Content }}
+    {{ range $p.more_images }}<p class="work-shot"><img src="{{ . | relURL }}" alt="{{ $.Title }} の別の画面" loading="lazy"></p>{{ end }}
+    <h2>使い方とソース</h2>
+    <table class="work-info">
+      <tr><th>操作</th><td><ul>{{ range $p.ops }}<li>{{ . }}</li>{{ end }}</ul></td></tr>
+      {{ with $p.lines }}<tr><th>大きさ</th><td>{{ if lt . 100 }}{{ . }} 行{{ else }}約 {{ lang.FormatNumber 0 (mul (math.Round (div (float .) 10)) 10) }} 行{{ end }}（テストを除く）</td></tr>{{ end }}
+      {{ with $p.download }}<tr><th>ダウンロード</th><td><a href="{{ . | relURL }}">{{ path.Base . }}</a>（{{ with os.Stat (path.Join "static" .) }}{{ if ge .Size 1048576 }}約 {{ lang.FormatNumber 1 (div (float .Size) 1048576) }} MB{{ else }}約 {{ math.Ceil (div (float .Size) 1024) }} KB{{ end }}。{{ end }}exe とソース。Windows 用）{{ with $p.download_note }}<br><small>{{ . }}</small>{{ end }}</td></tr>{{ end }}
+      {{ with $p.src }}<tr><th>ソース</th><td>{{ if $pending }}{{ if $p.download }}上の zip に入っています（GitHub では公開の準備中です）{{ else }}公開の準備中です{{ end }}{{ else }}<a href="https://github.com/bellyoshi/ActBa64/{{ if hasSuffix . ".abp" }}blob{{ else }}tree{{ end }}/main/src/actba64/samples/{{ . }}">samples/{{ . }}</a>（GitHub）{{ end }}</td></tr>{{ end }}
+      {{ with $p.post }}{{ with $.Site.GetPage . }}<tr><th>くわしい記事</th><td><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ if $p.lazarus_day }}<br><small>もとになった Lazarus チャレンジ {{ $p.lazarus_day }} 日目の記事です。記事の zip は、Pascal で書いたもとの版です。</small>{{ end }}</td></tr>{{ else }}{{ errorf "samples: 記事が見つかりません: %s (%s)" $p.post $.File.Path }}{{ end }}{{ end }}
+      {{ with $p.web_original }}<tr><th>もとの版</th><td><a href="{{ . | relURL }}">ブラウザーで動かす</a>（Pas2JS 版。見た目や動きが少し違います）</td></tr>{{ end }}
+    </table>
+    {{ $me := . }}
+    {{ with .CurrentSection }}{{ $near := where (where .Pages "Params.genre" $p.genre) "RelPermalink" "ne" $me.RelPermalink }}
+    {{ with first 4 $near.ByWeight }}<h2>同じジャンルの作品</h2>
+    <div class="work-near samples">{{ range . }}<div><a href="{{ .RelPermalink }}"><img src="{{ .Params.featured_image | relURL }}" alt="" loading="lazy">{{ .Title }}</a></div>{{ end }}</div>{{ end }}{{ end }}
+  </div>
+  <p class="back">[<a href="{{ "/samples/" | relURL }}">サンプル作品集へ戻る</a>] [<a href="{{ "/" | relURL }}">トップへ戻る</a>]</p>
+</div>
+{{ end }}

@@ -9,6 +9,12 @@
   </url>
     {{- end }}
   {{- end }}
+  {{- /* サンプル作品のページ（list: local なので、上の一覧には入らない） */}}
+  {{- with site.GetPage "/samples" }}{{ range .Pages }}
+  <url>
+    <loc>{{ .Permalink }}</loc>
+  </url>
+  {{- end }}{{ end }}
   {{- /* static/ の講座・アプリのページ（static/<dir>/index.html と static/<dir>/<sub>/index.html） */}}
   {{- range os.ReadDir "static" }}
     {{- if .IsDir }}
