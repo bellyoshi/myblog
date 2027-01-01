@@ -111,7 +111,7 @@
         <div class="box-body samples">
           {{ with .Site.GetPage "/posts/actba64-rpg-prototype" }}<div><a href="{{ .RelPermalink }}"><img src="{{ "/images/actbarpg001.webp" | relURL }}" alt="" loading="lazy">RPG の試作版 0.0.1</a><small>あくとばちゃんの RPG</small></div>{{ end }}
           {{ with .Site.GetPage "/posts/kamerace-directx" }}<div><a href="{{ .RelPermalink }}"><img src="{{ "/images/kamerace/kamerace_booster.png" | relURL }}" alt="" loading="lazy">うさぎと亀のレース DirectX 版</a><small>亀講座の卒業課題を絵の動くゲームに</small></div>{{ end }}
-          {{ with .Site.GetPage "/posts/actba64-browser" }}<div><a href="{{ .RelPermalink }}"><img src="{{ "/images/actba64_browser.webp" | relURL }}" alt="" loading="lazy">自作ブラウザー</a><small>HTML・CSS を読んで画面に描くブラウザー</small></div>{{ end }}
+          <div><a href="{{ "/browser/" | relURL }}"><img src="{{ "/images/actba64_browser.webp" | relURL }}" alt="" loading="lazy">自作ブラウザー</a><small>HTML・CSS を読んで画面に描くブラウザー</small></div>
           <div><a href="{{ "/viewerby2nd/" | relURL }}"><img src="{{ "/images/viewerby2nd.webp" | relURL }}" alt="" loading="lazy">Viewer By 2nd Monitor</a><small>画像・PDF・動画を 2 台目のモニターに映すソフト</small></div>
           {{ with .Site.GetPage "/samples" }}<p class="samples-more"><a href="{{ .RelPermalink }}">→ サンプル作品をもっと見る</a>（全{{ len .Pages }}作品）</p>{{ end }}
         </div>

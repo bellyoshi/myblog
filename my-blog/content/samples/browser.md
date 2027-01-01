@@ -10,6 +10,8 @@ ops:
   - "アドレス欄に URL を入れて Enter"
 lines: 26913
 src: "browser"
+play: "/browser/"
+play_label: "自作ブラウザーのトップページ"
 post: "/posts/actba64-browser-v009"
 download: "/downloads/actba64browser0.0.9.zip"
 ---

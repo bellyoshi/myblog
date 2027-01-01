@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自作ブラウザー | Active Basic By Yoshi 2nd</title>
+<meta name="description" content="ActBa64 で一から書いたウェブブラウザーのトップページ。最新版 v0.0.9 のダウンロード、使い方、これまでの版と記事、中のしくみをまとめています。exe とソース付き。">
+<meta property="og:title" content="自作ブラウザー">
+<meta property="og:description" content="BASIC で一から書いたウェブブラウザー。最新版のダウンロードと、これまでの版と記事。">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="/css/head.css?v=f9025f2a">
+<link rel="stylesheet" href="/css/retro.css?v=9104ca4f">
+<!--
+  自作ブラウザーのトップページ。新しい版を出したら、ここを直す:
+    1. 「手元で使いたい人」のカードの版・zip・大きさと、上の description
+    2. 「いまの姿」の画面と説明、「できること」「まだできないこと」
+    3. 「これまでの版」のいちばん上に 1 つ足す
+  content/samples/browser.md の download と post も直す。
+  /posts/actba64-browser/ は v0.0.1 の記事なので、新しい版のことは書き足さない。
+  このページは自作ブラウザーでも読めるように、まだ並べられない <table> や float を使わない。
+-->
+<style>
+.b-title { margin: 0; font-size: 30px; line-height: 1.4; color: #0a1128; }
+h2.box-title { margin: 0; font-size: 16px; font-weight: normal; }
+.b-pad { padding: 8px 10px; }
+.b-shot { margin: 0 0 8px; }
+.b-shot img { display: block; width: 100%; border: 1px solid #bbb; box-sizing: border-box; }
+.b-list { margin: 0 0 8px; padding-left: 1.3em; }
+.b-list li { margin-bottom: 5px; }
+.b-vers { margin: 0; padding: 0; list-style: none; }
+.b-vers li { padding: 8px 2px; border-bottom: 1px solid #9ad4a0; }
+.b-vers li:last-child { border-bottom: 0; }
+.b-vers small { color: #444; }
+.b-vers .what { display: block; }
+.b-new { padding: 1px 6px; background: #ee1188; color: #fff; font-size: 12px; }
+.b-steps { margin: 0; padding-left: 1.5em; }
+.b-steps li { margin-bottom: 6px; }
+.b-steps code { font-family: "MS Gothic", "ＭＳ ゴシック", monospace; }
+</style>
+</head>
+<body>
+<!-- site-head -->
+<header class="site-head">
+<div class="site-head-inner">
+<a class="site-head-title" href="/">Active Basic By Yoshi 2nd</a>
+<nav class="site-head-nav" aria-label="メイン">
+<a href="/kame/">はじめての人へ</a>
+<a href="/posts/actba64-course-reading-order/">講座</a>
+<a href="/posts/">記事一覧</a>
+</nav>
+</div>
+</header>
+<!-- /site-head -->
+<main class="top">
+  <div class="top-head">
+    <div class="top-catch">
+      <h1 class="b-title">自作ブラウザー</h1>
+      <p class="catch-sub">BASIC で、ブラウザーを一から書く。</p>
+    </div>
+    <nav class="choices" aria-label="自作ブラウザーの入口">
+      <div class="choice-col">
+        <a class="choice blue" href="/downloads/actba64browser0.0.9.zip">
+          <span class="choice-title">手元で使いたい人</span>
+          <span class="choice-body"><img src="/basic/img/b_smile.png" alt="" width="56" height="56"><span class="choice-text"><b>最新版 v0.0.9</b><br>Windows 用 zip（約 500 KB）・ソース付き</span></span>
+          <span class="choice-go">zip を保存する ↓</span>
+        </a>
+        <p class="choice-sub">保存したあとは <a href="#use">動かし方</a></p>
+      </div>
+      <div class="choice-col">
+        <a class="choice green" href="/actba64/web/">
+          <span class="choice-title">自分で作りたい人</span>
+          <span class="choice-body"><img src="/basic/img/t_smile.png" alt="" width="56" height="56"><span class="choice-text"><b>ページの中でビルド</b><br>ボタンでソースを読み込み、exe にする</span></span>
+          <span class="choice-go">ビルドのページを開く →</span>
+        </a>
+        <p class="choice-sub">このページで作れるのは v0.0.8 です</p>
+      </div>
+      <div class="choice-col">
+        <a class="choice pink" href="/posts/actba64-browser/">
+          <span class="choice-title">しくみを知りたい人</span>
+          <span class="choice-body"><img src="/basic/img/a_smile.png" alt="" width="56" height="56"><span class="choice-text"><b>最初の記事（v0.0.1）</b><br>URL から画面に描くまで</span></span>
+          <span class="choice-go">最初から読む →</span>
+        </a>
+        <p class="choice-sub">新しい順に読む人は <a href="#versions">これまでの版</a></p>
+      </div>
+    </nav>
+    <div class="top-intro">
+      <p>URL を分けるところから、HTTP、HTML、CSS、画面の並べ方、JavaScript、WebAssembly まで、<a href="/">ActBa64</a> で書いたウェブブラウザーです。ほかのブラウザーの部品は使っていません。</p>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div class="col main-col">
+      <div class="box blue">
+        <h2 class="box-title">いまの姿（v0.0.9）</h2>
+        <div class="box-body b-pad">
+          <p class="b-shot"><img src="/images/browser-v009/new.webp" alt="自作ブラウザー v0.0.9 でこのサイトのトップページを開いた画面。3 色のカードと、2 列に並んだ講座の欄が出ている" width="1307" height="925"></p>
+          <p>このサイトのトップページを開いたところです。v0.0.9 で、ページの外にある CSS を読み、flex や grid で並べられるようになりました。WebAssembly も、x64 の機械語にして動かします。</p>
+          <p class="more"><a href="/posts/actba64-browser-v009/">→ v0.0.9 の記事を読む</a></p>
+        </div>
+      </div>
+
+      <div class="box green" id="versions">
+        <h2 class="box-title">これまでの版</h2>
+        <div class="box-body b-pad">
+          <ul class="b-vers">
+            <li><b>v0.0.9</b> <span class="b-new">最新</span> <small>2027-01-01</small> <a href="/downloads/actba64browser0.0.9.zip">zip</a>
+              <span class="what">外の CSS・flex・grid に対応。WebAssembly が動く</span>
+              <a href="/posts/actba64-browser-v009/">自分のサイトがきれいに出て、WebAssembly も動く</a></li>
+            <li><b>v0.0.8</b> <small>2026-12-22</small> <a href="/downloads/actba64browser0.0.8.zip">zip</a>
+              <span class="what">JIT の機械語を半分に小さくした</span>
+              <a href="/posts/actba64-loop-progress4/#自作ブラウザー-v008">一周の進み具合（4）</a></li>
+            <li><b>v0.0.7</b> <small>2026-12-22</small> <a href="/downloads/actba64browser0.0.7.zip">zip</a>
+              <span class="what">長い計算の上限をなくした。ページの中で ActBa64 自身をビルドできる</span>
+              <a href="/posts/actba64-loop-progress3/#自作ブラウザー-v005">一周の進み具合（3）の追記 2</a></li>
+            <li><b>v0.0.6</b> <small>2026-12-22</small> <a href="/downloads/actba64browser0.0.6.zip">zip</a>
+              <span class="what">計算の間も窓が止まらない</span>
+              <a href="/posts/actba64-loop-progress3/#自作ブラウザー-v005">一周の進み具合（3）の追記</a></li>
+            <li><b>v0.0.5</b> <small>2026-12-21</small> <a href="/downloads/actba64browser0.0.5.zip">zip</a>
+              <span class="what">JavaScript を x64 の機械語にして（JIT）速くした</span>
+              <a href="/posts/actba64-loop-progress3/#自作ブラウザー-v005">一周の進み具合（3）</a></li>
+            <li><b>v0.0.4</b> <small>2026-12-21</small> <a href="/downloads/actba64browser0.0.4.zip">zip</a>
+              <span class="what">新しい actba64.js を速く動かせる</span>
+              <a href="/posts/actba64-loop-progress2/#自作ブラウザー-v004">一周の進み具合（2）</a></li>
+            <li><b>v0.0.3</b> <small>2026-12-20</small> <a href="/downloads/actba64browser0.0.3.zip">zip</a>
+              <span class="what">長いスクリプトを止めるまでの上限を上げた</span>
+              <a href="/posts/actba64-loop-progress1/#自作ブラウザーでページを開くv003">一周の進み具合</a></li>
+            <li><b>v0.0.2</b> <small>2026-12-20</small> <a href="/downloads/actba64browser0.0.2.zip">zip</a>
+              <span class="what">JavaScript エンジンの改良を入れた</span>
+              <a href="/posts/actba64-loop-progress1/#自作ブラウザー-v002">一周の進み具合</a></li>
+            <li><b>v0.0.1</b> <small>2026-12-20</small> <a href="/downloads/actba64browser0.0.1.zip">zip</a>
+              <span class="what">最初の版。文字・画像・フォーム・https・JavaScript</span>
+              <a href="/posts/actba64-browser/">URL から画面に描くまで</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col side">
+      <div class="box blue" id="use">
+        <h2 class="box-title">動かし方</h2>
+        <div class="box-body b-pad">
+          <ol class="b-steps">
+            <li>zip を展開する</li>
+            <li><code>browser.exe</code> を実行する</li>
+            <li>上のアドレス欄に URL を入れて Enter</li>
+          </ol>
+          <p><small>「←」か Alt+← で前のページに戻ります。Windows（64 ビット）用で、インストールは要りません。</small></p>
+        </div>
+      </div>
+      <div class="box green">
+        <h2 class="box-title">できること</h2>
+        <div class="box-body b-pad">
+          <ul class="b-list">
+            <li>http と https のページを開く</li>
+            <li>CSS の flex・grid・段組み・<code>@media</code></li>
+            <li>PNG・JPEG・GIF・BMP・WebP の画像</li>
+            <li>フォームの入力と送信</li>
+            <li>JavaScript と WebAssembly</li>
+          </ul>
+        </div>
+      </div>
+      <div class="box pink">
+        <h2 class="box-title">まだできないこと</h2>
+        <div class="box-body b-pad">
+          <ul class="b-list">
+            <li>表（<code>&lt;table&gt;</code>）と float</li>
+            <li>CSS の背景画像・<code>:hover</code></li>
+            <li>ファイルの送信</li>
+            <li>Worker・Promise・fetch・canvas</li>
+          </ul>
+          <p><small>このため、<a href="/actba64/playground/">プレイグラウンド</a>のページはまだ動きません。次の目標です。</small></p>
+        </div>
+      </div>
+      <div class="box blue">
+        <h2 class="box-title">中を読む</h2>
+        <div class="box-body b-pad">
+          <ul class="b-list">
+            <li><a href="/posts/actba64-loop-plan/">ブラウザーとコンパイラーが互いを作る計画</a></li>
+            <li><a href="/posts/actba64-jsrun-memory/">JavaScript で ab64 を動かす</a></li>
+            <li><a href="/posts/actba64-jsrun-speed1/">JavaScript エンジンを速くする（1）</a></li>
+            <li><a href="/posts/actba64-jsrun-vm/">JavaScript エンジンを速くする（2）</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="box pink">
+        <h2 class="box-title">仲間の作品</h2>
+        <div class="box-body b-pad">
+          <a href="/samples/browser-by-2nd/">Browser By 2nd Monitor</a><br>
+          <small>このブラウザーを使って、Web ページを 2 台目のモニターに映す</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="/js/copy.js"></script>
+</body>
+</html>

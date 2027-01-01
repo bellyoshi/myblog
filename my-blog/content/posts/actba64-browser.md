@@ -14,10 +14,11 @@ ActBa64 のサンプルに、ウェブブラウザーを足しました（sample
 
 これから何回か続く記事の、出発点になるものです。
 
+（最新版とこれまでの版は、[自作ブラウザーのトップページ](/browser/)にあります。）
+
 ## ダウンロード
 
 - **[actba64browser0.0.1.zip](/downloads/actba64browser0.0.1.zip)**（約 350 KB）
-- 新しい版: **[actba64browser0.0.9.zip](/downloads/actba64browser0.0.9.zip)**（約 500 KB）。外の CSS を読んで flex や grid で並べ、WebAssembly も動く版です（[v0.0.9 の記事](/posts/actba64-browser-v009/)）。ほかの版は、下の[版の一覧](#版の一覧)にあります。
 - **中身:** `browser.exe`（v0.0.1）と、**ソース一式**（`browser.abp`・各段の `.sbp`・段ごとのテスト `*_test.abp`）、`README.txt`
 - **動く環境:** Windows（64 ビットの exe）。画像は GDI+、https は WinHTTP を使うので、どちらも Windows に入っているものです。
 
@@ -31,22 +32,6 @@ ActBa64 の `src\actba64` で、zip の `browser` フォルダーを `samples` �
 .\bin\stage2\actba64.exe .\samples\browser\browser.abp -o .\samples\browser\browser.exe
 .\samples\browser\browser.exe
 ```
-
-## 版の一覧
-
-新しい順です。「記事」から、その版で変わったことを書いた所へ移れます。
-
-| 版 | 配った日 | 変わったこと | 記事 | 入手 |
-|---|---|---|---|---|
-| v0.0.9 | 2027-01-01 | 外の CSS・flex・grid に対応。WebAssembly が動く | [自分のサイトがきれいに出て、WebAssembly も動く](/posts/actba64-browser-v009/) | [zip](/downloads/actba64browser0.0.9.zip) |
-| v0.0.8 | 2026-12-22 | JIT の機械語を半分に小さくした | [一周の進み具合（4）](/posts/actba64-loop-progress4/#自作ブラウザー-v008) | [zip](/downloads/actba64browser0.0.8.zip) |
-| v0.0.7 | 2026-12-22 | 長い計算の上限をなくした。ページの中で ActBa64 自身をビルドできる | [一周の進み具合（3）の追記 2](/posts/actba64-loop-progress3/#自作ブラウザー-v005) | [zip](/downloads/actba64browser0.0.7.zip) |
-| v0.0.6 | 2026-12-22 | 計算の間も窓が止まらない | [一周の進み具合（3）の追記](/posts/actba64-loop-progress3/#自作ブラウザー-v005) | [zip](/downloads/actba64browser0.0.6.zip) |
-| v0.0.5 | 2026-12-21 | JavaScript を x64 の機械語にして（JIT）速くした | [一周の進み具合（3）](/posts/actba64-loop-progress3/#自作ブラウザー-v005) | [zip](/downloads/actba64browser0.0.5.zip) |
-| v0.0.4 | 2026-12-21 | 新しい actba64.js を速く動かせる | [一周の進み具合（2）](/posts/actba64-loop-progress2/#自作ブラウザー-v004) | [zip](/downloads/actba64browser0.0.4.zip) |
-| v0.0.3 | 2026-12-20 | 長いスクリプトを止めるまでの上限を上げた | [一周の進み具合](/posts/actba64-loop-progress1/#自作ブラウザーでページを開くv003) | [zip](/downloads/actba64browser0.0.3.zip) |
-| v0.0.2 | 2026-12-20 | JavaScript エンジンの改良を入れた | [一周の進み具合](/posts/actba64-loop-progress1/#自作ブラウザー-v002) | [zip](/downloads/actba64browser0.0.2.zip) |
-| v0.0.1 | 2026-12-20 | 最初の版 | この記事 | [zip](/downloads/actba64browser0.0.1.zip) |
 
 ## ページが画面に出るまで
 

@@ -20,7 +20,7 @@ author: "ブログ管理者"
 - **[actba64browser0.0.9.zip](/downloads/actba64browser0.0.9.zip)**（約 500 KB）
 - **中身:** `browser.exe` と、ソース一式、`README.txt`
 - **動く環境:** Windows（64 ビット）
-- **昔の版:** [版の一覧](/posts/actba64-browser/#版の一覧)に、これまでの版の記事と zip をまとめています
+- **昔の版:** [自作ブラウザーのトップページ](/browser/#versions)に、これまでの版の記事と zip をまとめています
 
 zip を展開して `browser.exe` を実行し、上のアドレス欄に URL を入れて Enter を押します。
 
