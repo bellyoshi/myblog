@@ -14,6 +14,7 @@ lazarus_day: 35
 post: "/posts/lazarus-day035-pas2js-kaeru-rinsho"
 web_original: "/apps/day035/"
 download: "/downloads/samples/kaeru-rinsho.zip"
+playground: "/actba64/playground/#src=/actba64/playground/works/kaeru-rinsho.abp"
 ---
 
 3 つの声の波を自分で足し合わせ、1 つの WAV にしてメモリーから鳴らします。

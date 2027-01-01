@@ -13,6 +13,7 @@ src: "lazarus/day025_colorpop"
 lazarus_day: 25
 post: "/posts/lazarus-day025-colorpop"
 download: "/downloads/samples/colorpop.zip"
+playground: "/actba64/playground/#src=/actba64/playground/works/colorpop.abp"
 ---
 
 消えた所へは、上のブロックが落ちてきます。空いた列は詰まりません。

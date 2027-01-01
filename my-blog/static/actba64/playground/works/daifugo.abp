@@ -1,0 +1,1103 @@
+' サンプル作品集の作品です。説明: https://yoshiby2nd.netlify.app/samples/daifugo/
+' #include で分けてあるファイルも、ここでは 1 つにまとめてあります
+
+' daifugo - 大富豪（4 人、相手の 3 人はコンピューター）
+'
+'   カードをクリックして選び、「出す」か「パス」を押す
+'   キー: Enter 出す・次へ   P パス   Esc 選び直す
+'
+' 規則
+'   同じ数のカードを、場と同じ枚数で、場より強いものだけ出せる
+'   強さは 3 が一番弱く、4 5 … K A 2 の順。同じ数の 4 枚以上で革命（強さが逆になる）
+'   ジョーカーは 1 枚。一番強く、ほかのカードの代わりにもなる
+'   8 を出すと場が流れる（8 切り）。ジョーカー 1 枚にはスペードの 3 が勝つ（スペ 3 返し）
+'   2 回目からは、大貧民と大富豪が 2 枚、貧民と富豪が 1 枚を交換する
+'   前の大富豪は、誰かに先に上がられると大貧民になる（都落ち）
+'   階段・しばり・反則上がりは無い
+'
+' DfRule.sbp が規則、DfAI.sbp がコンピューターの手。確かめは daifugotest.abp
+'
+' Build:
+'   actba64.exe samples\daifugo\daifugo.abp -o samples\daifugo\daifugo.exe
+
+#USEWINDOW=1
+
+' ======== DfRule.sbp ========
+' DfRule - 大富豪の規則（画面には触らない）
+'
+' カードは 0〜52 の番号。52 はジョーカー、ほかは
+'   番号 \ 4   = 強さの順（0: 3  1: 4  …  5: 8  …  11: A  12: 2）
+'   番号 Mod 4 = 0: スペード  1: ハート  2: ダイヤ  3: クラブ
+
+Const DF_LAST = 52
+Const DF_JOKER = 52
+Const DF_RANK_JOKER = 13	'ジョーカー 1 枚だけで出したとき
+Const DF_RANK_8 = 5
+
+Const PH_SWAP = 0	'カードの交換
+Const PH_PLAY = 1
+Const PH_RESULT = 2
+
+Const EV_REV = 1	'革命
+Const EV_CUT = 2	'8 切り
+Const EV_SPADE3 = 4	'スペ 3 返し
+Const EV_DROP = 8	'都落ち
+
+Const ACT_NONE = 0
+Const ACT_PLAY = 1
+Const ACT_PASS = 2
+
+Dim dfOwner[52] As Long	'持ち主 0〜3。出したカードは -1
+Dim dfSel[52] As Long	'選んでいるカードは 1
+Dim dfMark[52] As Long	'交換で人がもらったカードは 1
+Dim dfField[4] As Long	'場のカードの番号
+Dim dfFieldN As Long	'場の枚数。0 なら何でも出せる
+Dim dfFieldRank As Long
+Dim dfLastP As Long	'場のカードを出した人
+Dim dfRev As Long	'革命中は 1
+Dim dfTurn As Long
+Dim dfWait As Long	'1: 出したかパスした直後。DfAdvance を待っている
+Dim dfCut As Long	'1: 次の DfAdvance で場を流す
+Dim dfEvent As Long	'最後の手で起きたこと（EV_）
+Dim dfAct[3] As Long	'場が流れてからの最後の手（ACT_）
+Dim dfPassed[3] As Long
+Dim dfPlace[3] As Long	'この回の順位 1〜4。まだなら 0
+Dim dfPrev[3] As Long	'前の回の順位。1 回目は 0
+Dim dfPoint[3] As Long
+Dim dfNeed[3] As Long	'交換であと何枚渡すか
+Dim dfNextPlace As Long
+Dim dfRound As Long
+Dim dfPhase As Long
+Dim dfGave As String, dfGot As String	'交換で人が渡したカードともらったカード
+
+Dim dfSelN As Long, dfSelRank As Long	'DfReadSel の答え
+
+Function DfCardName(id As Long) As String
+	If id = DF_JOKER Then
+		DfCardName = "JOKER"
+	Else
+		DfCardName = DfSuitName(id Mod 4) + DfRankName(id \ 4)
+	End If
+End Function
+
+Function DfSuitName(suit As Long) As String
+	Select Case suit
+		Case 0
+			DfSuitName = "♠"
+		Case 1
+			DfSuitName = "♥"
+		Case 2
+			DfSuitName = "♦"
+		Case Else
+			DfSuitName = "♣"
+	End Select
+End Function
+
+Function DfRankName(rank As Long) As String
+	Select Case rank
+		Case 8
+			DfRankName = "J"
+		Case 9
+			DfRankName = "Q"
+		Case 10
+			DfRankName = "K"
+		Case 11
+			DfRankName = "A"
+		Case 12
+			DfRankName = "2"
+		Case Else
+			DfRankName = Str$(rank + 3)
+	End Select
+End Function
+
+Function DfTitle(place As Long) As String
+	Select Case place
+		Case 1
+			DfTitle = "大富豪"
+		Case 2
+			DfTitle = "富豪"
+		Case 3
+			DfTitle = "貧民"
+		Case 4
+			DfTitle = "大貧民"
+		Case Else
+			DfTitle = "平民"
+	End Select
+End Function
+
+' 今の強さ。革命中は逆になるが、ジョーカーはいつも一番強い
+Function DfPower(rank As Long) As Long
+	DfPower = rank
+	If rank = DF_RANK_JOKER Then Exit Function
+	If dfRev <> 0 Then DfPower = 12 - rank
+End Function
+
+Function DfCount(p As Long) As Long
+	Dim i As Long, n As Long
+	n = 0
+	For i = 0 To DF_LAST
+		If dfOwner[i] = p Then n = n + 1
+	Next
+	DfCount = n
+End Function
+
+Sub DfClearSel()
+	Dim i As Long
+	For i = 0 To DF_LAST
+		dfSel[i] = 0
+	Next
+End Sub
+
+' 選んだカードの枚数と数を調べる。数がそろっていなければ dfSelRank は -1
+Sub DfReadSel()
+	Dim i As Long
+	dfSelN = 0
+	dfSelRank = DF_RANK_JOKER
+	For i = 0 To DF_LAST
+		If dfSel[i] <> 0 Then
+			dfSelN = dfSelN + 1
+			If i <> DF_JOKER Then
+				If dfSelRank = DF_RANK_JOKER Then dfSelRank = i \ 4
+				If dfSelRank <> i \ 4 Then dfSelRank = -1
+			End If
+		End If
+		If dfSelRank = -1 Then Exit For
+	Next
+End Sub
+
+' 場がジョーカー 1 枚のときだけ、スペードの 3 が勝つ
+Function DfIsSpade3() As Long
+	DfIsSpade3 = 0
+	If dfFieldN = 1 And dfFieldRank = DF_RANK_JOKER And dfSelN = 1 And dfSel[0] <> 0 Then DfIsSpade3 = 1
+End Function
+
+' 選んだカードを p が出せるなら 1
+Function DfCanPlay(p As Long) As Long
+	Dim i As Long
+	DfCanPlay = 0
+	If dfPhase <> PH_PLAY Or dfTurn <> p Or dfWait <> 0 Then Exit Function
+	For i = 0 To DF_LAST
+		If dfSel[i] <> 0 And dfOwner[i] <> p Then Exit Function
+	Next
+	DfReadSel()
+	If dfSelN = 0 Or dfSelRank < 0 Then Exit Function
+	If dfFieldN > 0 And DfIsSpade3() = 0 Then
+		If dfSelN <> dfFieldN Then Exit Function
+		If DfPower(dfSelRank) <= DfPower(dfFieldRank) Then Exit Function
+	End If
+	DfCanPlay = 1
+End Function
+
+' p のカード id を使って出せる組があるなら 1
+Function DfCanUse(p As Long, id As Long) As Long
+	Dim i As Long, n As Long, rank As Long
+	DfCanUse = 1
+	If dfFieldN = 0 Then Exit Function
+	If id = 0 And dfFieldN = 1 And dfFieldRank = DF_RANK_JOKER Then Exit Function
+	If id = DF_JOKER Then
+		If dfFieldN = 1 And dfFieldRank <> DF_RANK_JOKER Then Exit Function
+		For i = 0 To DF_LAST - 1
+			If dfOwner[i] = p Then
+				If DfCanUse(p, i) <> 0 And dfFieldN > 1 Then Exit Function
+			End If
+		Next
+		DfCanUse = 0
+		Exit Function
+	End If
+	rank = id \ 4
+	n = 0
+	For i = rank * 4 To rank * 4 + 3
+		If dfOwner[i] = p Then n = n + 1
+	Next
+	If dfOwner[DF_JOKER] = p Then n = n + 1
+	If n < dfFieldN Or DfPower(rank) <= DfPower(dfFieldRank) Then DfCanUse = 0
+End Function
+
+Function DfHasPlay(p As Long) As Long
+	Dim i As Long
+	DfHasPlay = 0
+	For i = 0 To DF_LAST
+		If dfOwner[i] = p Then
+			If DfCanUse(p, i) <> 0 Then
+				DfHasPlay = 1
+				Exit Function
+			End If
+		End If
+	Next
+End Function
+
+Sub DfClearField()
+	Dim i As Long
+	dfFieldN = 0
+	dfCut = 0
+	For i = 0 To 3
+		dfPassed[i] = 0
+		dfAct[i] = ACT_NONE
+	Next
+End Sub
+
+' === 回の始まりと終わり ===
+
+Function DfWho(prevPlace As Long) As Long
+	Dim i As Long
+	DfWho = 0
+	For i = 0 To 3
+		If dfPrev[i] = prevPlace Then DfWho = i
+	Next
+End Function
+
+Sub DfNewGame()
+	Dim i As Long
+	For i = 0 To 3
+		dfPlace[i] = 0
+		dfPoint[i] = 0
+	Next
+	dfRound = 0
+	DfDeal()
+End Sub
+
+Sub DfShuffle()
+	Dim deck[52] As Long
+	Dim i As Long, k As Long, t As Long, first As Long
+	For i = 0 To DF_LAST
+		deck[i] = i
+	Next
+	For i = DF_LAST To 1 Step -1
+		k = Int(Rnd() * (i + 1))
+		t = deck[i]
+		deck[i] = deck[k]
+		deck[k] = t
+	Next
+	first = Int(Rnd() * 4)	'53 枚なので、1 人だけ 14 枚になる
+	For i = 0 To DF_LAST
+		dfOwner[deck[i]] = (first + i) Mod 4
+	Next
+End Sub
+
+' 次の回を始める。2 回目からは交換から
+Sub DfDeal()
+	Dim i As Long
+	dfRound = dfRound + 1
+	dfRev = 0
+	dfWait = 0
+	dfEvent = 0
+	dfNextPlace = 1
+	dfGave = ""
+	dfGot = ""
+	For i = 0 To 3
+		dfPrev[i] = dfPlace[i]
+		dfPlace[i] = 0
+		dfNeed[i] = 0
+	Next
+	For i = 0 To DF_LAST
+		dfMark[i] = 0
+	Next
+	DfClearField()
+	DfClearSel()
+	DfShuffle()
+	If dfRound = 1 Then
+		dfTurn = dfOwner[2]	'1 回目はダイヤの 3 を持つ人から
+		dfPhase = PH_PLAY
+	Else
+		dfTurn = DfWho(4)
+		dfPhase = PH_SWAP
+		DfTribute(DfWho(4), DfWho(1), 2)
+		DfTribute(DfWho(3), DfWho(2), 1)
+		dfNeed[DfWho(1)] = 2
+		dfNeed[DfWho(2)] = 1
+	End If
+	dfLastP = dfTurn
+End Sub
+
+Sub DfHand(id As Long, dst As Long)
+	If dfOwner[id] = 0 Then
+		dfGave = dfGave + " " + DfCardName(id)
+	End If
+	If dst = 0 Then
+		dfGot = dfGot + " " + DfCardName(id)
+		dfMark[id] = 1
+	End If
+	dfOwner[id] = dst
+End Sub
+
+' src の強いほうから n 枚を dst に渡す
+Sub DfTribute(src As Long, dst As Long, n As Long)
+	Dim i As Long, k As Long
+	k = n
+	For i = DF_LAST To 0 Step -1
+		If dfOwner[i] = src And k > 0 Then
+			DfHand(i, dst)
+			k = k - 1
+		End If
+	Next
+End Sub
+
+' p が、選んだカードを交換の相手に渡す。枚数が合わなければ 0
+Function DfGive(p As Long) As Long
+	Dim i As Long, n As Long, dst As Long
+	DfGive = 0
+	n = 0
+	For i = 0 To DF_LAST
+		If dfSel[i] <> 0 Then
+			If dfOwner[i] <> p Then Exit Function
+			n = n + 1
+		End If
+	Next
+	If dfNeed[p] = 0 Or n <> dfNeed[p] Then Exit Function
+	dst = DfWho(5 - dfPrev[p])
+	For i = 0 To DF_LAST
+		If dfSel[i] <> 0 Then DfHand(i, dst)
+	Next
+	dfNeed[p] = 0
+	DfClearSel()
+	DfGive = 1
+End Function
+
+' 全員が渡し終えていれば、回を始める
+Sub DfSwapDone()
+	If dfNeed[0] + dfNeed[1] + dfNeed[2] + dfNeed[3] = 0 Then dfPhase = PH_PLAY
+End Sub
+
+Sub DfFinishRound()
+	Dim i As Long
+	For i = 0 To 3
+		If dfPlace[i] = 0 Then dfPlace[i] = dfNextPlace
+		dfPoint[i] = dfPoint[i] + 4 - dfPlace[i]
+	Next
+	dfPhase = PH_RESULT
+End Sub
+
+' 前の大富豪が 1 位になれなかったら、その場で大貧民になる
+Sub DfDropKing(winner As Long)
+	Dim i As Long, king As Long
+	If dfRound = 1 Then Exit Sub
+	king = DfWho(1)
+	If king = winner Then Exit Sub
+	dfPlace[king] = 4
+	dfEvent = dfEvent Or EV_DROP
+	For i = 0 To DF_LAST
+		If dfOwner[i] = king Then dfOwner[i] = -1
+	Next
+End Sub
+
+Function DfAlive() As Long
+	Dim i As Long, n As Long
+	n = 0
+	For i = 0 To 3
+		If dfPlace[i] = 0 Then n = n + 1
+	Next
+	DfAlive = n
+End Function
+
+' === 手番 ===
+
+' 選んだカードを出す。出せなければ 0
+Function DfPlay(p As Long) As Long
+	Dim i As Long
+	DfPlay = DfCanPlay(p)
+	If DfPlay = 0 Then Exit Function
+	dfEvent = 0
+	If DfIsSpade3() <> 0 Then dfEvent = EV_SPADE3
+	If dfSelRank = DF_RANK_8 Then dfEvent = EV_CUT
+	If dfEvent <> 0 Then dfCut = 1
+	If dfSelN >= 4 Then
+		dfRev = 1 - dfRev
+		dfEvent = dfEvent Or EV_REV
+	End If
+	dfFieldN = 0
+	For i = 0 To DF_LAST
+		If dfSel[i] <> 0 Then
+			dfField[dfFieldN] = i
+			dfFieldN = dfFieldN + 1
+			dfOwner[i] = -1
+		End If
+	Next
+	dfFieldRank = dfSelRank
+	dfLastP = p
+	dfAct[p] = ACT_PLAY
+	dfWait = 1
+	DfClearSel()
+	If DfCount(p) = 0 Then DfGoOut(p)
+End Function
+
+Sub DfGoOut(p As Long)
+	dfPlace[p] = dfNextPlace
+	dfNextPlace = dfNextPlace + 1
+	If dfPlace[p] = 1 Then DfDropKing(p)
+	If DfAlive() <= 1 Then DfFinishRound()
+End Sub
+
+' パス。場が空のときはできない
+Function DfPass(p As Long) As Long
+	DfPass = 0
+	If dfPhase <> PH_PLAY Or dfTurn <> p Or dfWait <> 0 Or dfFieldN = 0 Then Exit Function
+	dfPassed[p] = 1
+	dfAct[p] = ACT_PASS
+	dfEvent = 0
+	dfWait = 1
+	DfClearSel()
+	DfPass = 1
+End Function
+
+' 次の人に回す。全員がパスしたら場を流し、最後に出した人から始める
+Sub DfAdvance()
+	Dim i As Long, q As Long
+	If dfPhase <> PH_PLAY Or dfWait = 0 Then Exit Sub
+	dfWait = 0
+	If dfCut = 0 Then
+		For i = 1 To 4
+			q = (dfTurn + i) Mod 4
+			If q = dfLastP Then Exit For
+			If dfPlace[q] = 0 And dfPassed[q] = 0 Then
+				dfTurn = q
+				Exit Sub
+			End If
+		Next
+	End If
+	DfClearField()
+	For i = 0 To 3	'上がった人の番なら、その次の人から
+		q = (dfLastP + i) Mod 4
+		If dfPlace[q] = 0 Then
+			dfTurn = q
+			Exit Sub
+		End If
+	Next
+End Sub
+
+' ======== DfAI.sbp ========
+' DfAI - コンピューターの手
+'
+' 出せる組をすべて数え上げ、「使うともったいない」度合いが一番小さいものを選ぶ。
+' ほかの人の手札は、まだ出ていないカードをまとめて数えるだけで、誰が何を持つかは見ない
+
+Const AI_NONE = 100000
+
+Dim aiCnt[12] As Long	'自分の手札の数ごとの枚数
+Dim aiRest[12] As Long	'ほかの人の手札の数ごとの枚数
+Dim aiJoker As Long, aiRestJoker As Long
+Dim aiN As Long	'手札の枚数
+Dim aiGroups As Long	'手札にある数の種類
+Dim aiBest As Long, aiRank As Long, aiNum As Long, aiUseJ As Long
+
+Sub AiRead(p As Long)
+	Dim i As Long
+	For i = 0 To 12
+		aiCnt[i] = 0
+		aiRest[i] = 0
+	Next
+	aiGroups = 0
+	For i = 0 To DF_LAST - 1
+		If dfOwner[i] = p Then
+			If aiCnt[i \ 4] = 0 Then aiGroups = aiGroups + 1
+			aiCnt[i \ 4] = aiCnt[i \ 4] + 1
+		ElseIf dfOwner[i] >= 0 Then
+			aiRest[i \ 4] = aiRest[i \ 4] + 1
+		End If
+	Next
+	aiJoker = 0
+	aiRestJoker = 0
+	If dfOwner[DF_JOKER] = p Then
+		aiJoker = 1
+	ElseIf dfOwner[DF_JOKER] >= 0 Then
+		aiRestJoker = 1
+	End If
+	aiN = DfCount(p)
+End Sub
+
+' rank を n 枚出したら、誰も返せないなら 1
+Function AiIsTop(rank As Long, n As Long) As Long
+	Dim i As Long
+	AiIsTop = 0
+	If n = 1 And aiRestJoker <> 0 Then Exit Function
+	For i = 0 To 12
+		If DfPower(i) > DfPower(rank) And aiRest[i] > 0 Then
+			If aiRest[i] + aiRestJoker >= n Then Exit Function
+		End If
+	Next
+	AiIsTop = 1
+End Function
+
+' 革命を起こすと損をする度合い（得なら負）
+Function AiRevLoss(rank As Long) As Long
+	Dim i As Long, t As Long
+	t = 0
+	For i = 0 To 12
+		If i <> rank Then t = t + (DfPower(i) - 6) * aiCnt[i]
+	Next
+	AiRevLoss = t * 3
+End Function
+
+' rank を n 枚と、ジョーカーを j 枚使うもったいなさ
+Function AiCost(rank As Long, n As Long, j As Long) As Long
+	Dim c As Long, g As Long
+	If n + j = aiN Then
+		AiCost = -1000	'これで上がり
+		Exit Function
+	End If
+	c = DfPower(rank) * 2 + (aiCnt[rank] - n) * 5 + j * 14
+	If dfFieldN = 0 Then c = c - (n + j) * 4
+	If rank = DF_RANK_8 Then c = c + 6
+	If n + j >= 4 Then c = c + AiRevLoss(rank)
+	g = aiGroups
+	If n = aiCnt[rank] Then g = g - 1
+	If g <= 1 Then	'場を取れれば、残りを出して上がれる
+		If rank = DF_RANK_8 Or AiIsTop(rank, n + j) <> 0 Then c = c - 200
+	End If
+	AiCost = c
+End Function
+
+Sub AiTry(rank As Long, n As Long, j As Long)
+	Dim c As Long
+	If dfFieldN > 0 And n + j <> dfFieldN Then Exit Sub
+	If dfFieldN > 0 Then
+		If DfPower(rank) <= DfPower(dfFieldRank) Then Exit Sub
+	End If
+	c = AiCost(rank, n, j)
+	If c >= aiBest Then Exit Sub
+	aiBest = c
+	aiRank = rank
+	aiNum = n
+	aiUseJ = j
+End Sub
+
+Sub AiTryJokerOnly()
+	Dim c As Long
+	If aiJoker = 0 Or dfFieldN > 1 Then Exit Sub
+	If dfFieldN = 1 And dfFieldRank = DF_RANK_JOKER Then Exit Sub
+	c = 40
+	If aiN = 1 Then c = -1000
+	If aiGroups = 1 Then c = -200
+	If c >= aiBest Then Exit Sub
+	aiBest = c
+	aiNum = 0
+	aiUseJ = 1
+End Sub
+
+' ほかの人の手札で一番少ない枚数
+Function AiMinRest(p As Long) As Long
+	Dim i As Long, m As Long, n As Long
+	m = 99
+	For i = 0 To 3
+		If i <> p And dfPlace[i] = 0 Then
+			n = DfCount(i)
+			If n < m Then m = n
+		End If
+	Next
+	AiMinRest = m
+End Function
+
+' 選んだ組を dfSel に置く。スペードの 3 はなるべく残す
+Sub AiMark(p As Long)
+	Dim i As Long, k As Long
+	k = aiNum
+	If k > 0 Then
+		For i = aiRank * 4 + 3 To aiRank * 4 Step -1
+			If dfOwner[i] = p And k > 0 Then
+				dfSel[i] = 1
+				k = k - 1
+			End If
+		Next
+	End If
+	If aiUseJ <> 0 Then dfSel[DF_JOKER] = 1
+End Sub
+
+' p の手を決めて dfSel に置く。パスなら 0
+Function AiThink(p As Long) As Long
+	Dim i As Long, k As Long, limit As Long
+	DfClearSel()
+	AiThink = 1
+	If dfFieldN = 1 And dfFieldRank = DF_RANK_JOKER And dfOwner[0] = p Then
+		dfSel[0] = 1	'スペ 3 返し
+		Exit Function
+	End If
+	AiRead(p)
+	aiBest = AI_NONE
+	For i = 0 To 12
+		For k = 1 To aiCnt[i]
+			AiTry(i, k, 0)
+			If aiJoker <> 0 Then AiTry(i, k, 1)
+		Next
+	Next
+	AiTryJokerOnly()
+	limit = AI_NONE - 1
+	If dfFieldN > 0 And aiN > 6 And AiMinRest(p) > 3 Then limit = 24	'序盤は強いカードを崩さない
+	If aiBest > limit Then
+		AiThink = 0
+	Else
+		AiMark(p)
+	End If
+End Function
+
+' p の番を 1 手進める
+Sub AiMove(p As Long)
+	If AiThink(p) <> 0 Then DfPlay(p) Else DfPass(p)
+End Sub
+
+' 交換で渡すカードを選んで渡す。弱くて、組を崩さないものから
+Sub AiGive(p As Long)
+	Dim i As Long, best As Long, bestC As Long, c As Long
+	DfClearSel()
+	AiRead(p)
+	Dim k As Long
+	For k = 1 To dfNeed[p]
+		bestC = AI_NONE
+		For i = 0 To DF_LAST - 1
+			If dfOwner[i] = p And dfSel[i] = 0 Then
+				c = (i \ 4) * 2 + aiCnt[i \ 4] * 5
+				If i = 0 Or i \ 4 = DF_RANK_8 Then c = c + 20
+				If c < bestC Then
+					bestC = c
+					best = i
+				End If
+			End If
+		Next
+		dfSel[best] = 1
+	Next
+	DfGive(p)
+End Sub
+
+
+Const VIEW_W = 920
+Const VIEW_H = 640
+Const CARD_W = 64
+Const CARD_H = 92
+Const HAND_Y = 530
+Const HAND_UP = 18	'選んだカードを持ち上げる高さ
+Const BTN_Y = 454
+Const BTN_W = 110
+Const BTN_H = 36
+Const BTN_OK_X = 660
+Const BTN_PASS_X = 780
+Const TICK_MS = 450
+
+Dim g_hwnd As HWND
+Dim g_back As HDC	'裏画面
+Dim g_bmp As HBITMAP
+Dim g_f14 As HFONT, g_f18 As HFONT, g_f24 As HFONT, g_f40 As HFONT
+Dim g_hand[52] As Long	'人の手札の番号（左から）
+Dim g_handN As Long
+
+Function PlayerName(p As Long) As String
+	If p = 0 Then PlayerName = "あなた" Else PlayerName = "CPU " + Str$(p)
+End Function
+
+' === 描画の部品 ===
+
+Sub Box(x As Long, y As Long, w As Long, h As Long, c As DWord)
+	Dim rc As RECT
+	Dim br As HBRUSH
+	rc.left = x : rc.top = y : rc.right = x + w : rc.bottom = y + h
+	br = CreateSolidBrush(c)
+	FillRect(g_back, rc, br)
+	DeleteObject(br)
+End Sub
+
+Sub Frame(x As Long, y As Long, w As Long, h As Long, t As Long, c As DWord)
+	Box(x, y, w, t, c)
+	Box(x, y + h - t, w, t, c)
+	Box(x, y, t, h, c)
+	Box(x + w - t, y, t, h, c)
+End Sub
+
+Function MakeFont(h As Long, weight As Long) As HFONT
+	MakeFont = CreateFont(-h, 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 5, 0, "Meiryo UI")
+End Function
+
+Sub Label(f As HFONT, x As Long, y As Long, s As String, c As DWord)
+	SelectObject(g_back, f)
+	SetTextColor(g_back, c)
+	TextOut(g_back, x, y, StrPtr(s), Len(s))
+End Sub
+
+Sub LabelMid(f As HFONT, cx As Long, y As Long, s As String, c As DWord)
+	Dim sz As SIZE
+	SelectObject(g_back, f)
+	GetTextExtentPoint32(g_back, StrPtr(s), Len(s), sz)
+	Label(f, cx - sz.cx \ 2, y, s, c)
+End Sub
+
+' === カード ===
+
+Sub DrawCard(id As Long, x As Long, y As Long, dimmed As Long)
+	Dim ink As DWord, paper As DWord
+	paper = RGB(252, 252, 246)
+	If dimmed <> 0 Then paper = RGB(170, 176, 170)
+	Box(x, y, CARD_W, CARD_H, RGB(40, 50, 45))
+	Box(x + 1, y + 1, CARD_W - 2, CARD_H - 2, paper)
+	If id = DF_JOKER Then
+		Label(g_f14, x + 5, y + 4, "JOKER", RGB(130, 40, 150))
+		LabelMid(g_f40, x + CARD_W \ 2, y + 30, "★", RGB(130, 40, 150))
+		Exit Sub
+	End If
+	ink = RGB(20, 20, 30)
+	If id Mod 4 = 1 Or id Mod 4 = 2 Then ink = RGB(205, 30, 40)
+	Label(g_f24, x + 5, y + 2, DfRankName(id \ 4), ink)
+	Label(g_f14, x + 6, y + 30, DfSuitName(id Mod 4), ink)
+	LabelMid(g_f40, x + CARD_W \ 2 + 6, y + 38, DfSuitName(id Mod 4), ink)
+End Sub
+
+Sub ReadHand()
+	Dim i As Long
+	g_handN = 0
+	For i = 0 To DF_LAST
+		If dfOwner[i] = 0 Then
+			g_hand[g_handN] = i
+			g_handN = g_handN + 1
+		End If
+	Next
+End Sub
+
+Function HandStep() As Long
+	HandStep = CARD_W + 4
+	If g_handN > 12 Then HandStep = (VIEW_W - 40 - CARD_W) \ (g_handN - 1)
+End Function
+
+Function HandX(k As Long) As Long
+	HandX = (VIEW_W - (HandStep() * (g_handN - 1) + CARD_W)) \ 2 + HandStep() * k
+End Function
+
+Function MyTurn() As Long
+	MyTurn = 0
+	If dfPhase = PH_PLAY And dfTurn = 0 And dfWait = 0 Then MyTurn = 1
+End Function
+
+Sub DrawHand()
+	Dim k As Long, id As Long, y As Long, dimmed As Long
+	ReadHand()
+	For k = 0 To g_handN - 1
+		id = g_hand[k]
+		y = HAND_Y
+		If dfSel[id] <> 0 Then y = HAND_Y - HAND_UP
+		dimmed = 0
+		If MyTurn() <> 0 Then dimmed = 1 - DfCanUse(0, id)
+		DrawCard(id, HandX(k), y, dimmed)
+		If dfPhase = PH_SWAP And dfMark[id] <> 0 Then Frame(HandX(k), y, CARD_W, CARD_H, 3, RGB(240, 170, 30))
+	Next
+End Sub
+
+' === 場と人 ===
+
+Function PlayerState(p As Long) As String
+	PlayerState = ""
+	If dfPlace[p] > 0 Then
+		PlayerState = DfTitle(dfPlace[p])
+	ElseIf dfAct[p] = ACT_PASS Then
+		PlayerState = "パス"
+	End If
+End Function
+
+Sub DrawPlayer(p As Long, x As Long, y As Long)
+	Dim i As Long, n As Long, c As DWord
+	c = RGB(20, 70, 50)
+	If dfPhase = PH_PLAY And dfTurn = p Then c = RGB(40, 110, 75)
+	Box(x, y, 190, 104, c)
+	If dfPhase = PH_PLAY And dfTurn = p Then Frame(x, y, 190, 104, 3, RGB(250, 210, 80))
+	Label(g_f18, x + 10, y + 7, PlayerName(p), RGB(255, 255, 255))
+	Label(g_f14, x + 90, y + 11, DfTitle(dfPrev[p]) + "  " + Str$(dfPoint[p]) + "点", RGB(190, 220, 200))
+	n = DfCount(p)
+	For i = 0 To n - 1
+		Box(x + 10 + i * 9, y + 36, 24, 34, RGB(230, 235, 245))
+		Box(x + 11 + i * 9, y + 37, 22, 32, RGB(60, 80, 160))
+	Next
+	Label(g_f14, x + 10, y + 78, "残り " + Str$(n) + " 枚", RGB(255, 255, 255))
+	Label(g_f18, x + 110, y + 75, PlayerState(p), RGB(250, 210, 80))
+End Sub
+
+Sub DrawField()
+	Dim i As Long, x As Long
+	Frame(260, 160, 400, 170, 2, RGB(40, 120, 80))
+	If dfRev <> 0 Then LabelMid(g_f24, VIEW_W \ 2, 124, "革命中（3 が一番強い）", RGB(255, 140, 120))
+	If dfFieldN = 0 Then
+		If dfPhase = PH_PLAY Then LabelMid(g_f18, VIEW_W \ 2, 232, "場にカードは無い", RGB(120, 180, 145))
+		Exit Sub
+	End If
+	x = VIEW_W \ 2 - (dfFieldN * (CARD_W + 6) - 6) \ 2
+	For i = 0 To dfFieldN - 1
+		DrawCard(dfField[i], x + i * (CARD_W + 6), 180, 0)
+	Next
+	LabelMid(g_f18, VIEW_W \ 2, 288, PlayerName(dfLastP) + " が出したカード", RGB(210, 235, 220))
+End Sub
+
+Function EventText() As String
+	Dim s As String
+	s = ""
+	If (dfEvent And EV_REV) <> 0 Then s = s + "革命！  "
+	If (dfEvent And EV_CUT) <> 0 Then s = s + "8 切り！  "
+	If (dfEvent And EV_SPADE3) <> 0 Then s = s + "スペ 3 返し！  "
+	If (dfEvent And EV_DROP) <> 0 Then s = s + "都落ち！"
+	EventText = s
+End Function
+
+Function GuideText() As String
+	GuideText = ""
+	If dfPhase = PH_SWAP Then
+		If dfNeed[0] > 0 Then
+			GuideText = "渡すカードを " + Str$(dfNeed[0]) + " 枚選んでください"
+		Else
+			GuideText = "カードの交換が終わりました"
+		End If
+	ElseIf dfPlace[0] > 0 Then
+		GuideText = "あなたは" + DfTitle(dfPlace[0]) + "です"
+	ElseIf MyTurn() <> 0 Then
+		GuideText = "あなたの番です"
+		If DfHasPlay(0) = 0 Then GuideText = "出せるカードがありません"
+	End If
+End Function
+
+Sub DrawSwap()
+	If dfPhase <> PH_SWAP Then Exit Sub
+	LabelMid(g_f24, VIEW_W \ 2, 180, "カードの交換", RGB(255, 255, 255))
+	LabelMid(g_f18, VIEW_W \ 2, 226, "もらった: " + dfGot, RGB(250, 210, 80))
+	LabelMid(g_f18, VIEW_W \ 2, 262, "渡した: " + dfGave, RGB(210, 235, 220))
+End Sub
+
+' === ボタン ===
+
+Function OkText() As String
+	OkText = "出す"
+	If dfPhase = PH_RESULT Then OkText = "次の回へ"
+	If dfPhase = PH_SWAP Then
+		If dfNeed[0] > 0 Then OkText = "渡す" Else OkText = "始める"
+	End If
+End Function
+
+Function SelCount() As Long
+	Dim i As Long, n As Long
+	n = 0
+	For i = 0 To DF_LAST
+		n = n + dfSel[i]
+	Next
+	SelCount = n
+End Function
+
+Function CanOk() As Long
+	CanOk = 1
+	If dfPhase = PH_SWAP And SelCount() <> dfNeed[0] Then CanOk = 0
+	If dfPhase = PH_PLAY Then CanOk = DfCanPlay(0)
+End Function
+
+Function CanPass() As Long
+	CanPass = 0
+	If MyTurn() <> 0 And dfFieldN > 0 Then CanPass = 1
+End Function
+
+Sub DrawButton(x As Long, s As String, enabled As Long)
+	Dim c As DWord, ink As DWord
+	c = RGB(30, 80, 58) : ink = RGB(110, 150, 130)
+	If enabled <> 0 Then
+		c = RGB(235, 185, 60) : ink = RGB(40, 30, 10)
+	End If
+	Box(x, BTN_Y, BTN_W, BTN_H, c)
+	LabelMid(g_f18, x + BTN_W \ 2, BTN_Y + 6, s, ink)
+End Sub
+
+Sub DrawResult()
+	Dim i As Long, p As Long, c As DWord
+	If dfPhase <> PH_RESULT Then Exit Sub
+	Box(270, 126, 380, 236, RGB(15, 45, 33))
+	Frame(270, 126, 380, 236, 3, RGB(250, 210, 80))
+	LabelMid(g_f24, VIEW_W \ 2, 138, "第 " + Str$(dfRound) + " 回の結果", RGB(255, 255, 255))
+	For i = 1 To 4
+		For p = 0 To 3
+			If dfPlace[p] = i Then
+				c = RGB(215, 230, 220)
+				If p = 0 Then c = RGB(250, 210, 80)
+				Label(g_f18, 300, 148 + i * 42, DfTitle(i), c)
+				Label(g_f18, 410, 148 + i * 42, PlayerName(p), c)
+				Label(g_f18, 510, 148 + i * 42, "+" + Str$(4 - i) + "  計 " + Str$(dfPoint[p]) + "点", c)
+			End If
+		Next
+	Next
+End Sub
+
+Sub Render()
+	Box(0, 0, VIEW_W, VIEW_H, RGB(24, 92, 62))
+	Label(g_f18, 16, 12, "第 " + Str$(dfRound) + " 回", RGB(255, 255, 255))
+	DrawPlayer(1, 24, 170)
+	DrawPlayer(2, 365, 10)
+	DrawPlayer(3, 706, 170)
+	If dfPhase <> PH_SWAP Then DrawField()
+	DrawSwap()
+	LabelMid(g_f24, VIEW_W \ 2, 372, EventText(), RGB(255, 170, 90))
+	Label(g_f18, 24, 430, PlayerName(0) + "  " + DfTitle(dfPrev[0]) + "  " + Str$(dfPoint[0]) + "点   " + PlayerState(0), RGB(250, 210, 80))
+	Label(g_f18, 24, 462, GuideText(), RGB(255, 255, 255))
+	DrawButton(BTN_OK_X, OkText(), CanOk())
+	DrawButton(BTN_PASS_X, "パス", CanPass())
+	DrawHand()
+	DrawResult()
+End Sub
+
+' === 操作 ===
+
+' 新しい回を配り、コンピューターの分の交換を済ませる
+Sub NextRound()
+	Dim i As Long
+	DfDeal()
+	For i = 1 To 3
+		If dfNeed[i] > 0 Then AiGive(i)
+	Next
+End Sub
+
+Sub PressOk()
+	If CanOk() = 0 Then Exit Sub
+	Select Case dfPhase
+		Case PH_RESULT
+			NextRound()
+		Case PH_SWAP
+			If dfNeed[0] > 0 Then
+				DfGive(0)
+			Else
+				DfSwapDone()
+			End If
+		Case PH_PLAY
+			DfPlay(0)
+	End Select
+End Sub
+
+Sub PressPass()
+	If CanPass() <> 0 Then DfPass(0)
+End Sub
+
+Function InButton(x As Long, mx As Long, my As Long) As Long
+	InButton = 0
+	If mx >= x And mx < x + BTN_W And my >= BTN_Y And my < BTN_Y + BTN_H Then InButton = 1
+End Function
+
+' 手札のカードを選ぶか、選ぶのをやめる。重なりは右のカードが上
+Sub ClickHand(mx As Long, my As Long)
+	Dim k As Long, y As Long, id As Long
+	ReadHand()
+	For k = g_handN - 1 To 0 Step -1
+		id = g_hand[k]
+		y = HAND_Y
+		If dfSel[id] <> 0 Then y = HAND_Y - HAND_UP
+		If mx >= HandX(k) And mx < HandX(k) + CARD_W And my >= y And my < y + CARD_H Then
+			dfSel[id] = 1 - dfSel[id]
+			Exit Sub
+		End If
+	Next
+End Sub
+
+Function CanSelect() As Long
+	CanSelect = MyTurn()
+	If dfPhase = PH_SWAP And dfNeed[0] > 0 Then CanSelect = 1
+End Function
+
+Sub OnClick(mx As Long, my As Long)
+	If InButton(BTN_OK_X, mx, my) <> 0 Then
+		PressOk()
+	ElseIf InButton(BTN_PASS_X, mx, my) <> 0 Then
+		PressPass()
+	ElseIf CanSelect() <> 0 Then
+		ClickHand(mx, my)
+	End If
+End Sub
+
+Sub OnKey(vk As Long)
+	If vk = VK_RETURN Then PressOk()
+	If vk = &H50 Then PressPass()	'P
+	If vk = VK_ESCAPE And CanSelect() <> 0 Then DfClearSel()
+End Sub
+
+' 1 拍ごとに、番を回すか、コンピューターが 1 手進める
+Sub OnTick()
+	If dfPhase <> PH_PLAY Then Exit Sub
+	If dfWait <> 0 Then
+		DfAdvance()
+	ElseIf dfTurn <> 0 Then
+		AiMove(dfTurn)
+	End If
+End Sub
+
+' === 窓 ===
+
+Function DfWndProc(hWnd As HWND, message As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+	Dim ps As PAINTSTRUCT
+	Dim hdc As HDC
+	DfWndProc = 0
+	Select Case message
+		Case WM_TIMER
+			If dfPhase = PH_PLAY And MyTurn() = 0 Then
+				OnTick()
+				InvalidateRect(hWnd, 0, 0)
+			End If
+		Case WM_LBUTTONDOWN, WM_LBUTTONDBLCLK
+			OnClick(lParam And &HFFFF, (lParam >> 16) And &HFFFF)
+			InvalidateRect(hWnd, 0, 0)
+		Case WM_KEYDOWN
+			'押しっぱなしで続けて出さない
+			If (lParam And &H40000000) = 0 Then OnKey(wParam As Long)
+			InvalidateRect(hWnd, 0, 0)
+		Case WM_ERASEBKGND
+			DfWndProc = 1
+		Case WM_PAINT
+			hdc = BeginPaint(hWnd, ps)
+			Render()
+			BitBlt(hdc, 0, 0, VIEW_W, VIEW_H, g_back, 0, 0, SRCCOPY)
+			EndPaint(hWnd, ps)
+		Case WM_DESTROY
+			PostQuitMessage(0)
+		Case Else
+			DfWndProc = DefWindowProc(hWnd, message, wParam, lParam)
+	End Select
+End Function
+
+Sub OpenWindow()
+	Dim wc As WNDCLASSEX
+	Dim rc As RECT
+	Dim clsName As String, ttl As String
+	Dim style As DWord
+	clsName = "ActBa64Daifugo"
+	ttl = "大富豪"
+	FillMemory(VarPtr(wc), SizeOf(WNDCLASSEX), 0)
+	wc.cbSize = SizeOf(WNDCLASSEX)
+	wc.lpfnWndProc = AddressOf(DfWndProc)
+	wc.hInstance = GetModuleHandleA(0)
+	wc.hCursor = LoadCursorA(0, MAKEINTRESOURCE(IDC_ARROW))
+	wc.lpszClassName = StrPtr(clsName)
+	RegisterClassEx(wc)
+	style = WS_OVERLAPPED Or WS_CAPTION Or WS_SYSMENU Or WS_MINIMIZEBOX
+	rc.left = 0 : rc.top = 0 : rc.right = VIEW_W : rc.bottom = VIEW_H
+	AdjustWindowRect(rc, style, 0)
+	g_hwnd = CreateWindowEx(0, StrPtr(clsName), StrPtr(ttl), style, 80, 40, rc.right - rc.left, rc.bottom - rc.top, 0, 0, wc.hInstance, 0)
+End Sub
+
+Sub OpenBack()
+	Dim scr As HDC
+	scr = GetDC(g_hwnd)
+	g_back = CreateCompatibleDC(scr)
+	g_bmp = CreateCompatibleBitmap(scr, VIEW_W, VIEW_H)
+	ReleaseDC(g_hwnd, scr)
+	SelectObject(g_back, g_bmp)
+	SetBkMode(g_back, TRANSPARENT)
+	g_f14 = MakeFont(14, 400)
+	g_f18 = MakeFont(18, 600)
+	g_f24 = MakeFont(24, 700)
+	g_f40 = MakeFont(38, 400)
+End Sub
+
+Sub CloseBack()
+	DeleteDC(g_back)
+	DeleteObject(g_bmp)
+	DeleteObject(g_f14)
+	DeleteObject(g_f18)
+	DeleteObject(g_f24)
+	DeleteObject(g_f40)
+End Sub
+
+Dim g_msg As MSG
+
+OpenWindow()
+If g_hwnd <> 0 Then
+	Randomize
+	DfNewGame()
+	OpenBack()
+	ShowWindow(g_hwnd, SW_SHOW)
+	SetTimer(g_hwnd, 1, TICK_MS, 0)
+	'このループを Sub に入れると、使い終わった文字列が回収されない
+	While GetMessage(g_msg, 0, 0, 0) > 0
+		TranslateMessage(g_msg)
+		DispatchMessage(g_msg)
+	Wend
+	CloseBack()
+End If

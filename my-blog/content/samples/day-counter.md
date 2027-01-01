@@ -15,6 +15,7 @@ lazarus_day: 36
 post: "/posts/lazarus-day036-pas2js-day-counter"
 web_original: "/apps/day036/"
 download: "/downloads/samples/day-counter.zip"
+playground: "/actba64/playground/#src=/actba64/playground/works/day-counter.abp"
 ---
 
 記念日や、続けていることの日数を数えるのに使えます。上の画面は、ActBa64 を作り始めた 2026 年 7 月 22 日から数えたところです。

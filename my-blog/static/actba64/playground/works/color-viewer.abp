@@ -1,0 +1,650 @@
+' サンプル作品集の作品です。説明: https://yoshiby2nd.netlify.app/samples/color-viewer/
+' #include で分けてあるファイルも、ここでは 1 つにまとめてあります
+
+' ============================================================
+' カラー表示 - 色を文字で打つと、下の四角がその色になる
+'
+' Lazarusチャレンジ day029（Pas2JS）の作り直し。
+'
+' Build（src\actba64 で）:
+'   actba64.exe samples\lazarus\day029_color\color.abp -o samples\lazarus\day029_color\color.exe
+'
+' 操作: #ff0000、#f00、red、rgb(255, 0, 0) などを打つ。1 字ごとにすぐ変わり、読めない間は前の色のまま
+'       ← → Home End = 字の位置  Backspace Delete = 消す  Ctrl+V = 貼り付け  Ctrl+A = 全部選ぶ
+' 色の読み方は ColorCore.sbp、確かめは color_test.abp。
+' ============================================================
+
+#USEWINDOW=1
+' ======== Gui.sbp ========
+' ============================================================
+' Gui.sbp - 窓 1 枚と、裏画面に描く部品
+'
+' 窓のメッセージを受け、使う側が書いた次の手続きを呼ぶ。使わないものも空で書く。
+'   AppDraw()          裏画面 guDC に全体を描く
+'   AppDown(x, y)      左ボタンを押した        AppMove(x, y)  動かした（押していれば guDrag <> 0）
+'   AppUp(x, y)        離した                  AppButton(id)  GuButton を押して、その上で離した
+'   AppKey(vk)         キー                    AppChar(ch)    文字
+'   AppTimer()         GuTimer で始めたタイマー
+' 部品（子ウィンドウ）は使わず GDI だけで描く。lazarus の day029〜044 は同じ写しを持つ。
+' ============================================================
+
+Const GU_BTN_MAX = 63
+
+Dim g_hwnd As HWND
+Dim guDC As HDC                     ' 裏画面
+Dim guBmp As HBITMAP
+Dim guW As Long, guH As Long        ' 窓の中の大きさ
+Dim guMouseX As Long, guMouseY As Long
+Dim guDrag As Long                  ' 左ボタンを押している間 1
+Dim guDownId As Long                ' 押し始めたボタン（無ければ 0）
+Dim guHot As Long                   ' 今、下にあるボタン
+Dim guBtnN As Long                  ' 描くたびに並べ直すボタンの表
+Dim guBtnId[GU_BTN_MAX] As Long
+Dim guBtnX[GU_BTN_MAX] As Long
+Dim guBtnY[GU_BTN_MAX] As Long
+Dim guBtnW[GU_BTN_MAX] As Long
+Dim guBtnH[GU_BTN_MAX] As Long
+
+' ---------- 描く ----------
+
+' face は "Meiryo UI" や "Consolas"、weight は 400 = 普通、700 = 太字
+Function GuFont(h As Long, weight As Long, face As String) As HFONT
+    GuFont = CreateFont(-h, 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 5, 0, face)
+End Function
+
+Sub GuBox(x As Long, y As Long, w As Long, h As Long, c As Long)
+    Dim rc As RECT, br As HBRUSH
+    rc.left = x
+    rc.top = y
+    rc.right = x + w
+    rc.bottom = y + h
+    br = CreateSolidBrush(c)
+    FillRect(guDC, rc, br)
+    DeleteObject(br)
+End Sub
+
+Sub GuFrame(x As Long, y As Long, w As Long, h As Long, t As Long, c As Long)
+    GuBox(x, y, w, t, c)
+    GuBox(x, y + h - t, w, t, c)
+    GuBox(x, y, t, h, c)
+    GuBox(x + w - t, y, t, h, c)
+End Sub
+
+' 角の丸い四角。四隅に円を置いて、間を四角で埋める
+Sub GuRound(x As Long, y As Long, w As Long, h As Long, r As Long, c As Long)
+    Dim br As HBRUSH, ob As HANDLE, op As HANDLE, d As Long
+    d = r * 2 + 1
+    br = CreateSolidBrush(c)
+    ob = SelectObject(guDC, br)
+    op = SelectObject(guDC, GetStockObject(NULL_PEN))
+    Ellipse(guDC, x, y, x + d, y + d)
+    Ellipse(guDC, x + w - d + 1, y, x + w + 1, y + d)
+    Ellipse(guDC, x, y + h - d + 1, x + d, y + h + 1)
+    Ellipse(guDC, x + w - d + 1, y + h - d + 1, x + w + 1, y + h + 1)
+    SelectObject(guDC, op)
+    SelectObject(guDC, ob)
+    DeleteObject(br)
+    GuBox(x + r, y, w - r * 2, h, c)
+    GuBox(x, y + r, w, h - r * 2, c)
+End Sub
+
+Sub GuText(f As HFONT, x As Long, y As Long, s As String, c As Long)
+    If Len(s) = 0 Then Exit Sub
+    SelectObject(guDC, f)
+    SetTextColor(guDC, c)
+    TextOut(guDC, x, y, StrPtr(s), Len(s))
+End Sub
+
+Function GuTextW(f As HFONT, s As String) As Long
+    Dim sz As SIZE
+    GuTextW = 0
+    If Len(s) = 0 Then Exit Function
+    SelectObject(guDC, f)
+    GetTextExtentPoint32(guDC, StrPtr(s), Len(s), sz)
+    GuTextW = sz.cx
+End Function
+
+Function GuTextH(f As HFONT) As Long
+    Dim sz As SIZE
+    SelectObject(guDC, f)
+    GetTextExtentPoint32(guDC, StrPtr("A"), 1, sz)
+    GuTextH = sz.cy
+End Function
+
+' cx を真ん中にして書く
+Sub GuTextMid(f As HFONT, cx As Long, y As Long, s As String, c As Long)
+    GuText(f, cx - GuTextW(f, s) \ 2, y, s, c)
+End Sub
+
+' ---------- ボタン ----------
+
+' 押せる場所だけを決める（絵は自分で描く）。id は 1 から
+Sub GuArea(id As Long, x As Long, y As Long, w As Long, h As Long)
+    If guBtnN > GU_BTN_MAX Then Exit Sub
+    guBtnId[guBtnN] = id
+    guBtnX[guBtnN] = x
+    guBtnY[guBtnN] = y
+    guBtnW[guBtnN] = w
+    guBtnH[guBtnN] = h
+    guBtnN = guBtnN + 1
+End Sub
+
+Sub GuButton(id As Long, x As Long, y As Long, w As Long, h As Long, f As HFONT, s As String, back As Long, fore As Long)
+    Dim dy As Long
+    GuArea(id, x, y, w, h)
+    dy = 0
+    If guDownId = id And guHot = id Then dy = 1
+    GuRound(x, y + dy, w, h, 6, back)
+    GuTextMid(f, x + w \ 2, y + dy + (h - GuTextH(f)) \ 2, s, fore)
+End Sub
+
+Function GuHit(x As Long, y As Long) As Long
+    Dim i As Long
+    GuHit = 0
+    For i = 0 To guBtnN - 1
+        If x >= guBtnX[i] And x < guBtnX[i] + guBtnW[i] And y >= guBtnY[i] And y < guBtnY[i] + guBtnH[i] Then GuHit = guBtnId[i]
+    Next
+End Function
+
+' ---------- 窓 ----------
+
+Sub GuRedraw()
+    InvalidateRect(g_hwnd, 0, 0)
+End Sub
+
+Sub GuTimer(ms As Long)
+    SetTimer(g_hwnd, 1, ms, 0)
+End Sub
+
+' exe のあるフォルダー（最後の \ まで）
+Function GuExeDir() As String
+    Dim buf[2079] As Byte
+    Dim n As Long, i As Long, last As Long
+    n = GetModuleFileName(0, VarPtr(buf[0]), 2048)
+    last = -1
+    For i = 0 To n - 1
+        If buf[i] = &H5C Then last = i
+    Next
+    buf[last + 1] = 0
+    GuExeDir = MakeStr(VarPtr(buf[0]))
+End Function
+
+Sub GuOnPaint(hWnd As HWND)
+    Dim ps As PAINTSTRUCT, hdc As HDC
+    hdc = BeginPaint(hWnd, VarPtr(ps))
+    guBtnN = 0
+    AppDraw()
+    BitBlt(hdc, 0, 0, guW, guH, guDC, 0, 0, SRCCOPY)
+    EndPaint(hWnd, VarPtr(ps))
+End Sub
+
+Sub GuOnMouse(message As DWord, x As Long, y As Long)
+    Dim hot As Long, id As Long
+    guMouseX = x
+    guMouseY = y
+    hot = GuHit(x, y)
+    If hot <> guHot Then
+        guHot = hot
+        GuRedraw()
+    End If
+    If message = WM_LBUTTONDOWN Then
+        guDrag = 1
+        guDownId = hot
+        SetCapture(g_hwnd)
+        AppDown(x, y)
+        GuRedraw()
+    ElseIf message = WM_MOUSEMOVE Then
+        AppMove(x, y)
+    Else
+        If guDrag = 0 Then Exit Sub
+        guDrag = 0
+        id = guDownId
+        guDownId = 0
+        ReleaseCapture()
+        AppUp(x, y)
+        If id <> 0 And id = hot Then AppButton(id)
+        GuRedraw()
+    End If
+End Sub
+
+Function GuProc(hWnd As HWND, message As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+    Dim x As Long, y As Long
+    GuProc = 0
+    x = lParam And &HFFFF
+    y = (lParam >> 16) And &HFFFF
+    If x > 32767 Then x = x - 65536
+    If y > 32767 Then y = y - 65536
+    Select Case message
+        Case WM_PAINT
+            GuOnPaint(hWnd)
+        Case WM_ERASEBKGND
+            GuProc = 1
+        Case WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP
+            GuOnMouse(message, x, y)
+        Case WM_KEYDOWN
+            AppKey(wParam As Long)
+        Case WM_CHAR
+            AppChar(wParam As Long)
+        Case WM_TIMER
+            StrCollect()            ' ブラウザーではメッセージループに戻らないので、ここでも回収する
+            AppTimer()
+        Case WM_DESTROY
+            PostQuitMessage(0)
+        Case Else
+            GuProc = DefWindowProc(hWnd, message, wParam, lParam)
+    End Select
+End Function
+
+' 中の大きさが w x h の窓を作る（まだ出さない）。フォントなどの用意はこの後、GuRun の前にする
+Sub GuOpen(title As String, w As Long, h As Long)
+    Dim wc As WNDCLASSEX, rc As RECT, hInst As HINSTANCE, style As DWord, hdc As HDC
+    hInst = GetModuleHandle(0)
+    guW = w
+    guH = h
+    FillMemory(VarPtr(wc), SizeOf(WNDCLASSEX), 0)
+    wc.cbSize = SizeOf(WNDCLASSEX)
+    wc.lpfnWndProc = AddressOf(GuProc)
+    wc.hInstance = hInst
+    wc.hCursor = LoadCursor(0, MAKEINTRESOURCE(IDC_ARROW))
+    wc.lpszClassName = StrPtr("ActBa64LazarusGui")
+    RegisterClassEx(wc)
+    style = WS_OVERLAPPED Or WS_CAPTION Or WS_SYSMENU Or WS_MINIMIZEBOX
+    rc.left = 0
+    rc.top = 0
+    rc.right = w
+    rc.bottom = h
+    AdjustWindowRect(rc, style, 0)
+    g_hwnd = CreateWindowEx(0, "ActBa64LazarusGui", StrPtr(title), style, -2147483648, -2147483648, rc.right - rc.left, rc.bottom - rc.top, 0, 0, hInst, 0)
+    If g_hwnd = 0 Then ExitProcess(1)
+    hdc = GetDC(g_hwnd)
+    guDC = CreateCompatibleDC(hdc)
+    guBmp = CreateCompatibleBitmap(hdc, w, h)
+    ReleaseDC(g_hwnd, hdc)
+    SelectObject(guDC, guBmp)
+    SetBkMode(guDC, TRANSPARENT)
+End Sub
+
+' 窓を出し、閉じるまで回す
+Sub GuRun()
+    Dim msg As MSG, r As Long
+    ShowWindow(g_hwnd, SW_SHOW)
+    UpdateWindow(g_hwnd)
+    Do
+        r = GetMessage(msg, 0, 0, 0)
+        If r = 0 Or r = -1 Then Exit Do
+        TranslateMessage(msg)
+        DispatchMessage(msg)
+        StrCollect()                ' 手続きの中のループでは自動で回収されない
+    Loop
+    DeleteDC(guDC)
+    DeleteObject(guBmp)
+End Sub
+
+' ======== ColorCore.sbp ========
+' ============================================================
+' ColorCore.sbp - CSS の色の文字を読む（画面には触らない）
+'
+' 読める形: #RGB  #RGBA  #RRGGBB  #RRGGBBAA  色の名前（148 個）  transparent
+'           rgb(255, 128, 0)  rgba(255, 128, 0, 0.5)
+' 透ける色は、下の白と混ぜた色にする。
+' ============================================================
+
+Const CC_WHITE = &HFFFFFF
+
+Dim ccNames As String               ' ";名前=RRGGBB;名前=RRGGBB;…"
+
+Sub CcInit()
+    Dim t As String
+    t = ";" + "aliceblue=F0F8FF;antiquewhite=FAEBD7;aqua=00FFFF;aquamarine=7FFFD4;azure=F0FFFF;"
+    t = t + "beige=F5F5DC;bisque=FFE4C4;black=000000;blanchedalmond=FFEBCD;blue=0000FF;"
+    t = t + "blueviolet=8A2BE2;brown=A52A2A;burlywood=DEB887;cadetblue=5F9EA0;chartreuse=7FFF00;"
+    t = t + "chocolate=D2691E;coral=FF7F50;cornflowerblue=6495ED;cornsilk=FFF8DC;crimson=DC143C;"
+    t = t + "cyan=00FFFF;darkblue=00008B;darkcyan=008B8B;darkgoldenrod=B8860B;darkgray=A9A9A9;"
+    t = t + "darkgreen=006400;darkgrey=A9A9A9;darkkhaki=BDB76B;darkmagenta=8B008B;"
+    t = t + "darkolivegreen=556B2F;darkorange=FF8C00;darkorchid=9932CC;darkred=8B0000;"
+    t = t + "darksalmon=E9967A;darkseagreen=8FBC8F;darkslateblue=483D8B;darkslategray=2F4F4F;"
+    t = t + "darkslategrey=2F4F4F;darkturquoise=00CED1;darkviolet=9400D3;deeppink=FF1493;"
+    t = t + "deepskyblue=00BFFF;dimgray=696969;dimgrey=696969;dodgerblue=1E90FF;firebrick=B22222;"
+    t = t + "floralwhite=FFFAF0;forestgreen=228B22;fuchsia=FF00FF;gainsboro=DCDCDC;ghostwhite=F8F8FF;"
+    t = t + "gold=FFD700;goldenrod=DAA520;gray=808080;green=008000;greenyellow=ADFF2F;grey=808080;"
+    t = t + "honeydew=F0FFF0;hotpink=FF69B4;indianred=CD5C5C;indigo=4B0082;ivory=FFFFF0;khaki=F0E68C;"
+    t = t + "lavender=E6E6FA;lavenderblush=FFF0F5;lawngreen=7CFC00;lemonchiffon=FFFACD;"
+    t = t + "lightblue=ADD8E6;lightcoral=F08080;lightcyan=E0FFFF;lightgoldenrodyellow=FAFAD2;"
+    t = t + "lightgray=D3D3D3;lightgreen=90EE90;lightgrey=D3D3D3;lightpink=FFB6C1;lightsalmon=FFA07A;"
+    t = t + "lightseagreen=20B2AA;lightskyblue=87CEFA;lightslategray=778899;lightslategrey=778899;"
+    t = t + "lightsteelblue=B0C4DE;lightyellow=FFFFE0;lime=00FF00;limegreen=32CD32;linen=FAF0E6;"
+    t = t + "magenta=FF00FF;maroon=800000;mediumaquamarine=66CDAA;mediumblue=0000CD;"
+    t = t + "mediumorchid=BA55D3;mediumpurple=9370DB;mediumseagreen=3CB371;mediumslateblue=7B68EE;"
+    t = t + "mediumspringgreen=00FA9A;mediumturquoise=48D1CC;mediumvioletred=C71585;"
+    t = t + "midnightblue=191970;mintcream=F5FFFA;mistyrose=FFE4E1;moccasin=FFE4B5;"
+    t = t + "navajowhite=FFDEAD;navy=000080;oldlace=FDF5E6;olive=808000;olivedrab=6B8E23;"
+    t = t + "orange=FFA500;orangered=FF4500;orchid=DA70D6;palegoldenrod=EEE8AA;palegreen=98FB98;"
+    t = t + "paleturquoise=AFEEEE;palevioletred=DB7093;papayawhip=FFEFD5;peachpuff=FFDAB9;"
+    t = t + "peru=CD853F;pink=FFC0CB;plum=DDA0DD;powderblue=B0E0E6;purple=800080;"
+    t = t + "rebeccapurple=663399;red=FF0000;rosybrown=BC8F8F;royalblue=4169E1;saddlebrown=8B4513;"
+    t = t + "salmon=FA8072;sandybrown=F4A460;seagreen=2E8B57;seashell=FFF5EE;sienna=A0522D;"
+    t = t + "silver=C0C0C0;skyblue=87CEEB;slateblue=6A5ACD;slategray=708090;slategrey=708090;"
+    t = t + "snow=FFFAFA;springgreen=00FF7F;steelblue=4682B4;tan=D2B48C;teal=008080;thistle=D8BFD8;"
+    t = t + "tomato=FF6347;turquoise=40E0D0;violet=EE82EE;wheat=F5DEB3;white=FFFFFF;"
+    t = t + "whitesmoke=F5F5F5;yellow=FFFF00;yellowgreen=9ACD32;"
+    ccNames = t
+End Sub
+
+' 前後の空白を取り、小文字にする
+Function CcTrim(s As String) As String
+    Dim a As Long, b As Long
+    a = 1
+    b = Len(s)
+    While a <= b AndAlso s[a - 1] = &H20
+        a = a + 1
+    Wend
+    While b >= a AndAlso s[b - 1] = &H20
+        b = b - 1
+    Wend
+    CcTrim = Lower$(Mid$(s, a, b - a + 1))
+End Function
+
+' 16 進の 1 字。違う字なら -1
+Function CcHex1(c As Long) As Long
+    CcHex1 = -1
+    If c >= &H30 And c <= &H39 Then CcHex1 = c - &H30
+    If c >= &H61 And c <= &H66 Then CcHex1 = c - &H61 + 10
+End Function
+
+' 赤・緑・青（0〜255）と不透明さ（0〜1）から COLORREF を作る。下は白
+Function CcBlend(r As Long, g As Long, b As Long, a As Double) As Long
+    Dim x As Long, y As Long, z As Long
+    x = Int(r * a + 255 * (1 - a) + 0.5)
+    y = Int(g * a + 255 * (1 - a) + 0.5)
+    z = Int(b * a + 255 * (1 - a) + 0.5)
+    CcBlend = x Or (y << 8) Or (z << 16)
+End Function
+
+' "#" の後ろの h を読む
+Function CcHexColor(h As String, ByRef c As Long) As Long
+    Dim v[7] As Long, i As Long, n As Long, a As Double
+    CcHexColor = 0
+    n = Len(h)
+    If n <> 3 And n <> 4 And n <> 6 And n <> 8 Then Exit Function
+    For i = 0 To n - 1
+        v[i] = CcHex1(h[i])
+        If v[i] < 0 Then Exit Function
+    Next
+    a = 1
+    If n <= 4 Then
+        If n = 4 Then a = v[3] / 15
+        c = CcBlend(v[0] * 17, v[1] * 17, v[2] * 17, a)
+    Else
+        If n = 8 Then a = (v[6] * 16 + v[7]) / 255
+        c = CcBlend(v[0] * 16 + v[1], v[2] * 16 + v[3], v[4] * 16 + v[5], a)
+    End If
+    CcHexColor = 1
+End Function
+
+' 数だけでできているか（小数点は 1 つまで、先頭の + - もよい）
+Function CcIsNumber(s As String) As Long
+    Dim i As Long, dot As Long, digits As Long
+    CcIsNumber = 0
+    For i = 0 To Len(s) - 1
+        If s[i] >= &H30 And s[i] <= &H39 Then
+            digits = digits + 1
+        ElseIf s[i] = &H2E And dot = 0 Then
+            dot = 1
+        ElseIf i > 0 Or (s[i] <> &H2B And s[i] <> &H2D) Then
+            Exit Function
+        End If
+    Next
+    If digits > 0 Then CcIsNumber = 1
+End Function
+
+' "rgb(" と ")" の間の、カンマで区切った 3 つか 4 つの数を読む
+Function CcRgbArgs(s As String, ByRef c As Long) As Long
+    Dim v[3] As Double, n As Long, at As Long, p As Long, t As String
+    CcRgbArgs = 0
+    v[3] = 1
+    at = 1
+    Do
+        p = InStr(at, s, ",")
+        If p = 0 Then p = Len(s) + 1
+        t = CcTrim(Mid$(s, at, p - at))
+        If n > 3 Then Exit Function
+        If CcIsNumber(t) = 0 Then Exit Function
+        v[n] = Val(t)
+        If v[n] < 0 Then v[n] = 0
+        If n < 3 And v[n] > 255 Then v[n] = 255
+        If n = 3 And v[n] > 1 Then v[n] = 1
+        n = n + 1
+        at = p + 1
+    Loop While at <= Len(s) + 1
+    If n < 3 Then Exit Function
+    c = CcBlend(Int(v[0] + 0.5), Int(v[1] + 0.5), Int(v[2] + 0.5), v[3])
+    CcRgbArgs = 1
+End Function
+
+' 色の文字 s を読んで c に COLORREF を入れる。読めなければ 0 を返し、c は変えない
+Function CcParse(src As String, ByRef c As Long) As Long
+    Dim s As String, p As Long
+    CcParse = 0
+    s = CcTrim(src)
+    If Len(s) = 0 Then Exit Function
+    If s = "transparent" Then
+        c = CC_WHITE
+        CcParse = 1
+        Exit Function
+    End If
+    If s[0] = &H23 Then
+        CcParse = CcHexColor(Mid$(s, 2), c)
+        Exit Function
+    End If
+    If Right$(s, 1) = ")" Then
+        p = 0
+        If Left$(s, 4) = "rgb(" Then p = 5
+        If Left$(s, 5) = "rgba(" Then p = 6
+        If p > 0 Then CcParse = CcRgbArgs(Mid$(s, p, Len(s) - p), c)
+        Exit Function
+    End If
+    If InStr(1, s, "=") > 0 Or InStr(1, s, ";") > 0 Then Exit Function
+    p = InStr(1, ccNames, ";" + s + "=")
+    If p = 0 Then Exit Function
+    CcParse = CcHexColor(Lower$(Mid$(ccNames, p + Len(s) + 2, 6)), c)
+End Function
+
+' 色 a から b へ、t（0〜1）だけ進んだ色
+Function CcMix(a As Long, b As Long, t As Double) As Long
+    Dim i As Long, x As Long, y As Long, r As Long
+    r = 0
+    For i = 0 To 16 Step 8
+        x = (a >> i) And 255
+        y = (b >> i) And 255
+        r = r Or (Int(x + (y - x) * t + 0.5) << i)
+    Next
+    CcMix = r
+End Function
+
+' CSS の ease。x（0〜1、経った時間）から進み具合を出す
+Function CcEase(x As Double) As Double
+    Dim lo As Double, hi As Double, m As Double, i As Long
+    CcEase = 1
+    If x >= 1 Then Exit Function
+    lo = 0
+    hi = 1
+    For i = 1 To 20
+        m = (lo + hi) / 2
+        ' cubic-bezier(0.25, 0.1, 0.25, 1) の x
+        If 3 * (1 - m) * (1 - m) * m * 0.25 + 3 * (1 - m) * m * m * 0.25 + m * m * m < x Then lo = m Else hi = m
+    Next
+    CcEase = 3 * (1 - m) * (1 - m) * m * 0.1 + 3 * (1 - m) * m * m + m * m * m
+End Function
+
+
+Const WIN_W = 420
+Const WIN_H = 380
+Const ED_X = 80
+Const ED_Y = 40
+Const ED_W = 260
+Const ED_H = 46
+Const FADE_MS = 300
+Const TEXT_MAX = 64
+
+Dim g_text As String
+Dim g_caret As Long                 ' 字の位置（0 = 先頭）
+Dim g_all As Long                   ' 全部を選んでいる
+Dim g_from As Long, g_to As Long    ' 移り変わりの前と後の色
+Dim g_t0 As DWord                   ' 移り変わりを始めた時刻
+Dim g_font As HFONT
+
+' 今見えている色
+Function ShownColor() As Long
+    ShownColor = CcMix(g_from, g_to, CcEase((GetTickCount() - g_t0) / FADE_MS))
+End Function
+
+' 文字が変わったので色を読み直す
+Sub TextChanged()
+    Dim c As Long
+    If Len(CcTrim(g_text)) = 0 Then
+        c = CC_WHITE                ' 空なら背景色が無くなる
+    ElseIf CcParse(g_text, c) = 0 Then
+        Exit Sub                    ' 読めない文字は無視する（前の色のまま）
+    End If
+    If c = g_to Then Exit Sub
+    g_from = ShownColor()
+    g_to = c
+    g_t0 = GetTickCount()
+End Sub
+
+' 文字を書き始める x。長いときは、字の位置が見えるように左へ送る
+Function TextX() As Long
+    Dim w As Long
+    TextX = ED_X + 12
+    w = GuTextW(g_font, Left$(g_text, g_caret))
+    If w > ED_W - 28 Then TextX = TextX - (w - (ED_W - 28))
+End Function
+
+Sub AppDraw()
+    Dim x As Long
+    GuBox(0, 0, WIN_W, WIN_H, CC_WHITE)
+    GuBox(ED_X, ED_Y, ED_W, ED_H, CC_WHITE)
+    GuFrame(ED_X, ED_Y, ED_W, ED_H, 2, &H101010)
+    x = TextX()
+    If Len(g_text) = 0 Then
+        GuText(g_font, x, ED_Y + 11, "#RRGGBB or color name", &H757575)
+    Else
+        If g_all <> 0 Then GuBox(x, ED_Y + 9, GuTextW(g_font, g_text), 28, &HFFD7B0)
+        GuText(g_font, x, ED_Y + 11, g_text, 0)
+        GuBox(0, ED_Y, ED_X, ED_H, CC_WHITE)
+        GuBox(ED_X + ED_W, ED_Y, WIN_W - ED_X - ED_W, ED_H, CC_WHITE)
+        GuFrame(ED_X, ED_Y, ED_W, ED_H, 2, &H101010)
+    End If
+    If g_all = 0 And (GetTickCount() \ 530) Mod 2 = 0 Then GuBox(x + GuTextW(g_font, Left$(g_text, g_caret)), ED_Y + 9, 1, 28, 0)
+    GuBox(108, 130, 204, 204, &H333333)
+    GuBox(110, 132, 200, 200, ShownColor())
+End Sub
+
+' 選んでいる分を消してから s を入れる
+Sub InsertText(s As String)
+    If g_all <> 0 Then
+        g_text = ""
+        g_caret = 0
+        g_all = 0
+    End If
+    If Len(g_text) + Len(s) > TEXT_MAX Then Exit Sub
+    g_text = Left$(g_text, g_caret) + s + Mid$(g_text, g_caret + 1)
+    g_caret = g_caret + Len(s)
+End Sub
+
+' 貼り付ける文字から、入力欄に入れられる字（半角の見える字）だけを取る
+Function PasteFilter(p As *Word) As String
+    Dim s As String, i As Long
+    s = ""
+    i = 0
+    While p[i] <> 0 And i < 256
+        If p[i] >= &H20 And p[i] <= &H7E Then s = s + Chr$(p[i])
+        i = i + 1
+    Wend
+    PasteFilter = s
+End Function
+
+Sub PasteText()
+    Dim h As HANDLE, p As *Word
+    If OpenClipboard(g_hwnd) = 0 Then Exit Sub
+    h = GetClipboardData(CF_UNICODETEXT)
+    If h <> 0 Then
+        p = GlobalLock(h) As *Word
+        If p <> 0 Then
+            InsertText(PasteFilter(p))
+            GlobalUnlock(h)
+        End If
+    End If
+    CloseClipboard()
+End Sub
+
+Sub AppChar(ch As Long)
+    If ch = 1 And Len(g_text) > 0 Then g_all = 1                ' Ctrl+A
+    If ch = 22 Then PasteText()                                 ' Ctrl+V
+    If ch = 8 Then
+        If g_all <> 0 Then
+            InsertText("")
+        ElseIf g_caret > 0 Then
+            g_text = Left$(g_text, g_caret - 1) + Mid$(g_text, g_caret + 1)
+            g_caret = g_caret - 1
+        End If
+    End If
+    If ch >= &H20 And ch <= &H7E Then InsertText(Chr$(ch))
+    TextChanged()
+    GuRedraw()
+End Sub
+
+Sub AppKey(vk As Long)
+    If vk = VK_DELETE Then
+        If g_all <> 0 Then
+            InsertText("")
+        Else
+            g_text = Left$(g_text, g_caret) + Mid$(g_text, g_caret + 2)
+        End If
+        TextChanged()
+    End If
+    If vk = VK_LEFT And g_caret > 0 And g_all = 0 Then g_caret = g_caret - 1
+    If vk = VK_RIGHT And g_caret < Len(g_text) And g_all = 0 Then g_caret = g_caret + 1
+    If vk = VK_HOME Or (vk = VK_LEFT And g_all <> 0) Then g_caret = 0
+    If vk = VK_END Or (vk = VK_RIGHT And g_all <> 0) Then g_caret = Len(g_text)
+    If vk = VK_HOME Or vk = VK_END Or vk = VK_LEFT Or vk = VK_RIGHT Then g_all = 0
+    GuRedraw()
+End Sub
+
+' 押した所へ字の位置を動かす
+Sub AppDown(x As Long, y As Long)
+    Dim i As Long, x0 As Long
+    If y < ED_Y Or y >= ED_Y + ED_H Then Exit Sub
+    x0 = TextX()
+    g_all = 0
+    g_caret = 0
+    For i = 1 To Len(g_text)
+        If x - x0 >= (GuTextW(g_font, Left$(g_text, i - 1)) + GuTextW(g_font, Left$(g_text, i))) \ 2 Then g_caret = i
+    Next
+End Sub
+
+Sub AppMove(x As Long, y As Long)
+End Sub
+
+Sub AppUp(x As Long, y As Long)
+End Sub
+
+Sub AppButton(id As Long)
+End Sub
+
+Sub AppTimer()
+    GuRedraw()
+End Sub
+
+Sub Main29()
+    CcInit()
+    g_text = ""
+    g_to = &HCCCCCC
+    g_from = g_to
+    GuOpen("カラー表示", WIN_W, WIN_H)
+    g_font = GuFont(18, 400, "Meiryo UI")
+    GuTimer(15)
+    GuRun()
+End Sub
+
+Main29()

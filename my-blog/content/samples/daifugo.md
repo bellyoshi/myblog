@@ -12,6 +12,7 @@ ops:
 lines: 1101
 src: "daifugo"
 download: "/downloads/samples/daifugo.zip"
+playground: "/actba64/playground/#src=/actba64/playground/works/daifugo.abp"
 ---
 
 革命、8 切り、スペ 3 返し、都落ちがあり、2 回目からはカードの交換もします。階段・しばり・反則上がりはありません。

@@ -14,6 +14,8 @@ lazarus_day: 29
 post: "/posts/lazarus-day029-pas2js-color"
 web_original: "/apps/day029/color.html"
 download: "/downloads/samples/color-viewer.zip"
+playground: "/actba64/playground/#src=/actba64/playground/works/color-viewer.abp"
+playground_note: "貼り付けはできません。キーで打ってください。"
 ---
 
 1 字打つごとにすぐ変わり、読めない間は前の色のままです。

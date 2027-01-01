@@ -14,6 +14,7 @@ src: "lazarus/day016_sokoban"
 lazarus_day: 16
 post: "/posts/lazarus-day016-sokoban"
 download: "/downloads/samples/sokoban.zip"
+playground: "/actba64/playground/#src=/actba64/playground/works/sokoban.abp"
 ---
 
 箱（$）を 2 つともゴール（.）へ押せばクリアです。箱は押せますが、引けません。

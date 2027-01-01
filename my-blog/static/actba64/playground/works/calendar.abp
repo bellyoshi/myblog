@@ -1,0 +1,420 @@
+' サンプル作品集の作品です。説明: https://yoshiby2nd.netlify.app/samples/calendar/
+' #include で分けてあるファイルも、ここでは 1 つにまとめてあります
+
+' ============================================================
+' カレンダー - 1 か月を曜日付きの表で出す
+'
+' Lazarusチャレンジ day028（Pas2JS）の作り直し。
+'
+' Build（src\actba64 で）:
+'   actba64.exe samples\lazarus\day028_calendar\calendar.abp -o samples\lazarus\day028_calendar\calendar.exe
+'
+' 操作: 「前の月」「次の月」（または ← →）= 月を切り替える
+' 日数と曜日の計算は CalCore.sbp、確かめは calendar_test.abp。
+' ============================================================
+
+#USEWINDOW=1
+' ======== Gui.sbp ========
+' ============================================================
+' Gui.sbp - 窓 1 枚と、裏画面に描く部品
+'
+' 窓のメッセージを受け、使う側が書いた次の手続きを呼ぶ。使わないものも空で書く。
+'   AppDraw()          裏画面 guDC に全体を描く
+'   AppDown(x, y)      左ボタンを押した        AppMove(x, y)  動かした（押していれば guDrag <> 0）
+'   AppUp(x, y)        離した                  AppButton(id)  GuButton を押して、その上で離した
+'   AppKey(vk)         キー                    AppChar(ch)    文字
+'   AppTimer()         GuTimer で始めたタイマー
+' 部品（子ウィンドウ）は使わず GDI だけで描く。lazarus の day029〜044 は同じ写しを持つ。
+' ============================================================
+
+Const GU_BTN_MAX = 63
+
+Dim g_hwnd As HWND
+Dim guDC As HDC                     ' 裏画面
+Dim guBmp As HBITMAP
+Dim guW As Long, guH As Long        ' 窓の中の大きさ
+Dim guMouseX As Long, guMouseY As Long
+Dim guDrag As Long                  ' 左ボタンを押している間 1
+Dim guDownId As Long                ' 押し始めたボタン（無ければ 0）
+Dim guHot As Long                   ' 今、下にあるボタン
+Dim guBtnN As Long                  ' 描くたびに並べ直すボタンの表
+Dim guBtnId[GU_BTN_MAX] As Long
+Dim guBtnX[GU_BTN_MAX] As Long
+Dim guBtnY[GU_BTN_MAX] As Long
+Dim guBtnW[GU_BTN_MAX] As Long
+Dim guBtnH[GU_BTN_MAX] As Long
+
+' ---------- 描く ----------
+
+' face は "Meiryo UI" や "Consolas"、weight は 400 = 普通、700 = 太字
+Function GuFont(h As Long, weight As Long, face As String) As HFONT
+    GuFont = CreateFont(-h, 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 5, 0, face)
+End Function
+
+Sub GuBox(x As Long, y As Long, w As Long, h As Long, c As Long)
+    Dim rc As RECT, br As HBRUSH
+    rc.left = x
+    rc.top = y
+    rc.right = x + w
+    rc.bottom = y + h
+    br = CreateSolidBrush(c)
+    FillRect(guDC, rc, br)
+    DeleteObject(br)
+End Sub
+
+Sub GuFrame(x As Long, y As Long, w As Long, h As Long, t As Long, c As Long)
+    GuBox(x, y, w, t, c)
+    GuBox(x, y + h - t, w, t, c)
+    GuBox(x, y, t, h, c)
+    GuBox(x + w - t, y, t, h, c)
+End Sub
+
+' 角の丸い四角。四隅に円を置いて、間を四角で埋める
+Sub GuRound(x As Long, y As Long, w As Long, h As Long, r As Long, c As Long)
+    Dim br As HBRUSH, ob As HANDLE, op As HANDLE, d As Long
+    d = r * 2 + 1
+    br = CreateSolidBrush(c)
+    ob = SelectObject(guDC, br)
+    op = SelectObject(guDC, GetStockObject(NULL_PEN))
+    Ellipse(guDC, x, y, x + d, y + d)
+    Ellipse(guDC, x + w - d + 1, y, x + w + 1, y + d)
+    Ellipse(guDC, x, y + h - d + 1, x + d, y + h + 1)
+    Ellipse(guDC, x + w - d + 1, y + h - d + 1, x + w + 1, y + h + 1)
+    SelectObject(guDC, op)
+    SelectObject(guDC, ob)
+    DeleteObject(br)
+    GuBox(x + r, y, w - r * 2, h, c)
+    GuBox(x, y + r, w, h - r * 2, c)
+End Sub
+
+Sub GuText(f As HFONT, x As Long, y As Long, s As String, c As Long)
+    If Len(s) = 0 Then Exit Sub
+    SelectObject(guDC, f)
+    SetTextColor(guDC, c)
+    TextOut(guDC, x, y, StrPtr(s), Len(s))
+End Sub
+
+Function GuTextW(f As HFONT, s As String) As Long
+    Dim sz As SIZE
+    GuTextW = 0
+    If Len(s) = 0 Then Exit Function
+    SelectObject(guDC, f)
+    GetTextExtentPoint32(guDC, StrPtr(s), Len(s), sz)
+    GuTextW = sz.cx
+End Function
+
+Function GuTextH(f As HFONT) As Long
+    Dim sz As SIZE
+    SelectObject(guDC, f)
+    GetTextExtentPoint32(guDC, StrPtr("A"), 1, sz)
+    GuTextH = sz.cy
+End Function
+
+' cx を真ん中にして書く
+Sub GuTextMid(f As HFONT, cx As Long, y As Long, s As String, c As Long)
+    GuText(f, cx - GuTextW(f, s) \ 2, y, s, c)
+End Sub
+
+' ---------- ボタン ----------
+
+' 押せる場所だけを決める（絵は自分で描く）。id は 1 から
+Sub GuArea(id As Long, x As Long, y As Long, w As Long, h As Long)
+    If guBtnN > GU_BTN_MAX Then Exit Sub
+    guBtnId[guBtnN] = id
+    guBtnX[guBtnN] = x
+    guBtnY[guBtnN] = y
+    guBtnW[guBtnN] = w
+    guBtnH[guBtnN] = h
+    guBtnN = guBtnN + 1
+End Sub
+
+Sub GuButton(id As Long, x As Long, y As Long, w As Long, h As Long, f As HFONT, s As String, back As Long, fore As Long)
+    Dim dy As Long
+    GuArea(id, x, y, w, h)
+    dy = 0
+    If guDownId = id And guHot = id Then dy = 1
+    GuRound(x, y + dy, w, h, 6, back)
+    GuTextMid(f, x + w \ 2, y + dy + (h - GuTextH(f)) \ 2, s, fore)
+End Sub
+
+Function GuHit(x As Long, y As Long) As Long
+    Dim i As Long
+    GuHit = 0
+    For i = 0 To guBtnN - 1
+        If x >= guBtnX[i] And x < guBtnX[i] + guBtnW[i] And y >= guBtnY[i] And y < guBtnY[i] + guBtnH[i] Then GuHit = guBtnId[i]
+    Next
+End Function
+
+' ---------- 窓 ----------
+
+Sub GuRedraw()
+    InvalidateRect(g_hwnd, 0, 0)
+End Sub
+
+Sub GuTimer(ms As Long)
+    SetTimer(g_hwnd, 1, ms, 0)
+End Sub
+
+' exe のあるフォルダー（最後の \ まで）
+Function GuExeDir() As String
+    Dim buf[2079] As Byte
+    Dim n As Long, i As Long, last As Long
+    n = GetModuleFileName(0, VarPtr(buf[0]), 2048)
+    last = -1
+    For i = 0 To n - 1
+        If buf[i] = &H5C Then last = i
+    Next
+    buf[last + 1] = 0
+    GuExeDir = MakeStr(VarPtr(buf[0]))
+End Function
+
+Sub GuOnPaint(hWnd As HWND)
+    Dim ps As PAINTSTRUCT, hdc As HDC
+    hdc = BeginPaint(hWnd, VarPtr(ps))
+    guBtnN = 0
+    AppDraw()
+    BitBlt(hdc, 0, 0, guW, guH, guDC, 0, 0, SRCCOPY)
+    EndPaint(hWnd, VarPtr(ps))
+End Sub
+
+Sub GuOnMouse(message As DWord, x As Long, y As Long)
+    Dim hot As Long, id As Long
+    guMouseX = x
+    guMouseY = y
+    hot = GuHit(x, y)
+    If hot <> guHot Then
+        guHot = hot
+        GuRedraw()
+    End If
+    If message = WM_LBUTTONDOWN Then
+        guDrag = 1
+        guDownId = hot
+        SetCapture(g_hwnd)
+        AppDown(x, y)
+        GuRedraw()
+    ElseIf message = WM_MOUSEMOVE Then
+        AppMove(x, y)
+    Else
+        If guDrag = 0 Then Exit Sub
+        guDrag = 0
+        id = guDownId
+        guDownId = 0
+        ReleaseCapture()
+        AppUp(x, y)
+        If id <> 0 And id = hot Then AppButton(id)
+        GuRedraw()
+    End If
+End Sub
+
+Function GuProc(hWnd As HWND, message As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+    Dim x As Long, y As Long
+    GuProc = 0
+    x = lParam And &HFFFF
+    y = (lParam >> 16) And &HFFFF
+    If x > 32767 Then x = x - 65536
+    If y > 32767 Then y = y - 65536
+    Select Case message
+        Case WM_PAINT
+            GuOnPaint(hWnd)
+        Case WM_ERASEBKGND
+            GuProc = 1
+        Case WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP
+            GuOnMouse(message, x, y)
+        Case WM_KEYDOWN
+            AppKey(wParam As Long)
+        Case WM_CHAR
+            AppChar(wParam As Long)
+        Case WM_TIMER
+            StrCollect()            ' ブラウザーではメッセージループに戻らないので、ここでも回収する
+            AppTimer()
+        Case WM_DESTROY
+            PostQuitMessage(0)
+        Case Else
+            GuProc = DefWindowProc(hWnd, message, wParam, lParam)
+    End Select
+End Function
+
+' 中の大きさが w x h の窓を作る（まだ出さない）。フォントなどの用意はこの後、GuRun の前にする
+Sub GuOpen(title As String, w As Long, h As Long)
+    Dim wc As WNDCLASSEX, rc As RECT, hInst As HINSTANCE, style As DWord, hdc As HDC
+    hInst = GetModuleHandle(0)
+    guW = w
+    guH = h
+    FillMemory(VarPtr(wc), SizeOf(WNDCLASSEX), 0)
+    wc.cbSize = SizeOf(WNDCLASSEX)
+    wc.lpfnWndProc = AddressOf(GuProc)
+    wc.hInstance = hInst
+    wc.hCursor = LoadCursor(0, MAKEINTRESOURCE(IDC_ARROW))
+    wc.lpszClassName = StrPtr("ActBa64LazarusGui")
+    RegisterClassEx(wc)
+    style = WS_OVERLAPPED Or WS_CAPTION Or WS_SYSMENU Or WS_MINIMIZEBOX
+    rc.left = 0
+    rc.top = 0
+    rc.right = w
+    rc.bottom = h
+    AdjustWindowRect(rc, style, 0)
+    g_hwnd = CreateWindowEx(0, "ActBa64LazarusGui", StrPtr(title), style, -2147483648, -2147483648, rc.right - rc.left, rc.bottom - rc.top, 0, 0, hInst, 0)
+    If g_hwnd = 0 Then ExitProcess(1)
+    hdc = GetDC(g_hwnd)
+    guDC = CreateCompatibleDC(hdc)
+    guBmp = CreateCompatibleBitmap(hdc, w, h)
+    ReleaseDC(g_hwnd, hdc)
+    SelectObject(guDC, guBmp)
+    SetBkMode(guDC, TRANSPARENT)
+End Sub
+
+' 窓を出し、閉じるまで回す
+Sub GuRun()
+    Dim msg As MSG, r As Long
+    ShowWindow(g_hwnd, SW_SHOW)
+    UpdateWindow(g_hwnd)
+    Do
+        r = GetMessage(msg, 0, 0, 0)
+        If r = 0 Or r = -1 Then Exit Do
+        TranslateMessage(msg)
+        DispatchMessage(msg)
+        StrCollect()                ' 手続きの中のループでは自動で回収されない
+    Loop
+    DeleteDC(guDC)
+    DeleteObject(guBmp)
+End Sub
+
+' ======== CalCore.sbp ========
+' ============================================================
+' CalCore.sbp - 月の日数・曜日と、ますの並び（画面には触らない）
+' ============================================================
+
+Function CaLeap(y As Long) As Long
+    CaLeap = 0
+    If y Mod 4 = 0 And y Mod 100 <> 0 Then CaLeap = 1
+    If y Mod 400 = 0 Then CaLeap = 1
+End Function
+
+Function CaDays(y As Long, m As Long) As Long
+    CaDays = 31
+    If m = 4 Or m = 6 Or m = 9 Or m = 11 Then CaDays = 30
+    If m = 2 Then CaDays = 28 + CaLeap(y)
+End Function
+
+' その月の 1 日の曜日。0 = 日曜
+Function CaFirst(y As Long, m As Long) As Long
+    Dim i As Long, n As Long, p As Long
+    p = y - 1
+    n = p * 365 + p \ 4 - p \ 100 + p \ 400 + 1     ' 1 年 1 月 1 日が 1（月曜）
+    For i = 1 To m - 1
+        n = n + CaDays(y, i)
+    Next
+    CaFirst = n Mod 7
+End Function
+
+' 何週に分かれるか
+Function CaWeeks(y As Long, m As Long) As Long
+    CaWeeks = (CaFirst(y, m) + CaDays(y, m) + 6) \ 7
+End Function
+
+' 上から row 週目、左から col 番目のます。日があればその日、1 日より前は 0、月末より後ろは -1
+Function CaCell(y As Long, m As Long, row As Long, col As Long) As Long
+    CaCell = row * 7 + col - CaFirst(y, m) + 1
+    If CaCell < 1 Then CaCell = 0
+    If CaCell > CaDays(y, m) Then CaCell = -1
+End Function
+
+' n か月動かす
+Sub CaMove(ByRef y As Long, ByRef m As Long, n As Long)
+    Dim t As Long
+    t = y * 12 + m - 1 + n
+    If t < 12 Then t = 12                       ' 1 年 1 月まで
+    If t > 9999 * 12 + 11 Then t = 9999 * 12 + 11
+    y = t \ 12
+    m = t Mod 12 + 1
+End Sub
+
+
+Const WIN_W = 410
+Const WIN_H = 446
+Const TB_X = 20
+Const TB_Y = 66
+Const CELL_W = 53
+Const HEAD_H = 42
+Const CELL_H = 53
+
+Const BT_PREV = 1
+Const BT_NEXT = 2
+
+Const CO_LINE = &HCCCCCC
+
+Dim g_y As Long, g_m As Long
+Dim g_f16 As HFONT, g_f18 As HFONT, g_f18b As HFONT
+
+' 線を隣と重ねた 1 ます
+Sub DrawCell(col As Long, y As Long, h As Long, f As HFONT, s As String)
+    GuFrame(TB_X + col * CELL_W, y, CELL_W + 1, h + 1, 1, CO_LINE)
+    GuTextMid(f, TB_X + col * CELL_W + CELL_W \ 2, y + (h - GuTextH(f)) \ 2, s, 0)
+End Sub
+
+Sub DrawTable()
+    Dim row As Long, col As Long, d As Long, s As String
+    For col = 0 To 6
+        DrawCell(col, TB_Y, HEAD_H, g_f18b, Mid$("SunMonTueWedThuFriSat", col * 3 + 1, 3))
+    Next
+    For row = 0 To CaWeeks(g_y, g_m) - 1
+        For col = 0 To 6
+            d = CaCell(g_y, g_m, row, col)
+            s = ""
+            If d > 0 Then s = Str$(d)
+            If d >= 0 Then DrawCell(col, TB_Y + HEAD_H + row * CELL_H, CELL_H, g_f18, s)
+        Next
+    Next
+End Sub
+
+Sub AppDraw()
+    GuBox(0, 0, WIN_W, WIN_H, &HFFFFFF)
+    GuButton(BT_PREV, 20, 16, 100, 34, g_f16, "< 前の月", &HE4E4E4, 0)
+    GuButton(BT_NEXT, WIN_W - 119, 16, 100, 34, g_f16, "次の月 >", &HE4E4E4, 0)
+    GuTextMid(g_f18b, WIN_W \ 2, 21, Str$(g_y) + "年 " + Str$(g_m) + "月", 0)
+    DrawTable()
+End Sub
+
+Sub MoveMonth(n As Long)
+    CaMove(g_y, g_m, n)
+    GuRedraw()
+End Sub
+
+Sub AppButton(id As Long)
+    If id = BT_PREV Then MoveMonth(-1)
+    If id = BT_NEXT Then MoveMonth(1)
+End Sub
+
+Sub AppKey(vk As Long)
+    If vk = VK_LEFT Then MoveMonth(-1)
+    If vk = VK_RIGHT Then MoveMonth(1)
+End Sub
+
+Sub AppDown(x As Long, y As Long)
+End Sub
+
+Sub AppMove(x As Long, y As Long)
+End Sub
+
+Sub AppUp(x As Long, y As Long)
+End Sub
+
+Sub AppChar(ch As Long)
+End Sub
+
+Sub AppTimer()
+End Sub
+
+Sub Main28()
+    Dim t As SYSTEMTIME
+    GetLocalTime(t)
+    g_y = t.wYear
+    g_m = t.wMonth
+    GuOpen("カレンダー", WIN_W, WIN_H)
+    g_f16 = GuFont(16, 400, "Meiryo UI")
+    g_f18 = GuFont(19, 400, "Meiryo UI")
+    g_f18b = GuFont(19, 700, "Meiryo UI")
+    GuRun()
+End Sub
+
+Main28()

@@ -15,6 +15,8 @@ lazarus_day: 39
 post: "/posts/lazarus-day039-pas2js-typing-game"
 web_original: "/apps/day039/"
 download: "/downloads/samples/typing-game.zip"
+playground: "/actba64/playground/#src=/actba64/playground/works/typing-game.abp"
+playground_note: "キーボードが要ります。"
 ---
 
 消した単語の字の数だけ、点が入ります。

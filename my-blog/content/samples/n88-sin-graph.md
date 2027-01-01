@@ -11,6 +11,8 @@ ops:
 lines: 89
 src: "n88_sin_graph.abp"
 download: "/downloads/samples/n88-sin-graph.zip"
+playground: "n88"
+playground_note: "プレイグラウンドのものは、行番号つきに書き直した版です。"
 ---
 
 `#N88BASIC` と書くと、640×480 の黒い窓に LINE や CIRCLE で描けます。

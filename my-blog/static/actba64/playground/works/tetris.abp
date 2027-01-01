@@ -1,0 +1,293 @@
+' サンプル作品集の作品です。説明: https://yoshiby2nd.netlify.app/samples/tetris/
+' #include で分けてあるファイルも、ここでは 1 つにまとめてあります
+
+' tetris - 簡単な落ちものパズル（テトリス）
+'   ← →: 動かす   ↑: 回す   ↓: 速く落とす   Space: 一気に落とす
+'   P: 一時停止   Enter: 終わったあとにもう一度   Esc: 終了
+' Build:
+'   actba64.exe samples\tetris\tetris.abp -o samples\tetris\tetris.exe
+
+#USEWINDOW=1
+
+Const COLS = 10
+Const ROWS = 20
+Const CELL = 28
+Const VIEW_W = 440	'盤 280 + 右の欄 160
+Const VIEW_H = 560
+
+Dim g_hwnd As HWND
+Dim g_back As HDC	'裏画面
+Dim g_board[199] As Long	'0: 空き  1〜7: 色の番号
+Dim g_color[7] As DWord
+Dim g_shape[7] As String
+Dim g_kind As Long, g_next As Long	'今のピースと次のピース（1〜7）
+Dim g_px As Long, g_py As Long	'回転の中心の位置
+Dim g_dx[3] As Long, g_dy[3] As Long	'中心から見た 4 マスの位置
+Dim g_score As Long, g_lines As Long
+Dim g_over As Long, g_pause As Long
+
+' ---- ピース ----
+
+' 形は 4 マスの x, y を 1 桁ずつ並べたもの。中心が (1, 1)
+Sub InitShapes()
+	g_shape[1] = "01112131" : g_color[1] = RGB(0, 200, 220)	'I
+	g_shape[2] = "11211222" : g_color[2] = RGB(230, 200, 0)	'O
+	g_shape[3] = "01112110" : g_color[3] = RGB(170, 70, 210)	'T
+	g_shape[4] = "10200111" : g_color[4] = RGB(70, 190, 70)	'S
+	g_shape[5] = "00101121" : g_color[5] = RGB(220, 60, 60)	'Z
+	g_shape[6] = "00011121" : g_color[6] = RGB(60, 100, 230)	'J
+	g_shape[7] = "20011121" : g_color[7] = RGB(240, 140, 30)	'L
+End Sub
+
+Function ShapeAt(kind As Long, pos As Long) As Long
+	ShapeAt = Val(Mid$(g_shape[kind], pos, 1)) - 1
+End Function
+
+' 今のピースを (x, y) に置けるか。盤の上にはみ出すのはよい
+Function CanPut(x As Long, y As Long) As Long
+	Dim i As Long, cx As Long, cy As Long
+	CanPut = 0
+	For i = 0 To 3
+		cx = x + g_dx[i] : cy = y + g_dy[i]
+		If cx < 0 Or cx >= COLS Or cy >= ROWS Then Exit Function
+		If cy >= 0 Then
+			If g_board[cy * COLS + cx] <> 0 Then Exit Function
+		End If
+	Next
+	CanPut = 1
+End Function
+
+' 横 1 マスか縦 1 マス動かす。動けたら 1
+Function TryMove(mx As Long, my As Long) As Long
+	TryMove = CanPut(g_px + mx, g_py + my)
+	If TryMove <> 0 Then
+		g_px = g_px + mx : g_py = g_py + my
+	End If
+End Function
+
+Sub Turn(way As Long)
+	Dim i As Long, t As Long
+	For i = 0 To 3
+		t = g_dx[i]
+		g_dx[i] = -g_dy[i] * way
+		g_dy[i] = t * way
+	Next
+End Sub
+
+' 右に回す。ぶつかるなら横へずらしてみて、だめなら元に戻す
+Sub Rotate()
+	If g_kind = 2 Then Exit Sub
+	Turn(1)
+	If TryMove(0, 0) <> 0 Then Exit Sub
+	If TryMove(1, 0) <> 0 Then Exit Sub
+	If TryMove(-1, 0) <> 0 Then Exit Sub
+	If TryMove(2, 0) <> 0 Then Exit Sub
+	If TryMove(-2, 0) <> 0 Then Exit Sub
+	Turn(-1)
+End Sub
+
+' ---- 進行 ----
+
+Sub SetSpeed()
+	Dim ms As Long
+	ms = 600 - (g_lines \ 10) * 60	'10 行消すごとに速くなる
+	If ms < 80 Then ms = 80
+	SetTimer(g_hwnd, 1, ms, 0)
+End Sub
+
+Sub Spawn()
+	Dim i As Long
+	g_kind = g_next
+	g_next = Int(Rnd() * 7) + 1
+	For i = 0 To 3
+		g_dx[i] = ShapeAt(g_kind, i * 2 + 1)
+		g_dy[i] = ShapeAt(g_kind, i * 2 + 2)
+	Next
+	g_px = 4 : g_py = 1
+	If CanPut(g_px, g_py) = 0 Then g_over = 1
+	SetSpeed()
+End Sub
+
+Sub StartGame()
+	Dim i As Long
+	For i = 0 To COLS * ROWS - 1
+		g_board[i] = 0
+	Next
+	g_score = 0 : g_lines = 0 : g_over = 0 : g_pause = 0
+	g_next = Int(Rnd() * 7) + 1
+	Spawn()
+End Sub
+
+Function IsFull(y As Long) As Long
+	Dim x As Long
+	IsFull = 0
+	For x = 0 To COLS - 1
+		If g_board[y * COLS + x] = 0 Then Exit Function
+	Next
+	IsFull = 1
+End Function
+
+' そろった行を消し、上の行を詰める
+Sub ClearLines()
+	Dim y As Long, i As Long, n As Long
+	y = ROWS - 1
+	While y >= 0
+		If IsFull(y) <> 0 Then
+			For i = y * COLS + COLS - 1 To COLS Step -1
+				g_board[i] = g_board[i - COLS]
+			Next
+			For i = 0 To COLS - 1
+				g_board[i] = 0
+			Next
+			n = n + 1
+		Else
+			y = y - 1
+		End If
+	Wend
+	g_lines = g_lines + n
+	g_score = g_score + n * n * 100
+End Sub
+
+' 1 段落とす。落ちなければ盤に固定して次のピースを出す
+Function StepDown() As Long
+	Dim i As Long, cy As Long
+	StepDown = TryMove(0, 1)
+	If StepDown <> 0 Then Exit Function
+	For i = 0 To 3
+		cy = g_py + g_dy[i]
+		If cy < 0 Then g_over = 1 Else g_board[cy * COLS + g_px + g_dx[i]] = g_kind
+	Next
+	ClearLines()
+	If g_over = 0 Then Spawn()
+End Function
+
+Sub OnKey(vk As Long)
+	If vk = VK_ESCAPE Then
+		DestroyWindow(g_hwnd)
+		Exit Sub
+	End If
+	If g_over <> 0 Then
+		If vk = VK_RETURN Then StartGame()
+		Exit Sub
+	End If
+	If vk = &H50 Then g_pause = 1 - g_pause	'P
+	If g_pause <> 0 Then Exit Sub
+	Select Case vk
+		Case VK_LEFT
+			TryMove(-1, 0)
+		Case VK_RIGHT
+			TryMove(1, 0)
+		Case VK_UP
+			Rotate()
+		Case VK_DOWN
+			StepDown()
+		Case VK_SPACE
+			While StepDown() <> 0
+			Wend
+	End Select
+End Sub
+
+' ---- 描画 ----
+
+Sub Box(x As Long, y As Long, w As Long, h As Long, c As DWord)
+	Dim rc As RECT
+	Dim br As HBRUSH
+	rc.left = x : rc.top = y : rc.right = x + w : rc.bottom = y + h
+	br = CreateSolidBrush(c)
+	FillRect(g_back, rc, br)
+	DeleteObject(br)
+End Sub
+
+Sub Label(x As Long, y As Long, s As String)
+	TextOut(g_back, x, y, StrPtr(s), lstrlen(StrPtr(s)))
+End Sub
+
+Sub Render()
+	Dim i As Long
+	Box(0, 0, VIEW_W, VIEW_H, RGB(50, 50, 60))
+	Box(0, 0, COLS * CELL, ROWS * CELL, RGB(15, 15, 20))
+	For i = 0 To COLS * ROWS - 1
+		If g_board[i] <> 0 Then Box((i Mod COLS) * CELL + 1, (i \ COLS) * CELL + 1, CELL - 2, CELL - 2, g_color[g_board[i]])
+	Next
+	For i = 0 To 3
+		If g_over = 0 Then Box((g_px + g_dx[i]) * CELL + 1, (g_py + g_dy[i]) * CELL + 1, CELL - 2, CELL - 2, g_color[g_kind])
+		Box(330 + ShapeAt(g_next, i * 2 + 1) * 24, 80 + ShapeAt(g_next, i * 2 + 2) * 24, 22, 22, g_color[g_next])
+	Next
+	Label(304, 20, "NEXT")
+	Label(304, 160, "SCORE  " + Str$(g_score))
+	Label(304, 190, "LINES  " + Str$(g_lines))
+	If g_pause <> 0 Then Label(304, 240, "PAUSE")
+	If g_over <> 0 Then
+		Label(304, 240, "GAME OVER")
+		Label(304, 270, "Enter: RETRY")
+	End If
+End Sub
+
+' ---- 窓 ----
+
+Function TetWndProc(hWnd As HWND, message As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+	Dim ps As PAINTSTRUCT
+	Dim hdc As HDC
+	TetWndProc = 0
+	Select Case message
+		Case WM_TIMER
+			If g_over = 0 And g_pause = 0 Then StepDown()
+			InvalidateRect(hWnd, 0, 0)
+		Case WM_KEYDOWN
+			'Space の押しっぱなしで次のピースまで落とさない
+			If wParam <> VK_SPACE Or (lParam And &H40000000) = 0 Then OnKey(wParam As Long)
+			InvalidateRect(hWnd, 0, 0)
+		Case WM_PAINT
+			hdc = BeginPaint(hWnd, VarPtr(ps))
+			Render()
+			BitBlt(hdc, 0, 0, VIEW_W, VIEW_H, g_back, 0, 0, SRCCOPY)
+			EndPaint(hWnd, VarPtr(ps))
+		Case WM_DESTROY
+			PostQuitMessage(0)
+		Case Else
+			TetWndProc = DefWindowProcA(hWnd, message, wParam, lParam)
+	End Select
+End Function
+
+Sub TetMain()
+	Dim wc As WNDCLASSEX
+	Dim msg As MSG
+	Dim rc As RECT
+	Dim scr As HDC
+	Dim clsName As String
+	Dim style As DWord
+
+	clsName = "ActBa64Tetris"
+	FillMemory(VarPtr(wc), SizeOf(WNDCLASSEX), 0)
+	wc.cbSize = SizeOf(WNDCLASSEX)
+	wc.lpfnWndProc = AddressOf(TetWndProc)
+	wc.hInstance = GetModuleHandleA(0)
+	wc.hCursor = LoadCursorA(0, MAKEINTRESOURCE(IDC_ARROW))
+	wc.lpszClassName = StrPtr(clsName)
+	RegisterClassExA(VarPtr(wc))
+
+	style = WS_OVERLAPPED Or WS_CAPTION Or WS_SYSMENU Or WS_MINIMIZEBOX
+	rc.right = VIEW_W : rc.bottom = VIEW_H
+	AdjustWindowRect(rc, style, 0)
+	g_hwnd = CreateWindowExA(0, StrPtr(clsName), "Tetris", style, 100, 60, rc.right - rc.left, rc.bottom - rc.top, 0, 0, wc.hInstance, 0)
+	If g_hwnd = 0 Then Exit Sub
+
+	scr = GetDC(g_hwnd)
+	g_back = CreateCompatibleDC(scr)
+	SelectObject(g_back, CreateCompatibleBitmap(scr, VIEW_W, VIEW_H))
+	ReleaseDC(g_hwnd, scr)
+	SetBkMode(g_back, TRANSPARENT)
+	SetTextColor(g_back, RGB(255, 255, 255))
+
+	Randomize
+	InitShapes()
+	StartGame()
+	ShowWindow(g_hwnd, SW_SHOW)
+	While GetMessageA(VarPtr(msg), 0, 0, 0) > 0
+		TranslateMessage(VarPtr(msg))
+		DispatchMessageA(VarPtr(msg))
+	Wend
+	DeleteDC(g_back)
+End Sub
+
+TetMain()

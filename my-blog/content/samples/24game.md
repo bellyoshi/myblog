@@ -15,6 +15,7 @@ lazarus_day: 40
 post: "/posts/lazarus-day040-pas2js-24game"
 web_original: "/apps/day040/"
 download: "/downloads/samples/24game.zip"
+playground: "/actba64/playground/#src=/actba64/playground/works/24game.abp"
 ---
 
 2 つの数が、計算の答え 1 つに変わります。最後に 24 が残れば正解です。

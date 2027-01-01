@@ -1,0 +1,202 @@
+' サンプル作品集の作品です。説明: https://yoshiby2nd.netlify.app/samples/colorpop/
+' #include で分けてあるファイルも、ここでは 1 つにまとめてあります
+
+' ============================================================
+' day025_colorpop - 同色消しパズル（Lazarusチャレンジ Day25 の ActBa64 版）
+'
+' 操作:
+'   上下左右に同じ色が 2 つ以上つながったブロックを押すと消え、
+'   上のブロックが落ちてくる。空いた列は詰めない（元と同じ）
+'
+' Build:
+'   actba64 day025_colorpop.abp -o day025_colorpop.exe
+'   （Windows のみ）
+' ============================================================
+
+#include <Forms.sbp>
+' ======== PopUnit.sbp ========
+' ============================================================
+' PopUnit.sbp - ColorPop（同色消し）の規則（窓を使わない部分）
+' ============================================================
+
+Const POP_SIDE = 10
+Const POP_LAST = 99                 ' POP_SIDE * POP_SIDE - 1
+Const POP_COLORS = 3
+Const POP_EMPTY = 0
+
+Class PopBoard
+Public
+    ' でたらめな色（1〜POP_COLORS）で埋める
+    Sub NewGame()
+        Dim i As Long
+        For i = 0 To POP_LAST
+            cells[i] = (rand() Mod POP_COLORS) As Long + 1
+        Next
+    End Sub
+
+    ' 列 x、行 y（上から）の色。POP_EMPTY は空き
+    Function GetCell(x As Long, y As Long) As Long
+        GetCell = cells[y * POP_SIDE + x]
+    End Function
+
+    Sub SetCell(x As Long, y As Long, c As Long)
+        cells[y * POP_SIDE + x] = c
+    End Sub
+
+    ' (x, y) とつながった同じ色が 2 つ以上なら消して、上のブロックを落とす。
+    ' 消した数を返す（消せなければ 0）。空いた列は詰めない
+    Function Pop(x As Long, y As Long) As Long
+        Dim i As Long
+        Pop = 0
+        If GetCell(x, y) = POP_EMPTY Then Exit Function
+        FindGroup(y * POP_SIDE + x)
+        If groupCount < 2 Then Exit Function
+        For i = 0 To groupCount - 1
+            cells[group[i]] = POP_EMPTY
+        Next
+        For i = 0 To POP_SIDE - 1
+            DropColumn(i)
+        Next
+        Pop = groupCount
+    End Function
+
+Private
+    cells[POP_LAST] As Long
+    group[POP_LAST] As Long         ' つながったマス。幅優先探索の待ち行列も兼ねる
+    groupCount As Long
+    visited[POP_LAST] As Long
+
+    ' マス p とつながった同じ色のマスを group に集める（幅優先探索）
+    Sub FindGroup(p As Long)
+        Dim i As Long, head As Long, q As Long, c As Long
+        For i = 0 To POP_LAST
+            visited[i] = 0
+        Next
+        c = cells[p]
+        groupCount = 0
+        AddGroup(p, c)
+        head = 0
+        While head < groupCount
+            q = group[head]
+            head = head + 1
+            If q >= POP_SIDE Then AddGroup(q - POP_SIDE, c)
+            If q <= POP_LAST - POP_SIDE Then AddGroup(q + POP_SIDE, c)
+            If q Mod POP_SIDE > 0 Then AddGroup(q - 1, c)
+            If q Mod POP_SIDE < POP_SIDE - 1 Then AddGroup(q + 1, c)
+        Wend
+    End Sub
+
+    ' マス p が色 c で、まだ見ていなければ group の後ろに足す
+    Sub AddGroup(p As Long, c As Long)
+        If visited[p] <> 0 Or cells[p] <> c Then Exit Sub
+        visited[p] = 1
+        group[groupCount] = p
+        groupCount = groupCount + 1
+    End Sub
+
+    ' 列 x の空きを詰める（下から順に書いていく）
+    Sub DropColumn(x As Long)
+        Dim y As Long, writeY As Long, c As Long
+        writeY = POP_SIDE - 1
+        For y = POP_SIDE - 1 To 0 Step -1
+            c = GetCell(x, y)
+            If c <> POP_EMPTY Then
+                SetCell(x, y, POP_EMPTY)
+                SetCell(x, writeY, c)
+                writeY = writeY - 1
+            End If
+        Next
+    End Sub
+End Class
+
+
+Const FORM_STYLE = &HCF0000         ' WS_OVERLAPPEDWINDOW
+Const CELL_SIZE = 40
+Const CLIENT_SIZE = 400             ' CELL_SIZE * POP_SIDE
+
+Class PopForm
+    Inherits Form
+Private
+    board As PopBoard
+
+Public
+    Override Function WndProc(msg As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+        WndProc = 0
+        If msg = WM_PAINT Then
+            FormPaint()
+            Exit Function
+        End If
+        If msg = WM_ERASEBKGND Then
+            WndProc = 1
+            Exit Function
+        End If
+        If msg = WM_LBUTTONDOWN Then FormClick(LOWORD(lParam), HIWORD(lParam))
+        WndProc = Super.WndProc(msg, wParam, lParam)
+    End Function
+
+Private
+    Override Sub InitializeComponent()
+        Dim rc As RECT
+        rc.left = 0 : rc.top = 0 : rc.right = CLIENT_SIZE : rc.bottom = CLIENT_SIZE
+        AdjustWindowRect(rc, FORM_STYLE, FALSE)
+        Width = rc.right - rc.left
+        Height = rc.bottom - rc.top
+        Caption = "Day025 ColorPop"
+        board.NewGame()
+    End Sub
+
+    Sub FormClick(px As Long, py As Long)
+        If px >= CLIENT_SIZE Or py >= CLIENT_SIZE Then Exit Sub
+        If board.Pop(px \ CELL_SIZE, py \ CELL_SIZE) > 0 Then InvalidateRect(Handle, 0, FALSE)
+    End Sub
+
+    ' 裏の画用紙に描いてから写す（ちらつかないように）
+    Sub FormPaint()
+        Dim ps As PAINTSTRUCT, hdc As HDC, mem As HDC, bmp As HBITMAP, oldBmp As HANDLE, rc As RECT
+        hdc = BeginPaint(Handle, ps)
+        GetClientRect(Handle, rc)
+        mem = CreateCompatibleDC(hdc)
+        bmp = CreateCompatibleBitmap(hdc, rc.right, rc.bottom)
+        oldBmp = SelectObject(mem, bmp)
+        FillRect(mem, rc, GetStockObject(WHITE_BRUSH))
+        DrawBoard(mem)
+        BitBlt(hdc, 0, 0, rc.right, rc.bottom, mem, 0, 0, SRCCOPY)
+        SelectObject(mem, oldBmp)
+        DeleteObject(bmp)
+        DeleteDC(mem)
+        EndPaint(Handle, ps)
+    End Sub
+
+    ' 色ごとに筆を持ちかえて描く（Rectangle の枠は黒の 1 画素）
+    Sub DrawBoard(hdc As HDC)
+        Dim c As Long, x As Long, y As Long, brush As HBRUSH, oldBrush As HANDLE
+        For c = 1 To POP_COLORS
+            brush = CreateSolidBrush(BlockColor(c))
+            oldBrush = SelectObject(hdc, brush)
+            For y = 0 To POP_SIDE - 1
+                For x = 0 To POP_SIDE - 1
+                    If board.GetCell(x, y) = c Then Rectangle(hdc, x * CELL_SIZE, y * CELL_SIZE, (x + 1) * CELL_SIZE, (y + 1) * CELL_SIZE)
+                Next
+            Next
+            SelectObject(hdc, oldBrush)
+            DeleteObject(brush)
+        Next
+    End Sub
+
+    ' 色は &HBBGGRR
+    Function BlockColor(c As Long) As DWord
+        Select Case c
+            Case 1
+                BlockColor = &H4444FF       ' 赤
+            Case 2
+                BlockColor = &H44FF44       ' 緑
+            Case Else
+                BlockColor = &HFFCC44       ' 水色
+        End Select
+    End Function
+End Class
+
+Randomize
+Dim mainForm As PopForm
+Application.Initialize()
+Application.Run(mainForm)

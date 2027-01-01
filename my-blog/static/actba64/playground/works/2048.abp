@@ -1,0 +1,368 @@
+' サンプル作品集の作品です。説明: https://yoshiby2nd.netlify.app/samples/2048/
+' #include で分けてあるファイルも、ここでは 1 つにまとめてあります
+
+' ============================================================
+' day018_2048 - 2048（Lazarusチャレンジ Day18 の ActBa64 版）
+'
+' 操作:
+'   矢印キーか W A S D で札を寄せる。同じ数がぶつかると合わさる。
+'   2048 を作れば勝ち（そのまま続けられる）。動かせなくなったら終わり
+'
+' Build:
+'   actba64 day018_2048.abp -o day018_2048.exe
+'   （Windows のみ）
+' ============================================================
+
+#include <Forms.sbp>
+' ======== Unit2048.sbp ========
+' ============================================================
+' Unit2048.sbp - 2048 の規則（窓を使わない部分）
+'
+' 左へ寄せる処理だけを書き、ほかの向きは盤を回してから左へ寄せて戻す（元と同じ作り）
+' ============================================================
+
+Const G_SIDE = 4
+Const G_LAST = 15
+Const G_GOAL = 2048
+
+Const DIR_LEFT = 0
+Const DIR_DOWN = 1                  ' 時計回りに 1 回回すと左になる
+Const DIR_RIGHT = 2
+Const DIR_UP = 3
+
+Class Game2048
+Public
+    ' 空の盤に札を 2 枚置く
+    Sub NewGame()
+        Dim i As Long
+        For i = 0 To G_LAST
+            cells[i] = 0
+        Next
+        won = 0
+        over = 0
+        AddRandomTile()
+        AddRandomTile()
+    End Sub
+
+    ' 行 r、列 c の札。0 は空き
+    Function GetCell(r As Long, c As Long) As Long
+        GetCell = cells[r * G_SIDE + c]
+    End Function
+
+    ' 盤の形を決める（テスト用）
+    Sub SetCell(r As Long, c As Long, v As Long)
+        cells[r * G_SIDE + c] = v
+    End Sub
+
+    ' dir の向きへ寄せる。動いたら 1（新しい札はまだ出さない）
+    Function Slide(dir As Long) As Long
+        Dim i As Long
+        For i = 1 To dir
+            Rotate()
+        Next
+        Slide = SlideLeft()
+        For i = 1 To (4 - dir) Mod 4
+            Rotate()
+        Next
+    End Function
+
+    ' 1 手。動いたら新しい札を出して、終わりかを調べる。動いたら 1
+    Function Play(dir As Long) As Long
+        Play = 0
+        If over <> 0 Then Exit Function
+        If Slide(dir) = 0 Then Exit Function
+        AddRandomTile()
+        If CanMove() = 0 Then over = 1
+        Play = 1
+    End Function
+
+    ' 2048 ができたか（できたあとも続けられる）
+    Function IsWon() As Long
+        IsWon = won
+    End Function
+
+    ' もう動かせないか
+    Function IsOver() As Long
+        IsOver = over
+    End Function
+
+    ' 空きがあるか、同じ数が隣り合っていれば 1
+    Function CanMove() As Long
+        Dim r As Long, c As Long, v As Long
+        CanMove = 1
+        For r = 0 To G_SIDE - 1
+            For c = 0 To G_SIDE - 1
+                v = GetCell(r, c)
+                If v = 0 Then Exit Function
+                If c < G_SIDE - 1 Then
+                    If v = GetCell(r, c + 1) Then Exit Function
+                End If
+                If r < G_SIDE - 1 Then
+                    If v = GetCell(r + 1, c) Then Exit Function
+                End If
+            Next
+        Next
+        CanMove = 0
+    End Function
+
+Private
+    cells[G_LAST] As Long
+    won As Long
+    over As Long
+
+    ' 空きの 1 つに新しい札を置く（90% で 2、10% で 4）
+    Sub AddRandomTile()
+        Dim spaces[G_LAST] As Long, n As Long, i As Long
+        n = 0
+        For i = 0 To G_LAST
+            If cells[i] = 0 Then
+                spaces[n] = i
+                n = n + 1
+            End If
+        Next
+        If n = 0 Then Exit Sub
+        i = spaces[rand() Mod n]
+        cells[i] = 2
+        If rand() Mod 10 = 0 Then cells[i] = 4
+    End Sub
+
+    ' 盤を時計回りに 90 度回す
+    Sub Rotate()
+        Dim old[G_LAST] As Long, r As Long, c As Long, i As Long
+        For i = 0 To G_LAST
+            old[i] = cells[i]
+        Next
+        For r = 0 To G_SIDE - 1
+            For c = 0 To G_SIDE - 1
+                cells[c * G_SIDE + G_SIDE - 1 - r] = old[r * G_SIDE + c]
+            Next
+        Next
+    End Sub
+
+    Function SlideLeft() As Long
+        Dim r As Long
+        SlideLeft = 0
+        For r = 0 To G_SIDE - 1
+            If SlideRow(r * G_SIDE) Then SlideLeft = 1
+        Next
+    End Function
+
+    ' top から 4 マスの行を左へ寄せる。同じ数は 1 手に 1 回だけ合わさる
+    Function SlideRow(top As Long) As Long
+        Dim j As Long, k As Long, v As Long, last As Long
+        SlideRow = 0
+        k = 0                       ' 次に置く場所
+        last = 0                    ' 左の札（合わさったばかりなら 0）
+        For j = 0 To G_SIDE - 1
+            v = cells[top + j]
+            If v <> 0 And v = last Then
+                cells[top + j] = 0
+                cells[top + k - 1] = v * 2
+                If v * 2 = G_GOAL Then won = 1
+                last = 0
+                SlideRow = 1
+            ElseIf v <> 0 Then
+                cells[top + j] = 0
+                cells[top + k] = v
+                If k <> j Then SlideRow = 1
+                k = k + 1
+                last = v
+            End If
+        Next
+    End Function
+End Class
+
+
+Const FORM_STYLE = &HCF0000         ' WS_OVERLAPPEDWINDOW
+Const CLIENT_W = 500
+Const CLIENT_H = 600
+Const CELL_SIZE = 100
+Const CELL_STEP = 110
+Const BOARD_X = 50
+Const BOARD_Y = 50
+
+Class Form2048
+    Inherits Form
+Private
+    game As Game2048
+    tileFont As HFONT
+    statusFont As HFONT
+    hintFont As HFONT
+
+Public
+    Override Function WndProc(msg As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+        WndProc = 0
+        If msg = WM_CREATE Then MakeFonts()
+        If msg = WM_PAINT Then
+            FormPaint()
+            Exit Function
+        End If
+        If msg = WM_ERASEBKGND Then
+            WndProc = 1
+            Exit Function
+        End If
+        If msg = WM_KEYDOWN Then FormKeyDown(wParam As Long)
+        WndProc = Super.WndProc(msg, wParam, lParam)
+        If msg = WM_DESTROY Then FreeFonts()
+    End Function
+
+Private
+    Override Sub InitializeComponent()
+        Dim rc As RECT
+        rc.left = 0 : rc.top = 0 : rc.right = CLIENT_W : rc.bottom = CLIENT_H
+        AdjustWindowRect(rc, FORM_STYLE, FALSE)
+        Width = rc.right - rc.left
+        Height = rc.bottom - rc.top
+        Caption = "2048"
+        game.NewGame()
+    End Sub
+
+    Sub MakeFonts()
+        tileFont = CreateFont(-32, 0, 0, 0, FW_BOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Yu Gothic UI")
+        statusFont = CreateFont(-21, 0, 0, 0, FW_BOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Yu Gothic UI")
+        hintFont = CreateFont(-14, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Yu Gothic UI")
+    End Sub
+
+    Sub FreeFonts()
+        DeleteObject(tileFont)
+        DeleteObject(statusFont)
+        DeleteObject(hintFont)
+    End Sub
+
+    Sub FormKeyDown(key As Long)
+        Select Case key
+            Case VK_LEFT, 65            ' A
+                PlayMove(DIR_LEFT)
+            Case VK_RIGHT, 68           ' D
+                PlayMove(DIR_RIGHT)
+            Case VK_UP, 87              ' W
+                PlayMove(DIR_UP)
+            Case VK_DOWN, 83            ' S
+                PlayMove(DIR_DOWN)
+        End Select
+    End Sub
+
+    ' 1 手。勝ち・終わりの知らせは、盤を描き直してから出す
+    Sub PlayMove(dir As Long)
+        Dim wonBefore As Long
+        wonBefore = game.IsWon()
+        If game.Play(dir) = 0 Then Exit Sub
+        InvalidateRect(Handle, 0, FALSE)
+        UpdateWindow(Handle)
+        If wonBefore = 0 And game.IsWon() <> 0 Then MessageBox(Handle, "2048達成！おめでとうございます！", "2048", MB_OK)
+        If game.IsOver() Then MessageBox(Handle, "ゲームオーバー！", "2048", MB_OK)
+    End Sub
+
+    ' 裏の画用紙に描いてから写す（ちらつかないように）
+    Sub FormPaint()
+        Dim ps As PAINTSTRUCT, hdc As HDC, mem As HDC, bmp As HBITMAP, oldBmp As HANDLE, rc As RECT
+        hdc = BeginPaint(Handle, ps)
+        GetClientRect(Handle, rc)
+        mem = CreateCompatibleDC(hdc)
+        bmp = CreateCompatibleBitmap(hdc, rc.right, rc.bottom)
+        oldBmp = SelectObject(mem, bmp)
+        FillRect(mem, rc, GetSysColorBrush(COLOR_BTNFACE))
+        DrawBoard(mem)
+        BitBlt(hdc, 0, 0, rc.right, rc.bottom, mem, 0, 0, SRCCOPY)
+        SelectObject(mem, oldBmp)
+        DeleteObject(bmp)
+        DeleteDC(mem)
+        EndPaint(Handle, ps)
+    End Sub
+
+    Sub DrawBoard(hdc As HDC)
+        Dim r As Long, c As Long, rc As RECT, brush As HBRUSH, oldFont As HANDLE
+        rc.left = BOARD_X - 10 : rc.top = BOARD_Y - 10
+        rc.right = BOARD_X + 4 * CELL_STEP : rc.bottom = BOARD_Y + 4 * CELL_STEP
+        brush = CreateSolidBrush(&HBBADA0)
+        FillRect(hdc, rc, brush)
+        DeleteObject(brush)
+        SetBkMode(hdc, TRANSPARENT)
+        oldFont = SelectObject(hdc, tileFont)
+        For r = 0 To G_SIDE - 1
+            For c = 0 To G_SIDE - 1
+                DrawTile(hdc, BOARD_X + c * CELL_STEP, BOARD_Y + r * CELL_STEP, game.GetCell(r, c))
+            Next
+        Next
+        SelectObject(hdc, statusFont)
+        If game.IsWon() Then
+            DrawLine(hdc, BOARD_Y + 4 * CELL_STEP + 15, "勝利！", &H008000)
+        ElseIf game.IsOver() Then
+            DrawLine(hdc, BOARD_Y + 4 * CELL_STEP + 15, "ゲームオーバー", &H0000FF)
+        End If
+        SelectObject(hdc, hintFont)
+        DrawLine(hdc, BOARD_Y + 4 * CELL_STEP + 50, "矢印キーまたはWASDで操作", &H000000)
+        SelectObject(hdc, oldFont)
+    End Sub
+
+    Sub DrawLine(hdc As HDC, y As Long, s As String, col As DWord)
+        SetTextColor(hdc, col)
+        TextOut(hdc, BOARD_X, y, StrPtr(s), Len(s))
+    End Sub
+
+    Sub DrawTile(hdc As HDC, x As Long, y As Long, v As Long)
+        Dim brush As HBRUSH, pen As HPEN, oldBrush As HANDLE, oldPen As HANDLE, rc As RECT, s As String
+        brush = CreateSolidBrush(TileColor(v))
+        pen = CreatePen(PS_SOLID, 1, TileColor(v))
+        oldBrush = SelectObject(hdc, brush)
+        oldPen = SelectObject(hdc, pen)
+        RoundRect(hdc, x, y, x + CELL_SIZE, y + CELL_SIZE, 5, 5)
+        SelectObject(hdc, oldBrush)
+        SelectObject(hdc, oldPen)
+        DeleteObject(brush)
+        DeleteObject(pen)
+        If v = 0 Then Exit Sub
+        SetTextColor(hdc, &HF9F6F2)
+        If v <= 4 Then SetTextColor(hdc, &H776E65)
+        rc.left = x : rc.top = y : rc.right = x + CELL_SIZE : rc.bottom = y + CELL_SIZE
+        s = Str$(v)
+        DrawText(hdc, StrPtr(s), -1, rc, DT_CENTER Or DT_VCENTER Or DT_SINGLELINE)
+    End Sub
+
+    ' 札の色。元のソースの数をそのまま使う。本家の色を RRGGBB で書いた数だが、
+    ' Windows では BBGGRR と読むので、元のアプリと同じく青っぽい盤になる
+    Function TileColor(v As Long) As DWord
+        Select Case v
+            Case 0
+                TileColor = &HCDC1B4
+            Case 2
+                TileColor = &HEEE4DA
+            Case 4
+                TileColor = &HEDE0C8
+            Case 8
+                TileColor = &HF2B179
+            Case 16
+                TileColor = &HF59563
+            Case 32
+                TileColor = &HF67C5F
+            Case 64
+                TileColor = &HF65E3B
+            Case 128
+                TileColor = &HEDCF72
+            Case 256
+                TileColor = &HEDCC61
+            Case 512
+                TileColor = &HEDC850
+            Case 1024
+                TileColor = &HEDC53F
+            Case 2048
+                TileColor = &HEDC22E
+            Case Else
+                TileColor = &H3C3A32
+        End Select
+    End Function
+End Class
+
+Randomize
+Dim mainForm As Form2048
+Application.Initialize()
+mainForm.Show()
+
+' Application.Run は手続きの中で回るので、使い終えた文字列が回収されない。
+' ここで回して、メッセージごとに回収する
+Dim appMsg As MSG
+While GetMessage(appMsg, 0, 0, 0) > 0
+    StrCollect()
+    TranslateMessage(appMsg)
+    DispatchMessage(appMsg)
+Wend

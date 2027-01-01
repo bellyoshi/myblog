@@ -1,0 +1,681 @@
+' サンプル作品集の作品です。説明: https://yoshiby2nd.netlify.app/samples/pixel-art/
+' #include で分けてあるファイルも、ここでは 1 つにまとめてあります
+
+' ============================================================
+' ピクセルアート - 16x16 のマスに色を置いて絵を描き、PNG で書き出す
+'
+' Lazarusチャレンジ day044（Pas2JS）の作り直し。
+'
+' Build（src\actba64 で）:
+'   actba64.exe samples\lazarus\day044_pixel\pixel.abp -o samples\lazarus\day044_pixel\pixel.exe
+'
+' 操作: マスを押す = 今の色を置く   右の四角と帯 = 色を選ぶ
+'       保存 (PNG) = exe と同じフォルダーの pixel-art.png（あれば「pixel-art (1).png」…）
+'       クリア = 全部黒にする
+' 絵は変えるたびに pixel_data.txt（exe と同じフォルダー）に残り、次に開くと戻る。
+' 保存・PNG・色の計算は PixCore.sbp、確かめは pixel_test.abp。
+' ============================================================
+
+#USEWINDOW=1
+' ======== Gui.sbp ========
+' ============================================================
+' Gui.sbp - 窓 1 枚と、裏画面に描く部品
+'
+' 窓のメッセージを受け、使う側が書いた次の手続きを呼ぶ。使わないものも空で書く。
+'   AppDraw()          裏画面 guDC に全体を描く
+'   AppDown(x, y)      左ボタンを押した        AppMove(x, y)  動かした（押していれば guDrag <> 0）
+'   AppUp(x, y)        離した                  AppButton(id)  GuButton を押して、その上で離した
+'   AppKey(vk)         キー                    AppChar(ch)    文字
+'   AppTimer()         GuTimer で始めたタイマー
+' 部品（子ウィンドウ）は使わず GDI だけで描く。lazarus の day029〜044 は同じ写しを持つ。
+' ============================================================
+
+Const GU_BTN_MAX = 63
+
+Dim g_hwnd As HWND
+Dim guDC As HDC                     ' 裏画面
+Dim guBmp As HBITMAP
+Dim guW As Long, guH As Long        ' 窓の中の大きさ
+Dim guMouseX As Long, guMouseY As Long
+Dim guDrag As Long                  ' 左ボタンを押している間 1
+Dim guDownId As Long                ' 押し始めたボタン（無ければ 0）
+Dim guHot As Long                   ' 今、下にあるボタン
+Dim guBtnN As Long                  ' 描くたびに並べ直すボタンの表
+Dim guBtnId[GU_BTN_MAX] As Long
+Dim guBtnX[GU_BTN_MAX] As Long
+Dim guBtnY[GU_BTN_MAX] As Long
+Dim guBtnW[GU_BTN_MAX] As Long
+Dim guBtnH[GU_BTN_MAX] As Long
+
+' ---------- 描く ----------
+
+' face は "Meiryo UI" や "Consolas"、weight は 400 = 普通、700 = 太字
+Function GuFont(h As Long, weight As Long, face As String) As HFONT
+    GuFont = CreateFont(-h, 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 5, 0, face)
+End Function
+
+Sub GuBox(x As Long, y As Long, w As Long, h As Long, c As Long)
+    Dim rc As RECT, br As HBRUSH
+    rc.left = x
+    rc.top = y
+    rc.right = x + w
+    rc.bottom = y + h
+    br = CreateSolidBrush(c)
+    FillRect(guDC, rc, br)
+    DeleteObject(br)
+End Sub
+
+Sub GuFrame(x As Long, y As Long, w As Long, h As Long, t As Long, c As Long)
+    GuBox(x, y, w, t, c)
+    GuBox(x, y + h - t, w, t, c)
+    GuBox(x, y, t, h, c)
+    GuBox(x + w - t, y, t, h, c)
+End Sub
+
+' 角の丸い四角。四隅に円を置いて、間を四角で埋める
+Sub GuRound(x As Long, y As Long, w As Long, h As Long, r As Long, c As Long)
+    Dim br As HBRUSH, ob As HANDLE, op As HANDLE, d As Long
+    d = r * 2 + 1
+    br = CreateSolidBrush(c)
+    ob = SelectObject(guDC, br)
+    op = SelectObject(guDC, GetStockObject(NULL_PEN))
+    Ellipse(guDC, x, y, x + d, y + d)
+    Ellipse(guDC, x + w - d + 1, y, x + w + 1, y + d)
+    Ellipse(guDC, x, y + h - d + 1, x + d, y + h + 1)
+    Ellipse(guDC, x + w - d + 1, y + h - d + 1, x + w + 1, y + h + 1)
+    SelectObject(guDC, op)
+    SelectObject(guDC, ob)
+    DeleteObject(br)
+    GuBox(x + r, y, w - r * 2, h, c)
+    GuBox(x, y + r, w, h - r * 2, c)
+End Sub
+
+Sub GuText(f As HFONT, x As Long, y As Long, s As String, c As Long)
+    If Len(s) = 0 Then Exit Sub
+    SelectObject(guDC, f)
+    SetTextColor(guDC, c)
+    TextOut(guDC, x, y, StrPtr(s), Len(s))
+End Sub
+
+Function GuTextW(f As HFONT, s As String) As Long
+    Dim sz As SIZE
+    GuTextW = 0
+    If Len(s) = 0 Then Exit Function
+    SelectObject(guDC, f)
+    GetTextExtentPoint32(guDC, StrPtr(s), Len(s), sz)
+    GuTextW = sz.cx
+End Function
+
+Function GuTextH(f As HFONT) As Long
+    Dim sz As SIZE
+    SelectObject(guDC, f)
+    GetTextExtentPoint32(guDC, StrPtr("A"), 1, sz)
+    GuTextH = sz.cy
+End Function
+
+' cx を真ん中にして書く
+Sub GuTextMid(f As HFONT, cx As Long, y As Long, s As String, c As Long)
+    GuText(f, cx - GuTextW(f, s) \ 2, y, s, c)
+End Sub
+
+' ---------- ボタン ----------
+
+' 押せる場所だけを決める（絵は自分で描く）。id は 1 から
+Sub GuArea(id As Long, x As Long, y As Long, w As Long, h As Long)
+    If guBtnN > GU_BTN_MAX Then Exit Sub
+    guBtnId[guBtnN] = id
+    guBtnX[guBtnN] = x
+    guBtnY[guBtnN] = y
+    guBtnW[guBtnN] = w
+    guBtnH[guBtnN] = h
+    guBtnN = guBtnN + 1
+End Sub
+
+Sub GuButton(id As Long, x As Long, y As Long, w As Long, h As Long, f As HFONT, s As String, back As Long, fore As Long)
+    Dim dy As Long
+    GuArea(id, x, y, w, h)
+    dy = 0
+    If guDownId = id And guHot = id Then dy = 1
+    GuRound(x, y + dy, w, h, 6, back)
+    GuTextMid(f, x + w \ 2, y + dy + (h - GuTextH(f)) \ 2, s, fore)
+End Sub
+
+Function GuHit(x As Long, y As Long) As Long
+    Dim i As Long
+    GuHit = 0
+    For i = 0 To guBtnN - 1
+        If x >= guBtnX[i] And x < guBtnX[i] + guBtnW[i] And y >= guBtnY[i] And y < guBtnY[i] + guBtnH[i] Then GuHit = guBtnId[i]
+    Next
+End Function
+
+' ---------- 窓 ----------
+
+Sub GuRedraw()
+    InvalidateRect(g_hwnd, 0, 0)
+End Sub
+
+Sub GuTimer(ms As Long)
+    SetTimer(g_hwnd, 1, ms, 0)
+End Sub
+
+' exe のあるフォルダー（最後の \ まで）
+Function GuExeDir() As String
+    Dim buf[2079] As Byte
+    Dim n As Long, i As Long, last As Long
+    n = GetModuleFileName(0, VarPtr(buf[0]), 2048)
+    last = -1
+    For i = 0 To n - 1
+        If buf[i] = &H5C Then last = i
+    Next
+    buf[last + 1] = 0
+    GuExeDir = MakeStr(VarPtr(buf[0]))
+End Function
+
+Sub GuOnPaint(hWnd As HWND)
+    Dim ps As PAINTSTRUCT, hdc As HDC
+    hdc = BeginPaint(hWnd, VarPtr(ps))
+    guBtnN = 0
+    AppDraw()
+    BitBlt(hdc, 0, 0, guW, guH, guDC, 0, 0, SRCCOPY)
+    EndPaint(hWnd, VarPtr(ps))
+End Sub
+
+Sub GuOnMouse(message As DWord, x As Long, y As Long)
+    Dim hot As Long, id As Long
+    guMouseX = x
+    guMouseY = y
+    hot = GuHit(x, y)
+    If hot <> guHot Then
+        guHot = hot
+        GuRedraw()
+    End If
+    If message = WM_LBUTTONDOWN Then
+        guDrag = 1
+        guDownId = hot
+        SetCapture(g_hwnd)
+        AppDown(x, y)
+        GuRedraw()
+    ElseIf message = WM_MOUSEMOVE Then
+        AppMove(x, y)
+    Else
+        If guDrag = 0 Then Exit Sub
+        guDrag = 0
+        id = guDownId
+        guDownId = 0
+        ReleaseCapture()
+        AppUp(x, y)
+        If id <> 0 And id = hot Then AppButton(id)
+        GuRedraw()
+    End If
+End Sub
+
+Function GuProc(hWnd As HWND, message As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+    Dim x As Long, y As Long
+    GuProc = 0
+    x = lParam And &HFFFF
+    y = (lParam >> 16) And &HFFFF
+    If x > 32767 Then x = x - 65536
+    If y > 32767 Then y = y - 65536
+    Select Case message
+        Case WM_PAINT
+            GuOnPaint(hWnd)
+        Case WM_ERASEBKGND
+            GuProc = 1
+        Case WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP
+            GuOnMouse(message, x, y)
+        Case WM_KEYDOWN
+            AppKey(wParam As Long)
+        Case WM_CHAR
+            AppChar(wParam As Long)
+        Case WM_TIMER
+            StrCollect()            ' ブラウザーではメッセージループに戻らないので、ここでも回収する
+            AppTimer()
+        Case WM_DESTROY
+            PostQuitMessage(0)
+        Case Else
+            GuProc = DefWindowProc(hWnd, message, wParam, lParam)
+    End Select
+End Function
+
+' 中の大きさが w x h の窓を作る（まだ出さない）。フォントなどの用意はこの後、GuRun の前にする
+Sub GuOpen(title As String, w As Long, h As Long)
+    Dim wc As WNDCLASSEX, rc As RECT, hInst As HINSTANCE, style As DWord, hdc As HDC
+    hInst = GetModuleHandle(0)
+    guW = w
+    guH = h
+    FillMemory(VarPtr(wc), SizeOf(WNDCLASSEX), 0)
+    wc.cbSize = SizeOf(WNDCLASSEX)
+    wc.lpfnWndProc = AddressOf(GuProc)
+    wc.hInstance = hInst
+    wc.hCursor = LoadCursor(0, MAKEINTRESOURCE(IDC_ARROW))
+    wc.lpszClassName = StrPtr("ActBa64LazarusGui")
+    RegisterClassEx(wc)
+    style = WS_OVERLAPPED Or WS_CAPTION Or WS_SYSMENU Or WS_MINIMIZEBOX
+    rc.left = 0
+    rc.top = 0
+    rc.right = w
+    rc.bottom = h
+    AdjustWindowRect(rc, style, 0)
+    g_hwnd = CreateWindowEx(0, "ActBa64LazarusGui", StrPtr(title), style, -2147483648, -2147483648, rc.right - rc.left, rc.bottom - rc.top, 0, 0, hInst, 0)
+    If g_hwnd = 0 Then ExitProcess(1)
+    hdc = GetDC(g_hwnd)
+    guDC = CreateCompatibleDC(hdc)
+    guBmp = CreateCompatibleBitmap(hdc, w, h)
+    ReleaseDC(g_hwnd, hdc)
+    SelectObject(guDC, guBmp)
+    SetBkMode(guDC, TRANSPARENT)
+End Sub
+
+' 窓を出し、閉じるまで回す
+Sub GuRun()
+    Dim msg As MSG, r As Long
+    ShowWindow(g_hwnd, SW_SHOW)
+    UpdateWindow(g_hwnd)
+    Do
+        r = GetMessage(msg, 0, 0, 0)
+        If r = 0 Or r = -1 Then Exit Do
+        TranslateMessage(msg)
+        DispatchMessage(msg)
+        StrCollect()                ' 手続きの中のループでは自動で回収されない
+    Loop
+    DeleteDC(guDC)
+    DeleteObject(guBmp)
+End Sub
+
+' ======== PixCore.sbp ========
+' ============================================================
+' PixCore.sbp - 16x16 の絵と、その保存・PNG・色の計算（画面には触らない）
+' ============================================================
+
+Const PX_N = 16
+Const PX_LAST = 255
+Const PX_CELL = 20
+Const PX_SIZE = 320                 ' 絵の縦横（16 * 20）
+Const PX_LINE = &H444444            ' マス目の線
+
+Dim pxGrid[PX_LAST] As Long         ' y * 16 + x。COLORREF（&HBBGGRR）
+
+Sub PxClear()
+    Dim i As Long
+    For i = 0 To PX_LAST
+        pxGrid[i] = 0
+    Next
+End Sub
+
+' "#ff8000"
+Function PxHex(c As Long) As String
+    Dim i As Long, s As String
+    s = "#"
+    For i = 0 To 16 Step 8
+        s = s + Right$("0" + Lower$(Hex$((c >> i) And 255)), 2)
+    Next
+    PxHex = s
+End Function
+
+' 自動保存の中身。1 行に 16 個
+Function PxToText() As String
+    Dim x As Long, y As Long, s As String
+    s = ""
+    For y = 0 To PX_N - 1
+        For x = 0 To PX_N - 1
+            s = s + PxHex(pxGrid[y * PX_N + x]) + " "
+        Next
+        s = s + Chr$(13) + Chr$(10)
+    Next
+    PxToText = s
+End Function
+
+Function PxHexDigit(c As Long) As Long
+    PxHexDigit = -1
+    If c >= &H30 And c <= &H39 Then PxHexDigit = c - &H30
+    If c >= &H41 And c <= &H46 Then PxHexDigit = c - &H41 + 10
+    If c >= &H61 And c <= &H66 Then PxHexDigit = c - &H61 + 10
+End Function
+
+' 自動保存を読む。足りない所や壊れた所は黒にする
+Sub PxFromText(s As String)
+    Dim i As Long, k As Long, n As Long, v As Long, bad As Long, d As Long
+    PxClear()
+    n = 0
+    For i = 0 To Len(s) - 1
+        If s[i] = &H23 And n <= PX_LAST Then
+            v = 0
+            bad = 0
+            For k = 1 To 6
+                d = -1
+                If i + k < Len(s) Then d = PxHexDigit(s[i + k])
+                If d < 0 Then bad = 1
+                v = v * 16 + d
+            Next
+            If bad = 0 Then pxGrid[n] = ((v And 255) << 16) Or (v And &HFF00) Or (v >> 16)
+            n = n + 1
+        End If
+    Next
+End Sub
+
+' 絵の (x, y) の点の色。マスの左と上、絵の右端と下端が線
+Function PxPixel(x As Long, y As Long) As Long
+    PxPixel = PX_LINE
+    If x Mod PX_CELL = 0 Or y Mod PX_CELL = 0 Or x = PX_SIZE - 1 Or y = PX_SIZE - 1 Then Exit Function
+    PxPixel = pxGrid[(y \ PX_CELL) * PX_N + x \ PX_CELL]
+End Function
+
+' ---------- PNG（圧縮はせず、そのまま入れる） ----------
+
+Dim pxCrc[255] As DWord
+Dim pxOut As *Byte
+Dim pxAt As Long
+
+Sub PxCrcInit()
+    Dim i As Long, k As Long, c As DWord
+    For i = 0 To 255
+        c = i
+        For k = 1 To 8
+            If (c And 1) <> 0 Then c = (c >> 1) Xor &HEDB88320 Else c = c >> 1
+        Next
+        pxCrc[i] = c
+    Next
+End Sub
+
+Sub PxPut1(v As Long)
+    pxOut[pxAt] = v And 255
+    pxAt = pxAt + 1
+End Sub
+
+' 上の桁から 4 バイト
+Sub PxPut4(v As DWord)
+    PxPut1((v >> 24) And 255)
+    PxPut1((v >> 16) And 255)
+    PxPut1((v >> 8) And 255)
+    PxPut1(v And 255)
+End Sub
+
+' 塊の初め。返した所から PxChunkEnd までが中身
+Function PxChunk(size As Long, name As String) As Long
+    Dim i As Long
+    PxPut4(size)
+    PxChunk = pxAt
+    For i = 0 To 3
+        PxPut1(name[i])
+    Next
+End Function
+
+Sub PxChunkEnd(start As Long)
+    Dim i As Long, c As DWord
+    c = &HFFFFFFFF
+    For i = start To pxAt - 1
+        c = pxCrc[(c Xor pxOut[i]) And 255] Xor (c >> 8)
+    Next
+    PxPut4(c Xor &HFFFFFFFF)
+End Sub
+
+' 1 行分（フィルターなしの 0 と、赤緑青）を書き、zlib の検査の数を進める
+Sub PxRow(y As Long, ByRef a As Long, ByRef b As Long)
+    Dim x As Long, i As Long, c As Long, start As Long
+    start = pxAt
+    PxPut1(0)
+    For x = 0 To PX_SIZE - 1
+        c = PxPixel(x, y)
+        PxPut1(c)
+        PxPut1(c >> 8)
+        PxPut1(c >> 16)
+    Next
+    For i = start To pxAt - 1
+        a = (a + pxOut[i]) Mod 65521
+        b = (b + a) Mod 65521
+    Next
+End Sub
+
+' 今の絵を PNG にする。返した場所は使ったあと free する
+Function PxPng(ByRef size As Long) As *Byte
+    Dim y As Long, at As Long, a As Long, b As Long, rowLen As Long
+    rowLen = 1 + PX_SIZE * 3
+    PxCrcInit()
+    pxOut = calloc((rowLen + 5) * PX_SIZE + 100)
+    pxAt = 0
+    PxPut4(&H89504E47)
+    PxPut4(&H0D0A1A0A)
+    at = PxChunk(13, "IHDR")
+    PxPut4(PX_SIZE)
+    PxPut4(PX_SIZE)
+    PxPut4(&H08020000)              ' 8 ビット、RGB
+    PxPut1(0)
+    PxChunkEnd(at)
+    at = PxChunk(2 + (rowLen + 5) * PX_SIZE + 4, "IDAT")
+    PxPut1(&H78)
+    PxPut1(1)
+    a = 1
+    b = 0
+    For y = 0 To PX_SIZE - 1
+        If y = PX_SIZE - 1 Then PxPut1(1) Else PxPut1(0)    ' 最後の塊か
+        PxPut1(rowLen)
+        PxPut1(rowLen >> 8)
+        PxPut1(rowLen Xor &HFFFF)
+        PxPut1((rowLen Xor &HFFFF) >> 8)
+        PxRow(y, a, b)
+    Next
+    PxPut1(b >> 8)
+    PxPut1(b)
+    PxPut1(a >> 8)
+    PxPut1(a)
+    PxChunkEnd(at)
+    at = PxChunk(0, "IEND")
+    PxChunkEnd(at)
+    size = pxAt
+    PxPng = pxOut
+End Function
+
+' ---------- 色 ----------
+
+' 色合い h（0〜360）、鮮やかさ s、明るさ v（0〜1）から COLORREF
+Function PxHsv(h As Double, s As Double, v As Double) As Long
+    Dim k[2] As Long, i As Long, t As Double
+    k[0] = 5
+    k[1] = 3
+    k[2] = 1
+    PxHsv = 0
+    For i = 0 To 2
+        t = k[i] + h / 60
+        If t >= 6 Then t = t - 6
+        If t > 2 Then t = 4 - t
+        If t < 0 Then t = 0
+        If t > 1 Then t = 1
+        PxHsv = PxHsv Or (Int((v - v * s * t) * 255 + 0.5) << (i * 8))
+    Next
+End Function
+
+
+Const WIN_W = 620
+Const WIN_H = 500
+Const CV_X = 24
+Const CV_Y = 64
+Const SV_X = 376                    ' 鮮やかさ（横）と明るさ（縦）の四角
+Const SV_Y = 64
+Const SV_SIZE = 216
+Const SV_STEP = 6                   ' 塗る 1 粒の大きさ
+Const HUE_Y = 296                   ' 色合いの帯
+Const HUE_H = 20
+
+Const NO_FILE = &HFFFFFFFF          ' GetFileAttributes の「無い」
+
+Const BT_SAVE = 1
+Const BT_CLEAR = 2
+
+Const CO_BACK = &H121212
+Const CO_PANEL = &H252525
+Const CO_ACCENT = &HCCFF00          ' #00ffcc
+Const CO_TEXT = &HEEEEEE
+
+Dim g_h As Double, g_s As Double, g_v As Double     ' 選んでいる色
+Dim g_pick As Long                  ' 1 = 四角を引いている  2 = 帯を引いている
+Dim g_dir As String, g_status As String
+Dim g_f12 As HFONT, g_f14 As HFONT, g_f20 As HFONT
+
+' ---------- ファイル ----------
+
+Function WriteAll(path As String, p As *Byte, size As Long, how As DWord) As Long
+    Dim h As HANDLE, done As DWord, ok As Long
+    WriteAll = 0
+    h = CreateFile(path, GENERIC_WRITE, 0, ByVal 0, how, FILE_ATTRIBUTE_NORMAL, 0)
+    If h = INVALID_HANDLE_VALUE Then Exit Function
+    ok = WriteFile(h, p, size, VarPtr(done), ByVal 0)
+    CloseHandle(h)
+    If ok <> 0 And done = size Then WriteAll = 1
+End Function
+
+Function ReadAll(path As String) As String
+    Dim h As HANDLE, size As Long, got As DWord, buf As *Byte
+    ReadAll = ""
+    h = CreateFile(path, GENERIC_READ, FILE_SHARE_READ, ByVal 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0)
+    If h = INVALID_HANDLE_VALUE Then Exit Function
+    size = GetFileSize(h, 0)
+    buf = calloc(size + 1)
+    ReadFile(h, buf, size, VarPtr(got), ByVal 0)
+    CloseHandle(h)
+    ReadAll = MakeStr(buf)
+    free(buf)
+End Function
+
+Sub AutoSave()
+    Dim s As String
+    s = PxToText()
+    If WriteAll(g_dir + "pixel_data.txt", StrPtr(s), Len(s), CREATE_ALWAYS) = 0 Then g_status = "自動保存できません（フォルダーに書けない）"
+End Sub
+
+' まだ無い名前で書く
+Sub SavePng()
+    Dim p As *Byte, size As Long, i As Long, name As String
+    p = PxPng(size)
+    g_status = "PNG を保存できませんでした"
+    For i = 0 To 999
+        name = "pixel-art.png"
+        If i > 0 Then name = "pixel-art (" + Str$(i) + ").png"
+        If GetFileAttributes(g_dir + name) = NO_FILE Then
+            If WriteAll(g_dir + name, p, size, CREATE_NEW) <> 0 Then g_status = name + " に保存しました"
+            Exit For
+        End If
+    Next
+    free(p)
+End Sub
+
+' ---------- 描く ----------
+
+Sub DrawGrid()
+    Dim x As Long, y As Long
+    GuBox(CV_X - 4, CV_Y - 4, PX_SIZE + 8, PX_SIZE + 8, PX_LINE)
+    For y = 0 To PX_N - 1
+        For x = 0 To PX_N - 1
+            GuBox(CV_X + x * PX_CELL + 1, CV_Y + y * PX_CELL + 1, PX_CELL - 1, PX_CELL - 1, pxGrid[y * PX_N + x])
+        Next
+    Next
+    GuBox(CV_X + PX_SIZE - 1, CV_Y, 1, PX_SIZE, PX_LINE)
+    GuBox(CV_X, CV_Y + PX_SIZE - 1, PX_SIZE, 1, PX_LINE)
+End Sub
+
+Sub DrawPicker()
+    Dim x As Long, y As Long, n As Long, c As Long
+    n = SV_SIZE \ SV_STEP
+    For y = 0 To n - 1
+        For x = 0 To n - 1
+            GuBox(SV_X + x * SV_STEP, SV_Y + y * SV_STEP, SV_STEP, SV_STEP, PxHsv(g_h, x / (n - 1), 1 - y / (n - 1)))
+        Next
+    Next
+    For x = 0 To SV_SIZE \ 2 - 1
+        GuBox(SV_X + x * 2, HUE_Y, 2, HUE_H, PxHsv(x * 2 * 360 / SV_SIZE, 1, 1))
+    Next
+    x = SV_X + Int(g_s * (SV_SIZE - 1))
+    y = SV_Y + Int((1 - g_v) * (SV_SIZE - 1))
+    GuFrame(x - 5, y - 5, 11, 11, 2, 0)
+    GuFrame(x - 4, y - 4, 9, 9, 1, &HFFFFFF)
+    x = SV_X + Int(g_h * (SV_SIZE - 1) / 360)
+    GuFrame(x - 3, HUE_Y - 3, 7, HUE_H + 6, 2, &HFFFFFF)
+    c = PxHsv(g_h, g_s, g_v)
+    GuText(g_f14, SV_X, 344, "COLOR:", CO_TEXT)
+    GuBox(SV_X + 64, 334, 40, 40, &H444444)
+    GuBox(SV_X + 66, 336, 36, 36, c)
+    GuText(g_f14, SV_X + 116, 344, PxHex(c), CO_TEXT)
+End Sub
+
+Sub AppDraw()
+    GuBox(0, 0, WIN_W, WIN_H, CO_BACK)
+    GuTextMid(g_f20, WIN_W \ 2, 18, "PIXEL ART WORKSHOP", CO_ACCENT)
+    DrawGrid()
+    DrawPicker()
+    GuBox(20, 404, WIN_W - 40, 56, CO_PANEL)
+    GuButton(BT_SAVE, 36, 414, 140, 34, g_f14, "保存 (PNG)", CO_ACCENT, 0)
+    GuButton(BT_CLEAR, 190, 414, 100, 34, g_f14, "クリア", &H4444FF, &HFFFFFF)
+    GuText(g_f12, 24, 470, g_status, &H909090)
+End Sub
+
+' ---------- 操作 ----------
+
+Function Clamp01(v As Double) As Double
+    Clamp01 = v
+    If v < 0 Then Clamp01 = 0
+    If v > 1 Then Clamp01 = 1
+End Function
+
+Sub PickAt(x As Long, y As Long)
+    If g_pick = 1 Then
+        g_s = Clamp01((x - SV_X) / (SV_SIZE - 1))
+        g_v = 1 - Clamp01((y - SV_Y) / (SV_SIZE - 1))
+    Else
+        g_h = Clamp01((x - SV_X) / (SV_SIZE - 1)) * 360
+    End If
+    GuRedraw()
+End Sub
+
+Sub AppDown(x As Long, y As Long)
+    If x >= CV_X And y >= CV_Y And x < CV_X + PX_SIZE And y < CV_Y + PX_SIZE Then
+        pxGrid[((y - CV_Y) \ PX_CELL) * PX_N + (x - CV_X) \ PX_CELL] = PxHsv(g_h, g_s, g_v)
+        g_status = "自動保存: pixel_data.txt"
+        AutoSave()
+        Exit Sub
+    End If
+    If x < SV_X Or x >= SV_X + SV_SIZE Then Exit Sub
+    If y >= SV_Y And y < SV_Y + SV_SIZE Then g_pick = 1
+    If y >= HUE_Y - 3 And y < HUE_Y + HUE_H + 3 Then g_pick = 2
+    If g_pick <> 0 Then PickAt(x, y)
+End Sub
+
+Sub AppMove(x As Long, y As Long)
+    If g_pick <> 0 Then PickAt(x, y)
+End Sub
+
+Sub AppUp(x As Long, y As Long)
+    g_pick = 0
+End Sub
+
+Sub AppButton(id As Long)
+    If id = BT_SAVE Then SavePng()
+    If id = BT_CLEAR Then
+        PxClear()
+        g_status = "自動保存: pixel_data.txt"
+        AutoSave()
+    End If
+End Sub
+
+Sub AppKey(vk As Long)
+End Sub
+
+Sub AppChar(ch As Long)
+End Sub
+
+Sub AppTimer()
+End Sub
+
+Sub Main44()
+    g_dir = GuExeDir()
+    PxFromText(ReadAll(g_dir + "pixel_data.txt"))
+    g_h = 0
+    g_s = 1
+    g_v = 1
+    g_status = "自動保存: pixel_data.txt"
+    GuOpen("ピクセルアート", WIN_W, WIN_H)
+    g_f12 = GuFont(12, 400, "Meiryo UI")
+    g_f14 = GuFont(15, 700, "Meiryo UI")
+    g_f20 = GuFont(22, 700, "Courier New")
+    GuRun()
+End Sub
+
+Main44()

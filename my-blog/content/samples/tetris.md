@@ -13,6 +13,8 @@ ops:
 lines: 291
 src: "tetris"
 download: "/downloads/samples/tetris.zip"
+playground: "/actba64/playground/#src=/actba64/playground/works/tetris.abp"
+playground_note: "キーボードが要ります。"
 ---
 
 `tetris.abp` の 1 ファイル、300 行足らずで全部です。ピースの形は、4 マスの位置を 8 桁の数字に並べた文字列で持っています。

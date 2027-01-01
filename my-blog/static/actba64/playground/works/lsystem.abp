@@ -1,0 +1,602 @@
+' サンプル作品集の作品です。説明: https://yoshiby2nd.netlify.app/samples/lsystem/
+' #include で分けてあるファイルも、ここでは 1 つにまとめてあります
+
+' ============================================================
+' L-System - 文字の書き換えの規則から、木・シダ・雪の結晶を描く
+'
+' Lazarusチャレンジ day038（Pas2JS）の作り直し。
+'
+' Build（src\actba64 で）:
+'   actba64.exe samples\lazarus\day038_lsystem\lsystem.abp -o samples\lazarus\day038_lsystem\lsystem.exe
+'
+' 操作: 図形のボタン（または 1 2 3）= 図形を選ぶ   つまみを引く（または ← →）= 書き換える回数 0〜6
+' GDI の線はぎざぎざなので、3 倍の大きさで描いてから縮める。
+' 書き換えとたどり方は LsCore.sbp、確かめは lsystem_test.abp。
+' ============================================================
+
+#USEWINDOW=1
+' ======== Gui.sbp ========
+' ============================================================
+' Gui.sbp - 窓 1 枚と、裏画面に描く部品
+'
+' 窓のメッセージを受け、使う側が書いた次の手続きを呼ぶ。使わないものも空で書く。
+'   AppDraw()          裏画面 guDC に全体を描く
+'   AppDown(x, y)      左ボタンを押した        AppMove(x, y)  動かした（押していれば guDrag <> 0）
+'   AppUp(x, y)        離した                  AppButton(id)  GuButton を押して、その上で離した
+'   AppKey(vk)         キー                    AppChar(ch)    文字
+'   AppTimer()         GuTimer で始めたタイマー
+' 部品（子ウィンドウ）は使わず GDI だけで描く。lazarus の day029〜044 は同じ写しを持つ。
+' ============================================================
+
+Const GU_BTN_MAX = 63
+
+Dim g_hwnd As HWND
+Dim guDC As HDC                     ' 裏画面
+Dim guBmp As HBITMAP
+Dim guW As Long, guH As Long        ' 窓の中の大きさ
+Dim guMouseX As Long, guMouseY As Long
+Dim guDrag As Long                  ' 左ボタンを押している間 1
+Dim guDownId As Long                ' 押し始めたボタン（無ければ 0）
+Dim guHot As Long                   ' 今、下にあるボタン
+Dim guBtnN As Long                  ' 描くたびに並べ直すボタンの表
+Dim guBtnId[GU_BTN_MAX] As Long
+Dim guBtnX[GU_BTN_MAX] As Long
+Dim guBtnY[GU_BTN_MAX] As Long
+Dim guBtnW[GU_BTN_MAX] As Long
+Dim guBtnH[GU_BTN_MAX] As Long
+
+' ---------- 描く ----------
+
+' face は "Meiryo UI" や "Consolas"、weight は 400 = 普通、700 = 太字
+Function GuFont(h As Long, weight As Long, face As String) As HFONT
+    GuFont = CreateFont(-h, 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 5, 0, face)
+End Function
+
+Sub GuBox(x As Long, y As Long, w As Long, h As Long, c As Long)
+    Dim rc As RECT, br As HBRUSH
+    rc.left = x
+    rc.top = y
+    rc.right = x + w
+    rc.bottom = y + h
+    br = CreateSolidBrush(c)
+    FillRect(guDC, rc, br)
+    DeleteObject(br)
+End Sub
+
+Sub GuFrame(x As Long, y As Long, w As Long, h As Long, t As Long, c As Long)
+    GuBox(x, y, w, t, c)
+    GuBox(x, y + h - t, w, t, c)
+    GuBox(x, y, t, h, c)
+    GuBox(x + w - t, y, t, h, c)
+End Sub
+
+' 角の丸い四角。四隅に円を置いて、間を四角で埋める
+Sub GuRound(x As Long, y As Long, w As Long, h As Long, r As Long, c As Long)
+    Dim br As HBRUSH, ob As HANDLE, op As HANDLE, d As Long
+    d = r * 2 + 1
+    br = CreateSolidBrush(c)
+    ob = SelectObject(guDC, br)
+    op = SelectObject(guDC, GetStockObject(NULL_PEN))
+    Ellipse(guDC, x, y, x + d, y + d)
+    Ellipse(guDC, x + w - d + 1, y, x + w + 1, y + d)
+    Ellipse(guDC, x, y + h - d + 1, x + d, y + h + 1)
+    Ellipse(guDC, x + w - d + 1, y + h - d + 1, x + w + 1, y + h + 1)
+    SelectObject(guDC, op)
+    SelectObject(guDC, ob)
+    DeleteObject(br)
+    GuBox(x + r, y, w - r * 2, h, c)
+    GuBox(x, y + r, w, h - r * 2, c)
+End Sub
+
+Sub GuText(f As HFONT, x As Long, y As Long, s As String, c As Long)
+    If Len(s) = 0 Then Exit Sub
+    SelectObject(guDC, f)
+    SetTextColor(guDC, c)
+    TextOut(guDC, x, y, StrPtr(s), Len(s))
+End Sub
+
+Function GuTextW(f As HFONT, s As String) As Long
+    Dim sz As SIZE
+    GuTextW = 0
+    If Len(s) = 0 Then Exit Function
+    SelectObject(guDC, f)
+    GetTextExtentPoint32(guDC, StrPtr(s), Len(s), sz)
+    GuTextW = sz.cx
+End Function
+
+Function GuTextH(f As HFONT) As Long
+    Dim sz As SIZE
+    SelectObject(guDC, f)
+    GetTextExtentPoint32(guDC, StrPtr("A"), 1, sz)
+    GuTextH = sz.cy
+End Function
+
+' cx を真ん中にして書く
+Sub GuTextMid(f As HFONT, cx As Long, y As Long, s As String, c As Long)
+    GuText(f, cx - GuTextW(f, s) \ 2, y, s, c)
+End Sub
+
+' ---------- ボタン ----------
+
+' 押せる場所だけを決める（絵は自分で描く）。id は 1 から
+Sub GuArea(id As Long, x As Long, y As Long, w As Long, h As Long)
+    If guBtnN > GU_BTN_MAX Then Exit Sub
+    guBtnId[guBtnN] = id
+    guBtnX[guBtnN] = x
+    guBtnY[guBtnN] = y
+    guBtnW[guBtnN] = w
+    guBtnH[guBtnN] = h
+    guBtnN = guBtnN + 1
+End Sub
+
+Sub GuButton(id As Long, x As Long, y As Long, w As Long, h As Long, f As HFONT, s As String, back As Long, fore As Long)
+    Dim dy As Long
+    GuArea(id, x, y, w, h)
+    dy = 0
+    If guDownId = id And guHot = id Then dy = 1
+    GuRound(x, y + dy, w, h, 6, back)
+    GuTextMid(f, x + w \ 2, y + dy + (h - GuTextH(f)) \ 2, s, fore)
+End Sub
+
+Function GuHit(x As Long, y As Long) As Long
+    Dim i As Long
+    GuHit = 0
+    For i = 0 To guBtnN - 1
+        If x >= guBtnX[i] And x < guBtnX[i] + guBtnW[i] And y >= guBtnY[i] And y < guBtnY[i] + guBtnH[i] Then GuHit = guBtnId[i]
+    Next
+End Function
+
+' ---------- 窓 ----------
+
+Sub GuRedraw()
+    InvalidateRect(g_hwnd, 0, 0)
+End Sub
+
+Sub GuTimer(ms As Long)
+    SetTimer(g_hwnd, 1, ms, 0)
+End Sub
+
+' exe のあるフォルダー（最後の \ まで）
+Function GuExeDir() As String
+    Dim buf[2079] As Byte
+    Dim n As Long, i As Long, last As Long
+    n = GetModuleFileName(0, VarPtr(buf[0]), 2048)
+    last = -1
+    For i = 0 To n - 1
+        If buf[i] = &H5C Then last = i
+    Next
+    buf[last + 1] = 0
+    GuExeDir = MakeStr(VarPtr(buf[0]))
+End Function
+
+Sub GuOnPaint(hWnd As HWND)
+    Dim ps As PAINTSTRUCT, hdc As HDC
+    hdc = BeginPaint(hWnd, VarPtr(ps))
+    guBtnN = 0
+    AppDraw()
+    BitBlt(hdc, 0, 0, guW, guH, guDC, 0, 0, SRCCOPY)
+    EndPaint(hWnd, VarPtr(ps))
+End Sub
+
+Sub GuOnMouse(message As DWord, x As Long, y As Long)
+    Dim hot As Long, id As Long
+    guMouseX = x
+    guMouseY = y
+    hot = GuHit(x, y)
+    If hot <> guHot Then
+        guHot = hot
+        GuRedraw()
+    End If
+    If message = WM_LBUTTONDOWN Then
+        guDrag = 1
+        guDownId = hot
+        SetCapture(g_hwnd)
+        AppDown(x, y)
+        GuRedraw()
+    ElseIf message = WM_MOUSEMOVE Then
+        AppMove(x, y)
+    Else
+        If guDrag = 0 Then Exit Sub
+        guDrag = 0
+        id = guDownId
+        guDownId = 0
+        ReleaseCapture()
+        AppUp(x, y)
+        If id <> 0 And id = hot Then AppButton(id)
+        GuRedraw()
+    End If
+End Sub
+
+Function GuProc(hWnd As HWND, message As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+    Dim x As Long, y As Long
+    GuProc = 0
+    x = lParam And &HFFFF
+    y = (lParam >> 16) And &HFFFF
+    If x > 32767 Then x = x - 65536
+    If y > 32767 Then y = y - 65536
+    Select Case message
+        Case WM_PAINT
+            GuOnPaint(hWnd)
+        Case WM_ERASEBKGND
+            GuProc = 1
+        Case WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP
+            GuOnMouse(message, x, y)
+        Case WM_KEYDOWN
+            AppKey(wParam As Long)
+        Case WM_CHAR
+            AppChar(wParam As Long)
+        Case WM_TIMER
+            StrCollect()            ' ブラウザーではメッセージループに戻らないので、ここでも回収する
+            AppTimer()
+        Case WM_DESTROY
+            PostQuitMessage(0)
+        Case Else
+            GuProc = DefWindowProc(hWnd, message, wParam, lParam)
+    End Select
+End Function
+
+' 中の大きさが w x h の窓を作る（まだ出さない）。フォントなどの用意はこの後、GuRun の前にする
+Sub GuOpen(title As String, w As Long, h As Long)
+    Dim wc As WNDCLASSEX, rc As RECT, hInst As HINSTANCE, style As DWord, hdc As HDC
+    hInst = GetModuleHandle(0)
+    guW = w
+    guH = h
+    FillMemory(VarPtr(wc), SizeOf(WNDCLASSEX), 0)
+    wc.cbSize = SizeOf(WNDCLASSEX)
+    wc.lpfnWndProc = AddressOf(GuProc)
+    wc.hInstance = hInst
+    wc.hCursor = LoadCursor(0, MAKEINTRESOURCE(IDC_ARROW))
+    wc.lpszClassName = StrPtr("ActBa64LazarusGui")
+    RegisterClassEx(wc)
+    style = WS_OVERLAPPED Or WS_CAPTION Or WS_SYSMENU Or WS_MINIMIZEBOX
+    rc.left = 0
+    rc.top = 0
+    rc.right = w
+    rc.bottom = h
+    AdjustWindowRect(rc, style, 0)
+    g_hwnd = CreateWindowEx(0, "ActBa64LazarusGui", StrPtr(title), style, -2147483648, -2147483648, rc.right - rc.left, rc.bottom - rc.top, 0, 0, hInst, 0)
+    If g_hwnd = 0 Then ExitProcess(1)
+    hdc = GetDC(g_hwnd)
+    guDC = CreateCompatibleDC(hdc)
+    guBmp = CreateCompatibleBitmap(hdc, w, h)
+    ReleaseDC(g_hwnd, hdc)
+    SelectObject(guDC, guBmp)
+    SetBkMode(guDC, TRANSPARENT)
+End Sub
+
+' 窓を出し、閉じるまで回す
+Sub GuRun()
+    Dim msg As MSG, r As Long
+    ShowWindow(g_hwnd, SW_SHOW)
+    UpdateWindow(g_hwnd)
+    Do
+        r = GetMessage(msg, 0, 0, 0)
+        If r = 0 Or r = -1 Then Exit Do
+        TranslateMessage(msg)
+        DispatchMessage(msg)
+        StrCollect()                ' 手続きの中のループでは自動で回収されない
+    Loop
+    DeleteDC(guDC)
+    DeleteObject(guBmp)
+End Sub
+
+' ======== LsCore.sbp ========
+' ============================================================
+' LsCore.sbp - L-System の文字列と、線をたどる計算（画面には触らない）
+'
+' F = 線を引いて進む  + - = 右・左へ回る  [ ] = 今の状態を積む・戻す  X = 書き換えにだけ使う印
+' 線 1 本ごとに、使う側の LsLine を呼ぶ。
+' ============================================================
+
+Const LS_TREE = 0
+Const LS_FERN = 1
+Const LS_SNOW = 2
+Const LS_STACK = 63
+Const LS_DEPTH_MAX = 6
+
+Type LsState
+    x As Double
+    y As Double
+    angle As Double
+    lineW As Double
+End Type
+
+Dim lsKind As Long
+Dim lsDepth As Long
+Dim lsAxiom As String, lsRuleF As String, lsRuleX As String
+Dim lsAngle As Double, lsStep As Double, lsStartY As Double
+Dim lsText As *Byte                 ' 書き換えたあとの文字列（calloc）
+Dim lsLen As Long
+
+Sub LsPreset(kind As Long)
+    lsKind = kind
+    Select Case kind
+        Case LS_TREE
+            lsAxiom = "X"
+            lsRuleF = "FF"
+            lsRuleX = "F[[+X]-X]-F[-FX]+X"
+            lsAngle = 25
+            lsStep = 4
+            lsStartY = 580
+        Case LS_FERN
+            lsAxiom = "X"
+            lsRuleF = "FF"
+            lsRuleX = "F+[[X]-X]-F[-FX]+X"
+            lsAngle = 20
+            lsStep = 3.5
+            lsStartY = 580
+        Case Else
+            lsAxiom = "F++F++F"
+            lsRuleF = "F-F++F-F"
+            lsRuleX = ""
+            lsAngle = 60
+            lsStep = 5
+            lsStartY = 450
+    End Select
+End Sub
+
+Sub LsSetText(s As String)
+    If lsText <> 0 Then free(lsText)
+    lsLen = Len(s)
+    lsText = calloc(lsLen + 1)
+    memcpy(lsText, StrPtr(s), lsLen)
+End Sub
+
+' 1 回書き換える。先に長さを数えてから場所を取る（文字列を 1 字ずつつなぐと、長いときに遅い）
+Sub LsRewrite()
+    Dim i As Long, n As Long, at As Long, nf As Long, nx As Long
+    Dim p As *Byte
+    nf = Len(lsRuleF)
+    nx = Len(lsRuleX)
+    n = 0
+    For i = 0 To lsLen - 1
+        Select Case lsText[i]
+            Case &H46               ' F
+                n = n + nf
+            Case &H58               ' X
+                n = n + nx
+            Case Else
+                n = n + 1
+        End Select
+    Next
+    p = calloc(n + 1)
+    at = 0
+    For i = 0 To lsLen - 1
+        Select Case lsText[i]
+            Case &H46
+                memcpy(p + at, StrPtr(lsRuleF), nf)
+                at = at + nf
+            Case &H58
+                memcpy(p + at, StrPtr(lsRuleX), nx)
+                at = at + nx
+            Case Else
+                p[at] = lsText[i]
+                at = at + 1
+        End Select
+    Next
+    free(lsText)
+    lsText = p
+    lsLen = n
+End Sub
+
+Sub LsBuild()
+    Dim i As Long
+    LsSetText(lsAxiom)
+    For i = 1 To lsDepth
+        LsRewrite()
+    Next
+End Sub
+
+' 線の色。木とシダは根元の茶色から先の緑へ、progress（0〜1）で変わる
+Function LsColor(progress As Double) As Long
+    Dim r As Long, g As Long
+    LsColor = &H333333
+    If Len(lsRuleX) = 0 Then Exit Function
+    r = Int(100 * (1 - progress) + 0.5)
+    g = Int(100 + 155 * progress + 0.5)
+    LsColor = r Or (g << 8) Or (50 << 16)
+End Function
+
+' 文字列をたどって線を引く。cx = 横の真ん中
+Sub LsWalk(cx As Double)
+    Dim stack[LS_STACK] As LsState, sp As Long
+    Dim c As LsState, i As Long, nx As Double, ny As Double, rad As Double
+    rad = 3.14159265358979 / 180
+    c.x = cx
+    c.y = lsStartY
+    c.angle = -90                   ' 上向き
+    c.lineW = lsDepth * 1.5 + 1
+    sp = 0
+    For i = 0 To lsLen - 1
+        Select Case lsText[i]
+            Case &H46
+                nx = c.x + Cos(c.angle * rad) * lsStep
+                ny = c.y + Sin(c.angle * rad) * lsStep
+                LsLine(c.x, c.y, nx, ny, c.lineW, LsColor((i + 1) / lsLen))
+                c.x = nx
+                c.y = ny
+            Case &H2B               ' +
+                c.angle = c.angle + lsAngle
+            Case &H2D               ' -
+                c.angle = c.angle - lsAngle
+            Case &H5B               ' [
+                stack[sp] = c
+                sp = sp + 1
+                c.lineW = c.lineW * 0.7     ' 枝分かれで細く
+            Case &H5D               ' ]
+                sp = sp - 1
+                c = stack[sp]
+        End Select
+    Next
+End Sub
+
+
+Const WIN_W = 860
+Const WIN_H = 780
+Const CV_W = 800
+Const CV_H = 600
+Const CV_X = 30
+Const CV_Y = 160
+Const ZOOM = 3                      ' 描くときの倍率
+Const SL_X = 420                    ' つまみの溝
+Const SL_Y = 112
+Const SL_W = 180
+
+Const BT_KIND = 1                   ' 1 から 3 = 図形
+
+Const CO_BACK = &HF3F2EE
+Const CO_TITLE = &H503E2C
+Const CO_LABEL = &H8D8C7F
+Const CO_BLUE = &HDB9834
+
+Dim g_big As HDC, g_bigBmp As HBITMAP       ' ZOOM 倍の絵
+Dim g_pic As HDC, g_picBmp As HBITMAP       ' 縮めた絵
+Dim g_pen As HPEN, g_penW As Long, g_penC As Long
+Dim g_slide As Long                         ' つまみを引いている
+Dim g_f13 As HFONT, g_f13b As HFONT, g_f24 As HFONT
+
+' LsWalk から呼ばれる。太さか色が変わったときだけペンを作り直す
+Sub LsLine(x1 As Double, y1 As Double, x2 As Double, y2 As Double, w As Double, c As Long)
+    Dim pw As Long, old As HPEN
+    pw = Int(w * ZOOM + 0.5)
+    If pw < 1 Then pw = 1
+    If pw <> g_penW Or c <> g_penC Then
+        old = g_pen
+        g_pen = CreatePen(PS_SOLID, pw, c)
+        SelectObject(g_big, g_pen)
+        If old <> 0 Then DeleteObject(old)
+        g_penW = pw
+        g_penC = c
+    End If
+    MoveToEx(g_big, Int(x1 * ZOOM + 0.5), Int(y1 * ZOOM + 0.5), 0)
+    LineTo(g_big, Int(x2 * ZOOM + 0.5), Int(y2 * ZOOM + 0.5))
+End Sub
+
+Sub Render()
+    Dim rc As RECT
+    LsBuild()
+    rc.left = 0
+    rc.top = 0
+    rc.right = CV_W * ZOOM
+    rc.bottom = CV_H * ZOOM
+    FillRect(g_big, rc, GetStockObject(WHITE_BRUSH))
+    LsWalk(CV_W / 2)
+    StretchBlt(g_pic, 0, 0, CV_W, CV_H, g_big, 0, 0, CV_W * ZOOM, CV_H * ZOOM, SRCCOPY)
+    GuRedraw()
+End Sub
+
+Sub SetDepth(d As Long)
+    If d < 0 Then d = 0
+    If d > LS_DEPTH_MAX Then d = LS_DEPTH_MAX
+    If d = lsDepth Then Exit Sub
+    lsDepth = d
+    Render()
+End Sub
+
+Sub SetKind(k As Long)
+    If k = lsKind Then Exit Sub
+    LsPreset(k)
+    Render()
+End Sub
+
+Function KindName(k As Long) As String
+    KindName = "有機的な木"
+    If k = LS_FERN Then KindName = "シダの葉"
+    If k = LS_SNOW Then KindName = "コッホ雪の結晶"
+End Function
+
+Sub DrawSlider()
+    Dim x As Long, i As Long
+    GuText(g_f13b, SL_X, 80, "再帰の深さ:", CO_LABEL)
+    GuText(g_f13b, SL_X + GuTextW(g_f13b, "再帰の深さ: "), 80, Str$(lsDepth), CO_BLUE)
+    GuRound(SL_X, SL_Y, SL_W, 6, 3, &HD8D8D8)
+    x = SL_X + SL_W * lsDepth \ LS_DEPTH_MAX
+    If lsDepth > 0 Then GuRound(SL_X, SL_Y, x - SL_X + 3, 6, 3, CO_BLUE)
+    For i = 0 To LS_DEPTH_MAX
+        GuBox(SL_X + SL_W * i \ LS_DEPTH_MAX, SL_Y + 14, 1, 4, &HB0B0B0)
+    Next
+    GuRound(x - 8, SL_Y - 5, 16, 16, 8, CO_BLUE)
+End Sub
+
+Sub AppDraw()
+    Dim k As Long, back As Long, fore As Long
+    GuBox(0, 0, WIN_W, WIN_H, CO_BACK)
+    GuTextMid(g_f24, WIN_W \ 2, 14, "L-System Fractal Explorer", CO_TITLE)
+    GuRound(20, 64, WIN_W - 40, 76, 12, &HFFFFFF)
+    GuText(g_f13b, 40, 78, "アルゴリズム", CO_LABEL)
+    For k = 0 To 2
+        back = &HF3F2EE
+        fore = CO_TITLE
+        If k = lsKind Then
+            back = CO_BLUE
+            fore = &HFFFFFF
+        End If
+        GuButton(BT_KIND + k, 40 + k * 118, 100, 112, 28, g_f13, KindName(k), back, fore)
+    Next
+    DrawSlider()
+    GuText(g_f13, 640, 106, "生成文字列長: " + Str$(lsLen), CO_LABEL)
+    GuRound(CV_X - 10, CV_Y - 10, CV_W + 20, CV_H + 20, 12, &HFFFFFF)
+    BitBlt(guDC, CV_X, CV_Y, CV_W, CV_H, g_pic, 0, 0, SRCCOPY)
+End Sub
+
+' 溝の x から深さを決める
+Sub SlideTo(x As Long)
+    SetDepth(Int((x - SL_X) * LS_DEPTH_MAX / SL_W + 0.5))
+End Sub
+
+Sub AppDown(x As Long, y As Long)
+    If x < SL_X - 10 Or x > SL_X + SL_W + 10 Or y < SL_Y - 10 Or y > SL_Y + 20 Then Exit Sub
+    g_slide = 1
+    SlideTo(x)
+End Sub
+
+Sub AppMove(x As Long, y As Long)
+    If g_slide <> 0 Then SlideTo(x)
+End Sub
+
+Sub AppUp(x As Long, y As Long)
+    g_slide = 0
+End Sub
+
+Sub AppButton(id As Long)
+    SetKind(id - BT_KIND)
+End Sub
+
+Sub AppKey(vk As Long)
+    If vk = VK_LEFT Then SetDepth(lsDepth - 1)
+    If vk = VK_RIGHT Then SetDepth(lsDepth + 1)
+    If vk >= &H31 And vk <= &H33 Then SetKind(vk - &H31)
+End Sub
+
+Sub AppChar(ch As Long)
+End Sub
+
+Sub AppTimer()
+End Sub
+
+Sub MakeCanvas()
+    Dim hdc As HDC
+    hdc = GetDC(g_hwnd)
+    g_big = CreateCompatibleDC(hdc)
+    g_bigBmp = CreateCompatibleBitmap(hdc, CV_W * ZOOM, CV_H * ZOOM)
+    SelectObject(g_big, g_bigBmp)
+    g_pic = CreateCompatibleDC(hdc)
+    g_picBmp = CreateCompatibleBitmap(hdc, CV_W, CV_H)
+    SelectObject(g_pic, g_picBmp)
+    SetStretchBltMode(g_pic, HALFTONE)
+    ReleaseDC(g_hwnd, hdc)
+End Sub
+
+Sub Main38()
+    GuOpen("L-System", WIN_W, WIN_H)
+    g_f13 = GuFont(13, 400, "Meiryo UI")
+    g_f13b = GuFont(13, 700, "Meiryo UI")
+    g_f24 = GuFont(24, 700, "Segoe UI")
+    MakeCanvas()
+    lsDepth = 3
+    LsPreset(LS_TREE)
+    Render()
+    GuRun()
+End Sub
+
+Main38()

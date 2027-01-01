@@ -16,6 +16,7 @@ lazarus_day: 38
 post: "/posts/lazarus-day038-pas2js-lsystem"
 web_original: "/apps/day038/day038_pas2jsLSystem/"
 download: "/downloads/samples/lsystem.zip"
+playground: "/actba64/playground/#src=/actba64/playground/works/lsystem.abp"
 ---
 
 「F を FF に置きかえる」のような短い規則を何度もくり返すだけで、木の枝ぶりが出てきます。

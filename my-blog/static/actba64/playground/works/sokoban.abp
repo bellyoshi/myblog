@@ -1,0 +1,180 @@
+' サンプル作品集の作品です。説明: https://yoshiby2nd.netlify.app/samples/sokoban/
+' #include で分けてあるファイルも、ここでは 1 つにまとめてあります
+
+' ============================================================
+' day016_sokoban - 倉庫番（Lazarusチャレンジ Day16 の ActBa64 版。コンソール）
+'
+' 操作:
+'   矢印キーで人（@）を動かし、箱（$）を 2 つともゴール（.）へ押す。
+'   ゴールに乗った箱は * になる。Q で終わる
+'
+' Build:
+'   actba64 day016_sokoban.abp -o day016_sokoban.exe
+'   （Windows のみ）
+' ============================================================
+
+#console
+' ======== SokobanUnit.sbp ========
+' ============================================================
+' SokobanUnit.sbp - 倉庫番の規則（画面を使わない部分）
+'
+' 壁・ゴール・箱を別々に持つので、箱をゴールから押し出してもゴールは残る
+' ============================================================
+
+Const SK_W = 8
+Const SK_H = 5
+Const SK_LAST = 39                  ' SK_W * SK_H - 1
+
+Class Sokoban
+Public
+    Sub Sokoban()
+        Reset()
+    End Sub
+
+    ' 面を初めの形にする（# 壁、. ゴール、$ 箱、@ 人、* ゴールの上の箱）
+    Sub Reset()
+        Dim y As Long, x As Long, row As String, ch As Long, p As Long
+        goalCount = 0
+        For y = 0 To SK_H - 1
+            row = MapRow$(y)
+            For x = 0 To SK_W - 1
+                ch = row[x]
+                p = y * SK_W + x
+                walls[p] = 0
+                goals[p] = 0
+                boxes[p] = 0
+                If ch = 35 Then walls[p] = 1                    ' #
+                If ch = 46 Or ch = 42 Then goals[p] = 1         ' . *
+                If ch = 36 Or ch = 42 Then boxes[p] = 1         ' $ *
+                If ch = 64 Then player = p                      ' @
+                goalCount = goalCount + goals[p]
+            Next
+        Next
+    End Sub
+
+    ' 人を (dx, dy) へ 1 マス動かす。箱があれば押す。動けたら 1
+    Function MovePlayer(dx As Long, dy As Long) As Long
+        Dim stride As Long, p As Long, q As Long
+        MovePlayer = 0
+        stride = dy * SK_W + dx
+        p = player + stride
+        If walls[p] <> 0 Then Exit Function     ' 面は壁で囲んであるので、外には出ない
+        If boxes[p] <> 0 Then
+            q = p + stride
+            If walls[q] <> 0 Or boxes[q] <> 0 Then Exit Function
+            boxes[p] = 0
+            boxes[q] = 1
+        End If
+        player = p
+        MovePlayer = 1
+    End Function
+
+    ' (x, y) に見える文字
+    Function CharAt$(x As Long, y As Long) As String
+        Dim p As Long
+        p = y * SK_W + x
+        If p = player Then
+            CharAt$ = "@"
+        ElseIf walls[p] <> 0 Then
+            CharAt$ = "#"
+        ElseIf boxes[p] <> 0 And goals[p] <> 0 Then
+            CharAt$ = "*"
+        ElseIf boxes[p] <> 0 Then
+            CharAt$ = "$"
+        ElseIf goals[p] <> 0 Then
+            CharAt$ = "."
+        Else
+            CharAt$ = " "
+        End If
+    End Function
+
+    Function Goals() As Long
+        Goals = goalCount
+    End Function
+
+    ' ゴールの上の箱の数
+    Function BoxesOnGoal() As Long
+        Dim i As Long, n As Long
+        n = 0
+        For i = 0 To SK_LAST
+            If boxes[i] <> 0 And goals[i] <> 0 Then n = n + 1
+        Next
+        BoxesOnGoal = n
+    End Function
+
+    Function IsCleared() As Long
+        IsCleared = 0
+        If BoxesOnGoal() = goalCount Then IsCleared = 1
+    End Function
+
+Private
+    walls[SK_LAST] As Long
+    goals[SK_LAST] As Long
+    boxes[SK_LAST] As Long
+    player As Long
+    goalCount As Long
+
+    Function MapRow$(y As Long) As String
+        Select Case y
+            Case 1
+                MapRow$ = "#   .  #"
+            Case 2
+                MapRow$ = "# $$@  #"
+            Case 3
+                MapRow$ = "#   .  #"
+            Case Else
+                MapRow$ = "########"
+        End Select
+    End Function
+End Class
+
+
+' 1 キー読む。矢印キーなどは、0 か 224 のあとにもう 1 回読むと番号が返る（元の ReadKey と同じ）
+Declare Function GetKey Lib "msvcrt.dll" Alias "_getch" () As Long
+
+Dim game As Sokoban
+
+Sub DrawMap()
+    Dim x As Long, y As Long, row As String
+    Cls
+    Print "=== Sokoban Game ==="
+    Print "Controls: Arrow keys to move, Q to quit"
+    Print ""
+    For y = 0 To SK_H - 1
+        row = ""
+        For x = 0 To SK_W - 1
+            row = row + game.CharAt$(x, y)
+        Next
+        Print row
+    Next
+    Print ""
+    Print "Goals: " + Str$(game.BoxesOnGoal()) + " / " + Str$(game.Goals())
+End Sub
+
+Sub ArrowKey(code As Long)
+    Select Case code
+        Case 72
+            game.MovePlayer(0, -1)
+        Case 80
+            game.MovePlayer(0, 1)
+        Case 75
+            game.MovePlayer(-1, 0)
+        Case 77
+            game.MovePlayer(1, 0)
+    End Select
+End Sub
+
+Dim key As Long
+Do
+    DrawMap()
+    key = GetKey()
+    If key = 0 Or key = 224 Then ArrowKey(GetKey())
+Loop While key <> 81 And key <> 113 And game.IsCleared() = 0
+
+If game.IsCleared() Then
+    DrawMap()
+    Print ""
+    Print "*** Congratulations! You cleared the level! ***"
+    Print ""
+    Print "CLEAR!"
+End If

@@ -1,0 +1,680 @@
+' サンプル作品集の作品です。説明: https://yoshiby2nd.netlify.app/samples/whiteboard/
+' #include で分けてあるファイルも、ここでは 1 つにまとめてあります
+
+' ============================================================
+' ホワイトボード - 四角・丸・線を置いて、つかんで動かす
+'
+' Lazarusチャレンジ day033（Pas2JS オートシェイプ）の作り直し。
+'
+' Build（src\actba64 で）:
+'   actba64.exe samples\lazarus\day033_whiteboard\whiteboard.abp -o samples\lazarus\day033_whiteboard\whiteboard.exe
+'
+' 操作: 四角・丸・線を選んでキャンバスを引く = 図形を足す   選択で図形を引く = 動かす（重なりは上から）
+'       色のます = これから足す図形の色
+' GDI の丸と線はぎざぎざなので、2 倍の大きさで描いてから縮める。
+' 図形のクラスは Shapes.sbp、確かめは whiteboard_test.abp。
+' ============================================================
+
+#USEWINDOW=1
+' ======== Gui.sbp ========
+' ============================================================
+' Gui.sbp - 窓 1 枚と、裏画面に描く部品
+'
+' 窓のメッセージを受け、使う側が書いた次の手続きを呼ぶ。使わないものも空で書く。
+'   AppDraw()          裏画面 guDC に全体を描く
+'   AppDown(x, y)      左ボタンを押した        AppMove(x, y)  動かした（押していれば guDrag <> 0）
+'   AppUp(x, y)        離した                  AppButton(id)  GuButton を押して、その上で離した
+'   AppKey(vk)         キー                    AppChar(ch)    文字
+'   AppTimer()         GuTimer で始めたタイマー
+' 部品（子ウィンドウ）は使わず GDI だけで描く。lazarus の day029〜044 は同じ写しを持つ。
+' ============================================================
+
+Const GU_BTN_MAX = 63
+
+Dim g_hwnd As HWND
+Dim guDC As HDC                     ' 裏画面
+Dim guBmp As HBITMAP
+Dim guW As Long, guH As Long        ' 窓の中の大きさ
+Dim guMouseX As Long, guMouseY As Long
+Dim guDrag As Long                  ' 左ボタンを押している間 1
+Dim guDownId As Long                ' 押し始めたボタン（無ければ 0）
+Dim guHot As Long                   ' 今、下にあるボタン
+Dim guBtnN As Long                  ' 描くたびに並べ直すボタンの表
+Dim guBtnId[GU_BTN_MAX] As Long
+Dim guBtnX[GU_BTN_MAX] As Long
+Dim guBtnY[GU_BTN_MAX] As Long
+Dim guBtnW[GU_BTN_MAX] As Long
+Dim guBtnH[GU_BTN_MAX] As Long
+
+' ---------- 描く ----------
+
+' face は "Meiryo UI" や "Consolas"、weight は 400 = 普通、700 = 太字
+Function GuFont(h As Long, weight As Long, face As String) As HFONT
+    GuFont = CreateFont(-h, 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 5, 0, face)
+End Function
+
+Sub GuBox(x As Long, y As Long, w As Long, h As Long, c As Long)
+    Dim rc As RECT, br As HBRUSH
+    rc.left = x
+    rc.top = y
+    rc.right = x + w
+    rc.bottom = y + h
+    br = CreateSolidBrush(c)
+    FillRect(guDC, rc, br)
+    DeleteObject(br)
+End Sub
+
+Sub GuFrame(x As Long, y As Long, w As Long, h As Long, t As Long, c As Long)
+    GuBox(x, y, w, t, c)
+    GuBox(x, y + h - t, w, t, c)
+    GuBox(x, y, t, h, c)
+    GuBox(x + w - t, y, t, h, c)
+End Sub
+
+' 角の丸い四角。四隅に円を置いて、間を四角で埋める
+Sub GuRound(x As Long, y As Long, w As Long, h As Long, r As Long, c As Long)
+    Dim br As HBRUSH, ob As HANDLE, op As HANDLE, d As Long
+    d = r * 2 + 1
+    br = CreateSolidBrush(c)
+    ob = SelectObject(guDC, br)
+    op = SelectObject(guDC, GetStockObject(NULL_PEN))
+    Ellipse(guDC, x, y, x + d, y + d)
+    Ellipse(guDC, x + w - d + 1, y, x + w + 1, y + d)
+    Ellipse(guDC, x, y + h - d + 1, x + d, y + h + 1)
+    Ellipse(guDC, x + w - d + 1, y + h - d + 1, x + w + 1, y + h + 1)
+    SelectObject(guDC, op)
+    SelectObject(guDC, ob)
+    DeleteObject(br)
+    GuBox(x + r, y, w - r * 2, h, c)
+    GuBox(x, y + r, w, h - r * 2, c)
+End Sub
+
+Sub GuText(f As HFONT, x As Long, y As Long, s As String, c As Long)
+    If Len(s) = 0 Then Exit Sub
+    SelectObject(guDC, f)
+    SetTextColor(guDC, c)
+    TextOut(guDC, x, y, StrPtr(s), Len(s))
+End Sub
+
+Function GuTextW(f As HFONT, s As String) As Long
+    Dim sz As SIZE
+    GuTextW = 0
+    If Len(s) = 0 Then Exit Function
+    SelectObject(guDC, f)
+    GetTextExtentPoint32(guDC, StrPtr(s), Len(s), sz)
+    GuTextW = sz.cx
+End Function
+
+Function GuTextH(f As HFONT) As Long
+    Dim sz As SIZE
+    SelectObject(guDC, f)
+    GetTextExtentPoint32(guDC, StrPtr("A"), 1, sz)
+    GuTextH = sz.cy
+End Function
+
+' cx を真ん中にして書く
+Sub GuTextMid(f As HFONT, cx As Long, y As Long, s As String, c As Long)
+    GuText(f, cx - GuTextW(f, s) \ 2, y, s, c)
+End Sub
+
+' ---------- ボタン ----------
+
+' 押せる場所だけを決める（絵は自分で描く）。id は 1 から
+Sub GuArea(id As Long, x As Long, y As Long, w As Long, h As Long)
+    If guBtnN > GU_BTN_MAX Then Exit Sub
+    guBtnId[guBtnN] = id
+    guBtnX[guBtnN] = x
+    guBtnY[guBtnN] = y
+    guBtnW[guBtnN] = w
+    guBtnH[guBtnN] = h
+    guBtnN = guBtnN + 1
+End Sub
+
+Sub GuButton(id As Long, x As Long, y As Long, w As Long, h As Long, f As HFONT, s As String, back As Long, fore As Long)
+    Dim dy As Long
+    GuArea(id, x, y, w, h)
+    dy = 0
+    If guDownId = id And guHot = id Then dy = 1
+    GuRound(x, y + dy, w, h, 6, back)
+    GuTextMid(f, x + w \ 2, y + dy + (h - GuTextH(f)) \ 2, s, fore)
+End Sub
+
+Function GuHit(x As Long, y As Long) As Long
+    Dim i As Long
+    GuHit = 0
+    For i = 0 To guBtnN - 1
+        If x >= guBtnX[i] And x < guBtnX[i] + guBtnW[i] And y >= guBtnY[i] And y < guBtnY[i] + guBtnH[i] Then GuHit = guBtnId[i]
+    Next
+End Function
+
+' ---------- 窓 ----------
+
+Sub GuRedraw()
+    InvalidateRect(g_hwnd, 0, 0)
+End Sub
+
+Sub GuTimer(ms As Long)
+    SetTimer(g_hwnd, 1, ms, 0)
+End Sub
+
+' exe のあるフォルダー（最後の \ まで）
+Function GuExeDir() As String
+    Dim buf[2079] As Byte
+    Dim n As Long, i As Long, last As Long
+    n = GetModuleFileName(0, VarPtr(buf[0]), 2048)
+    last = -1
+    For i = 0 To n - 1
+        If buf[i] = &H5C Then last = i
+    Next
+    buf[last + 1] = 0
+    GuExeDir = MakeStr(VarPtr(buf[0]))
+End Function
+
+Sub GuOnPaint(hWnd As HWND)
+    Dim ps As PAINTSTRUCT, hdc As HDC
+    hdc = BeginPaint(hWnd, VarPtr(ps))
+    guBtnN = 0
+    AppDraw()
+    BitBlt(hdc, 0, 0, guW, guH, guDC, 0, 0, SRCCOPY)
+    EndPaint(hWnd, VarPtr(ps))
+End Sub
+
+Sub GuOnMouse(message As DWord, x As Long, y As Long)
+    Dim hot As Long, id As Long
+    guMouseX = x
+    guMouseY = y
+    hot = GuHit(x, y)
+    If hot <> guHot Then
+        guHot = hot
+        GuRedraw()
+    End If
+    If message = WM_LBUTTONDOWN Then
+        guDrag = 1
+        guDownId = hot
+        SetCapture(g_hwnd)
+        AppDown(x, y)
+        GuRedraw()
+    ElseIf message = WM_MOUSEMOVE Then
+        AppMove(x, y)
+    Else
+        If guDrag = 0 Then Exit Sub
+        guDrag = 0
+        id = guDownId
+        guDownId = 0
+        ReleaseCapture()
+        AppUp(x, y)
+        If id <> 0 And id = hot Then AppButton(id)
+        GuRedraw()
+    End If
+End Sub
+
+Function GuProc(hWnd As HWND, message As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+    Dim x As Long, y As Long
+    GuProc = 0
+    x = lParam And &HFFFF
+    y = (lParam >> 16) And &HFFFF
+    If x > 32767 Then x = x - 65536
+    If y > 32767 Then y = y - 65536
+    Select Case message
+        Case WM_PAINT
+            GuOnPaint(hWnd)
+        Case WM_ERASEBKGND
+            GuProc = 1
+        Case WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP
+            GuOnMouse(message, x, y)
+        Case WM_KEYDOWN
+            AppKey(wParam As Long)
+        Case WM_CHAR
+            AppChar(wParam As Long)
+        Case WM_TIMER
+            StrCollect()            ' ブラウザーではメッセージループに戻らないので、ここでも回収する
+            AppTimer()
+        Case WM_DESTROY
+            PostQuitMessage(0)
+        Case Else
+            GuProc = DefWindowProc(hWnd, message, wParam, lParam)
+    End Select
+End Function
+
+' 中の大きさが w x h の窓を作る（まだ出さない）。フォントなどの用意はこの後、GuRun の前にする
+Sub GuOpen(title As String, w As Long, h As Long)
+    Dim wc As WNDCLASSEX, rc As RECT, hInst As HINSTANCE, style As DWord, hdc As HDC
+    hInst = GetModuleHandle(0)
+    guW = w
+    guH = h
+    FillMemory(VarPtr(wc), SizeOf(WNDCLASSEX), 0)
+    wc.cbSize = SizeOf(WNDCLASSEX)
+    wc.lpfnWndProc = AddressOf(GuProc)
+    wc.hInstance = hInst
+    wc.hCursor = LoadCursor(0, MAKEINTRESOURCE(IDC_ARROW))
+    wc.lpszClassName = StrPtr("ActBa64LazarusGui")
+    RegisterClassEx(wc)
+    style = WS_OVERLAPPED Or WS_CAPTION Or WS_SYSMENU Or WS_MINIMIZEBOX
+    rc.left = 0
+    rc.top = 0
+    rc.right = w
+    rc.bottom = h
+    AdjustWindowRect(rc, style, 0)
+    g_hwnd = CreateWindowEx(0, "ActBa64LazarusGui", StrPtr(title), style, -2147483648, -2147483648, rc.right - rc.left, rc.bottom - rc.top, 0, 0, hInst, 0)
+    If g_hwnd = 0 Then ExitProcess(1)
+    hdc = GetDC(g_hwnd)
+    guDC = CreateCompatibleDC(hdc)
+    guBmp = CreateCompatibleBitmap(hdc, w, h)
+    ReleaseDC(g_hwnd, hdc)
+    SelectObject(guDC, guBmp)
+    SetBkMode(guDC, TRANSPARENT)
+End Sub
+
+' 窓を出し、閉じるまで回す
+Sub GuRun()
+    Dim msg As MSG, r As Long
+    ShowWindow(g_hwnd, SW_SHOW)
+    UpdateWindow(g_hwnd)
+    Do
+        r = GetMessage(msg, 0, 0, 0)
+        If r = 0 Or r = -1 Then Exit Do
+        TranslateMessage(msg)
+        DispatchMessage(msg)
+        StrCollect()                ' 手続きの中のループでは自動で回収されない
+    Loop
+    DeleteDC(guDC)
+    DeleteObject(guBmp)
+End Sub
+
+' ======== Shapes.sbp ========
+' ============================================================
+' Shapes.sbp - 図形のクラスと、置いた図形の並び（画面には触らない）
+'
+' 描くときは、使う側が書いた次の手続きを呼ぶ。座標はキャンバスの点。
+'   WbRect(x, y, w, h, fill)     黒い縁の四角        WbCircle(cx, cy, r, fill)  黒い縁の円
+'   WbLine(x1, y1, x2, y2, c)    太さ 3 の線
+' ============================================================
+
+Const SH_MAX = 1999
+
+Const TOOL_SELECT = 1
+Const TOOL_RECT = 2
+Const TOOL_CIRCLE = 3
+Const TOOL_LINE = 4
+
+' 図形のもと。四角の中を押したら当たり
+Class CShape
+Public
+    x As Long
+    y As Long
+    w As Long
+    h As Long
+    col As Long
+
+    Sub SetShape(ax As Long, ay As Long, aw As Long, ah As Long, c As Long)
+        x = ax
+        y = ay
+        w = aw
+        h = ah
+        col = c
+    End Sub
+
+    Virtual Sub Draw()
+    End Sub
+
+    Virtual Function Contains(px As Long, py As Long) As Long
+        Contains = 0
+        If px >= x And px <= x + w And py >= y And py <= y + h Then Contains = 1
+    End Function
+End Class
+
+Class CRectShape
+    Inherits CShape
+Public
+    Override Sub Draw()
+        WbRect(x, y, w, h, col)
+    End Sub
+End Class
+
+' 引いた四角の真ん中に、短いほうの辺に収まる円
+Class CCircleShape
+    Inherits CShape
+Public
+    Override Sub Draw()
+        If w <= 0 Or h <= 0 Then Exit Sub
+        WbCircle(x + w / 2, y + h / 2, Min(w, h) / 2, col)
+    End Sub
+
+    Override Function Contains(px As Long, py As Long) As Long
+        Dim dx As Double, dy As Double, r As Double
+        Contains = 0
+        If w <= 0 Or h <= 0 Then Exit Function
+        r = Min(w, h) / 2
+        dx = px - (x + w / 2)
+        dy = py - (y + h / 2)
+        If dx * dx + dy * dy <= r * r Then Contains = 1
+    End Function
+End Class
+
+' w と h は終わりの点までの差で、負にもなる。両端で作る四角の 6 点外までを当たりとする
+Class CLineShape
+    Inherits CShape
+Public
+    Override Sub Draw()
+        WbLine(x, y, x + w, y + h, col)
+    End Sub
+
+    Override Function Contains(px As Long, py As Long) As Long
+        Contains = 0
+        If px < Min(x, x + w) - 6 Or px > Max(x, x + w) + 6 Then Exit Function
+        If py < Min(y, y + h) - 6 Or py > Max(y, y + h) + 6 Then Exit Function
+        Contains = 1
+    End Function
+End Class
+
+Dim shList[SH_MAX] As *CShape       ' 後ろほど上に重なる
+Dim shN As Long
+
+Sub ShAdd(p As *CShape, x As Long, y As Long, w As Long, h As Long, c As Long)
+    p->SetShape(x, y, w, h, c)
+    shList[shN] = p
+    shN = shN + 1
+End Sub
+
+' (x0, y0) から (x0 + dx, y0 + dy) まで引いた図形を足す。足したら 1
+' 四角と丸は、縦も横も 4 点より小さければ足さない
+Function ShAddDrag(tool As Long, x0 As Long, y0 As Long, dx As Long, dy As Long, c As Long) As Long
+    Dim l As Long, t As Long
+    ShAddDrag = 0
+    If shN > SH_MAX Then Exit Function
+    l = Min(x0, x0 + dx)
+    t = Min(y0, y0 + dy)
+    If tool <> TOOL_LINE And Abs(dx) < 4 And Abs(dy) < 4 Then Exit Function
+    If tool = TOOL_RECT Then ShAdd(New CRectShape(), l, t, Abs(dx), Abs(dy), c)
+    If tool = TOOL_CIRCLE Then ShAdd(New CCircleShape(), l, t, Abs(dx), Abs(dy), c)
+    If tool = TOOL_LINE Then ShAdd(New CLineShape(), x0, y0, dx, dy, c)
+    ShAddDrag = 1
+End Function
+
+' (px, py) にある図形のうち、一番上の番号。無ければ -1
+Function ShHit(px As Long, py As Long) As Long
+    Dim i As Long, p As *CShape
+    ShHit = -1
+    For i = shN - 1 To 0 Step -1
+        p = shList[i]
+        If p->Contains(px, py) <> 0 Then
+            ShHit = i
+            Exit Function
+        End If
+    Next
+End Function
+
+Sub ShDrawAll()
+    Dim i As Long, p As *CShape
+    For i = 0 To shN - 1
+        p = shList[i]
+        p->Draw()
+    Next
+End Sub
+
+
+Const WIN_W = 850
+Const WIN_H = 800
+Const CV_W = 800
+Const CV_H = 600
+Const CV_X = 25
+Const CV_Y = 156
+Const ZOOM = 2
+Const COLORS = 10
+
+Const BT_TOOL = 0                   ' 1 から 4 = ツール（TOOL_ と同じ番号）
+Const BT_COLOR = 10                 ' 10 から 19 = 色
+
+Dim g_big As HDC, g_bigBmp As HBITMAP
+Dim g_pic As HDC, g_picBmp As HBITMAP
+Dim g_pal[9] As Long
+Dim g_color As Long                 ' 選んでいる色の番号
+Dim g_tool As Long
+Dim g_drawing As Long               ' 図形を引いている
+Dim g_x0 As Long, g_y0 As Long      ' 引き始め
+Dim g_dx As Long, g_dy As Long      ' そこからの差
+Dim g_grab As Long                  ' つかんでいる図形（無ければ -1）
+Dim g_offX As Long, g_offY As Long  ' 図形の左上から、つかんだ点まで
+Dim g_f14 As HFONT, g_f26 As HFONT
+
+' ---------- キャンバスに描く（ZOOM 倍） ----------
+
+Sub BigBox(l As Long, t As Long, r As Long, b As Long, c As Long)
+    Dim rc As RECT, br As HBRUSH
+    If r <= l Or b <= t Then Exit Sub
+    rc.left = l * ZOOM
+    rc.top = t * ZOOM
+    rc.right = r * ZOOM
+    rc.bottom = b * ZOOM
+    br = CreateSolidBrush(c)
+    FillRect(g_big, rc, br)
+    DeleteObject(br)
+End Sub
+
+' 太さ 2 の縁だけ
+Sub BigFrame(x As Long, y As Long, w As Long, h As Long, c As Long)
+    BigBox(x - 1, y - 1, x + w + 1, y + 1, c)
+    BigBox(x - 1, y + h - 1, x + w + 1, y + h + 1, c)
+    BigBox(x - 1, y - 1, x + 1, y + h + 1, c)
+    BigBox(x + w - 1, y - 1, x + w + 1, y + h + 1, c)
+End Sub
+
+' 太さ 2 の縁の円。fill が負なら中を塗らない
+Sub BigCircle(cx As Double, cy As Double, r As Double, fill As Long, edge As Long)
+    Dim pen As HPEN, br As HBRUSH, op As HANDLE, ob As HANDLE
+    pen = CreatePen(PS_SOLID, 2 * ZOOM, edge)
+    If fill >= 0 Then br = CreateSolidBrush(fill) Else br = GetStockObject(NULL_BRUSH)
+    op = SelectObject(g_big, pen)
+    ob = SelectObject(g_big, br)
+    Ellipse(g_big, Int((cx - r) * ZOOM), Int((cy - r) * ZOOM), Int((cx + r) * ZOOM) + 1, Int((cy + r) * ZOOM) + 1)
+    SelectObject(g_big, op)
+    SelectObject(g_big, ob)
+    DeleteObject(pen)
+    If fill >= 0 Then DeleteObject(br)
+End Sub
+
+' 太さ th の線。端が丸くならないように、細長い四角として塗る
+Sub BigLine(x1 As Long, y1 As Long, x2 As Long, y2 As Long, th As Double, c As Long)
+    Dim p[3] As POINTAPI, br As HBRUSH, op As HANDLE, ob As HANDLE
+    Dim n As Double, ex As Double, ey As Double
+    n = Sqr((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1))
+    If n = 0 Then Exit Sub
+    ex = -(y2 - y1) / n * th / 2
+    ey = (x2 - x1) / n * th / 2
+    p[0].x = Int((x1 + ex) * ZOOM + 0.5)
+    p[0].y = Int((y1 + ey) * ZOOM + 0.5)
+    p[1].x = Int((x2 + ex) * ZOOM + 0.5)
+    p[1].y = Int((y2 + ey) * ZOOM + 0.5)
+    p[2].x = Int((x2 - ex) * ZOOM + 0.5)
+    p[2].y = Int((y2 - ey) * ZOOM + 0.5)
+    p[3].x = Int((x1 - ex) * ZOOM + 0.5)
+    p[3].y = Int((y1 - ey) * ZOOM + 0.5)
+    br = CreateSolidBrush(c)
+    op = SelectObject(g_big, GetStockObject(NULL_PEN))
+    ob = SelectObject(g_big, br)
+    Polygon(g_big, p[0], 4)
+    SelectObject(g_big, op)
+    SelectObject(g_big, ob)
+    DeleteObject(br)
+End Sub
+
+' Shapes.sbp から呼ばれる
+
+Sub WbRect(x As Long, y As Long, w As Long, h As Long, fill As Long)
+    BigBox(x, y, x + w, y + h, fill)
+    BigFrame(x, y, w, h, 0)
+End Sub
+
+Sub WbCircle(cx As Double, cy As Double, r As Double, fill As Long)
+    BigCircle(cx, cy, r, fill, 0)
+End Sub
+
+Sub WbLine(x1 As Long, y1 As Long, x2 As Long, y2 As Long, c As Long)
+    BigLine(x1, y1, x2, y2, 3, c)
+End Sub
+
+' 引いている途中の、灰色の仮の形
+Sub DrawPreview()
+    Dim l As Long, t As Long, w As Long, h As Long
+    l = Min(g_x0, g_x0 + g_dx)
+    t = Min(g_y0, g_y0 + g_dy)
+    w = Abs(g_dx)
+    h = Abs(g_dy)
+    If g_tool = TOOL_RECT Then BigFrame(l, t, w, h, &H808080)
+    If g_tool = TOOL_CIRCLE And w > 0 And h > 0 Then BigCircle(l + w / 2, t + h / 2, Min(w, h) / 2, -1, &H808080)
+    If g_tool = TOOL_LINE Then BigLine(g_x0, g_y0, g_x0 + g_dx, g_y0 + g_dy, 2, &H808080)
+End Sub
+
+Sub Render()
+    BigBox(0, 0, CV_W, CV_H, &HF9F9F9)
+    ShDrawAll()
+    If g_drawing <> 0 Then DrawPreview()
+    StretchBlt(g_pic, 0, 0, CV_W, CV_H, g_big, 0, 0, CV_W * ZOOM, CV_H * ZOOM, SRCCOPY)
+    GuRedraw()
+End Sub
+
+' ---------- 窓 ----------
+
+Function ToolName(t As Long) As String
+    ToolName = "選択"
+    If t = TOOL_RECT Then ToolName = "四角"
+    If t = TOOL_CIRCLE Then ToolName = "丸"
+    If t = TOOL_LINE Then ToolName = "線"
+End Function
+
+Sub DrawToolButton(t As Long, x As Long)
+    Dim back As Long, fore As Long, edge As Long
+    back = &HFFFFFF
+    fore = 0
+    edge = &H333333
+    If guHot = BT_TOOL + t Then back = &HE8E8E8
+    If g_tool = t Then
+        back = &HFF9E4A
+        fore = &HFFFFFF
+        edge = &HD47A2D
+    End If
+    GuRound(x, 62, 64, 36, 6, edge)
+    GuButton(BT_TOOL + t, x + 2, 64, 60, 32, g_f14, ToolName(t), back, fore)
+End Sub
+
+Sub AppDraw()
+    Dim i As Long, x As Long
+    GuBox(0, 0, WIN_W, WIN_H, &HFFFFFF)
+    GuTextMid(g_f26, WIN_W \ 2, 12, "オートシェイプ", 0)
+    GuText(g_f14, 252, 70, "ツール:", 0)
+    For i = TOOL_SELECT To TOOL_LINE
+        DrawToolButton(i, 306 + (i - 1) * 72)
+    Next
+    GuText(g_f14, 210, 118, "色:", 0)
+    For i = 0 To COLORS - 1
+        x = 240 + i * 34
+        GuArea(BT_COLOR + i, x, 112, 28, 28)
+        If i = g_color Then
+            GuRound(x - 2, 110, 32, 32, 5, &H333333)
+            GuRound(x, 112, 28, 28, 4, &HFFFFFF)
+        Else
+            GuRound(x, 112, 28, 28, 4, &H333333)
+        End If
+        GuRound(x + 2, 114, 24, 24, 3, g_pal[i])
+    Next
+    GuRound(594, 112, 32, 28, 4, &H333333)
+    GuRound(596, 114, 28, 24, 3, g_pal[g_color])
+    GuBox(CV_X - 1, CV_Y - 1, CV_W + 2, CV_H + 2, &HCCCCCC)
+    BitBlt(guDC, CV_X, CV_Y, CV_W, CV_H, g_pic, 0, 0, SRCCOPY)
+    GuTextMid(g_f14, WIN_W \ 2, 768, "ツールを選んでキャンバスにドラッグで図形を追加。選択ツールで図形をドラッグして移動。", 0)
+End Sub
+
+Sub AppDown(x As Long, y As Long)
+    Dim p As *CShape
+    x = x - CV_X
+    y = y - CV_Y
+    If x < 0 Or y < 0 Or x >= CV_W Or y >= CV_H Then Exit Sub
+    If g_tool = TOOL_SELECT Then
+        g_grab = ShHit(x, y)
+        If g_grab < 0 Then Exit Sub
+        p = shList[g_grab]
+        g_offX = x - p->x
+        g_offY = y - p->y
+    Else
+        g_drawing = 1
+        g_x0 = x
+        g_y0 = y
+        g_dx = 0
+        g_dy = 0
+    End If
+End Sub
+
+Sub AppMove(x As Long, y As Long)
+    Dim p As *CShape
+    If g_drawing <> 0 Then
+        g_dx = x - CV_X - g_x0
+        g_dy = y - CV_Y - g_y0
+        Render()
+    ElseIf g_grab >= 0 Then
+        p = shList[g_grab]
+        p->x = x - CV_X - g_offX
+        p->y = y - CV_Y - g_offY
+        Render()
+    End If
+End Sub
+
+Sub AppUp(x As Long, y As Long)
+    g_grab = -1
+    If g_drawing = 0 Then Exit Sub
+    g_drawing = 0
+    ShAddDrag(g_tool, g_x0, g_y0, g_dx, g_dy, g_pal[g_color])
+    Render()
+End Sub
+
+Sub AppButton(id As Long)
+    If id >= BT_COLOR Then g_color = id - BT_COLOR Else g_tool = id - BT_TOOL
+End Sub
+
+Sub AppKey(vk As Long)
+End Sub
+
+Sub AppChar(ch As Long)
+End Sub
+
+Sub AppTimer()
+End Sub
+
+Sub PalInit()
+    g_pal[0] = RGB(135, 206, 235)   ' skyblue
+    g_pal[1] = RGB(255, 99, 71)     ' tomato
+    g_pal[2] = RGB(255, 215, 0)     ' gold
+    g_pal[3] = RGB(50, 205, 50)     ' limegreen
+    g_pal[4] = RGB(221, 160, 221)   ' plum
+    g_pal[5] = RGB(255, 127, 80)    ' coral
+    g_pal[6] = RGB(211, 211, 211)   ' lightgray
+    g_pal[7] = RGB(255, 165, 0)     ' orange
+    g_pal[8] = RGB(60, 179, 113)    ' mediumseagreen
+    g_pal[9] = RGB(147, 112, 219)   ' mediumpurple
+End Sub
+
+Sub MakeCanvas()
+    Dim hdc As HDC
+    hdc = GetDC(g_hwnd)
+    g_big = CreateCompatibleDC(hdc)
+    g_bigBmp = CreateCompatibleBitmap(hdc, CV_W * ZOOM, CV_H * ZOOM)
+    SelectObject(g_big, g_bigBmp)
+    g_pic = CreateCompatibleDC(hdc)
+    g_picBmp = CreateCompatibleBitmap(hdc, CV_W, CV_H)
+    SelectObject(g_pic, g_picBmp)
+    SetStretchBltMode(g_pic, HALFTONE)
+    ReleaseDC(g_hwnd, hdc)
+End Sub
+
+Sub Main33()
+    PalInit()
+    g_tool = TOOL_SELECT
+    g_grab = -1
+    GuOpen("ホワイトボード", WIN_W, WIN_H)
+    g_f14 = GuFont(14, 400, "Meiryo UI")
+    g_f26 = GuFont(26, 700, "Meiryo UI")
+    MakeCanvas()
+    Render()
+    GuRun()
+End Sub
+
+Main33()

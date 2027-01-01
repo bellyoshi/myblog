@@ -14,6 +14,7 @@ lazarus_day: 37
 post: "/posts/lazarus-day037-pas2js-munchausen"
 web_original: "/apps/day037/"
 download: "/downloads/samples/munchausen.zip"
+playground: "/actba64/playground/#src=/actba64/playground/works/munchausen.abp"
 ---
 
 見つけた数を、式と一緒に順番に出します。0 の 0 乗は 1 とし、先頭の 0 も数えます。

@@ -17,6 +17,7 @@ post: "/posts/actba64-badon-in-browser"
 play: "/actba64/badon/"
 play_label: "ブラウザーで遊ぶ"
 download: "/downloads/samples/badon.zip"
+playground: "/actba64/playground/#6-badon"
 ---
 
 舞台は五〜六世紀のブリテン島。投げた槍は落ちて戦場に残り、拾えばまた投げられます。敵も同じことをします。

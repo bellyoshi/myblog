@@ -1,0 +1,536 @@
+' サンプル作品集の作品です。説明: https://yoshiby2nd.netlify.app/samples/24game/
+' #include で分けてあるファイルも、ここでは 1 つにまとめてあります
+
+' ============================================================
+' 24Game - 4 つの数を ＋－×÷ でつないで 24 にする
+'
+' Lazarusチャレンジ day040（Pas2JS）の作り直し。
+'
+' Build（src\actba64 で）:
+'   actba64.exe samples\lazarus\day040_24game\game24.abp -o samples\lazarus\day040_24game\game24.exe
+'
+' 操作: 数 → 演算子 → 数 の順に押す。2 つの数が、計算の答え 1 つに変わる
+'       「新しい問題」= 別の 4 つの数。必ず 24 にできる組だけが出る
+' 規則と解けるかの判定は GameCore.sbp、確かめは game24_test.abp。
+' ============================================================
+
+#USEWINDOW=1
+' ======== Gui.sbp ========
+' ============================================================
+' Gui.sbp - 窓 1 枚と、裏画面に描く部品
+'
+' 窓のメッセージを受け、使う側が書いた次の手続きを呼ぶ。使わないものも空で書く。
+'   AppDraw()          裏画面 guDC に全体を描く
+'   AppDown(x, y)      左ボタンを押した        AppMove(x, y)  動かした（押していれば guDrag <> 0）
+'   AppUp(x, y)        離した                  AppButton(id)  GuButton を押して、その上で離した
+'   AppKey(vk)         キー                    AppChar(ch)    文字
+'   AppTimer()         GuTimer で始めたタイマー
+' 部品（子ウィンドウ）は使わず GDI だけで描く。lazarus の day029〜044 は同じ写しを持つ。
+' ============================================================
+
+Const GU_BTN_MAX = 63
+
+Dim g_hwnd As HWND
+Dim guDC As HDC                     ' 裏画面
+Dim guBmp As HBITMAP
+Dim guW As Long, guH As Long        ' 窓の中の大きさ
+Dim guMouseX As Long, guMouseY As Long
+Dim guDrag As Long                  ' 左ボタンを押している間 1
+Dim guDownId As Long                ' 押し始めたボタン（無ければ 0）
+Dim guHot As Long                   ' 今、下にあるボタン
+Dim guBtnN As Long                  ' 描くたびに並べ直すボタンの表
+Dim guBtnId[GU_BTN_MAX] As Long
+Dim guBtnX[GU_BTN_MAX] As Long
+Dim guBtnY[GU_BTN_MAX] As Long
+Dim guBtnW[GU_BTN_MAX] As Long
+Dim guBtnH[GU_BTN_MAX] As Long
+
+' ---------- 描く ----------
+
+' face は "Meiryo UI" や "Consolas"、weight は 400 = 普通、700 = 太字
+Function GuFont(h As Long, weight As Long, face As String) As HFONT
+    GuFont = CreateFont(-h, 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 5, 0, face)
+End Function
+
+Sub GuBox(x As Long, y As Long, w As Long, h As Long, c As Long)
+    Dim rc As RECT, br As HBRUSH
+    rc.left = x
+    rc.top = y
+    rc.right = x + w
+    rc.bottom = y + h
+    br = CreateSolidBrush(c)
+    FillRect(guDC, rc, br)
+    DeleteObject(br)
+End Sub
+
+Sub GuFrame(x As Long, y As Long, w As Long, h As Long, t As Long, c As Long)
+    GuBox(x, y, w, t, c)
+    GuBox(x, y + h - t, w, t, c)
+    GuBox(x, y, t, h, c)
+    GuBox(x + w - t, y, t, h, c)
+End Sub
+
+' 角の丸い四角。四隅に円を置いて、間を四角で埋める
+Sub GuRound(x As Long, y As Long, w As Long, h As Long, r As Long, c As Long)
+    Dim br As HBRUSH, ob As HANDLE, op As HANDLE, d As Long
+    d = r * 2 + 1
+    br = CreateSolidBrush(c)
+    ob = SelectObject(guDC, br)
+    op = SelectObject(guDC, GetStockObject(NULL_PEN))
+    Ellipse(guDC, x, y, x + d, y + d)
+    Ellipse(guDC, x + w - d + 1, y, x + w + 1, y + d)
+    Ellipse(guDC, x, y + h - d + 1, x + d, y + h + 1)
+    Ellipse(guDC, x + w - d + 1, y + h - d + 1, x + w + 1, y + h + 1)
+    SelectObject(guDC, op)
+    SelectObject(guDC, ob)
+    DeleteObject(br)
+    GuBox(x + r, y, w - r * 2, h, c)
+    GuBox(x, y + r, w, h - r * 2, c)
+End Sub
+
+Sub GuText(f As HFONT, x As Long, y As Long, s As String, c As Long)
+    If Len(s) = 0 Then Exit Sub
+    SelectObject(guDC, f)
+    SetTextColor(guDC, c)
+    TextOut(guDC, x, y, StrPtr(s), Len(s))
+End Sub
+
+Function GuTextW(f As HFONT, s As String) As Long
+    Dim sz As SIZE
+    GuTextW = 0
+    If Len(s) = 0 Then Exit Function
+    SelectObject(guDC, f)
+    GetTextExtentPoint32(guDC, StrPtr(s), Len(s), sz)
+    GuTextW = sz.cx
+End Function
+
+Function GuTextH(f As HFONT) As Long
+    Dim sz As SIZE
+    SelectObject(guDC, f)
+    GetTextExtentPoint32(guDC, StrPtr("A"), 1, sz)
+    GuTextH = sz.cy
+End Function
+
+' cx を真ん中にして書く
+Sub GuTextMid(f As HFONT, cx As Long, y As Long, s As String, c As Long)
+    GuText(f, cx - GuTextW(f, s) \ 2, y, s, c)
+End Sub
+
+' ---------- ボタン ----------
+
+' 押せる場所だけを決める（絵は自分で描く）。id は 1 から
+Sub GuArea(id As Long, x As Long, y As Long, w As Long, h As Long)
+    If guBtnN > GU_BTN_MAX Then Exit Sub
+    guBtnId[guBtnN] = id
+    guBtnX[guBtnN] = x
+    guBtnY[guBtnN] = y
+    guBtnW[guBtnN] = w
+    guBtnH[guBtnN] = h
+    guBtnN = guBtnN + 1
+End Sub
+
+Sub GuButton(id As Long, x As Long, y As Long, w As Long, h As Long, f As HFONT, s As String, back As Long, fore As Long)
+    Dim dy As Long
+    GuArea(id, x, y, w, h)
+    dy = 0
+    If guDownId = id And guHot = id Then dy = 1
+    GuRound(x, y + dy, w, h, 6, back)
+    GuTextMid(f, x + w \ 2, y + dy + (h - GuTextH(f)) \ 2, s, fore)
+End Sub
+
+Function GuHit(x As Long, y As Long) As Long
+    Dim i As Long
+    GuHit = 0
+    For i = 0 To guBtnN - 1
+        If x >= guBtnX[i] And x < guBtnX[i] + guBtnW[i] And y >= guBtnY[i] And y < guBtnY[i] + guBtnH[i] Then GuHit = guBtnId[i]
+    Next
+End Function
+
+' ---------- 窓 ----------
+
+Sub GuRedraw()
+    InvalidateRect(g_hwnd, 0, 0)
+End Sub
+
+Sub GuTimer(ms As Long)
+    SetTimer(g_hwnd, 1, ms, 0)
+End Sub
+
+' exe のあるフォルダー（最後の \ まで）
+Function GuExeDir() As String
+    Dim buf[2079] As Byte
+    Dim n As Long, i As Long, last As Long
+    n = GetModuleFileName(0, VarPtr(buf[0]), 2048)
+    last = -1
+    For i = 0 To n - 1
+        If buf[i] = &H5C Then last = i
+    Next
+    buf[last + 1] = 0
+    GuExeDir = MakeStr(VarPtr(buf[0]))
+End Function
+
+Sub GuOnPaint(hWnd As HWND)
+    Dim ps As PAINTSTRUCT, hdc As HDC
+    hdc = BeginPaint(hWnd, VarPtr(ps))
+    guBtnN = 0
+    AppDraw()
+    BitBlt(hdc, 0, 0, guW, guH, guDC, 0, 0, SRCCOPY)
+    EndPaint(hWnd, VarPtr(ps))
+End Sub
+
+Sub GuOnMouse(message As DWord, x As Long, y As Long)
+    Dim hot As Long, id As Long
+    guMouseX = x
+    guMouseY = y
+    hot = GuHit(x, y)
+    If hot <> guHot Then
+        guHot = hot
+        GuRedraw()
+    End If
+    If message = WM_LBUTTONDOWN Then
+        guDrag = 1
+        guDownId = hot
+        SetCapture(g_hwnd)
+        AppDown(x, y)
+        GuRedraw()
+    ElseIf message = WM_MOUSEMOVE Then
+        AppMove(x, y)
+    Else
+        If guDrag = 0 Then Exit Sub
+        guDrag = 0
+        id = guDownId
+        guDownId = 0
+        ReleaseCapture()
+        AppUp(x, y)
+        If id <> 0 And id = hot Then AppButton(id)
+        GuRedraw()
+    End If
+End Sub
+
+Function GuProc(hWnd As HWND, message As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+    Dim x As Long, y As Long
+    GuProc = 0
+    x = lParam And &HFFFF
+    y = (lParam >> 16) And &HFFFF
+    If x > 32767 Then x = x - 65536
+    If y > 32767 Then y = y - 65536
+    Select Case message
+        Case WM_PAINT
+            GuOnPaint(hWnd)
+        Case WM_ERASEBKGND
+            GuProc = 1
+        Case WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP
+            GuOnMouse(message, x, y)
+        Case WM_KEYDOWN
+            AppKey(wParam As Long)
+        Case WM_CHAR
+            AppChar(wParam As Long)
+        Case WM_TIMER
+            StrCollect()            ' ブラウザーではメッセージループに戻らないので、ここでも回収する
+            AppTimer()
+        Case WM_DESTROY
+            PostQuitMessage(0)
+        Case Else
+            GuProc = DefWindowProc(hWnd, message, wParam, lParam)
+    End Select
+End Function
+
+' 中の大きさが w x h の窓を作る（まだ出さない）。フォントなどの用意はこの後、GuRun の前にする
+Sub GuOpen(title As String, w As Long, h As Long)
+    Dim wc As WNDCLASSEX, rc As RECT, hInst As HINSTANCE, style As DWord, hdc As HDC
+    hInst = GetModuleHandle(0)
+    guW = w
+    guH = h
+    FillMemory(VarPtr(wc), SizeOf(WNDCLASSEX), 0)
+    wc.cbSize = SizeOf(WNDCLASSEX)
+    wc.lpfnWndProc = AddressOf(GuProc)
+    wc.hInstance = hInst
+    wc.hCursor = LoadCursor(0, MAKEINTRESOURCE(IDC_ARROW))
+    wc.lpszClassName = StrPtr("ActBa64LazarusGui")
+    RegisterClassEx(wc)
+    style = WS_OVERLAPPED Or WS_CAPTION Or WS_SYSMENU Or WS_MINIMIZEBOX
+    rc.left = 0
+    rc.top = 0
+    rc.right = w
+    rc.bottom = h
+    AdjustWindowRect(rc, style, 0)
+    g_hwnd = CreateWindowEx(0, "ActBa64LazarusGui", StrPtr(title), style, -2147483648, -2147483648, rc.right - rc.left, rc.bottom - rc.top, 0, 0, hInst, 0)
+    If g_hwnd = 0 Then ExitProcess(1)
+    hdc = GetDC(g_hwnd)
+    guDC = CreateCompatibleDC(hdc)
+    guBmp = CreateCompatibleBitmap(hdc, w, h)
+    ReleaseDC(g_hwnd, hdc)
+    SelectObject(guDC, guBmp)
+    SetBkMode(guDC, TRANSPARENT)
+End Sub
+
+' 窓を出し、閉じるまで回す
+Sub GuRun()
+    Dim msg As MSG, r As Long
+    ShowWindow(g_hwnd, SW_SHOW)
+    UpdateWindow(g_hwnd)
+    Do
+        r = GetMessage(msg, 0, 0, 0)
+        If r = 0 Or r = -1 Then Exit Do
+        TranslateMessage(msg)
+        DispatchMessage(msg)
+        StrCollect()                ' 手続きの中のループでは自動で回収されない
+    Loop
+    DeleteDC(guDC)
+    DeleteObject(guBmp)
+End Sub
+
+' ======== GameCore.sbp ========
+' ============================================================
+' GameCore.sbp - 24Game の規則（画面には触らない）
+'
+' 数を 1 つ選ぶ → 演算子 → 2 つ目の数、で 2 つが計算の答え 1 つに変わる。最後の 1 つが 24 なら勝ち。
+' ============================================================
+
+Const GA_FIRST = 0                  ' 1 つ目の数を待っている
+Const GA_OP = 1                     ' 演算子を待っている
+Const GA_SECOND = 2                 ' 2 つ目の数を待っている
+Const GA_OVER = 3
+Const GA_WIN = 4
+
+Const GA_ADD = 1
+Const GA_SUB = 2
+Const GA_MUL = 3
+Const GA_DIV = 4
+
+Dim gaNum[3] As Double
+Dim gaN As Long                     ' 残っている数の個数
+Dim gaSel As Long                   ' 選んでいる数（無ければ -1）
+Dim gaOp As Long
+Dim gaState As Long
+
+Function GaIs24(v As Double) As Long
+    GaIs24 = 0
+    If Abs(v - 24) < 0.0001 Then GaIs24 = 1
+End Function
+
+' a op b。0 で割るときは 0 を返し、r は変えない
+Function GaCalc(a As Double, op As Long, b As Double, ByRef r As Double) As Long
+    GaCalc = 1
+    Select Case op
+        Case GA_ADD
+            r = a + b
+        Case GA_SUB
+            r = a - b
+        Case GA_MUL
+            r = a * b
+        Case Else
+            If b = 0 Then GaCalc = 0 Else r = a / b
+    End Select
+End Function
+
+' n 個の数 p から 24 を作れるか。2 つを選んで 1 つにし、残りで同じことをする
+Function GaSolve(p As *Double, n As Long) As Long
+    Dim nx[2] As Double, i As Long, j As Long, m As Long, k As Long, op As Long, r As Double
+    GaSolve = 0
+    If n = 1 Then
+        GaSolve = GaIs24(p[0])
+        Exit Function
+    End If
+    For i = 0 To n - 1
+        For j = 0 To n - 1
+            If i <> j Then
+                k = 0
+                For m = 0 To n - 1
+                    If m <> i And m <> j Then
+                        nx[k] = p[m]
+                        k = k + 1
+                    End If
+                Next
+                For op = GA_ADD To GA_DIV
+                    If GaCalc(p[i], op, p[j], r) <> 0 Then
+                        nx[k] = r
+                        If GaSolve(nx, n - 1) <> 0 Then
+                            GaSolve = 1
+                            Exit Function
+                        End If
+                    End If
+                Next
+            End If
+        Next
+    Next
+End Function
+
+Sub GaStart(a As Double, b As Double, c As Double, d As Double)
+    gaNum[0] = a
+    gaNum[1] = b
+    gaNum[2] = c
+    gaNum[3] = d
+    gaN = 4
+    gaSel = -1
+    gaOp = 0
+    gaState = GA_FIRST
+End Sub
+
+' 1〜9 から 4 つ。24 にできる組が出るまで引き直す
+Sub GaNew()
+    Do
+        GaStart(Int(Rnd() * 9) + 1, Int(Rnd() * 9) + 1, Int(Rnd() * 9) + 1, Int(Rnd() * 9) + 1)
+    Loop While GaSolve(gaNum, 4) = 0
+End Sub
+
+' 選んである数と i 番目の数を計算し、答えを最後に置く
+Sub GaCombine(i As Long)
+    Dim r As Double, k As Long, m As Long
+    If GaCalc(gaNum[gaSel], gaOp, gaNum[i], r) = 0 Then Exit Sub    ' 0 では割れない。選び直しを待つ
+    k = 0
+    For m = 0 To gaN - 1
+        If m <> gaSel And m <> i Then
+            gaNum[k] = gaNum[m]
+            k = k + 1
+        End If
+    Next
+    gaNum[k] = r
+    gaN = k + 1
+    gaSel = -1
+    gaOp = 0
+    gaState = GA_FIRST
+    If gaN > 1 Then Exit Sub
+    gaState = GA_OVER
+    If GaIs24(gaNum[0]) <> 0 Then gaState = GA_WIN
+End Sub
+
+' i 番目の数を押した
+Sub GaPickNumber(i As Long)
+    If i < 0 Or i >= gaN Then Exit Sub
+    If gaState = GA_FIRST Then
+        gaSel = i
+        gaState = GA_OP
+    ElseIf gaState = GA_SECOND And i <> gaSel Then
+        GaCombine(i)
+    End If
+End Sub
+
+' 演算子を押した
+Sub GaPickOp(op As Long)
+    If gaState <> GA_OP Then Exit Sub
+    gaOp = op
+    gaState = GA_SECOND
+End Sub
+
+' ボタンに出す形。小数は 3 桁までに丸め、後ろの 0 は付けない
+Function GaShow(v As Double) As String
+    Dim n As Long, s As String, f As Long
+    n = Int(Abs(v) * 1000 + 0.5)
+    s = Str$(n \ 1000)
+    f = n Mod 1000
+    If f > 0 Then
+        s = s + "." + Right$("00" + Str$(f), 3)
+        While Right$(s, 1) = "0"
+            s = Left$(s, Len(s) - 1)
+        Wend
+    End If
+    If v < 0 And n > 0 Then s = "-" + s
+    GaShow = s
+End Function
+
+
+Const WIN_W = 440
+Const WIN_H = 400
+
+Const BT_NUM = 1                    ' 1 から 4 = 数
+Const BT_OP = 10                    ' 11 から 14 = 演算子
+Const BT_NEW = 20
+
+Const CO_BLUE = &HFF7B00
+Const CO_YELLOW = &H07C1FF
+Const CO_GRAY = &H7D756C
+Const CO_GREEN = &H45A728
+
+Dim g_f16 As HFONT, g_f18 As HFONT, g_f32 As HFONT
+
+Function StateText() As String
+    Select Case gaState
+        Case GA_FIRST
+            StateText = "数字を選んでください"
+        Case GA_OP
+            StateText = "演算子を選んでください"
+        Case GA_SECOND
+            StateText = "2つ目の数字を選んでください"
+        Case GA_OVER
+            StateText = "残念、24になりませんでした"
+        Case Else
+            StateText = "Congratulations! おめでとう 🎉"
+    End Select
+End Function
+
+Sub AppDraw()
+    Dim i As Long, x As Long, back As Long, fore As Long
+    GuBox(0, 0, WIN_W, WIN_H, &HF5F2F0)
+    GuRound(20, 20, WIN_W - 40, WIN_H - 40, 12, &HFFFFFF)
+    GuTextMid(g_f32, WIN_W \ 2, 38, "24Game", &H222222)
+    GuTextMid(g_f16, WIN_W \ 2, 98, StateText(), &H555555)
+    x = (WIN_W - gaN * 84 + 10) \ 2
+    For i = 0 To gaN - 1
+        back = CO_BLUE
+        fore = &HFFFFFF
+        If i = gaSel Then
+            back = CO_YELLOW
+            fore = 0
+        End If
+        GuButton(BT_NUM + i, x + i * 84, 140, 74, 58, g_f18, GaShow(gaNum[i]), back, fore)
+    Next
+    x = (WIN_W - 4 * 70 + 10) \ 2
+    For i = 1 To 4
+        back = CO_GRAY
+        fore = &HFFFFFF
+        If i = gaOp Then
+            back = CO_YELLOW
+            fore = 0
+        End If
+        GuButton(BT_OP + i, x + (i - 1) * 70, 216, 60, 54, g_f18, OpText(i), back, fore)
+    Next
+    GuButton(BT_NEW, 50, 300, WIN_W - 100, 54, g_f18, "新しい問題", CO_GREEN, &HFFFFFF)
+End Sub
+
+Function OpText(op As Long) As String
+    OpText = "＋"
+    If op = GA_SUB Then OpText = "－"
+    If op = GA_MUL Then OpText = "×"
+    If op = GA_DIV Then OpText = "÷"
+End Function
+
+Sub AppButton(id As Long)
+    If id = BT_NEW Then
+        GaNew()
+    ElseIf id > BT_OP Then
+        GaPickOp(id - BT_OP)
+    Else
+        GaPickNumber(id - BT_NUM)
+    End If
+End Sub
+
+Sub AppDown(x As Long, y As Long)
+End Sub
+
+Sub AppMove(x As Long, y As Long)
+End Sub
+
+Sub AppUp(x As Long, y As Long)
+End Sub
+
+Sub AppKey(vk As Long)
+End Sub
+
+Sub AppChar(ch As Long)
+End Sub
+
+Sub AppTimer()
+End Sub
+
+Sub Main40()
+    Randomize
+    GaNew()
+    GuOpen("24Game", WIN_W, WIN_H)
+    g_f16 = GuFont(16, 400, "Meiryo UI")
+    g_f18 = GuFont(20, 400, "Meiryo UI")
+    g_f32 = GuFont(32, 700, "Meiryo UI")
+    GuRun()
+End Sub
+
+Main40()

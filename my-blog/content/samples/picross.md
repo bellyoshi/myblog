@@ -13,6 +13,7 @@ src: "lazarus/day020_picross"
 lazarus_day: 20
 post: "/posts/lazarus-day020-picross"
 download: "/downloads/samples/picross.zip"
+playground: "/actba64/playground/#src=/actba64/playground/works/picross.abp"
 ---
 
 数は、続けて塗るマスの数です。盤は 10×10 で、クリアの判定はありません。

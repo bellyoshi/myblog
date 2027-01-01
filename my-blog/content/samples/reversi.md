@@ -12,6 +12,7 @@ lines: 258
 src: "reversi_gui.abp"
 post: "/posts/lazarus-day004-reversi"
 download: "/downloads/samples/reversi.zip"
+playground: "/actba64/playground/#src=/actba64/playground/works/reversi.abp"
 ---
 
 置ける所には黄色い点が出ます。コンピューターは、置ける所からでたらめに選ぶだけです。

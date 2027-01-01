@@ -1,0 +1,216 @@
+' サンプル作品集の作品です。説明: https://yoshiby2nd.netlify.app/samples/picross/
+' #include で分けてあるファイルも、ここでは 1 つにまとめてあります
+
+' ============================================================
+' day020_picross - ピクロス（Lazarusチャレンジ Day20 の ActBa64 版）
+'
+' 操作:
+'   マスを左クリックすると黒く塗り、もう一度押すと白に戻る。
+'   左と上の数は、続けて塗るマスの数。クリアの判定は無い（元と同じ）
+'
+' Build:
+'   actba64 day020_picross.abp -o day020_picross.exe
+'   （Windows のみ）
+' ============================================================
+
+#include <Forms.sbp>
+' ======== PicrossUnit.sbp ========
+' ============================================================
+' PicrossUnit.sbp - ピクロスの問題・ヒント・盤（窓を使わない部分）
+' ============================================================
+
+Const PX_SIDE = 10
+Const PX_LAST = 99                  ' PX_SIDE * PX_SIDE - 1
+
+' "0111010..." の 1 が続く長さを "3 1" のように並べる。1 が無ければ "0"
+Function HintOf$(cells As String) As String
+    Dim i As Long, count As Long, s As String
+    s = ""
+    count = 0
+    For i = 0 To Len(cells)         ' 最後の 1 つ先は番兵（終端の 0）
+        If cells[i] = 49 Then
+            count = count + 1
+        ElseIf count > 0 Then
+            If s <> "" Then s = s + " "
+            s = s + Str$(count)
+            count = 0
+        End If
+    Next
+    If s = "" Then s = "0"
+    HintOf$ = s
+End Function
+
+Class Picross
+Public
+    ' 盤をすべて白にする
+    Sub Clear()
+        Dim i As Long
+        For i = 0 To PX_LAST
+            cells[i] = 0
+        Next
+    End Sub
+
+    ' 白と黒を入れ替える
+    Sub Toggle(col As Long, row As Long)
+        cells[row * PX_SIDE + col] = 1 - cells[row * PX_SIDE + col]
+    End Sub
+
+    Function IsFilled(col As Long, row As Long) As Long
+        IsFilled = cells[row * PX_SIDE + col]
+    End Function
+
+    ' 正解の絵（元と同じ十字）で、そのマスが黒か
+    Function Answer(col As Long, row As Long) As Long
+        Dim s As String
+        s = AnswerRow$(row)
+        Answer = s[col] - 48
+    End Function
+
+    ' 左の行ヒント
+    Function RowHint$(row As Long) As String
+        RowHint$ = HintOf$(AnswerRow$(row))
+    End Function
+
+    ' 上の列ヒント
+    Function ColHint$(col As Long) As String
+        Dim row As Long, s As String
+        s = ""
+        For row = 0 To PX_SIDE - 1
+            s = s + Str$(Answer(col, row))
+        Next
+        ColHint$ = HintOf$(s)
+    End Function
+
+Private
+    cells[PX_LAST] As Long
+
+    Function AnswerRow$(row As Long) As String
+        AnswerRow$ = "0000100000"
+        If row = 4 Then AnswerRow$ = "1111111111"
+    End Function
+End Class
+
+
+Const FORM_STYLE = &HCF0000         ' WS_OVERLAPPEDWINDOW
+Const CLIENT_SIZE = 650
+Const GRID_X = 8
+Const GRID_Y = 8
+Const GRID_SIZE = 630
+Const HINT_W = 60                   ' 行ヒントの幅
+Const HINT_H = 30                   ' 列ヒントの高さ
+Const CELL_SIZE = 50
+Const BOARD_X = 69                  ' GRID_X + 1 + HINT_W
+Const BOARD_Y = 39                  ' GRID_Y + 1 + HINT_H
+
+Class PicrossForm
+    Inherits Form
+Private
+    game As Picross
+    hintFont As HFONT
+
+Public
+    Override Function WndProc(msg As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+        WndProc = 0
+        If msg = WM_PAINT Then
+            FormPaint()
+            Exit Function
+        End If
+        If msg = WM_ERASEBKGND Then
+            WndProc = 1
+            Exit Function
+        End If
+        If msg = WM_LBUTTONDOWN Then FormClick(LOWORD(lParam), HIWORD(lParam))
+        WndProc = Super.WndProc(msg, wParam, lParam)
+        If msg = WM_DESTROY Then DeleteObject(hintFont)
+    End Function
+
+Private
+    Override Sub InitializeComponent()
+        Dim rc As RECT
+        rc.left = 0 : rc.top = 0 : rc.right = CLIENT_SIZE : rc.bottom = CLIENT_SIZE
+        AdjustWindowRect(rc, FORM_STYLE, FALSE)
+        Left = 316
+        Top = 100
+        Width = rc.right - rc.left
+        Height = rc.bottom - rc.top
+        Caption = "ピクロス - Day 020"
+        hintFont = CreateFont(-14, 0, 0, 0, FW_BOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "Yu Gothic UI")
+        game.Clear()
+    End Sub
+
+    Sub FormClick(px As Long, py As Long)
+        Dim col As Long, row As Long
+        If px < BOARD_X Or py < BOARD_Y Then Exit Sub
+        col = (px - BOARD_X) \ CELL_SIZE
+        row = (py - BOARD_Y) \ CELL_SIZE
+        If col >= PX_SIDE Or row >= PX_SIDE Then Exit Sub
+        game.Toggle(col, row)
+        InvalidateRect(Handle, 0, FALSE)
+    End Sub
+
+    ' 裏の画用紙に描いてから写す（ちらつかないように）
+    Sub FormPaint()
+        Dim ps As PAINTSTRUCT, hdc As HDC, mem As HDC, bmp As HBITMAP, oldBmp As HANDLE, rc As RECT
+        hdc = BeginPaint(Handle, ps)
+        GetClientRect(Handle, rc)
+        mem = CreateCompatibleDC(hdc)
+        bmp = CreateCompatibleBitmap(hdc, rc.right, rc.bottom)
+        oldBmp = SelectObject(mem, bmp)
+        FillRect(mem, rc, GetSysColorBrush(COLOR_BTNFACE))
+        DrawGrid(mem)
+        BitBlt(hdc, 0, 0, rc.right, rc.bottom, mem, 0, 0, SRCCOPY)
+        SelectObject(mem, oldBmp)
+        DeleteObject(bmp)
+        DeleteDC(mem)
+        EndPaint(Handle, ps)
+    End Sub
+
+    Sub DrawGrid(hdc As HDC)
+        Dim i As Long, j As Long, pen As HPEN, oldPen As HANDLE, oldFont As HANDLE
+        pen = CreatePen(PS_SOLID, 1, &H808080)
+        oldPen = SelectObject(hdc, pen)
+        oldFont = SelectObject(hdc, hintFont)
+        SetBkMode(hdc, TRANSPARENT)
+        DrawBox(hdc, GRID_X, GRID_Y, GRID_SIZE, GRID_SIZE, GetStockObject(WHITE_BRUSH), "")
+        DrawBox(hdc, GRID_X, GRID_Y, HINT_W + 2, HINT_H + 2, GetSysColorBrush(COLOR_BTNFACE), "")
+        For i = 0 To PX_SIDE - 1
+            DrawBox(hdc, GRID_X, BOARD_Y + i * CELL_SIZE, HINT_W + 2, CELL_SIZE + 1, GetSysColorBrush(COLOR_BTNFACE), game.RowHint$(i))
+            DrawBox(hdc, BOARD_X + i * CELL_SIZE, GRID_Y, CELL_SIZE + 1, HINT_H + 2, GetSysColorBrush(COLOR_BTNFACE), game.ColHint$(i))
+        Next
+        For i = 0 To PX_SIDE - 1
+            For j = 0 To PX_SIDE - 1
+                If game.IsFilled(j, i) Then
+                    DrawBox(hdc, BOARD_X + j * CELL_SIZE, BOARD_Y + i * CELL_SIZE, CELL_SIZE + 1, CELL_SIZE + 1, GetStockObject(BLACK_BRUSH), "")
+                Else
+                    DrawBox(hdc, BOARD_X + j * CELL_SIZE, BOARD_Y + i * CELL_SIZE, CELL_SIZE + 1, CELL_SIZE + 1, GetStockObject(WHITE_BRUSH), "")
+                End If
+            Next
+        Next
+        SelectObject(hdc, oldFont)
+        SelectObject(hdc, oldPen)
+        DeleteObject(pen)
+    End Sub
+
+    ' 枠付きの四角を塗ってから、文字を真ん中に書く（逆の順だと文字が消える。元が苦労した所）
+    Sub DrawBox(hdc As HDC, x As Long, y As Long, w As Long, h As Long, brush As HANDLE, s As String)
+        Dim rc As RECT, oldBrush As HANDLE
+        oldBrush = SelectObject(hdc, brush)
+        Rectangle(hdc, x, y, x + w, y + h)
+        SelectObject(hdc, oldBrush)
+        If s = "" Then Exit Sub
+        rc.left = x : rc.top = y : rc.right = x + w : rc.bottom = y + h
+        DrawText(hdc, StrPtr(s), -1, rc, DT_CENTER Or DT_VCENTER Or DT_SINGLELINE)
+    End Sub
+End Class
+
+Dim mainForm As PicrossForm
+mainForm.Show()
+
+' Application.Run は手続きの中で回るので、使い終えた文字列が回収されない。
+' ここで回して、メッセージごとに回収する
+Dim appMsg As MSG
+While GetMessage(appMsg, 0, 0, 0) > 0
+    StrCollect()
+    TranslateMessage(appMsg)
+    DispatchMessage(appMsg)
+Wend

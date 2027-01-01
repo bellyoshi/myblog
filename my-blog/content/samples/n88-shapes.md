@@ -11,6 +11,8 @@ ops:
 lines: 36
 src: "n88_shapes.abp"
 download: "/downloads/samples/n88-shapes.zip"
+playground: "n88"
+playground_note: "プレイグラウンドのものは、行番号つきに書き直した版です。"
 ---
 
 1 つの図形に 1 行ずつ。全部で 35 行の、命令の見本帳です。

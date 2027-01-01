@@ -1,0 +1,470 @@
+' サンプル作品集の作品です。説明: https://yoshiby2nd.netlify.app/samples/munchausen/
+' #include で分けてあるファイルも、ここでは 1 つにまとめてあります
+
+' ============================================================
+' 8 進ミュンヒハウゼン数 - 00000000 〜 77777777 から探して、式と一緒に出す
+'
+' Lazarusチャレンジ day037（Pas2JS）の作り直し。
+'
+' Build（src\actba64 で）:
+'   actba64.exe samples\lazarus\day037_munchausen\munchausen.abp -o samples\lazarus\day037_munchausen\munchausen.exe
+'
+' 操作: なし。開くと探し始め、見つけた順に出す。タイマーで少しずつ調べるので、探す間も窓は動く。
+' 探し方は MunCore.sbp、確かめは munchausen_test.abp。
+' ============================================================
+
+#USEWINDOW=1
+' ======== Gui.sbp ========
+' ============================================================
+' Gui.sbp - 窓 1 枚と、裏画面に描く部品
+'
+' 窓のメッセージを受け、使う側が書いた次の手続きを呼ぶ。使わないものも空で書く。
+'   AppDraw()          裏画面 guDC に全体を描く
+'   AppDown(x, y)      左ボタンを押した        AppMove(x, y)  動かした（押していれば guDrag <> 0）
+'   AppUp(x, y)        離した                  AppButton(id)  GuButton を押して、その上で離した
+'   AppKey(vk)         キー                    AppChar(ch)    文字
+'   AppTimer()         GuTimer で始めたタイマー
+' 部品（子ウィンドウ）は使わず GDI だけで描く。lazarus の day029〜044 は同じ写しを持つ。
+' ============================================================
+
+Const GU_BTN_MAX = 63
+
+Dim g_hwnd As HWND
+Dim guDC As HDC                     ' 裏画面
+Dim guBmp As HBITMAP
+Dim guW As Long, guH As Long        ' 窓の中の大きさ
+Dim guMouseX As Long, guMouseY As Long
+Dim guDrag As Long                  ' 左ボタンを押している間 1
+Dim guDownId As Long                ' 押し始めたボタン（無ければ 0）
+Dim guHot As Long                   ' 今、下にあるボタン
+Dim guBtnN As Long                  ' 描くたびに並べ直すボタンの表
+Dim guBtnId[GU_BTN_MAX] As Long
+Dim guBtnX[GU_BTN_MAX] As Long
+Dim guBtnY[GU_BTN_MAX] As Long
+Dim guBtnW[GU_BTN_MAX] As Long
+Dim guBtnH[GU_BTN_MAX] As Long
+
+' ---------- 描く ----------
+
+' face は "Meiryo UI" や "Consolas"、weight は 400 = 普通、700 = 太字
+Function GuFont(h As Long, weight As Long, face As String) As HFONT
+    GuFont = CreateFont(-h, 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 5, 0, face)
+End Function
+
+Sub GuBox(x As Long, y As Long, w As Long, h As Long, c As Long)
+    Dim rc As RECT, br As HBRUSH
+    rc.left = x
+    rc.top = y
+    rc.right = x + w
+    rc.bottom = y + h
+    br = CreateSolidBrush(c)
+    FillRect(guDC, rc, br)
+    DeleteObject(br)
+End Sub
+
+Sub GuFrame(x As Long, y As Long, w As Long, h As Long, t As Long, c As Long)
+    GuBox(x, y, w, t, c)
+    GuBox(x, y + h - t, w, t, c)
+    GuBox(x, y, t, h, c)
+    GuBox(x + w - t, y, t, h, c)
+End Sub
+
+' 角の丸い四角。四隅に円を置いて、間を四角で埋める
+Sub GuRound(x As Long, y As Long, w As Long, h As Long, r As Long, c As Long)
+    Dim br As HBRUSH, ob As HANDLE, op As HANDLE, d As Long
+    d = r * 2 + 1
+    br = CreateSolidBrush(c)
+    ob = SelectObject(guDC, br)
+    op = SelectObject(guDC, GetStockObject(NULL_PEN))
+    Ellipse(guDC, x, y, x + d, y + d)
+    Ellipse(guDC, x + w - d + 1, y, x + w + 1, y + d)
+    Ellipse(guDC, x, y + h - d + 1, x + d, y + h + 1)
+    Ellipse(guDC, x + w - d + 1, y + h - d + 1, x + w + 1, y + h + 1)
+    SelectObject(guDC, op)
+    SelectObject(guDC, ob)
+    DeleteObject(br)
+    GuBox(x + r, y, w - r * 2, h, c)
+    GuBox(x, y + r, w, h - r * 2, c)
+End Sub
+
+Sub GuText(f As HFONT, x As Long, y As Long, s As String, c As Long)
+    If Len(s) = 0 Then Exit Sub
+    SelectObject(guDC, f)
+    SetTextColor(guDC, c)
+    TextOut(guDC, x, y, StrPtr(s), Len(s))
+End Sub
+
+Function GuTextW(f As HFONT, s As String) As Long
+    Dim sz As SIZE
+    GuTextW = 0
+    If Len(s) = 0 Then Exit Function
+    SelectObject(guDC, f)
+    GetTextExtentPoint32(guDC, StrPtr(s), Len(s), sz)
+    GuTextW = sz.cx
+End Function
+
+Function GuTextH(f As HFONT) As Long
+    Dim sz As SIZE
+    SelectObject(guDC, f)
+    GetTextExtentPoint32(guDC, StrPtr("A"), 1, sz)
+    GuTextH = sz.cy
+End Function
+
+' cx を真ん中にして書く
+Sub GuTextMid(f As HFONT, cx As Long, y As Long, s As String, c As Long)
+    GuText(f, cx - GuTextW(f, s) \ 2, y, s, c)
+End Sub
+
+' ---------- ボタン ----------
+
+' 押せる場所だけを決める（絵は自分で描く）。id は 1 から
+Sub GuArea(id As Long, x As Long, y As Long, w As Long, h As Long)
+    If guBtnN > GU_BTN_MAX Then Exit Sub
+    guBtnId[guBtnN] = id
+    guBtnX[guBtnN] = x
+    guBtnY[guBtnN] = y
+    guBtnW[guBtnN] = w
+    guBtnH[guBtnN] = h
+    guBtnN = guBtnN + 1
+End Sub
+
+Sub GuButton(id As Long, x As Long, y As Long, w As Long, h As Long, f As HFONT, s As String, back As Long, fore As Long)
+    Dim dy As Long
+    GuArea(id, x, y, w, h)
+    dy = 0
+    If guDownId = id And guHot = id Then dy = 1
+    GuRound(x, y + dy, w, h, 6, back)
+    GuTextMid(f, x + w \ 2, y + dy + (h - GuTextH(f)) \ 2, s, fore)
+End Sub
+
+Function GuHit(x As Long, y As Long) As Long
+    Dim i As Long
+    GuHit = 0
+    For i = 0 To guBtnN - 1
+        If x >= guBtnX[i] And x < guBtnX[i] + guBtnW[i] And y >= guBtnY[i] And y < guBtnY[i] + guBtnH[i] Then GuHit = guBtnId[i]
+    Next
+End Function
+
+' ---------- 窓 ----------
+
+Sub GuRedraw()
+    InvalidateRect(g_hwnd, 0, 0)
+End Sub
+
+Sub GuTimer(ms As Long)
+    SetTimer(g_hwnd, 1, ms, 0)
+End Sub
+
+' exe のあるフォルダー（最後の \ まで）
+Function GuExeDir() As String
+    Dim buf[2079] As Byte
+    Dim n As Long, i As Long, last As Long
+    n = GetModuleFileName(0, VarPtr(buf[0]), 2048)
+    last = -1
+    For i = 0 To n - 1
+        If buf[i] = &H5C Then last = i
+    Next
+    buf[last + 1] = 0
+    GuExeDir = MakeStr(VarPtr(buf[0]))
+End Function
+
+Sub GuOnPaint(hWnd As HWND)
+    Dim ps As PAINTSTRUCT, hdc As HDC
+    hdc = BeginPaint(hWnd, VarPtr(ps))
+    guBtnN = 0
+    AppDraw()
+    BitBlt(hdc, 0, 0, guW, guH, guDC, 0, 0, SRCCOPY)
+    EndPaint(hWnd, VarPtr(ps))
+End Sub
+
+Sub GuOnMouse(message As DWord, x As Long, y As Long)
+    Dim hot As Long, id As Long
+    guMouseX = x
+    guMouseY = y
+    hot = GuHit(x, y)
+    If hot <> guHot Then
+        guHot = hot
+        GuRedraw()
+    End If
+    If message = WM_LBUTTONDOWN Then
+        guDrag = 1
+        guDownId = hot
+        SetCapture(g_hwnd)
+        AppDown(x, y)
+        GuRedraw()
+    ElseIf message = WM_MOUSEMOVE Then
+        AppMove(x, y)
+    Else
+        If guDrag = 0 Then Exit Sub
+        guDrag = 0
+        id = guDownId
+        guDownId = 0
+        ReleaseCapture()
+        AppUp(x, y)
+        If id <> 0 And id = hot Then AppButton(id)
+        GuRedraw()
+    End If
+End Sub
+
+Function GuProc(hWnd As HWND, message As DWord, wParam As WPARAM, lParam As LPARAM) As LRESULT
+    Dim x As Long, y As Long
+    GuProc = 0
+    x = lParam And &HFFFF
+    y = (lParam >> 16) And &HFFFF
+    If x > 32767 Then x = x - 65536
+    If y > 32767 Then y = y - 65536
+    Select Case message
+        Case WM_PAINT
+            GuOnPaint(hWnd)
+        Case WM_ERASEBKGND
+            GuProc = 1
+        Case WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP
+            GuOnMouse(message, x, y)
+        Case WM_KEYDOWN
+            AppKey(wParam As Long)
+        Case WM_CHAR
+            AppChar(wParam As Long)
+        Case WM_TIMER
+            StrCollect()            ' ブラウザーではメッセージループに戻らないので、ここでも回収する
+            AppTimer()
+        Case WM_DESTROY
+            PostQuitMessage(0)
+        Case Else
+            GuProc = DefWindowProc(hWnd, message, wParam, lParam)
+    End Select
+End Function
+
+' 中の大きさが w x h の窓を作る（まだ出さない）。フォントなどの用意はこの後、GuRun の前にする
+Sub GuOpen(title As String, w As Long, h As Long)
+    Dim wc As WNDCLASSEX, rc As RECT, hInst As HINSTANCE, style As DWord, hdc As HDC
+    hInst = GetModuleHandle(0)
+    guW = w
+    guH = h
+    FillMemory(VarPtr(wc), SizeOf(WNDCLASSEX), 0)
+    wc.cbSize = SizeOf(WNDCLASSEX)
+    wc.lpfnWndProc = AddressOf(GuProc)
+    wc.hInstance = hInst
+    wc.hCursor = LoadCursor(0, MAKEINTRESOURCE(IDC_ARROW))
+    wc.lpszClassName = StrPtr("ActBa64LazarusGui")
+    RegisterClassEx(wc)
+    style = WS_OVERLAPPED Or WS_CAPTION Or WS_SYSMENU Or WS_MINIMIZEBOX
+    rc.left = 0
+    rc.top = 0
+    rc.right = w
+    rc.bottom = h
+    AdjustWindowRect(rc, style, 0)
+    g_hwnd = CreateWindowEx(0, "ActBa64LazarusGui", StrPtr(title), style, -2147483648, -2147483648, rc.right - rc.left, rc.bottom - rc.top, 0, 0, hInst, 0)
+    If g_hwnd = 0 Then ExitProcess(1)
+    hdc = GetDC(g_hwnd)
+    guDC = CreateCompatibleDC(hdc)
+    guBmp = CreateCompatibleBitmap(hdc, w, h)
+    ReleaseDC(g_hwnd, hdc)
+    SelectObject(guDC, guBmp)
+    SetBkMode(guDC, TRANSPARENT)
+End Sub
+
+' 窓を出し、閉じるまで回す
+Sub GuRun()
+    Dim msg As MSG, r As Long
+    ShowWindow(g_hwnd, SW_SHOW)
+    UpdateWindow(g_hwnd)
+    Do
+        r = GetMessage(msg, 0, 0, 0)
+        If r = 0 Or r = -1 Then Exit Do
+        TranslateMessage(msg)
+        DispatchMessage(msg)
+        StrCollect()                ' 手続きの中のループでは自動で回収されない
+    Loop
+    DeleteDC(guDC)
+    DeleteObject(guBmp)
+End Sub
+
+' ======== MunCore.sbp ========
+' ============================================================
+' MunCore.sbp - 8 進 8 桁のミュンヒハウゼン数を探す（画面には触らない）
+'
+' 各桁 d の d^d を足すと、元の数に戻る数。0^0 は 1 とし、先頭の 0 も数える。
+' ============================================================
+
+Const MU_BASE = 8
+Const MU_DIGITS = 8
+Const MU_LIMIT = 16777216           ' 8^8
+Const MU_FOUND_MAX = 15
+
+Dim muPow[7] As Long                ' d^d
+Dim muNext As Long                  ' 次に調べる数
+Dim muFound[MU_FOUND_MAX] As Long
+Dim muFoundN As Long
+
+Sub MuInit()
+    Dim i As Long, j As Long, p As Long
+    For i = 0 To MU_BASE - 1
+        p = 1                       ' 0^0 = 1
+        For j = 1 To i
+            p = p * i
+        Next
+        muPow[i] = p
+    Next
+    muNext = 0
+    muFoundN = 0
+End Sub
+
+' いつも 8 桁として、d^d の和
+Function MuSum(n As Long) As Long
+    Dim i As Long, t As Long, s As Long
+    t = n
+    s = 0
+    For i = 1 To MU_DIGITS
+        s = s + muPow[t And 7]
+        t = t >> 3
+    Next
+    MuSum = s
+End Function
+
+' 上から i 番目（0〜7）の桁
+Function MuDigit(n As Long, i As Long) As Long
+    MuDigit = (n >> ((MU_DIGITS - 1 - i) * 3)) And 7
+End Function
+
+' 次の count 個を調べる。まだ残りがあれば 1
+Function MuStep(count As Long) As Long
+    Dim n As Long, last As Long
+    last = muNext + count - 1
+    If last > MU_LIMIT - 1 Then last = MU_LIMIT - 1
+    For n = muNext To last
+        If MuSum(n) = n And muFoundN <= MU_FOUND_MAX Then
+            muFound[muFoundN] = n
+            muFoundN = muFoundN + 1
+        End If
+    Next
+    muNext = last + 1
+    MuStep = 0
+    If muNext < MU_LIMIT Then MuStep = 1
+End Function
+
+' "00266222"
+Function MuOctal(n As Long) As String
+    Dim i As Long, s As String
+    s = ""
+    For i = 0 To MU_DIGITS - 1
+        s = s + Str$(MuDigit(n, i))
+    Next
+    MuOctal = s
+End Function
+
+
+Const WIN_W = 840
+Const WIN_H = 610
+Const BATCH = 400000                ' 1 回のタイマーで調べる数
+
+Const CO_BACK = &H121212
+Const CO_TEAL = &HB5AD00            ' #00adb5
+Const CO_YELLOW = &H28CAFF          ' #ffca28
+Const CO_GRAY = &H9E948B            ' #8b949e
+Const CO_WHITE = &HE0E0E0
+
+Dim g_running As Long
+Dim g_f24 As HFONT, g_f16 As HFONT, g_f11 As HFONT
+Dim g_m14 As HFONT, g_m16 As HFONT, g_m17b As HFONT, g_m11 As HFONT
+
+' 1^1 のように右肩に小さく書いて、次の x を返す
+Function DrawPower(x As Long, y As Long, d As Long) As Long
+    GuText(g_m16, x, y, Str$(d), CO_YELLOW)
+    x = x + GuTextW(g_m16, "0")
+    GuText(g_m11, x, y - 3, Str$(d), CO_TEAL)
+    DrawPower = x + GuTextW(g_m11, "0")
+End Function
+
+' 見つけた数 n の札
+Sub DrawCard(y As Long, n As Long)
+    Dim i As Long, x As Long
+    GuBox(36, y, 768, 88, &H1A1A1A)
+    GuBox(36, y, 4, 88, CO_TEAL)
+    GuText(g_m16, 54, y + 10, MuOctal(n), CO_TEAL)
+    GuText(g_f16, 54, y + 32, "10進数: " + Str$(n), CO_GRAY)
+    x = 54
+    For i = 0 To MU_DIGITS - 1
+        If i > 0 Then
+            GuText(g_m16, x, y + 60, " + ", CO_GRAY)
+            x = x + GuTextW(g_m16, " + ")
+        End If
+        x = DrawPower(x, y + 60, MuDigit(n, i))
+    Next
+    GuText(g_m16, x, y + 60, " = ", CO_GRAY)
+    x = x + GuTextW(g_m16, " = ")
+    GuText(g_m17b, x, y + 59, Str$(n), CO_TEAL)
+End Sub
+
+Sub DrawIntro()
+    GuRound(20, 66, 800, 50, 8, &H333333)
+    GuRound(21, 67, 798, 48, 8, &H1E1E1E)
+    GuText(g_f16, 38, 82, "0", &HB0B0B0)
+    GuText(g_f11, 48, 79, "0", CO_TEAL)
+    GuText(g_f16, 58, 82, "は 1 とします。00000000 ～ 77777777 まで。先頭についている 0 も考慮します。", &HB0B0B0)
+End Sub
+
+Sub AppDraw()
+    Dim i As Long, y As Long
+    GuBox(0, 0, WIN_W, WIN_H, CO_BACK)
+    GuTextMid(g_f24, WIN_W \ 2, 18, "8進数 ミュンヒハウゼン数 探索", CO_TEAL)
+    DrawIntro()
+    GuBox(20, 132, 800, 458, &H333333)
+    GuBox(21, 133, 798, 456, &H17110D)
+    GuText(g_m14, 36, 146, "8進数 8桁固定探索開始 (0^0=1)", CO_GRAY)
+    GuText(g_m14, 36, 166, "範囲: 00000000 ～ 77777777", CO_GRAY)
+    GuText(g_m14, 36, 186, "--------------------------------------------------", CO_GRAY)
+    y = 212
+    For i = 0 To muFoundN - 1
+        DrawCard(y, muFound[i])
+        y = y + 102
+    Next
+    If g_running = 0 Then
+        GuText(g_m14, 36, y, "探索終了", CO_GRAY)
+    Else
+        GuText(g_m14, 36, y, "探索中 " + MuOctal(muNext) + "  " + Str$(muNext \ (MU_LIMIT \ 100)) + "%", CO_GRAY)
+        GuBox(36, y + 24, 768, 4, &H333333)
+        GuBox(36, y + 24, muNext \ (MU_LIMIT \ 768), 4, CO_TEAL)
+    End If
+End Sub
+
+Sub AppTimer()
+    If g_running = 0 Then Exit Sub
+    g_running = MuStep(BATCH)
+    If g_running = 0 Then KillTimer(g_hwnd, 1)
+    GuRedraw()
+End Sub
+
+Sub AppDown(x As Long, y As Long)
+End Sub
+
+Sub AppMove(x As Long, y As Long)
+End Sub
+
+Sub AppUp(x As Long, y As Long)
+End Sub
+
+Sub AppButton(id As Long)
+End Sub
+
+Sub AppKey(vk As Long)
+End Sub
+
+Sub AppChar(ch As Long)
+End Sub
+
+Sub Main37()
+    MuInit()
+    g_running = 1
+    GuOpen("8進数 ミュンヒハウゼン数 探索", WIN_W, WIN_H)
+    g_f24 = GuFont(26, 700, "Meiryo UI")
+    g_f16 = GuFont(15, 400, "Meiryo UI")
+    g_f11 = GuFont(11, 400, "Meiryo UI")
+    g_m11 = GuFont(12, 400, "Consolas")
+    g_m14 = GuFont(15, 400, "MS Gothic")
+    g_m16 = GuFont(18, 400, "Consolas")
+    g_m17b = GuFont(19, 700, "Consolas")
+    GuTimer(15)
+    GuRun()
+End Sub
+
+Main37()

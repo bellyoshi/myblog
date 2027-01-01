@@ -277,7 +277,7 @@ function startProgram(js, ms) {
   $('status').textContent = 'コンパイル ' + ms + ' ms / 実行中…'; $('stop').disabled = false;
   decoder = new TextDecoder();
   js = decoder.decode(js);
-  if (js.indexOf('"CreateWindowExW"') >= 0) { startWindow(js, ms); return; }
+  if (/"CreateWindowEx[AW]"/.test(js)) { startWindow(js, ms); return; }
   runner = makeWorker(js, 128, 16);
   runner.onerror = function (e) { printErr(e.message); idle('実行エラー'); };
   runner.onmessage = function (ev) {

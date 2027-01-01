@@ -14,6 +14,7 @@ lazarus_day: 28
 post: "/posts/lazarus-day028-pas2js-calendar"
 web_original: "/apps/day028/calendar.html"
 download: "/downloads/samples/calendar.zip"
+playground: "/actba64/playground/#src=/actba64/playground/works/calendar.abp"
 ---
 
 日数と曜日の計算は `CalCore.sbp` にまとまっています。うるう年と曜日の求め方を知りたいときに読んでください。

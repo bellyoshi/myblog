@@ -11,6 +11,9 @@
     <p>{{ $p.lead }}。</p>
     <p class="work-shot"><img src="{{ $p.featured_image | relURL }}" alt="{{ .Title }} の画面"></p>
     {{ with $p.play }}<p class="work-play"><a href="{{ . | relURL }}">{{ $p.play_label }} →</a></p>{{ end }}
+    {{ with $p.playground }}{{ $url := . | relURL }}
+    {{ if eq . "n88" }}{{ $url = printf "%s#code=%s" ("/actba64/playground-n88/" | relURL) (replace (urlquery (readFile (printf "static/actba64/playground/works/%s.abp" $.File.ContentBaseName))) "+" "%20") }}{{ end }}
+    <p class="work-play"><a href="{{ $url | safeURL }}">プレイグラウンドで試す →</a><br><small>ソースが開きます。「実行」を押すと動きます。書きかえて試せます。{{ $p.playground_note }}</small></p>{{ end }}
     <h2>どんな作品？</h2>
     {{ .Content }}
     {{ range $p.more_images }}<p class="work-shot"><img src="{{ . | relURL }}" alt="{{ $.Title }} の別の画面" loading="lazy"></p>{{ end }}

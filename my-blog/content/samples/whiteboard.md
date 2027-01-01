@@ -16,6 +16,7 @@ lazarus_day: 33
 post: "/posts/lazarus-day033-pas2js-whiteboard"
 web_original: "/apps/day033/"
 download: "/downloads/samples/whiteboard.zip"
+playground: "/actba64/playground/#src=/actba64/playground/works/whiteboard.abp"
 ---
 
 四角・丸・線をそれぞれクラスで表しています。継承の使いどころがわかる例です（`Shapes.sbp`）。

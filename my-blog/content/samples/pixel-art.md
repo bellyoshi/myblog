@@ -16,6 +16,8 @@ lazarus_day: 44
 post: "/posts/lazarus-day044-pas2js-pixel-editor"
 web_original: "/apps/day044/"
 download: "/downloads/samples/pixel-art.zip"
+playground: "/actba64/playground/#src=/actba64/playground/works/pixel-art.abp"
+playground_note: "絵と PNG はブラウザーの中に残ります。PNG をファイルとして取り出すことはできません。"
 ---
 
 絵は描くたびに保存され、次に開くと戻ります。上の画面の亀も、このプログラムで描きました。
