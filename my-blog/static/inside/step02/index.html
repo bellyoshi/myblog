@@ -75,7 +75,7 @@ End Function</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">いや、2 つ方法がある。</div></div>
 <ol><li><b>行を減らした写しを作る。</b> 空行とコメントだけの行を除いた写しを作って、それを ActiveBasic に渡す。元のソースは変えない。</li>
 <li><b>最初の 1 回に要らない所を外す。</b> <code>#ifdef</code> を使って、ActiveBasic でコンパイルするときだけ、一部のファイルを読まないようにする。</li></ol>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">少し前までは 1 つめの方法だった。でも、ビルドのたびに写しを作るのは手間がかかる。だから今は、2 つめの方法にしている。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">少し前までは 1 つめの方法だった。でも、ビルドのたびに写しを作るのは手間がかかる。それに、コメント抜きでも上限を超えると、この方法は使えない。だから今は、2 つめの方法にしている。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say"><code>#ifdef</code> で外した所も、行数に数えられちゃわない？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">そこが大事なところだ。書き方によって変わるんだよ。4.20 と 4.24 の本物で試した結果を見てほしい。</div></div>
 <table class="t"><tr><th>7 万行のソースを……</th><th>結果</th></tr>
