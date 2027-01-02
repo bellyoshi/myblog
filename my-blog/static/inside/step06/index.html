@@ -67,6 +67,8 @@ End Type</pre>
     p.pos = 0
     p.err = 0
     p.n88Mode = PpIsN88Basic()
+    g_nameLoose = 0
+    If p.n88Mode &lt;&gt; 0 Or CompIsAB2() &lt;&gt; 0 Then g_nameLoose = 1
     p.withExprIdx = -1
     If ParseProgram(VarPtr(p)) &lt; 0 Then p.err = 1
     If p.err &lt;&gt; 0 Then ParseNoteSilent(VarPtr(p))
@@ -90,6 +92,7 @@ Function ParseProgram(p As *Parser) As Long
     ParseProgramInit(p)
     hadErr = ParseProgramStmts(p, nFirst)
     If LazyResolve(p) &lt;&gt; 0 Then hadErr = 1
+    ParseRestResolve(p-&gt;ast)
     ParseWarnWide(p)
     If hadErr &lt;&gt; 0 Or DiagErrorCount() &gt; 0 Then Exit Function
     ParseProgram = ParseProgramRoot(p-&gt;ast, nFirst)
@@ -101,6 +104,7 @@ Sub ParseProgramInit(p As *Parser)
     p-&gt;withExprIdx = -1
     MacReset()
     LazyReset()
+    BlkResetAll()
     g_parseProcDepth = 0
     ParsePreTypes(p)
     ParsePreOrder(p)
@@ -120,6 +124,8 @@ End Sub</pre>
 
     ParseStmt = -1
     startLine = ParseTokLine(p)
+    ' 対になるブロックが開いていない Next / Loop / End If など
+    If BlkStrayCloser(p) &lt;&gt; 0 Then Exit Function
     n = ParseStmtOpen(p)
     If n &lt;&gt; -2 Then
         If n &gt;= 0 Then AstSetSrcLine(p-&gt;ast, n, startLine)
@@ -168,7 +174,7 @@ End Sub</pre>
     End If
     ParseStmtBadTok(p)
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>ParseStmt</code> は、いろいろな種類の文の読み手に、順番に「あなたの担当？」と聞いていく。担当でなければ <code>-2</code> を返す、と決めてあるんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>ParseStmt</code> は、いろいろな種類の文の読み手に、順番に「あなたの担当？」と聞いていく。担当でなければ <code>-2</code> を返す、と決めてあるんだ。その前の <code>BlkStrayCloser</code> は、始まりの無い <code>Next</code> や <code>End If</code> を見つけて、エラーにする係だよ。</div></div>
 <table class="t"><tr><th>関数</th><th>担当する文</th></tr>
 <tr><td><code>ParseStmtOpen</code></td><td><code>Open</code> などファイルの文</td></tr>
 <tr><td><code>ParseStmtKwCmd</code></td><td><code>Print</code>、<code>Input</code>、<code>Dim</code>、<code>Const</code>、<code>Exit</code>、<code>End</code> など</td></tr>
@@ -176,42 +182,35 @@ End Function</pre>
 <tr><td><code>ParseStmtN88</code></td><td>N88-BASIC のグラフィック命令（<code>#N88BASIC</code> のとき）</td></tr>
 <tr><td><code>ParseStmtKwCtrlProc</code></td><td><code>If</code>、<code>Select</code>、<code>Do</code>、<code>While</code>、<code>For</code>、<code>With</code>、<code>Function</code>、<code>Sub</code>、<code>Declare</code></td></tr>
 <tr><td><code>ParseAssignStmt</code></td><td>どれでもない名前で始まる文（代入や呼び出し）</td></tr></table>
-<div class="cap">ParserDriver.abp より</div>
+<div class="cap">ParserStmtKw.abp より</div>
 <pre class="code">Function ParseStmtKwLoop(p As *Parser) As Long
-    Dim kw(KW_LEN - 1) As Byte
 
     ParseStmtKwLoop = -2
-    lstrcpy(VarPtr(kw), "if")
-    If ParseIdentIs(p, VarPtr(kw)) &lt;&gt; 0 Then
+    If ParseIsKw(p, "if") &lt;&gt; 0 Then
         ParseStmtKwLoop = ParseIfStmt(p)
         Exit Function
     End If
-    lstrcpy(VarPtr(kw), "select")
-    If ParseIdentIs(p, VarPtr(kw)) &lt;&gt; 0 Then
+    If ParseIsKw(p, "select") &lt;&gt; 0 Then
         ParseStmtKwLoop = ParseSelectStmt(p)
         Exit Function
     End If
-    lstrcpy(VarPtr(kw), "do")
-    If ParseIdentIs(p, VarPtr(kw)) &lt;&gt; 0 Then
+    If ParseIsKw(p, "do") &lt;&gt; 0 Then
         ParseStmtKwLoop = ParseDoStmt(p)
         Exit Function
     End If
-    lstrcpy(VarPtr(kw), "while")
-    If ParseIdentIs(p, VarPtr(kw)) &lt;&gt; 0 Then
+    If ParseIsKw(p, "while") &lt;&gt; 0 Then
         ParseStmtKwLoop = ParseWhileStmt(p)
         Exit Function
     End If
-    lstrcpy(VarPtr(kw), "for")
-    If ParseIdentIs(p, VarPtr(kw)) &lt;&gt; 0 Then
+    If ParseIsKw(p, "for") &lt;&gt; 0 Then
         ParseStmtKwLoop = ParseForStmt(p)
         Exit Function
     End If
-    lstrcpy(VarPtr(kw), "with")
-    If ParseIdentIs(p, VarPtr(kw)) &lt;&gt; 0 Then
+    If ParseIsKw(p, "with") &lt;&gt; 0 Then
         ParseStmtKwLoop = ParseWithStmt(p)
     End If
 End Function</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">キーワードは、ここで初めて文字としてくらべる（<code>ParseIdentIs</code>）。大文字・小文字は区別しない。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">キーワードは、ここで初めて文字としてくらべる（<code>ParseIsKw</code>）。大文字・小文字は区別しない。</div></div>
 <h2>If 文を読む</h2>
 <div class="cap">ParserCtrl.abp より</div>
 <pre class="code">Function ParseIfStmt(p As *Parser) As Long
@@ -239,8 +238,10 @@ End Function</pre>
     End If
     thenLine = ParseTokLogLine(p)
     p-&gt;pos = p-&gt;pos + 1
+    BlkPush(BLK_IF)
     If Not ParseIfThenClause(p, thenLine, thenList, singleLine) Then Exit Function
     If Not ParseIfEndClause(p, ifLine, thenLine, singleLine, elseList) Then Exit Function
+    BlkPop()
 
     ast = p-&gt;ast
     nIf = AstAddNode(ast, AST_IF)

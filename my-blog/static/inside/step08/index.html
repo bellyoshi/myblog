@@ -37,6 +37,8 @@
     strId As Long
     num As Long
     srcLine As Long
+    ' 名前や文字列の StrPool の番号（ast-&gt;strs）。0 なら無い
+    strAt As Long
 End Type
 
 Type AstNode
@@ -48,17 +50,20 @@ Type AstNode
     strId As Long
     num As Long
     srcLine As Long
+    ' 名前や文字列の StrPool の番号（ast-&gt;strs）。0 なら無い
+    strAt As Long
 End Type</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">節は全部同じ形で、8 つの <code>Long</code> を持つ。子の節は、ポインターではなく<b>配列の番号</b>で指す。<code>-1</code> なら「無し」。名前や文字列は、節の番号と同じ位置の別の表（<code>strs</code>）に入れる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">節は全部同じ形で、9 つの <code>Long</code> を持つ。子の節は、ポインターではなく<b>配列の番号</b>で指す。<code>-1</code> なら「無し」。名前や文字列は別の入れもの（<code>strs</code>）にまとめて入れて、その中の番号を <code>strAt</code> に持つ。</div></div>
 <table class="t"><tr><th>メンバー</th><th>よくある使い方</th></tr>
 <tr><td><code>kind</code></td><td>節の種類（<code>AST_IF</code>、<code>AST_BINOP</code> など）</td></tr>
 <tr><td><code>left</code> <code>right</code></td><td>子の節</td></tr>
 <tr><td><code>extra</code></td><td>3 つめの子、または補足の値</td></tr>
 <tr><td><code>nxt</code></td><td>次の文（文の並びは、この鎖でつなぐ）</td></tr>
-<tr><td><code>strId</code></td><td>名前・文字列の番号（またはもう 1 つの子）</td></tr>
+<tr><td><code>strId</code></td><td>もう 1 つの子、または補足の値</td></tr>
 <tr><td><code>num</code></td><td>数の値、演算子の種類、引数の数など</td></tr>
-<tr><td><code>srcLine</code></td><td>その文が始まる行</td></tr></table>
-<div class="cap">Ast.abp より</div>
+<tr><td><code>srcLine</code></td><td>その文が始まる行</td></tr>
+<tr><td><code>strAt</code></td><td>名前や文字列の番号（0 なら無い）</td></tr></table>
+<div class="cap">AstStore.abp より</div>
 <pre class="code">Function AstAddNode(a As *Ast, kind As Long) As Long
     Dim nodes As *AstNode
     Dim i As Long
@@ -67,22 +72,9 @@ End Type</pre>
     AstAddNode = -1
     If a-&gt;count &gt;= a-&gt;capacity Then
         newCap = a-&gt;capacity * 2
-        If newCap &lt;= a-&gt;capacity Then
-            a-&gt;err = 1
-            Exit Function
-        End If
         p = MemGrow(a-&gt;nodes As BytePtr, BytesN(a-&gt;capacity, SizeOf(AstNode)), BytesN(newCap, SizeOf(AstNode)))
-        If p = NULL Then
-            a-&gt;err = 1
-            Exit Function
-        End If
+        If p = NULL Then OomStop()
         a-&gt;nodes = p As *AstNode
-        p = MemGrow(a-&gt;strs, BytesN(a-&gt;capacity, AST_STR_LEN), BytesN(newCap, AST_STR_LEN))
-        If p = NULL Then
-            a-&gt;err = 1
-            Exit Function
-        End If
-        a-&gt;strs = p
         a-&gt;capacity = newCap
     End If
     nodes = a-&gt;nodes
@@ -95,6 +87,7 @@ End Type</pre>
     nodes[i].strId = -1
     nodes[i].num = 0
     nodes[i].srcLine = 0
+    nodes[i].strAt = 0
     AstAddNode = i
     a-&gt;count = i + 1
 End Function</pre>
@@ -116,7 +109,7 @@ Const AST_IF = 11
 Const AST_WHILE = 12
 Const AST_FOR = 13
 Const AST_FUNC = 14</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">節の種類は 50 あまり。<code>AST_FUNC</code> の <code>num</code> は、下の 8 ビットが仮引数の数で、上のビットに「Sub か」「Export か」「戻り値が Int64 か」などの印を入れている。1 つの <code>Long</code> を、ビットに分けて使い回しているんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">節の種類は 70 あまり。<code>AST_FUNC</code> の <code>num</code> は、下の 8 ビットが仮引数の数で、上のビットに「Sub か」「Export か」「戻り値が Int64 か」などの印を入れている。1 つの <code>Long</code> を、ビットに分けて使い回しているんだ。</div></div>
 <h2>観察してみよう</h2>
 <div class="cap">ctrl.abp</div>
 <pre class="code">#console
@@ -171,7 +164,7 @@ Next</pre>
 <li><code>For</code> の <code>Step</code> を書かなかったので、構文解析が <code>AST_NUM 1</code> を足している。</li>
 <li><code>If</code> の <code>cond</code>・<code>then</code>・<code>else</code> に、それぞれ式や文の並びがぶら下がっている。</li></ul>
 <h2>For の節</h2>
-<div class="cap">ParserProc.abp より</div>
+<div class="cap">ParserLoop.abp より</div>
 <pre class="code">Sub ParseForFill(nodes As *AstNode, nFor As Long, nVar As Long, fromE As Long, toE As Long, stepE As Long, body As Long)
     nodes[nFor].left = nVar
     nodes[nFor].right = fromE

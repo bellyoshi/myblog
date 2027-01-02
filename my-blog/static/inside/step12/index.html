@@ -28,7 +28,7 @@
 <div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">変数は、メモリのどこに置かれるの？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">2 種類ある。手続きの外で <code>Dim</code> した<b>グローバル変数</b>は <code>.data</code> に、手続きの中の<b>ローカル変数</b>と引数は、スタックの上の<b>フレーム</b>に置く。</div></div>
 <h2>グローバル変数</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Vol11 の IR に <code>OP_LEA_RAX_GLOB 1112</code> があったね。これは「<code>.data</code> の先頭から 1112 バイト目のアドレスを <code>rax</code> に」という命令だ。<code>x</code> の場所が 1112 番地、<code>y</code> が 1120 番地だった。それより前は、ヘッダー（<code>Include\default</code>）のグローバル変数が使っている。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Vol11 の IR に <code>OP_LEA_RAX_GLOB 1136</code> があったね。これは「<code>.data</code> の先頭から 1136 バイト目のアドレスを <code>rax</code> に」という命令だ。<code>x</code> の場所が 1136 番地、<code>y</code> が 1144 番地だった。それより前は、ヘッダー（<code>Include\default</code>）のグローバル変数が使っている。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">グローバル変数の場所は、Vol10 の「登録」の段で決める。<code>.data</code> は中身が全部 0 なので、exe のファイルには入れずに、大きさだけを書いておく（Windows が読み込むときに 0 で埋めてくれる）。</div></div>
 <h2>フレーム</h2>
 <div class="cap">loc.abp</div>
@@ -42,34 +42,34 @@ Print Sum3(1, 2, 3)</pre>
 <div class="cap">関数 Sum3 の IR と機械語</div>
 <pre class="cmd">&gt; actba64 loc.abp -dumpcode -X -o locx.exe
 [Function Sum3]
- 2DA9:                                        OP_LABEL 725
- 2DA9: 55 48 89 E5 48 81 EC 00 10 00 00 85 .. OP_ENTER 8272
- 2DC8: 48 89 8D F8 FF FF FF                   OP_STORE_LOCAL_ECX -8
- 2DCF: 48 89 95 F0 FF FF FF                   OP_STORE_LOCAL_EDX -16
- 2DD6: 4C 89 85 E8 FF FF FF                   OP_STORE_LOCAL_R8 -24
- 2DDD: B8 00 00 00 00                         OP_MOV_EAX_IMM 0
- 2DE2: 48 89 85 E0 FF FF FF                   OP_STORE_LOCAL -32
- 2DE9: B8 00 00 00 00                         OP_MOV_EAX_IMM 0
- 2DEE: 48 89 85 D8 FF FF FF                   OP_STORE_LOCAL -40
- 2DF5: 48 8B 85 F8 FF FF FF                   OP_LOAD_LOCAL -8
- 2DFC: 50                                     OP_PUSH_RAX
- 2DFD: 48 83 EC 08                            OP_SUB_RSP 8
- 2E01: 48 8B 85 F0 FF FF FF                   OP_LOAD_LOCAL -16
- 2E08: 48 83 C4 08                            OP_ADD_RSP 8
- 2E0C: 59                                     OP_POP_RCX
- 2E0D: 01 C8                                  OP_ADD_EAX_ECX
- 2E0F: 48 89 85 D8 FF FF FF                   OP_STORE_LOCAL -40
- 2E16: 48 8B 85 D8 FF FF FF                   OP_LOAD_LOCAL -40
- 2E1D: 50                                     OP_PUSH_RAX
- 2E1E: 48 83 EC 08                            OP_SUB_RSP 8
- 2E22: 48 8B 85 E8 FF FF FF                   OP_LOAD_LOCAL -24
- 2E29: 48 83 C4 08                            OP_ADD_RSP 8
- 2E2D: 59                                     OP_POP_RCX
- 2E2E: 01 C8                                  OP_ADD_EAX_ECX
- 2E30: 48 89 85 E0 FF FF FF                   OP_STORE_LOCAL -32
- 2E37:                                        OP_LABEL 3708
- 2E37: 48 8B 85 E0 FF FF FF                   OP_LOAD_LOCAL -32
- 2E3E: C9 C3                                  OP_LEAVE</pre>
+ 276D:                                        OP_LABEL 742
+ 276D: 55 48 89 E5 48 83 EC 50                OP_ENTER 80
+ 2775: 48 89 4D F8                            OP_STORE_LOCAL_ECX -8
+ 2779: 48 89 55 F0                            OP_STORE_LOCAL_EDX -16
+ 277D: 4C 89 45 E8                            OP_STORE_LOCAL_R8 -24
+ 2781: 31 C0                                  OP_XOR_EAX
+ 2783: 48 89 45 E0                            OP_STORE_LOCAL -32
+ 2787: 48 89 45 D8                            OP_STORE_LOCAL -40
+ 278B: 48 89 45 D8                            OP_STORE_LOCAL -40
+ 278F: 48 8B 45 F8                            OP_LOAD_LOCAL -8
+ 2793: 50                                     OP_PUSH_RAX
+ 2794: 48 83 EC 08                            OP_SUB_RSP 8
+ 2798: 48 8B 45 F0                            OP_LOAD_LOCAL -16
+ 279C: 48 83 C4 08                            OP_ADD_RSP 8
+ 27A0: 59                                     OP_POP_RCX
+ 27A1: 01 C8                                  OP_ADD_EAX_ECX
+ 27A3: 48 89 45 D8                            OP_STORE_LOCAL -40
+ 27A7: 48 8B 45 D8                            OP_LOAD_LOCAL -40
+ 27AB: 50                                     OP_PUSH_RAX
+ 27AC: 48 83 EC 08                            OP_SUB_RSP 8
+ 27B0: 48 8B 45 E8                            OP_LOAD_LOCAL -24
+ 27B4: 48 83 C4 08                            OP_ADD_RSP 8
+ 27B8: 59                                     OP_POP_RCX
+ 27B9: 01 C8                                  OP_ADD_EAX_ECX
+ 27BB: 48 89 45 E0                            OP_STORE_LOCAL -32
+ 27BF:                                        OP_LABEL 3818
+ 27BF: 48 8B 45 E0                            OP_LOAD_LOCAL -32
+ 27C3: C9 C3                                  OP_LEAVE</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">関数の入口（<code>OP_ENTER</code>）で <code>push rbp</code> / <code>mov rbp, rsp</code> をして、<code>rbp</code> を基準にする。そこから下（マイナスの方向）に変数を並べる。</div></div>
 <div class="cap">Sum3 のフレーム</div>
 <pre class="api">[rbp+8]    戻る場所
@@ -79,7 +79,7 @@ Print Sum3(1, 2, 3)</pre>
 [rbp-24]   c      ← r8 から写す
 [rbp-32]   Sum3   ← 戻り値の変数
 [rbp-40]   t      ← Dim したローカル変数
-  ……       （New / Delete などの作業場所、8KB）
+  ……       （呼び出す関数への引数を置く場所）
 [rsp]</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Windows の x64 では、はじめの 4 つの引数は <code>rcx</code>・<code>rdx</code>・<code>r8</code>・<code>r9</code> のレジスターで渡される。ActBa64 は、入口でそれをフレームに写しておく（<code>OP_STORE_LOCAL_ECX</code> など）。そのあとは、引数もふつうのローカル変数と同じに扱えるからね。</div></div>
 <div class="cap">AstLowerDecl.abp より（AstToIrCaptureParams の中）</div>
@@ -114,28 +114,55 @@ Print Sum3(1, 2, 3)</pre>
         j = j + 1
     Wend</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">引数でないローカル変数は、入口で 0 にしておく。コメントにあるとおり、これは文字列の GC（Vol15）のためでもある。スタックに残っていたゴミを、文字列へのポインターとまちがえないようにね。</div></div>
-<h2>8KB の作業場所</h2>
-<div class="cap">AstLowerDecl.abp より</div>
-<pre class="code">Sub AstToIrEmitEnter(ctx As *LowerCtx, labFn As Long, namePtr As *Byte)
-    Dim frame As Long
-    frame = LowAlign16(ctx-&gt;frameUsed + &amp;H28 + &amp;H2000)
-    If frame &lt; &amp;H28 Then frame = &amp;H28
+<h2>フレームの大きさ</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">フレームの大きさは、手続きの本体を全部下ろすまで分からない。<code>New</code> や <code>Delete</code> が、途中で一時的な置き場所を使うことがあるからだ。そこで、先に大きさ 0 の <code>OP_ENTER</code> を置いておいて、終わってから本当の大きさを書きこむ。</div></div>
+<div class="cap">AstLowerDecl.abp / AstLowerDll.abp より</div>
+<pre class="code">' 手続きの始まり（ラベル、前置き、デバッグ情報）
+Sub AstToIrEmitEnter(ctx As *LowerCtx, labFn As Long, namePtr As *Byte)
     g_lowFnLab = labFn
     IrEmit(ctx-&gt;list, OP_LABEL, labFn, 0)
-    IrEmit(ctx-&gt;list, OP_ENTER, frame, 0)
+    g_lowEnterOp = IrEmit(ctx-&gt;list, OP_ENTER, 0, 0)
     DbgFuncBegin(ctx-&gt;list, namePtr, labFn)
+End Sub
+
+' 手続きを下ろし終えてから、OP_ENTER にフレームの大きさを書く（New の一時領域の深さは本体を下ろすまで分からない）
+Sub LowFixFrame(ctx As *LowerCtx)
+    Dim list As *IrList
+    Dim ops As *IrOp
+    If g_lowEnterOp &lt; 0 Then Exit Sub
+    list = ctx-&gt;list
+    ops = list-&gt;ops
+    ' arg2 は変数が使う深さ（IrFrame が、引数の場所にできる余りを知るため）
+    ops[g_lowEnterOp].arg2 = LowFrameDepth(ctx, ops, list-&gt;count - 1)
+    ops[g_lowEnterOp].arg1 = LowAlign16(ops[g_lowEnterOp].arg2 + &amp;H28)
+    g_lowEnterOp = -1
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">フレームの大きさは、変数の分（<code>frameUsed</code>）に、<code>&amp;H28</code> と <code>&amp;H2000</code>（8KB）を足したものだ。<code>&amp;H2000</code> は、<code>New</code> や <code>Delete</code> で使う作業場所だよ。Sum3 は <code>sub rsp</code> が <code>&amp;H2050</code> バイトになる。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>LowFrameDepth</code> が、変数と一時的な置き場所の深さを調べる。それに <code>&amp;H28</code>（40 バイト。関数を呼ぶときに要る場所）を足して、16 の倍数にそろえる。Sum3 は変数が 5 つで 40 バイトだから、40 + 40 で 80 バイト（<code>&amp;H50</code>）だね。</div></div>
 <div class="cap">objdump で見た Sum3 の入口</div>
-<pre class="cmd">   140002da9:	55                   	push   rbp
-   140002daa:	48 89 e5             	mov    rbp,rsp
-   140002dad:	48 81 ec 00 10 00 00 	sub    rsp,0x1000
-   140002db4:	85 04 24             	test   DWORD PTR [rsp],eax
-   140002db7:	48 81 ec 00 10 00 00 	sub    rsp,0x1000
-   140002dbe:	85 04 24             	test   DWORD PTR [rsp],eax
-   140002dc1:	48 81 ec 50 00 00 00 	sub    rsp,0x50</pre>
+<pre class="cmd">   14000276d:	55                   	push   rbp
+   14000276e:	48 89 e5             	mov    rbp,rsp
+   140002771:	48 83 ec 50          	sub    rsp,0x50</pre>
+<h2>大きなフレーム</h2>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">大きな配列を <code>Dim</code> した関数だと、入口の形が変わる。1 万バイトの配列で見てみよう。</div></div>
+<div class="cap">big.abp</div>
+<pre class="code">#console
+Function Big() As Long
+    Dim b(9999) As Byte
+    b[0] = 1
+    Big = b[0]
+End Function
+Print Big()</pre>
+<div class="cap">objdump で見た Big の入口</div>
+<pre class="cmd">   14000276d:	55                   	push   rbp
+   14000276e:	48 89 e5             	mov    rbp,rsp
+   140002771:	48 81 ec 00 10 00 00 	sub    rsp,0x1000
+   140002778:	85 04 24             	test   DWORD PTR [rsp],eax
+   14000277b:	48 81 ec 00 10 00 00 	sub    rsp,0x1000
+   140002782:	85 04 24             	test   DWORD PTR [rsp],eax
+   140002785:	48 81 ec 40 07 00 00 	sub    rsp,0x740
+   14000278c:	85 04 24             	test   DWORD PTR [rsp],eax</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>sub rsp, 0x1000</code> と <code>test</code> を何回もやってる……。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Windows のスタックは、はじめは少しだけ用意されていて、<b>次のページ（4KB）にさわったときに広がる</b>しくみになっている。いきなり 8KB 先にさわると、そのしくみが働かずに落ちてしまう。だから、4KB ずつ <code>rsp</code> を下げて、そのたびにさわって（<code>test [rsp], eax</code>）広げていくんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Windows のスタックは、はじめは少しだけ用意されていて、<b>次のページ（4KB）にさわったときに広がる</b>しくみになっている。いきなり 1 万バイト先にさわると、そのしくみが働かずに落ちてしまう。だから、4KB ずつ <code>rsp</code> を下げて、そのたびにさわって（<code>test [rsp], eax</code>）広げていくんだ。最後の残りが 1KB より大きいときも、念のためさわっておく。</div></div>
 <div class="cap">Emitter.abp より</div>
 <pre class="code">Sub EmitProbe(cb As *CodeBuffer, frame As DWord)
     Dim left As DWord
@@ -145,7 +172,8 @@ End Sub</pre>
     While left &gt; page
         EmitProbeStep(cb, left, page)
     Wend
-    If left &lt;&gt; 0 Then EmitSubRspImm(cb, left)
+    If left &lt;&gt; 0 Then EmitSubRspN(cb, left)
+    If left &gt; &amp;H400 Then EmitProbeTouch(cb)
 End Sub
 
 ' push rbp; mov rbp, rsp; sub rsp, frame（4KB 超はページを触ってから）

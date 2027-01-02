@@ -32,9 +32,9 @@
 &gt; actba64 expr.abp -actba32 -X -o e32x.exe
 &gt; actba64 expr.abp -linux -o elin
 
-e64x.exe  14,336 バイト  PE32+ executable (console) x86-64, for MS Windows, 4 sections
-e32x.exe   9,216 バイト  PE32 executable (console) Intel 80386, for MS Windows, 3 sections
-elin      33,281 バイト  ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, no section header
+e64x.exe  11,264 バイト  PE32+ executable (console) x86-64, for MS Windows, 4 sections
+e32x.exe   7,680 バイト  PE32 executable (console) Intel 80386, for MS Windows, 3 sections
+elin      25,207 バイト  ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, no section header
 
 &gt; e64x.exe
 19
@@ -47,44 +47,40 @@ $ ./elin
 <pre class="cmd">&gt; actba64 expr.abp -actba32 -dumpcode -X -o e32b.exe
 ---- IR と機械語 ----
 [line 3]
- 248F: B8 05 00 00 00                         OP_MOV_EAX_IMM 5
- 2494: 50                                     OP_PUSH_RAX
- 2495: B8 80 33 40 00                         OP_LEA_RAX_GLOB 896
- 249A: 59                                     OP_POP_RCX
- 249B: 89 08                                  OP_STORE_PTR
+ 2245: B8 05 00 00 00                         OP_MOV_EAX_IMM 5
+ 224A: 89 C1                                  OP_MOV_RCX_RAX
+ 224C: B8 98 33 40 00                         OP_LEA_RAX_GLOB 920
+ 2251: 89 08                                  OP_STORE_PTR
 [line 4]
- 249D: B8 80 33 40 00                         OP_LEA_RAX_GLOB 896
- 24A2: 8B 00                                  OP_LOAD_PTR
- 24A4: 50                                     OP_PUSH_RAX
- 24A5: B8 02 00 00 00                         OP_MOV_EAX_IMM 2
- 24AA: 59                                     OP_POP_RCX
- 24AB: 01 C8                                  OP_ADD_EAX_ECX
- 24AD: 50                                     OP_PUSH_RAX
- 24AE: B8 03 00 00 00                         OP_MOV_EAX_IMM 3
- 24B3: 59                                     OP_POP_RCX
- 24B4: 0F AF C1                               OP_IMUL_EAX_ECX
- 24B7: 50                                     OP_PUSH_RAX
- 24B8: B8 80 33 40 00                         OP_LEA_RAX_GLOB 896
- 24BD: 8B 00                                  OP_LOAD_PTR
- 24BF: 50                                     OP_PUSH_RAX
- 24C0: B8 02 00 00 00                         OP_MOV_EAX_IMM 2
- 24C5: 89 C1                                  OP_MOV_ECX_EAX
- 24C7: 58                                     OP_POP_RAX
- 24C8: 99 F7 F9                               OP_IDIV_ECX
- 24CB: 59                                     OP_POP_RCX
- 24CC: 91                                     OP_XCHG_RAX_RCX
- 24CD: 29 C8                                  OP_SUB_EAX_ECX
- 24CF: 50                                     OP_PUSH_RAX
- 24D0: B8 88 33 40 00                         OP_LEA_RAX_GLOB 904
- 24D5: 59                                     OP_POP_RCX
- 24D6: 89 08                                  OP_STORE_PTR</pre>
+ 2253: B8 98 33 40 00                         OP_LEA_RAX_GLOB 920
+ 2258: 8B 00                                  OP_LOAD_PTR
+ 225A: 89 C1                                  OP_MOV_RCX_RAX
+ 225C: B8 02 00 00 00                         OP_MOV_EAX_IMM 2
+ 2261: 01 C8                                  OP_ADD_EAX_ECX
+ 2263: 89 C1                                  OP_MOV_RCX_RAX
+ 2265: B8 03 00 00 00                         OP_MOV_EAX_IMM 3
+ 226A: 0F AF C1                               OP_IMUL_EAX_ECX
+ 226D: 50                                     OP_PUSH_RAX
+ 226E: B8 98 33 40 00                         OP_LEA_RAX_GLOB 920
+ 2273: 8B 00                                  OP_LOAD_PTR
+ 2275: 50                                     OP_PUSH_RAX
+ 2276: B8 02 00 00 00                         OP_MOV_EAX_IMM 2
+ 227B: 89 C1                                  OP_MOV_ECX_EAX
+ 227D: 58                                     OP_POP_RAX
+ 227E: 99 F7 F9                               OP_IDIV_ECX
+ 2281: 59                                     OP_POP_RCX
+ 2282: 91                                     OP_XCHG_RAX_RCX
+ 2283: 29 C8                                  OP_SUB_EAX_ECX
+ 2285: 89 C1                                  OP_MOV_RCX_RAX
+ 2287: B8 A0 33 40 00                         OP_LEA_RAX_GLOB 928
+ 228C: 89 08                                  OP_STORE_PTR</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Vol17 の 64 ビット版とくらべてみよう。</div></div>
 <table class="t"><tr><th></th><th>64 ビット</th><th>32 ビット</th></tr>
-<tr><td><code>OP_PUSH_RAX</code> のあと</td><td><code>sub rsp, 8</code>（16 にそろえる）</td><td>無し</td></tr>
-<tr><td><code>OP_LEA_RAX_GLOB</code>（<code>x</code> の場所）</td><td><code>lea rax, [rip+ずれ]</code>（場所からの相対。1112 番地）</td><td><code>mov eax, 0x403380</code>（絶対アドレス。896 番地）</td></tr>
+<tr><td>左の項を取っておく</td><td><code>push rax</code> と <code>sub rsp, 8</code>（16 にそろえる）</td><td><code>mov ecx, eax</code>（<code>sub</code> が無いので、見直しで <code>push</code> も消えることが多い）</td></tr>
+<tr><td><code>OP_LEA_RAX_GLOB</code>（<code>x</code> の場所）</td><td><code>lea rax, [rip+ずれ]</code>（場所からの相対。1136 番地）</td><td><code>mov eax, 0x403398</code>（絶対アドレス。920 番地）</td></tr>
 <tr><td><code>OP_LOAD_PTR</code></td><td><code>mov rax, [rax]</code>（48 8B 00）</td><td><code>mov eax, [eax]</code>（8B 00）</td></tr>
 <tr><td><code>OP_XCHG_RAX_RCX</code></td><td><code>xchg rax, rcx</code>（48 91）</td><td><code>xchg eax, ecx</code>（91）</td></tr></table>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">IR の名前は <code>RAX</code> のままでも、<code>CodeGen32.abp</code> は <code>eax</code> として機械語にする。命令の頭の <code>48</code>（REX、64 ビットの印）が無いだけで、同じ形の命令になるものが多いんだ。<code>x</code> の場所が 1112 と 896 でちがうのは、ヘッダーのグローバル変数に、ポインターの大きさ（8 と 4）で場所が変わるものがあるからだ。また、32 ビットには「場所からの相対」の番地の書き方が無いので、グローバル変数や文字列は絶対アドレス（イメージの先頭 <code>0x400000</code> から）で書く。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">IR の名前は <code>RAX</code> のままでも、<code>CodeGen32.abp</code> は <code>eax</code> として機械語にする。命令の頭の <code>48</code>（REX、64 ビットの印）が無いだけで、同じ形の命令になるものが多いんだ。<code>x</code> の場所が 1136 と 920 でちがうのは、ヘッダーのグローバル変数に、ポインターの大きさ（8 と 4）で場所が変わるものがあるからだ。また、32 ビットには「場所からの相対」の番地の書き方が無いので、グローバル変数や文字列は絶対アドレス（イメージの先頭 <code>0x400000</code> から）で書く。</div></div>
 <div class="cap">CodeGen32.abp より</div>
 <pre class="code">Function CgAbs32Glob(dataRva As DWord, globOff As DWord) As DWord
     Dim a As DWord
@@ -141,9 +137,25 @@ End Sub</pre>
 <ul><li>ELF には Windows のローダーが無いので、IAT の箱には、コンパイラーがはじめから絶対アドレスを書いておく。</li>
 <li>Windows 用の機械語をそのまま使えるように、<code>.text</code> などは PE と同じ RVA に置き、イメージの先頭を <code>0x400000</code> にする。</li>
 <li>C のライブラリーは使わない（静的な ELF）。<code>Lib "libc.so.6"</code> の <code>Declare</code> があるときだけ、動的リンクの ELF にして、Win64 → SysV の約束に並べかえる踏み台をはさむ。</li></ul>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">Vol2 で見たとおり、Linux 版の actba64 も、この方法で作られた ELF だ。5 万行のコンパイラーが、Windows の API の代わりを少し用意するだけで、Linux でも動いてしまうんだよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">Vol2 で見たとおり、Linux 版の actba64 も、この方法で作られた ELF だ。6 万行のコンパイラーが、Windows の API の代わりを少し用意するだけで、Linux でも動いてしまうんだよ。</div></div>
+<h2>Mac、JavaScript、WebAssembly</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">Vol3 の使い方には、<code>-mac</code> や <code>-js</code> もあったよね？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">IR から先を切りかえれば、もっと別の出力も作れる。今の ActBa64 には、Linux のあとに足した出力が 4 つあるんだ。</div></div>
+<div class="cap">同じソースを JavaScript と WebAssembly に</div>
+<pre class="cmd">&gt; actba64 expr.abp -X -js -o expr.js
+&gt; node expr.js
+19
+&gt; actba64 expr.abp -X -wasm -o exprw.js
+&gt; node exprw.js
+19</pre>
+<table class="t"><tr><th>オプション</th><th>IR から何を作るか</th><th>主なファイル</th></tr>
+<tr><td><code>-mac</code></td><td>Linux と同じやり方。機械語は x64 のまま、ファイルの形を Mach-O にする</td><td><code>MacStub</code> <code>MachoWriter</code></td></tr>
+<tr><td><code>-mac-arm64</code></td><td><code>rax</code> を <code>x0</code>、<code>rcx</code> を <code>x1</code> ……と読みかえて、arm64 の機械語にする</td><td><code>A64</code> <code>CodeGenA64</code> <code>MachoSign</code></td></tr>
+<tr><td><code>-js</code></td><td>機械語を作らず、IR の 1 命令を JavaScript の文に写す。手続き 1 つが、JavaScript の関数 1 つになる</td><td><code>Js*</code></td></tr>
+<tr><td><code>-wasm</code></td><td>手続き 1 つを WebAssembly の関数 1 つにして、JavaScript のファイルの中に入れる</td><td><code>Wasm*</code></td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バクスビー</span></div><div class="say">x64 の命令そのままの名前の IR でも、「<code>rax</code> という名前の変数に足す」と読めば、JavaScript にも写せる。IR をはさんでおいたおかげだね。この 4 つの出力のソースが、Vol2 の <code>OtherOut.abp</code> で、ActiveBasic 4.20 のときだけ外しているものだよ。</div></div>
 
-<div class="nav"><span><a href="../step18/">&lt;&lt; Vol18. exe を書く ― インポートと PE</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step20/">Vol20. まとめ ― 5 万行の歩き方 &gt;&gt;</a></span></div>
+<div class="nav"><span><a href="../step18/">&lt;&lt; Vol18. exe を書く ― インポートと PE</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step20/">Vol20. まとめ ― 6 万行の歩き方 &gt;&gt;</a></span></div>
 <div class="foot">
 この講座の文章は、ActBa64 のソースを読んで書き下ろしたものです。<br>ActiveBasic は山本大祐さん（Discoversoft）の作品です。ActBa64 は ActiveBasic との互換を目標にした個人の実装で、ActiveBasic 公式とは関係ありません。ActBa64 も ActiveBasic を使って作られています。<br>キャラクター: あくとばちゃん、バクスビー
 </div>

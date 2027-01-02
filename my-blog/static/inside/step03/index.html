@@ -59,11 +59,32 @@
         ElseIf IsOptLinux(arg) Then
             TySetLinux(1)
             i = i + 1
+        ElseIf ByteStrEqCI("-mac", arg) Then
+            TySetMac(1)
+            i = i + 1
+        ElseIf ByteStrEqCI("-mac-arm64", arg) Then
+            TySetArm64(1)
+            i = i + 1
+        ElseIf ByteStrEqCI("-js", arg) Then
+            TySetJs(1)
+            i = i + 1
+        ElseIf ByteStrEqCI("-wasm", arg) Then
+            TySetWasm(1)
+            i = i + 1
         ElseIf IsOptDeadStrip(arg) Then
             TySetDeadStrip(1)
             i = i + 1
         ElseIf IsOptDebugBuild(arg) Then
             TySetDebugBuild(1)
+            i = i + 1
+        ElseIf IsOptSjis(arg) Then
+            TySetSjis(1)
+            i = i + 1
+        ElseIf ByteStrEqCI("-stack", arg) Or ByteStrEqCI("/stack", arg) Then
+            TakeOptStack(i + 1)
+            i = i + 2
+        ElseIf ByteStrEqCI("-bounds", arg) Or ByteStrEqCI("/bounds", arg) Then
+            TySetBounds(1)
             i = i + 1
         ElseIf IsOptN88(arg) Then
             CompSetN88(1)
@@ -72,10 +93,7 @@
             CompSetAB2(1)
             i = i + 1
         Else
-            If haveSrc &lt;&gt; 0 Then
-                Print "error: " + Tr$(1172, "unexpected argument")
-                USAGE()
-            End If
+            CheckSrcArg(arg, haveSrc)
             lstrcpy(VarPtr(srcName), arg)
             haveSrc = 1
             i = i + 1
@@ -84,6 +102,14 @@
 
     If haveSrc = 0 Then
         USAGE()
+    End If
+    If TyIsSjis() &lt;&gt; 0 And (TyIsLinux() &lt;&gt; 0 Or TyIsJs() &lt;&gt; 0) Then
+        Print "error: " + Tr$(1194, "-sjis is only for Windows output; it cannot be used with -linux, -mac, -js or -wasm")
+        ExitProcess(1)
+    End If
+    If TyStackSize(0) &lt;&gt; 0 And (TyIsLinux() &lt;&gt; 0 Or TyIsJs() &lt;&gt; 0) Then
+        Print "error: " + Tr$(1207, "-stack is only for Windows output; it cannot be used with -linux, -mac, -js or -wasm")
+        ExitProcess(1)
     End If
     If haveOut = 0 Then
         haveOut = PpResolvePjOut(VarPtr(srcName), VarPtr(outName))
@@ -100,7 +126,7 @@ End Sub
 
 Main()
 End</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">コマンドラインを 1 つずつ見て、<code>-o</code> なら出力のパス、<code>-actba32</code> なら 32 ビット、<code>-linux</code> なら Linux……と、印を立てていく。オプションでないものは、ソースのファイル名だ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">コマンドラインを 1 つずつ見て、<code>-o</code> なら出力のパス、<code>-actba32</code> なら 32 ビット、<code>-linux</code> なら Linux……と、印を立てていく。オプションでないものは、ソースのファイル名だ。<code>CheckSrcArg</code> は、知らないオプションや余分な引数がそこに来たら、エラーにして止める。</div></div>
 <div class="cap">actba64.abp より</div>
 <pre class="code">' -actba32 / /actba32
 ' 戻り値 true : 成り立つ  false : 成り立たない
@@ -116,10 +142,17 @@ End Function</pre>
 <div class="cap">何も付けずに動かしたところ（USAGE）</div>
 <pre class="cmd">&gt; actba64
 actba64 - ActiveBasic subset compiler
-usage: actba64 &lt;src.abp|.pj&gt; [-actba32] [-linux] [-X] [-debug] [-pN88] [-pAB2] -o &lt;out&gt;
+usage: actba64 &lt;src.abp|.pj&gt; [-actba32] [-linux] [-mac] [-mac-arm64] [-js] [-wasm] [-X] [-debug] [-bounds] [-stack &lt;size&gt;] [-sjis] [-pN88] [-pAB2] -o &lt;out&gt;
   -linux write a static x86-64 Linux ELF
-  -X     drop procedures that are never called (always on with -linux)
+  -mac   write an x86-64 macOS executable (Mach-O; on Apple silicon it needs Rosetta 2)
+  -mac-arm64 write an arm64 macOS executable for Apple silicon (ad-hoc signed)
+  -js    write JavaScript (run with node; needs actba64_jsrt.js next to actba64.exe)
+  -wasm  like -js, but the code is WebAssembly inside the .js file (faster)
+  -X     drop procedures that are never called (always on with -linux and -mac)
   -debug define _DEBUG; without -o, write .pj #OUTPUT_DEBUG
+  -bounds check array indexes at run time; stop with the file and line when one is out of range
+  -stack stack size of the .exe, such as 16M (default: 8M, or 1M with -actba32)
+  -sjis  strings are Shift_JIS (default: UTF-8) and API names without A/W call the A version, like AB4; defines _SJIS
   -pN88 read the source as N88-BASIC (line numbers optional)
   -pAB2 read the source as ActiveBasic 2.62
   -o optional if .pj has #OUTPUT_RELEASE</pre>
@@ -129,7 +162,12 @@ usage: actba64 &lt;src.abp|.pj&gt; [-actba32] [-linux] [-X] [-debug] [-pN88] [-p
 <tr><td>（なし）</td><td>—</td><td>64 ビットの Windows の exe（PE32+）</td></tr>
 <tr><td><code>-actba32</code></td><td><code>TySetTarget32(1)</code></td><td>32 ビットの Windows の exe（PE32）</td></tr>
 <tr><td><code>-linux</code></td><td><code>TySetLinux(1)</code></td><td>x86-64 Linux の実行ファイル（ELF）</td></tr>
+<tr><td><code>-mac</code> / <code>-mac-arm64</code></td><td><code>TySetMac(1)</code> / <code>TySetArm64(1)</code></td><td>Mac の実行ファイル（Mach-O）。Intel / Apple シリコン</td></tr>
+<tr><td><code>-js</code> / <code>-wasm</code></td><td><code>TySetJs(1)</code> / <code>TySetWasm(1)</code></td><td>JavaScript / WebAssembly（node やブラウザーで動く）</td></tr>
 <tr><td><code>-X</code></td><td><code>TySetDeadStrip(1)</code></td><td>呼ばれない関数を消す</td></tr>
+<tr><td><code>-bounds</code></td><td><code>TySetBounds(1)</code></td><td>配列の添字が範囲の外なら、実行中に止める</td></tr>
+<tr><td><code>-stack</code></td><td><code>TakeOptStack</code></td><td>スタックの大きさを決める</td></tr>
+<tr><td><code>-sjis</code></td><td><code>TySetSjis(1)</code></td><td>文字列を Shift_JIS にする（ActiveBasic 4 と同じ）</td></tr>
 <tr><td><code>-debug</code></td><td><code>TySetDebugBuild(1)</code></td><td><code>_DEBUG</code> を定義し、デバッグ情報（.abdbg）も書く</td></tr>
 <tr><td><code>-pN88</code> / <code>-pAB2</code></td><td><code>CompSetN88</code> / <code>CompSetAB2</code></td><td>N88-BASIC / ActiveBasic 2.62 のソースとして読む</td></tr></table>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">「どこへ出すか」は、<code>Ty</code> で始まる関数でグローバルな印にしておいて、あとの段階が <code>TyIs32()</code> や <code>TyIsLinux()</code> で調べる。構文解析や下ろす段階は、ほとんど出力先を気にしない。気にするのは、機械語と exe を作る最後の段階だけだ。</div></div>
@@ -137,7 +175,7 @@ usage: actba64 &lt;src.abp|.pj&gt; [-actba32] [-linux] [-X] [-debug] [-pN88] [-p
 <div class="cap">Compiler.abp より</div>
 <pre class="code">Function CompileInput(srcPath As *Byte, outPath As *Byte) As Long
     If TyIsLinux() &lt;&gt; 0 And TyIs32() &lt;&gt; 0 Then
-        Print "error: " + Tr$(1094, "-linux cannot be combined with -actba32")
+        Print "error: " + Tr$(1094, "-linux and -mac cannot be combined with -actba32")
         CompileInput = 0
         Exit Function
     End If
@@ -173,12 +211,11 @@ Print c
 Foo(1)</pre>
 <div class="cap">日本語のメッセージ</div>
 <pre class="cmd">&gt; actba64 errs.abp -o errs.exe
-error: errs.abp(5): API / 関数 'Foo' が見つかりません
 error: errs.abp(3): "b" 無効な識別子です。
 error: errs.abp(4): "c" 無効な識別子です。
-error: エラー 2 件</pre>
+error: errs.abp(5): API / 関数 'Foo' が見つかりません
+error: エラー 3 件</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">エラーは <code>ファイル(行): メッセージ</code> の形で、1 回のコンパイルで複数出る。<code>Diag.abp</code> が、エラーを 4096 個までためておいて、最後にまとめて表示するんだ。</div></div>
-<p class="note">この例では 3 つのエラーが表示されていますが、最後の行は「エラー 2 件」になっています。<code>Foo</code> が見つからないエラーは、ほかとちがう道（<code>LowPrintErr</code>）で表示されているため、数に入っていないようです。</p>
 
 <div class="nav"><span><a href="../step02/">&lt;&lt; Vol2. 自分で自分をコンパイルする</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step04/">Vol4. 前処理 ― 1 本のソースにまとめる &gt;&gt;</a></span></div>
 <div class="foot">

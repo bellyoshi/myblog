@@ -73,19 +73,39 @@ End Function</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">文字列を作るときは、<code>HeapAlloc</code> で借りて、その場所を <code>blocks[]</code> という表に登録しておく。</div></div>
 <div class="cap">Include\default\StringGc.abp より</div>
 <pre class="code">Sub StrCollect()
+    If StrGcDue() = 0 Then Exit Sub
+    StrGcSortBlocks()
     StrGcMarkPrecRoots()
     GcMarkUserBss()
     GcMarkStack()
+    StrGcMarkHeap()
     StrGcSweep()
-    StrGcClearMarks()
 End Sub</pre>
-<ol><li><b>しるしを付ける（マーク）。</b> 今使われている文字列に、しるしを付ける。グローバル変数の String は場所が分かっているので、正確に（precise）。さらに、グローバル変数の領域全体とスタック全体を見て、文字列のアドレスに<b>見える</b>値にも（conservative）。</li>
-<li><b>掃除する（スイープ）。</b> <code>blocks[]</code> のうち、しるしの無い文字列を <code>HeapFree</code> で返す。</li>
-<li>しるしを消して、次に備える。</li></ol>
+<ol><li><b>しるしを付ける（マーク）。</b> 今使われている文字列に、しるしを付ける。グローバル変数の String は場所が分かっているので、正確に（precise）。さらに、グローバル変数の領域全体とスタック全体を見て、文字列のアドレスに<b>見える</b>値にも（conservative）。<code>New</code> や <code>malloc</code> で借りた場所の中も、同じように見る（<code>StrGcMarkHeap</code>）。</li>
+<li><b>掃除する（スイープ）。</b> <code>blocks[]</code> のうち、しるしの無い文字列を <code>HeapFree</code> で返す。残した文字列のしるしも、ここで消して次に備える。</li></ol>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">「アドレスに見える値」って？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">スタックには、ローカル変数や、式の途中で <code>push</code> した値などが混ざっている。どれが文字列か、正確には分からない。そこで、「文字列のある範囲を指している値は、全部文字列かもしれない」と考えて、しるしを付ける。安全なほうにまちがえるわけだね。これを<b>保守的（conservative）な GC</b> と言う。ただの数がたまたま文字列のアドレスと同じだと、その文字列は片付けられずに残るけど、まちがって片付けることはない。</div></div>
 <h2>いつ片付ける？</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">Vol11〜13 の IR に、<code>OP_CALL_LAB ... &lt;StrCollect&gt;</code> がたくさん出てきたね。<code>Print</code> のあとや、ループの先頭などに、コンパイラーが <code>StrCollect</code> の呼び出しを入れている。この場所を<b>セーフポイント</b>と言う。式の途中のように、文字列が <code>rax</code> にしかない場所では呼ばないようにしているんだ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">でも、<code>StrCollect</code> を呼んでも、いつも片付けるわけじゃない。最初の <code>StrGcDue</code> が「まだいいよ」と言えば、すぐに帰る。</div></div>
+<div class="cap">Include\default\StringGc.abp より</div>
+<pre class="code">' 回収するときか。戻り値 1 : する  0 : しない
+' 塊が 前回残った数の 2 倍・STRGC_MIN_COLLECT・ユーザー BSS の 1/32（バイト）・ヒープをたどる手間（g_sgcWork）の
+' どれにも届いたら回収する。
+' 回収は 生きた数 と 走査する語数 に比例するので、毎回のセーフポイントで回すと
+' 大きな String 配列を埋めるループが 2 乗で遅くなる
+Function StrGcDue() As Long
+    Dim t As Long
+    Dim b As Long
+    StrGcDue = 0
+    t = g_sgcNext
+    If t &lt; STRGC_MIN_COLLECT Then t = STRGC_MIN_COLLECT
+    b = StrGcUserBssSize() \ 32
+    If t &lt; b Then t = b
+    If t &lt; g_sgcWork Then t = g_sgcWork
+    If StrGcGetCount() &gt;= t Then StrGcDue = 1
+End Function</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">文字列が 1024 個たまるまでは片付けない。前に片付けて残った数の 2 倍になるのも待つ。しるしを付ける仕事は、生きている文字列が多いほど時間がかかるから、毎回やると遅くなってしまうんだ。</div></div>
 <div class="cap">str.abp</div>
 <pre class="code">#console
 Dim s As String, t As String, i As Long
@@ -102,8 +122,8 @@ Print StrGcGetCount()</pre>
 <pre class="cmd">&gt; str.exe
 5
 5	5
-6</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>s = s + "x"</code> と <code>Left$</code> で、ループの中で 20 万回も文字列を作っている。でも、最後に <code>blocks[]</code> に残っている文字列は 6 個だけだ。<code>t</code> が指す <code>"ab" + Chr$(0) + "cd"</code> も、ちゃんと残っている。</div></div>
+720</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>s = s + "x"</code> と <code>Left$</code> で、ループの中で 20 万回も文字列を作っている。でも、最後に <code>blocks[]</code> に残っている文字列は 720 個だけだ。最後に片付けてから、次の 1024 個がたまる途中なんだね。<code>t</code> が指す <code>"ab" + Chr$(0) + "cd"</code> も、ちゃんと残っている。</div></div>
 <p class="note">StrGcGetCount は、Include\default\StringGc.abp の中の関数です。ふだんのプログラムで使うものではありませんが、ここでは GC の様子を見るために呼びました。</p>
 <h2>コンパイラーの手伝い</h2>
 <table class="t"><tr><th>コンパイラーがすること</th><th>どこ</th></tr>

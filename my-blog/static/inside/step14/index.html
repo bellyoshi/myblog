@@ -60,11 +60,21 @@ Print F(1, 2, 3, 4, 5)</pre>
   OP_MOV_RDX_RAX 0, 0
   OP_LOAD_RSP_RAX 0, 0
   OP_MOV_RCX_RAX 0, 0
-  OP_CALL_LAB 725, 0  &lt;F&gt;
+  OP_CALL_LAB 742, 0  &lt;F&gt;
   OP_ADD_RSP 48, 0</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">まず <code>sub rsp, 48</code> で、引数を置く場所を空ける。5 つの引数を、<b>左から順に計算して</b> <code>[rsp+0]</code>、<code>[rsp+8]</code> …… に置いていく。全部置き終わってから、はじめの 4 つを <code>r9</code>・<code>r8</code>・<code>rdx</code>・<code>rcx</code> に読み直して <code>call</code> する。5 つめは <code>[rsp+32]</code> に置いたままだ。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">いきなりレジスターに入れればいいのに、どうして一度スタックに置くの？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">引数の式の中で、別の関数を呼ぶかもしれないからだ。たとえば <code>F(1, G(2))</code> だと、<code>1</code> を <code>rcx</code> に入れたあとで <code>G</code> を呼ぶと、<code>rcx</code> がこわされてしまう。全部の引数を計算し終わるまで、レジスターに入れるのを待つんだ。この置き場所が、ちょうど約束の「ホーム領域」と重なっている。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ただし、この形のまま機械語になるわけじゃない。今の例のように、読み直すまでにレジスターがこわれないと分かる引数は、あとの見直し（Vol17）で、はじめからレジスターに入れるように直される。</div></div>
+<div class="cap">見直したあと（-dumpcode の表示）</div>
+<pre class="cmd">[line 5]
+ 294B: B9 01 00 00 00                         OP_ARG_IMM 1
+ 2950: BA 02 00 00 00                         OP_ARG_IMM 2
+ 2955: 41 B8 03 00 00 00                      OP_ARG_IMM 3
+ 295B: 41 B9 04 00 00 00                      OP_ARG_IMM 4
+ 2961: B8 05 00 00 00                         OP_MOV_EAX_IMM 5
+ 2966: 48 89 44 24 20                         OP_STORE_RSP_RAX 32
+ 296B: E8 FD FD FF FF                         OP_CALL_LAB 742  &lt;F&gt;</pre>
 <div class="cap">AstLowerArgEmit.abp より</div>
 <pre class="code">' 実引数を rsp+0.. のホーム領域へ格納（ByRef ビット / 仮引数型変換つき）
 ' 戻り値 true : 正常終了  false : エラーあり
@@ -81,8 +91,8 @@ End Function</pre>
 <h2>呼ばれる側</h2>
 <div class="cap">呼ばれる側（関数 F）</div>
 <pre class="cmd">[Function F]
-  OP_LABEL 725, 0  &lt;F&gt;
-  OP_ENTER 8288, 0
+  OP_LABEL 742, 0  &lt;F&gt;
+  OP_ENTER 96, 48
   OP_STORE_LOCAL_ECX -8, 0
   OP_STORE_LOCAL_EDX -16, 0
   OP_STORE_LOCAL_R8 -24, 0
@@ -97,7 +107,7 @@ End Function</pre>
   OP_POP_RCX 0, 0
   OP_ADD_EAX_ECX 0, 0
   OP_STORE_LOCAL -48, 0
-  OP_LABEL 3708, 0
+  OP_LABEL 3818, 0
   OP_LOAD_LOCAL -48, 0
   OP_LEAVE 0, 0</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">呼ばれた側は、<code>rcx</code>・<code>rdx</code>・<code>r8</code>・<code>r9</code> をフレームに写す（Vol12）。5 つめの <code>e</code> は、呼ぶ側が <code>[rsp+32]</code> に置いたものが、<code>[rbp+48]</code> に見える。</div></div>
@@ -123,7 +133,7 @@ Const ABI_STACK_ARG0 = 48</pre>
   OP_STORE_RSP_RAX 0, 0
   OP_LOAD_RSP_RAX 0, 0
   OP_MOV_RCX_RAX 0, 0
-  OP_CALL_API 2, 17449  "ExitProcess"
+  OP_CALL_API 2, 14717  "ExitProcess"
   OP_ADD_RSP 32, 0
   OP_LEAVE 0, 0</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>OP_CALL_API 2, …  "ExitProcess"</code> の <code>2</code> は DLL の番号（<code>IR_DLL_KERNEL32</code>）だ。機械語にするときに、<code>call [rip + IAT の場所]</code> という命令になる。IAT（インポート アドレス テーブル）は、Windows が exe を読み込むときに、API の本当のアドレスを書き込んでくれる表だよ（Vol18）。</div></div>

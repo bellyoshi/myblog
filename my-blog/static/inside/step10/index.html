@@ -41,6 +41,7 @@ Function AstToIr(ast As *Ast, list As *IrList, ByRef subsystemOut As Long) As bo
     nodes = ast-&gt;nodes
     prog = ast-&gt;root
     If nodes[prog].kind &lt;&gt; AST_PROGRAM Then Exit Function
+    LowDropSysVar(ast)
 
     If Not AstToIrAlloc() Then
         LowFreeAstBufs()
@@ -76,6 +77,9 @@ Function AstToIr(ast As *Ast, list As *IrList, ByRef subsystemOut As Long) As bo
     ElseIf TyIsDeadStrip() &lt;&gt; 0 Then
         LxPrune(list, VarPtr(g_expLabs(0)), g_expCount)
     End If
+    IjClean(list)
+    ' -js は命令を JS の式にするので、機械語のための置き換えは要らない
+    If TyIsJs() = 0 Then IpRun(list)
 
     DbgAddGlobals(VarPtr(ctx))
     LowFreeAstBufs()
@@ -87,13 +91,14 @@ Function AstToIr(ast As *Ast, list As *IrList, ByRef subsystemOut As Long) As bo
     g_globDataSize = 0
     AstToIr = true
 End Function</pre>
-<h2>5 つの段</h2>
+<h2>6 つの段</h2>
 <table class="t"><tr><th>段</th><th>関数</th><th>すること</th></tr>
 <tr><td>1. 登録</td><td><code>AstToIrBindMod</code></td><td><code>Declare</code>、<code>Const</code>、<code>Function</code>/<code>Sub</code> の名前、モジュールの <code>Dim</code>（グローバル変数）を表に登録する</td></tr>
 <tr><td>2. 入口</td><td><code>LowEmitEntry</code></td><td>IR の先頭に「本体へ飛ぶ」<code>OP_JMP</code> を置く</td></tr>
 <tr><td>3. 手続き</td><td><code>AstToIrEmitFuncs</code></td><td><code>Function</code> と <code>Sub</code> を 1 つずつ IR にする（ヘッダーの分も、自分の分も）</td></tr>
 <tr><td>4. 本体</td><td><code>AstToIrEmitTail</code></td><td>手続きの外の文（モジュールの本体）を IR にする</td></tr>
-<tr><td>5. 実行時ルーチン</td><td><code>AstToIrEmitRt</code></td><td>文字列の連結や <code>Print</code> などの下請けを IR で足す</td></tr></table>
+<tr><td>5. 実行時ルーチン</td><td><code>AstToIrEmitRt</code></td><td>文字列の連結や <code>Print</code> などの下請けを IR で足す</td></tr>
+<tr><td>6. 見直し</td><td><code>LxPrune</code> / <code>IjClean</code> / <code>IpRun</code></td><td>呼ばれない手続き（<code>-X</code> と Linux・Mac のとき）と、むだな命令を消す（Vol17・Vol18）</td></tr></table>
 <div class="cap">AstLowerDriver.abp より</div>
 <pre class="code">Function AstToIrBindMod(ctx As *LowerCtx, prog As Long, list As *IrList) As boolean
     Dim nodes As *AstNode
@@ -107,6 +112,7 @@ End Function</pre>
     If Not LowInjectStrGcStubs(ctx) Then Exit Function
     ' module-level Dim -&gt; globals (before any function emit; nested Dims in main too)
     If Not LowCollectDimsInList(ctx, nodes[prog].left, 1) Then Exit Function
+    If ctx-&gt;err &lt;&gt; 0 Then Exit Function
     LnReserveDepth()
     LowVtReserve(ast-&gt;types)
     LowCollectPreciseGlobRoots()
@@ -127,7 +133,7 @@ End Function</pre>
 <div class="cap">exe の .text の先頭</div>
 <pre class="cmd">$ objdump -d hello_x.exe （先頭だけ）
 0000000140001000 &lt;.text&gt;:
-   140001000:	e9 42 1d 00 00       	jmp    0x140002d47
+   140001000:	e9 37 17 00 00       	jmp    0x14000273c
    140001005:	55                   	push   rbp</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">exe の機械語も、本当に <code>jmp</code> から始まっている。Windows は .text の先頭から実行を始めるので、まず本体へ飛ぶんだね。</div></div>
 <h2>下ろすときの道具箱</h2>

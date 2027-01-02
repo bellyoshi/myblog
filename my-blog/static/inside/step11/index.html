@@ -56,51 +56,46 @@ Const OP_JE = 24
 Const OP_JNE = 25
 Const OP_JL = 26</pre>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say"><code>OP_ADD_EAX_ECX</code>、<code>OP_PUSH_RAX</code>……。これ、x64 の命令の名前そのままだ！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。ActBa64 の IR は、「x64 の命令を 1 つずつ名前にしたもの」なんだ。だから、機械語にするのはとても簡単。1 つの IR を、決まった数バイトの機械語にするだけだ。全部で 172 種類ある。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">そう。ActBa64 の IR は、「x64 の命令を 1 つずつ名前にしたもの」なんだ。だから、機械語にするのはとても簡単。1 つの IR を、決まった数バイトの機械語にするだけだ。全部で 182 種類ある。</div></div>
 <div class="cap">IR.abp より</div>
 <pre class="code">Type IrOp
     op As Long
     arg1 As DWord
     arg2 As DWord
     strId As Long
+    ' 名前や文字列の StrPool の番号（list-&gt;strs）。0 なら無い
+    strAt As Long
 End Type
 
 Type IrList
     ops As *IrOp
-    strs As *Byte
+    strs As StrPool
     count As Long
     capacity As Long
     frameSize As Long
     globSize As Long
 End Type</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">1 つの IR は、命令の種類（<code>op</code>）と、2 つの引数（<code>arg1</code> <code>arg2</code>）だけ。文字列が要る命令（文字列の定数や API の名前）は、<code>strs</code> という別の表に入れる。</div></div>
-<div class="cap">IR.abp より</div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">1 つの IR は、命令の種類（<code>op</code>）と、2 つの引数（<code>arg1</code> <code>arg2</code>）だけ。文字列が要る命令（文字列の定数や API の名前）は、<code>strs</code> という別の入れものに入れて、その番号を <code>strAt</code> に持つ。</div></div>
+<div class="cap">IrBuild.abp より</div>
 <pre class="code">Function IrEmit(list As *IrList, op As Long, arg1 As DWord, arg2 As DWord) As Long
     Dim ops As *IrOp
     Dim i As Long
-    Dim strs As *Byte
     Dim newCap As Long
     Dim p As *Byte
-    IrEmit = -1
     If list-&gt;count &gt;= list-&gt;capacity Then
         newCap = list-&gt;capacity * 2
-        If newCap &lt;= list-&gt;capacity Then Exit Function
         p = MemGrow(list-&gt;ops As BytePtr, BytesN(list-&gt;capacity, SizeOf(IrOp)), BytesN(newCap, SizeOf(IrOp)))
-        If p = NULL Then Exit Function
+        If p = NULL Then OomStop()
         list-&gt;ops = p As *IrOp
-        p = MemGrow(list-&gt;strs, BytesN(list-&gt;capacity, IR_STR_LEN), BytesN(newCap, IR_STR_LEN))
-        If p = NULL Then Exit Function
-        list-&gt;strs = p
         list-&gt;capacity = newCap
     End If
     ops = list-&gt;ops
-    strs = list-&gt;strs
     i = list-&gt;count
     ops[i].op = op
     ops[i].arg1 = arg1
     ops[i].arg2 = arg2
     ops[i].strId = -1
-    strs[i * IR_STR_LEN] = 0
+    ops[i].strAt = 0
     IrEmit = i
     list-&gt;count = i + 1
 End Function</pre>
@@ -108,7 +103,7 @@ End Function</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">「x64 の命令そのままなら、直接機械語を出せばいいのに」と思うかもしれない。IR をはさむ理由は 3 つある。</div></div>
 <ol><li><b>出力先を切りかえられる。</b> 同じ IR を、x64 の機械語にも、i386 の機械語にもできる（Vol19）。名前は x64 でも、32 ビットでは <code>rax</code> を <code>eax</code> として読みかえる。</li>
 <li><b>場所を後で決められる。</b> ラベルやグローバル変数の場所は、IR の段階では番号のまま。機械語にするときに決める（Vol17）。</li>
-<li><b>あとから見直せる。</b> 呼ばれない手続きを消す <code>-X</code>（Vol18）は、IR の並びを調べて、届かない手続きを <code>OP_NOP</code> にする。</li></ol>
+<li><b>あとから見直せる。</b> 呼ばれない手続きを消す <code>-X</code>（Vol18）は、IR の並びを調べて、届かない手続きを <code>OP_NOP</code> にする。むだな命令を短くする見直し（Vol17）も、ここでできる。</li></ol>
 <h2>スタック マシン</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">式の計算のしかたは、コンパイラ講座と同じ<b>スタック マシン</b>だ。計算の答えはいつも <code>eax</code>（64 ビットなら <code>rax</code>）に入れる。2 つの項を計算するときは、左の答えをスタックに積み（<code>push rax</code>）、右を計算して、左を <code>rcx</code> に下ろす（<code>pop rcx</code>）。</div></div>
 <div class="cap">expr.abp</div>
@@ -123,11 +118,11 @@ Print y</pre>
 [line 3]
   OP_MOV_EAX_IMM 5, 0
   OP_PUSH_RAX 0, 0
-  OP_LEA_RAX_GLOB 1112, 0
+  OP_LEA_RAX_GLOB 1136, 0
   OP_POP_RCX 0, 0
   OP_STORE_PTR 0, 0
 [line 4]
-  OP_LEA_RAX_GLOB 1112, 0
+  OP_LEA_RAX_GLOB 1136, 0
   OP_LOAD_PTR 0, 0
   OP_PUSH_RAX 0, 0
   OP_SUB_RSP 8, 0
@@ -143,7 +138,7 @@ Print y</pre>
   OP_IMUL_EAX_ECX 0, 0
   OP_PUSH_RAX 0, 0
   OP_SUB_RSP 8, 0
-  OP_LEA_RAX_GLOB 1112, 0
+  OP_LEA_RAX_GLOB 1136, 0
   OP_LOAD_PTR 0, 0
   OP_PUSH_RAX 0, 0
   OP_MOV_EAX_IMM 2, 0
@@ -155,18 +150,19 @@ Print y</pre>
   OP_XCHG_RAX_RCX 0, 0
   OP_SUB_EAX_ECX 0, 0
   OP_PUSH_RAX 0, 0
-  OP_LEA_RAX_GLOB 1120, 0
+  OP_LEA_RAX_GLOB 1144, 0
   OP_POP_RCX 0, 0
   OP_STORE_PTR 0, 0
 [line 5]
-  OP_LEA_RAX_GLOB 1120, 0
+  OP_LEA_RAX_GLOB 1144, 0
   OP_LOAD_PTR 0, 0
 ……</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>x = 5</code> は、「5 を <code>eax</code> に → 積む → <code>x</code> のアドレスを <code>rax</code> に → 5 を <code>rcx</code> に下ろす → <code>[rax]</code> に書く」。代入は、値を先に計算して、あとからアドレスを求める順番だ。</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>y = (x + 2) * 3 - x \ 2</code> は、構文木を左から順にたどって、項ごとに <code>push</code> と <code>pop</code> をくり返している。引き算は「左 − 右」なので、最後に <code>OP_XCHG_RAX_RCX</code> で左右を入れかえてから <code>OP_SUB_EAX_ECX</code> をしているね。</div></div>
+<p class="note"><code>-dumpir</code> が表示するのは、下ろした直後の IR です。このあとの見直しで、命令はもう少し減ります（Vol17）。</p>
 <h2>push のあとの sub rsp, 8</h2>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say"><code>OP_PUSH_RAX</code> のあとに、いつも <code>OP_SUB_RSP 8</code> があるのはなぜ？</div></div>
-<div class="cap">AstLowerExprOps.abp より</div>
+<div class="cap">AstLowerBinop.abp より</div>
 <pre class="code">' 左辺を積んだまま右辺の API を呼ぶと x64 の 16 バイト境界が崩れる
 Sub LowEmitBinHold(list As *IrList)
     IrEmit(list, OP_PUSH_RAX, 0, 0)

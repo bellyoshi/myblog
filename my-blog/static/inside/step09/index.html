@@ -43,6 +43,9 @@
     typeVirtCount As *Long
     typeExplicitAlign As *Long
     typePtrAt As *Long
+    ' TypeDef A = B の B の字句の位置 + 1（先読みの間だけ使う。TY_ALIAS_OWN は Type / Class / Enum の名前）と、B の型の番号（無ければ -1）
+    typeAliasAt As *Long
+    typeAliasTo As *Long
     fieldNames As *Byte
     fieldOffs As *Long
     fieldSizes As *Long
@@ -50,7 +53,8 @@
     fieldNext As *Long
     fieldTypeIdxs As *Long
     virtNames As *Byte
-    virtNext As *Long
+    virtParams As *Long
+    virtRets As *Long
     ' TypeDef F = *Function(...) の仮引数の鎖（AST）。関数ポインタ型でなければ使わない。
     ' typeFirst（フィールドの先頭）とは別に持つ。フィールドを辿る処理が仮引数を読まないように
     typeFnParams As *Long
@@ -133,7 +137,7 @@ Print VarPtr(r.w) - VarPtr(r)</pre>
 <div class="cap">Rec の並び（24 バイト）</div>
 <pre class="api">オフセット  0     1  2  3  4        8                16    18       24
             [b]  (すき間)   [n ......][d ...............][w..](すき間)</pre>
-<div class="cap">TypesField.abp より</div>
+<div class="cap">TypesSize.abp より</div>
 <pre class="code">Sub TyFinalizeType(t As *TypeTable, typeIdx As Long)
     Dim tsizes As *Long
     Dim a As Long
@@ -154,7 +158,7 @@ Print VarPtr(r.w) - VarPtr(r)</pre>
 End Sub</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>End Type</code> まで読んだら、全体の大きさを、いちばん大きい並びの単位（ここでは <code>Double</code> の 8）の倍数に切り上げる。<code>w</code> のあとにも 6 バイトのすき間ができて、全部で 24 バイトになった。配列にしたとき、次の要素の <code>d</code> も 8 の倍数の位置に来るようにするためだ。</div></div>
 <h2>Class も同じ表</h2>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Class</code> も、同じ <code>TypeTable</code> に入る。<code>typeIsClass</code> が 1 になるのがちがいだ。中身のある <code>Virtual</code> を持つ Class は、先頭に vtable を指すポインター（<code>__vptr</code>）を置く。メソッドは、<code>Animal_Voice</code> のように「Class の名前 + <code>_</code> + メソッドの名前」の普通の手続きとして作られる。くわしくは Vol16 で見よう。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>Class</code> も、同じ <code>TypeTable</code> に入る。<code>typeIsClass</code> が 1 になるのがちがいだ。中身のある <code>Virtual</code> を持つ Class は、先頭に vtable を指すポインター（<code>__vptr</code>）を置く。メソッドは、<code>Animal.Voice</code> のように「Class の名前 + <code>.</code> + メソッドの名前」の普通の手続きとして作られる。くわしくは Vol16 で見よう。</div></div>
 <p class="note">-pN88 や -pAB2 でも、型の表は同じものを使います。</p>
 
 <div class="nav"><span><a href="../step08/">&lt;&lt; Vol8. 構文木（AST）を見る</a></span><span><a href="../">目次へ戻る</a></span><span><a href="../step10/">Vol10. 下ろす ― AstToIr の全体 &gt;&gt;</a></span></div>

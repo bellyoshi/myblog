@@ -66,6 +66,7 @@ Const TK_ERROR = 99</pre>
 <div class="cap">Lexer.abp より</div>
 <pre class="code">Type Tok
     kind As Long
+    ' 語の綴りや文字列の StrPool の番号（lx-&gt;texts）
     textSlot As Long
     num As Long
     srcLine As Long
@@ -92,18 +93,23 @@ End Type</pre>
     lx-&gt;joinNext = 0
     lx-&gt;logLine = 0
     lx-&gt;lastSrcLine = 0
+    LexDataReset(lx, 0)
 
     While src[lx-&gt;pos] &lt;&gt; CH_NUL
         c = src[lx-&gt;pos]
-        If Not LexAdvanceNewline(lx, c) Then
-            If LexTokenOne(lx, c) = 0 Then Exit Function
+        If LexDataStep(lx, c) = 0 Then
+            If Not LexAdvanceNewline(lx, c) Then
+                If LexTokenOne(lx, c) = 0 Then Exit Function
+            End If
         End If
     Wend
 
+    LexDataStep(lx, CH_NUL)
     LexPush(lx, TK_EOF)
     If lx-&gt;err &lt;&gt; 0 Then Exit Function
     LexTokenize = true
 End Function</pre>
+<p class="note"><code>LexDataStep</code> は、N88-BASIC などの <code>DATA</code> 文の中身を、トークンに分けずに、書いたままの文字で取り出す係です。</p>
 <div class="cap">LexerOp.abp より</div>
 <pre class="code">Function LexTokenOne(lx As *Lexer, c As Long) As Long
     LexTokenOne = LexTokenSkip(lx, c)

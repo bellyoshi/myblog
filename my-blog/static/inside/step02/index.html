@@ -36,7 +36,7 @@
 #   stage1 -&gt; stage2: 自己コンパイル
 #   stage1 vs stage2: バイナリ一致（自己ホスト固定点）</pre>
 <table class="t"><tr><th>世代</th><th>作ったもの</th><th>作ったコンパイラー</th></tr>
-<tr><td>stage0</td><td>32 ビットの actba64.exe</td><td>ActiveBasic 4.20</td></tr>
+<tr><td>stage0</td><td>32 ビットの actba64.exe（出力の一部が無い小さい版。下で説明）</td><td>ActiveBasic 4.20</td></tr>
 <tr><td>stage1</td><td>64 ビットの actba64.exe</td><td>stage0</td></tr>
 <tr><td>stage2</td><td>64 ビットの actba64.exe</td><td>stage1</td></tr></table>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">stage1 と stage2 が 1 バイトもちがわなければ合格。セルフホスト講座の 32 ビット版と同じ考え方だね。ちがうのは、ActBa64 は道具が 1 つ（<code>actba64.exe</code>）だけで、アセンブラーもリンカーも持たずに、いきなり exe を書くところだ。</div></div>
@@ -67,27 +67,64 @@ End Function</pre>
 <tr><td>stage0 Type field limit</td><td>4.20 は Type のメンバーの数に限りがあるので、表はモジュールの <code>Dim</code> に分けて持つ</td></tr>
 <tr><td>ASCII-only</td><td>4.20 が読むファイルは、日本語のコメントを入れない</td></tr>
 <tr><td>16bit 化</td><td>4.20 は足し算の連鎖を 16 ビットで計算することがあるので、1 つずつ足す</td></tr></table>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><a href="../../selfhost/step14/">セルフホスト講座 Vol14</a> で見た「2 つのコンパイラーで動くコード」が、5 万行になった今も続いているんだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><a href="../../selfhost/step14/">セルフホスト講座 Vol14</a> で見た「2 つのコンパイラーで動くコード」が、6 万行になった今も続いているんだね。</div></div>
+<h2>長すぎて、4.20 に入らない！</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">6 万行もあるのに、ActiveBasic 4.20 でちゃんとコンパイルできるの？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_troubled.png" alt=""><span>バクスビー</span></div><div class="say">いいところに気が付いたね。ActiveBasic 4.20 と 4.24 は、標準のヘッダーも合わせて<b>約 6 万 5 千行</b>を超えるソースを渡すと、落ちるか止まってしまう。空行もコメントも 1 行に数える。ヘッダーだけで 6 千行あるから、ActBa64 のソースは、Mac 用の出力を足したところで、これを超えてしまったんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">じゃあ、どうするの？　コメントを消す？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">少し前まではそうしていた。空行とコメントを除いた写しを作って、それを渡していたんだ。でも今は、もっと簡単な仕掛けがある。まず、4.20 と 4.24 の本物で試した結果を見てほしい。</div></div>
+<table class="t"><tr><th>7 万行のソースを……</th><th>結果</th></tr>
+<tr><td>そのまま <code>#include</code> する</td><td>落ちる</td></tr>
+<tr><td>使わない <code>#ifdef</code> の中に、直接書く</td><td>落ちる</td></tr>
+<tr><td>使わない <code>#ifdef</code> の中で <code>#include</code> する</td><td><b>通る</b></td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">使わない側の <code>#include</code> は、ファイルを開きもしない。だから行数にも数えられないんだ。これを使って、最初の 1 回に要らない出力を、<code>OtherOut.abp</code> の中で外している。</div></div>
+<div class="cap">OtherOut.abp より（一部）</div>
+<pre class="code">#ifdef _ACTBA64
+#include "MacStub.abp"
+#include "A64.abp"
+……（Mac・JavaScript・WebAssembly の出力、全部で 21 個）
+#include "WasmEmit.abp"
+#else
+……
+' 外した出力を頼まれたときのエラー。戻らない
+Sub OtherOutNone()
+    Print "error: " + Tr$(1211, "this compiler was built with ActiveBasic 4 and has no -mac, -mac-arm64, -js or -wasm output; rebuild actba64.pj with it to get the full compiler")
+    ExitProcess(1)
+End Sub
+
+Sub TySetJs(v As Long)
+    OtherOutNone()
+End Sub
+
+Function TyIsJs() As Long
+    TyIsJs = 0
+End Function
+……（ほかの手続きの、中身の無い版）
+#endif</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>_ACTBA64</code> は、ActBa64 がはじめから定義している名前だ（Vol4）。ActBa64 でコンパイルするときは上の側、つまり全部入りになる。ActiveBasic 4.20 はこの名前を知らないので下の側を読み、外した手続きの代わりに、名前だけで中身の無い手続きを使う。これで 4.20 が読むソースは約 5 万 7 千行になって、コメントを残したままコンパイルできるんだ。</div></div>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">でもそれだと、できた stage0 は Mac の exe や JavaScript を作れないよね？</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_victory.png" alt=""><span>バクスビー</span></div><div class="say">そう。頼まれたら、さっきの <code>OtherOutNone</code> がエラーを出す。でも、それでかまわない。stage0 の仕事は、<code>actba64.pj</code> を 1 回コンパイルすることだけだからね。stage0 も ActBa64 なので <code>_ACTBA64</code> を定義していて、<b>stage1 は全部入りになる</b>。4.20 で始めても、4.24 で始めても、今ある ActBa64 で始めても、stage1 は 1 バイトもちがわなかったよ。</div></div>
+<p class="note"><code>#ifdef</code> を、ファイルの一覧の <code>actba64.idx</code> に書かないのには理由があります。ActiveBasic のエディターは、<code>.pj</code> の <code>#SOURCE</code> から <code>.idx</code> を作り直すので、<code>.idx</code> に書いたものは消えてしまいます。そこで <code>.pj</code> には <code>OtherOut.abp</code> の 1 行だけを載せ、分かれ道はその中に置いています。また、ActiveBasic 4 で使えるのは <code>#ifdef</code>・<code>#ifndef</code>・<code>#else</code>・<code>#endif</code> だけで、<code>#if 式</code> は「文法が間違っています」になります。</p>
 <h2>観察用の actba64 を作る</h2>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">さて、この講座では、ソースを少しだけ書き足した<b>観察用の actba64</b> を使う。まず、ソースをそのままコンパイルできるか確かめよう。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 は <code>-linux</code> を付けると Linux の実行ファイルも作れる。そこで、配布されている <code>actba64.exe</code> で、今のソースを Linux 版にコンパイルした。それで今度は Windows 版を作って、配布物とくらべてみたよ。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">ActBa64 は <code>-linux</code> を付けると Linux の実行ファイルも作れる。そこで、今のソースから作った <code>actba64.exe</code>（stage2）で、同じソースを Linux 版にコンパイルした。それで今度は Windows 版を作って、stage2 とくらべてみたよ。</div></div>
 <div class="cap">セルフホストの確かめ（Linux の上で）</div>
-<pre class="cmd">&gt; actba64 actba64.pj -linux -o actba64          ' 配布の actba64.exe で Linux 版を作る
+<pre class="cmd">&gt; actba64 actba64.pj -linux -o actba64          ' stage2 の actba64.exe で Linux 版を作る
 $ ./actba64 actba64.pj -o a1.exe                 ' Linux 版で Windows 版を作る
 $ ./actba64 actba64.pj -linux -o lx2             ' Linux 版で Linux 版を作る
-$ cmp a1.exe actba64.exe                         ' 配布の actba64.exe とくらべる
-（ちがいなし。どちらも 2,365,952 バイト）
+$ cmp a1.exe actba64.exe                         ' stage2 の actba64.exe とくらべる
+（ちがいなし。どちらも 1,369,600 バイト）
 $ cmp lx2 actba64                                ' Linux 版どうしをくらべる
-（ちがいなし。どちらも 2,066,350 バイト）</pre>
-<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">配布の actba64.exe が、今のソースからできる actba64.exe と、ぴったり同じなんだ！</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">そう。配布物は、ソースの「不動点」になっている。Linux 版も、自分自身をコンパイルすると自分と同じものになった。</div></div>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">この Linux 版に、トークン・構文木・IR・機械語を表示する仕掛けを足したのが、観察用の actba64 だ。足したのは <code>ObsDump.abp</code> という 1 つのファイルと、何か所かの呼び出しだけ。出てくる exe は、元の actba64 とまったく同じだよ。</div></div>
+（ちがいなし。どちらも 1,185,292 バイト）</pre>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">Linux で作っても、Windows で作った actba64.exe とぴったり同じなんだ！</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">そう。何回くり返しても変わらない、ソースの「不動点」になっている。Linux 版も、自分自身をコンパイルすると自分と同じものになった。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">このソースに、トークン・構文木・IR・機械語を表示する仕掛けを足したのが、観察用の actba64 だ。足したのは <code>ObsDump.abp</code> という 1 つのファイルと、何か所かの呼び出しだけ。出てくる exe は、元の actba64 とまったく同じだよ。</div></div>
 <table class="t"><tr><th>オプション</th><th>表示するもの</th><th>使う回</th></tr>
 <tr><td><code>-dumpsrc</code></td><td>前処理のあとのソースを <code>obs_full.abp</code> に書く</td><td>Vol4</td></tr>
 <tr><td><code>-dumptok</code></td><td>トークン（ユーザーのソースの分だけ）</td><td>Vol5</td></tr>
 <tr><td><code>-dumpast</code></td><td>構文木</td><td>Vol8 ほか</td></tr>
-<tr><td><code>-dumpir</code></td><td>IR（ユーザーのソースと手続きの分だけ）</td><td>Vol11 ほか</td></tr>
-<tr><td><code>-dumpcode</code></td><td>IR と、それぞれの機械語</td><td>Vol17 ほか</td></tr>
+<tr><td><code>-dumpir</code></td><td>IR（ユーザーのソースと手続きの分だけ。Vol17 の見直しの前）</td><td>Vol11 ほか</td></tr>
+<tr><td><code>-dumpcode</code></td><td>見直したあとの IR と、それぞれの機械語</td><td>Vol17 ほか</td></tr>
 <tr><td><code>-dumpmap</code></td><td>ユーザーの手続きの .text の中の場所</td><td>Vol17</td></tr></table>
 <p class="dl">サンプル プロジェクト: <a href="obs.zip">obs.zip</a>（ObsDump.abp、obs.diff）</p>
 <p class="note">obs.zip は、観察用に足した <code>ObsDump.abp</code> と、元のソースへの変更（diff）です。ActBa64 の本体には入っていません。</p>

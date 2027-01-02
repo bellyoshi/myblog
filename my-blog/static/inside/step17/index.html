@@ -55,7 +55,9 @@ End Sub</pre>
 <div class="cap">Emitter.abp より</div>
 <pre class="code">Sub EmitByte(cb As *CodeBuffer, b As Byte)
     Dim q As *Byte
-    If cb-&gt;size &gt;= cb-&gt;capacity Then Exit Sub
+    If cb-&gt;size &gt;= cb-&gt;capacity Then
+        If CbRoom(cb, 1) = 0 Then Exit Sub
+    End If
     PtrAddTo(cb-&gt;buf, cb-&gt;size, q)
     q[0] = b
     cb-&gt;size = cb-&gt;size + 1
@@ -70,7 +72,7 @@ Sub EmitAddEaxEcx(cb As *CodeBuffer)
     EmitByte(cb, &amp;H01)
     EmitByte(cb, &amp;HC8)
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>push rax</code> は <code>50</code> の 1 バイト、<code>add eax, ecx</code> は <code>01 C8</code> の 2 バイト。機械語の表を見て、バイトを並べるだけだ。機械語講座でやったのと同じだね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>push rax</code> は <code>50</code> の 1 バイト、<code>add eax, ecx</code> は <code>01 C8</code> の 2 バイト。機械語の表を見て、バイトを並べるだけだ。入れものがいっぱいになったら、<code>CbRoom</code> が倍の大きさに広げる。機械語講座でやったのと同じだね。</div></div>
 <h2>IR と機械語をならべて見る</h2>
 <div class="cap">expr.abp</div>
 <pre class="code">#console
@@ -82,60 +84,84 @@ Print y</pre>
 <pre class="cmd">&gt; actba64 expr.abp -dumpcode -X -o exprx.exe
 ---- IR と機械語 ----
 [line 3]
- 2F4D: B8 05 00 00 00                         OP_MOV_EAX_IMM 5
- 2F52: 50                                     OP_PUSH_RAX
- 2F53: 48 8D 05 FE 14 00 00                   OP_LEA_RAX_GLOB 1112
- 2F5A: 59                                     OP_POP_RCX
- 2F5B: 48 89 08                               OP_STORE_PTR
+ 290F: B9 05 00 00 00                         OP_ARG_IMM 5
+ 2914: 48 8D 05 55 1B 00 00                   OP_LEA_RAX_GLOB 1136
+ 291B: 48 89 08                               OP_STORE_PTR
 [line 4]
- 2F5E: 48 8D 05 F3 14 00 00                   OP_LEA_RAX_GLOB 1112
- 2F65: 48 8B 00                               OP_LOAD_PTR
- 2F68: 50                                     OP_PUSH_RAX
- 2F69: 48 83 EC 08                            OP_SUB_RSP 8
- 2F6D: B8 02 00 00 00                         OP_MOV_EAX_IMM 2
- 2F72: 48 83 C4 08                            OP_ADD_RSP 8
- 2F76: 59                                     OP_POP_RCX
- 2F77: 01 C8                                  OP_ADD_EAX_ECX
- 2F79: 50                                     OP_PUSH_RAX
- 2F7A: 48 83 EC 08                            OP_SUB_RSP 8
- 2F7E: B8 03 00 00 00                         OP_MOV_EAX_IMM 3
- 2F83: 48 83 C4 08                            OP_ADD_RSP 8
- 2F87: 59                                     OP_POP_RCX
- 2F88: 0F AF C1                               OP_IMUL_EAX_ECX
- 2F8B: 50                                     OP_PUSH_RAX
- 2F8C: 48 83 EC 08                            OP_SUB_RSP 8
- 2F90: 48 8D 05 C1 14 00 00                   OP_LEA_RAX_GLOB 1112
- 2F97: 48 8B 00                               OP_LOAD_PTR
- 2F9A: 50                                     OP_PUSH_RAX
- 2F9B: B8 02 00 00 00                         OP_MOV_EAX_IMM 2
- 2FA0: 89 C1                                  OP_MOV_ECX_EAX
- 2FA2: 58                                     OP_POP_RAX
- 2FA3: 99 F7 F9                               OP_IDIV_ECX
- 2FA6: 48 83 C4 08                            OP_ADD_RSP 8
- 2FAA: 59                                     OP_POP_RCX
- 2FAB: 48 91                                  OP_XCHG_RAX_RCX
- 2FAD: 29 C8                                  OP_SUB_EAX_ECX
- 2FAF: 50                                     OP_PUSH_RAX
- 2FB0: 48 8D 05 A9 14 00 00                   OP_LEA_RAX_GLOB 1120
- 2FB7: 59                                     OP_POP_RCX
- 2FB8: 48 89 08                               OP_STORE_PTR</pre>
+ 291E: 48 8D 05 4B 1B 00 00                   OP_LEA_RAX_GLOB 1136
+ 2925: 48 8B 00                               OP_LOAD_PTR
+ 2928: 50                                     OP_PUSH_RAX
+ 2929: 48 83 EC 08                            OP_SUB_RSP 8
+ 292D: B8 02 00 00 00                         OP_MOV_EAX_IMM 2
+ 2932: 48 83 C4 08                            OP_ADD_RSP 8
+ 2936: 59                                     OP_POP_RCX
+ 2937: 01 C8                                  OP_ADD_EAX_ECX
+ 2939: 50                                     OP_PUSH_RAX
+ 293A: 48 83 EC 08                            OP_SUB_RSP 8
+ 293E: B8 03 00 00 00                         OP_MOV_EAX_IMM 3
+ 2943: 48 83 C4 08                            OP_ADD_RSP 8
+ 2947: 59                                     OP_POP_RCX
+ 2948: 0F AF C1                               OP_IMUL_EAX_ECX
+ 294B: 50                                     OP_PUSH_RAX
+ 294C: 48 83 EC 08                            OP_SUB_RSP 8
+ 2950: 48 8D 05 19 1B 00 00                   OP_LEA_RAX_GLOB 1136
+ 2957: 48 8B 00                               OP_LOAD_PTR
+ 295A: 50                                     OP_PUSH_RAX
+ 295B: B8 02 00 00 00                         OP_MOV_EAX_IMM 2
+ 2960: 89 C1                                  OP_MOV_ECX_EAX
+ 2962: 58                                     OP_POP_RAX
+ 2963: 99 F7 F9                               OP_IDIV_ECX
+ 2966: 48 83 C4 08                            OP_ADD_RSP 8
+ 296A: 59                                     OP_POP_RCX
+ 296B: 48 91                                  OP_XCHG_RAX_RCX
+ 296D: 29 C8                                  OP_SUB_EAX_ECX
+ 296F: 48 89 C1                               OP_MOV_RCX_RAX
+ 2972: 48 8D 05 FF 1A 00 00                   OP_LEA_RAX_GLOB 1144
+ 2979: 48 89 08                               OP_STORE_PTR</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">1 つの IR が、1 つの機械語の命令になっているのが分かるね。<code>OP_IDIV_ECX</code> だけは <code>99 F7 F9</code>（<code>cdq</code> と <code>idiv ecx</code>）の 2 命令だ。</div></div>
 <div class="cap">objdump で逆アセンブルしたところ</div>
 <pre class="cmd">$ objdump -d -M intel exprx.exe （同じ場所）
-   140002f4d:	b8 05 00 00 00       	mov    eax,0x5
-   140002f52:	50                   	push   rax
-   140002f53:	48 8d 05 fe 14 00 00 	lea    rax,[rip+0x14fe]        # 0x140004458
-   140002f5a:	59                   	pop    rcx
-   140002f5b:	48 89 08             	mov    QWORD PTR [rax],rcx
-   140002f5e:	48 8d 05 f3 14 00 00 	lea    rax,[rip+0x14f3]        # 0x140004458
-   140002f65:	48 8b 00             	mov    rax,QWORD PTR [rax]
-   140002f68:	50                   	push   rax
-   140002f69:	48 83 ec 08          	sub    rsp,0x8
-   140002f6d:	b8 02 00 00 00       	mov    eax,0x2
-   140002f72:	48 83 c4 08          	add    rsp,0x8
-   140002f76:	59                   	pop    rcx
-   140002f77:	01 c8                	add    eax,ecx</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>objdump</code> で読んでも、同じ命令になっている。<code>lea rax, [rip+0x14fe]</code> が <code>x</code> のアドレスだ。計算すると 0x140004458 で、.data の先頭（0x140004000）から 0x458、つまり 1112 バイト目。IR の <code>OP_LEA_RAX_GLOB 1112</code> のとおりだね。</div></div>
+   14000290f:	b9 05 00 00 00       	mov    ecx,0x5
+   140002914:	48 8d 05 55 1b 00 00 	lea    rax,[rip+0x1b55]        # 0x140004470
+   14000291b:	48 89 08             	mov    QWORD PTR [rax],rcx
+   14000291e:	48 8d 05 4b 1b 00 00 	lea    rax,[rip+0x1b4b]        # 0x140004470
+   140002925:	48 8b 00             	mov    rax,QWORD PTR [rax]
+   140002928:	50                   	push   rax
+   140002929:	48 83 ec 08          	sub    rsp,0x8
+   14000292d:	b8 02 00 00 00       	mov    eax,0x2
+   140002932:	48 83 c4 08          	add    rsp,0x8
+   140002936:	59                   	pop    rcx
+   140002937:	01 c8                	add    eax,ecx</pre>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>objdump</code> で読んでも、同じ命令になっている。<code>lea rax, [rip+0x1b55]</code> が <code>x</code> のアドレスだ。計算すると 0x140004470 で、.data の先頭（0x140004000）から 0x470、つまり 1136 バイト目。IR の <code>OP_LEA_RAX_GLOB 1136</code> のとおりだね。</div></div>
+<h2>機械語にする前の見直し</h2>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_surprised.png" alt=""><span>あくとば</span></div><div class="say">あれ？　<code>x = 5</code> の IR が、Vol11 で見たときより短いよ。</div></div>
+<table class="t"><tr><th>下ろした直後（Vol11、<code>-dumpir</code>）</th><th>見直したあと（<code>-dumpcode</code>）</th></tr>
+<tr><td><code>OP_MOV_EAX_IMM 5</code><br><code>OP_PUSH_RAX</code><br><code>OP_LEA_RAX_GLOB 1136</code><br><code>OP_POP_RCX</code><br><code>OP_STORE_PTR</code></td><td><code>OP_ARG_IMM 5</code>（<code>mov ecx, 5</code>）<br><code>OP_LEA_RAX_GLOB 1136</code><br><code>OP_STORE_PTR</code></td></tr></table>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smug.png" alt=""><span>バクスビー</span></div><div class="say">よく見ていたね。下ろす段階は、いつも同じ形の IR を出すから、むだな命令が混ざる。そこで、<code>AstToIr</code> の最後に IR の並びをもう一度見て、短くできる所を直しているんだ。積んですぐ下ろすなら、<code>push</code> と <code>pop</code> は要らない。こういう、近くの命令だけを見て直す方法を、<b>覗き穴の最適化</b>と言うよ。</div></div>
+<div class="cap">IrPeep.abp より</div>
+<pre class="code">' AstToIr の最後（IjClean の後）に呼ぶ。メモリが取れなければ何もしない
+Sub IpRun(list As *IrList)
+    If IpLabInit(list) &lt;&gt; 0 Then
+        If TyIs32() &lt;&gt; 0 Then IuRun(list)
+        IpPushes(list)
+        If TyIs32() = 0 Then IaRun(list)
+        IpValues(list)
+        If TyIs32() = 0 Then IfRun(list)
+        IpZeros(list)
+        IaFuse(list)
+    End If
+    IpLabFree()
+End Sub</pre>
+<table class="t"><tr><th>ファイル</th><th>直すもの</th></tr>
+<tr><td><code>IrJump.abp</code></td><td>すぐ次へ飛ぶだけのジャンプや、届かないジャンプを消す</td></tr>
+<tr><td><code>IrPeep.abp</code></td><td><code>push</code> / <code>pop</code> の組を 1 つの <code>mov</code> にする。<code>rax</code> にもう入っている値の読み直しを消す</td></tr>
+<tr><td><code>IrPeepFlag.abp</code></td><td><code>mov eax, 0</code> を、短い <code>xor eax, eax</code> にする</td></tr>
+<tr><td><code>IrArg.abp</code></td><td>引数を、スタックに置かずに、はじめからレジスターへ入れる（Vol14）</td></tr>
+<tr><td><code>IrFrame.abp</code></td><td>呼び出しのたびの <code>sub rsp</code> / <code>add rsp</code> を無くし、引数の場所をフレームにまとめて取る</td></tr>
+<tr><td><code>IrPush.abp</code></td><td>32 ビットで、引数を <code>push</code> で積む</td></tr></table>
+<div class="talk a"><div class="who"><img src="../../basic/img/a_smile.png" alt=""><span>あくとば</span></div><div class="say">式の途中の <code>sub rsp, 8</code> は、残ってるね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_wink.png" alt=""><span>バクスビー</span></div><div class="say">うん。全部を消すわけじゃない。まちがいなく同じ結果になると分かる所だけを直す。消した命令は <code>OP_NOP</code> にしておけば、機械語は 1 バイトも出ない。</div></div>
+<p class="note">このほかに <code>IrAlign.abp</code> が、関数を呼ぶときの <code>rsp</code> が 16 の倍数になるように直します。短くするためではなく、約束（Vol14）を守るための直しです。</p>
 <h2>ラベルとジャンプ</h2>
 <div class="cap">CodeGenEmit.abp より</div>
 <pre class="code">' LABEL / 分岐 / RET（x64・i386 共通）
@@ -182,7 +208,9 @@ End Function</pre>
             If g_cgLabOff[li] &gt;= 0 Then
                 nextRip = at + 4
                 rel = g_cgLabOff[li] - nextRip
-                If at &gt;= 0 And at + 4 &lt;= cb-&gt;capacity Then
+                If g_cgFix[i].kind &gt;= IR_FIX_A64_B26 Then
+                    A64ApplyFix(cb, at, g_cgFix[i].kind, g_cgLabOff[li])
+                ElseIf at &gt;= 0 And at + 4 &lt;= cb-&gt;capacity Then
                     PutDword(cb-&gt;buf, at, rel)
                 End If
             End If
@@ -197,7 +225,7 @@ End Function</pre>
     g_cgFixCap = 0
     g_cgNFix = 0
 End Sub</pre>
-<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">全部の IR を機械語にし終わったら、メモを 1 つずつ見て、「ラベルの場所 − 次の命令の場所」を書きこむ。後ろへのジャンプも前へのジャンプも、これで片付く。アセンブラーの abassembler（セルフホスト講座）と同じ考え方だね。</div></div>
+<div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">全部の IR を機械語にし終わったら、メモを 1 つずつ見て、「ラベルの場所 − 次の命令の場所」を書きこむ。後ろへのジャンプも前へのジャンプも、これで片付く。<code>A64ApplyFix</code> は、<code>-mac-arm64</code> で arm64 の機械語を出すときの書きこみ方だ。アセンブラーの abassembler（セルフホスト講座）と同じ考え方だね。</div></div>
 <div class="talk a"><div class="who"><img src="../../basic/img/a_troubled.png" alt=""><span>あくとば</span></div><div class="say">ずれが小さいときは、2 バイトの短いジャンプにしないの？</div></div>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say">しない。ジャンプはいつも 4 バイトのずれ（rel32）を使う。こうすると、どのジャンプも長さが決まっているので、ラベルの場所が 1 回で決まるんだ。少し大きくなるけど、まちがえにくい。</div></div>
 <h2>2 回機械語にする</h2>
@@ -217,16 +245,17 @@ End Sub</pre>
     If Not CompAllocScratch(builder, idataBuf, codeMem) Then Exit Function
     If TyIsLinux() &lt;&gt; 0 Then LxReserveGlobals(list)
     IrCollect(list, builder)
+    IrAlignCalls(list)
     cb.buf = codeMem
-    cb.capacity = CompCodeCap()
-    dataVirt = AlignUp(list-&gt;globSize, SECTION_ALIGN)
-    If dataVirt &lt; SECTION_ALIGN Then dataVirt = SECTION_ALIGN
+    cb.capacity = COMP_CODE_INIT
+    cb.grow = 1
+    dataVirt = PeSectVirt(list-&gt;globSize)
     IbFinalize(builder, IDATA_RVA, idataBuf, idataSize)
-    If Not CompEmitOnce(list, VarPtr(cb), builder, TEXT_RVA + SECTION_ALIGN) Then
-        CompFreePe(codeMem, idataBuf, builder)
+    If Not CompEmitOnce(list, VarPtr(cb), builder, TEXT_RVA + TySectAlign()) Then
+        CompFreePe(cb.buf, idataBuf, builder)
         Exit Function
     End If
-    textVirt = AlignUp(cb.size, SECTION_ALIGN)
+    textVirt = PeTextVirt(cb.size)
     dataRva = TEXT_RVA
     dataRva = dataRva + textVirt
     idataRva = dataRva
@@ -234,17 +263,17 @@ End Sub</pre>
     IbFinalize(builder, idataRva, idataBuf, idataSize)
     DbgSetDataRva(dataRva)
     If Not CompEmitOnce(list, VarPtr(cb), builder, dataRva) Then
-        CompFreePe(codeMem, idataBuf, builder)
+        CompFreePe(cb.buf, idataBuf, builder)
         Exit Function
     End If
-    If AlignUp(cb.size, SECTION_ALIGN) &lt;&gt; textVirt Then
+    If PeTextVirt(cb.size) &lt;&gt; textVirt Then
         Print "error: " + Tr$(1084, "code size unstable between emit passes")
-        CompFreePe(codeMem, idataBuf, builder)
+        CompFreePe(cb.buf, idataBuf, builder)
         Exit Function
     End If
     If TyIsLinux() &lt;&gt; 0 Then LxFillIat(idataBuf, builder, idataRva)
-    CompileIrToPe = CompWritePe(outPath, codeMem, cb.size, list-&gt;globSize, idataBuf, idataSize, builder, subsystem)
-    CompFreePe(codeMem, idataBuf, builder)
+    CompileIrToPe = CompWritePe(outPath, cb.buf, cb.size, list-&gt;globSize, idataBuf, idataSize, builder, subsystem)
+    CompFreePe(cb.buf, idataBuf, builder)
 End Function</pre>
 <div class="talk b"><div class="who"><img src="../../basic/img/b_smile.png" alt=""><span>バクスビー</span></div><div class="say"><code>CompileIrToPe</code> は、<code>CompEmitOnce</code> を 2 回呼んでいる。</div></div>
 <ol><li>1 回目は、<code>.data</code> の場所を仮に決めて機械語にし、<b>.text の大きさ</b>を知る。</li>
