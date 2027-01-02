@@ -1,21 +1,23 @@
 ---
-title: "見直される Win32 アプリ ― C# から Win32 へ戻る理由"
+title: "Win32 アプリを見直す ― C# から Win32 へ戻る理由"
 date: 2027-01-02T10:30:00+09:00
 draft: false
 featured_image: "/images/win32-return/windows.webp"
-description: "AI がコードを書く時代に、古い Win32 API が見直されている。コードの長さは前ほど負担ではなくなり、起動の速さが残る。同じ窓を Win32・Windows Forms・WPF で作って起動を測り、C# から Win32 へ戻った ViewerBy2nd と、ActiveBasic と Win32 の相性の話をする。"
+description: "AI がコードを書く時代に、古い Win32 API を再評価する動きがある。コードの長さは前ほど負担ではなくなり、起動の速さが残る。同じ窓を Win32・Windows Forms・WPF で作って起動を測り、C# から Win32 へ戻った ViewerBy2nd と、ActiveBasic と Win32 の相性の話をする。"
 tags: ["Actba64", "ActiveBasic", "Win32", "C#", ".NET", "WinUI 3", "AI", "ViewerBy2nd"]
 categories: ["技術"]
 author: "ブログ管理者"
 ---
 
-# 見直される Win32 アプリ
+# Win32 アプリを見直す
 
 Windows のアプリを作るなら C# と .NET。新しい画面なら WinUI 3。Win32 API を直接呼ぶのは、昔のやり方。長いあいだ、そう言われてきました。
 
-それが少し変わってきています。昨年 12 月 30 日には、元 Microsoft の David Sobeski さんの「Win32 に戻ろう」という主張が[記事になりました](https://www.windowslatest.com/2026/12/30/go-back-to-win32-an-ex-microsoft-exec-says-c-really-killed-windows-app-development-and-in-the-age-of-ai-coding-agents-the-old-api-can-do-it-all/)。Win32 を土台から外したのが間違いで、AI がコードを書く今なら戻れる、という話です。
+そんな中で、Win32 を再評価する動きもあります。昨年 12 月 30 日には、元 Microsoft の David Sobeski さんの「Win32 に戻ろう」という主張が[記事になりました](https://www.windowslatest.com/2026/12/30/go-back-to-win32-an-ex-microsoft-exec-says-c-really-killed-windows-app-development-and-in-the-age-of-ai-coding-agents-the-old-api-can-do-it-all/)。Win32 を土台から外したのが間違いで、AI がコードを書く今なら戻れる、という話です。
 
-私のアプリも、C# から Win32 へ戻ってきました。
+これは一人の技術者の提言で、業界全体が Win32 に戻り始めたわけではありません。それでも、私には思い当たることがありました。
+
+私のアプリも、C# から Win32 へ戻ってきたからです。
 
 ## ViewerBy2nd は C# から戻ってきた
 
@@ -139,7 +141,11 @@ Win32 に戻るといっても、C や C++ に戻る必要はありません。A
 - 小さな窓では、起動の速さとメモリーの少なさに、はっきり差が出た
 - ActiveBasic なら、BASIC のまま Win32 を使える
 
-新しい枠組みは、何度も入れ替わってきました。そのあいだも、Win32 はずっと動いています。古いから避けるのではなく、合う所で選べばよいのだと思います。
+新しい枠組みは、何度も入れ替わってきました。そのあいだも、Win32 はずっと動いています。
+
+とはいえ、私は新しい技術を否定したいわけではありません。実際に、WPF、Windows Forms、WinUI 3、Lazarus と、いくつもの開発環境を試してきました。そのうえで、今作りたいソフトには、Win32 と BASIC の組み合わせが合っていると判断しました。
+
+技術は、新しいか古いかではなく、目的に合っているかどうかで選びたいと思います。
 
 Win32 の窓を自分で作ってみたい人は、[ActBa64 Win32プログラミング講座](/win32/)（全 33 回）からどうぞ。
 
