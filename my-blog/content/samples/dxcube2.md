@@ -13,6 +13,9 @@ ops:
 lines: 391
 src: "dxcube2"
 download: "/downloads/samples/dxcube2.zip"
+bugs:
+  - text: "DirectX 11 の標準ヘッダーのまちがいで、初期化が `CreateRenderTargetView failed.` で止まっていました。別の命令を呼んでいたためです。DirectX 11 の 5 つの見本が、どれも動きませんでした。"
+    fixed: "0.1.5"
 ---
 
 「動く三角形」と「立方体」を合わせたものです。いろいろな向きから見て、立体に見える仕組みを確かめられます。

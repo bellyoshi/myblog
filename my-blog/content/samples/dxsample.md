@@ -11,6 +11,9 @@ ops:
 lines: 175
 src: "dxsample"
 download: "/downloads/samples/dxsample.zip"
+bugs:
+  - text: "DirectX 11 の標準ヘッダーのまちがいで、初期化が `CreateRenderTargetView failed.` で止まっていました。別の命令を呼んでいたためです。DirectX 11 の 5 つの見本が、どれも動きませんでした。"
+    fixed: "0.1.5"
 ---
 
 3D の画面の「Hello World」です。画面の用意から、三角形を 1 つ出して片づけるまでが入っています。

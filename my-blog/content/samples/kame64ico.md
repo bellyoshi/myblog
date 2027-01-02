@@ -13,6 +13,9 @@ lines: 1837
 src: "Kame64Ico"
 post: "/posts/actba64-kame64ico"
 download: "/downloads/kame64ico0.0.1.zip"
+bugs:
+  - text: "`RGB()` に `Double` の式をそのまま渡すと、0 になったり、値が壊れたりしていました。この作品では、`Long` の変数に入れてから渡して避けています。"
+    fixed: "0.3.3"
 ---
 
 画像の中の正方形を選ぶと、縮めてアイコンに写します。できたアイコンは `.ico` で保存できます。

@@ -13,6 +13,9 @@ ops:
 lines: 358
 src: "dxxform"
 download: "/downloads/samples/dxxform.zip"
+bugs:
+  - text: "DirectX 11 の標準ヘッダーのまちがいで、初期化が `CreateRenderTargetView failed.` で止まっていました。別の命令を呼んでいたためです。DirectX 11 の 5 つの見本が、どれも動きませんでした。"
+    fixed: "0.1.5"
 ---
 
 動き・回転・大きさを、行列という計算でまとめて図形に掛けます。3D のゲームで物を動かすときの土台です。

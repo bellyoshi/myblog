@@ -14,6 +14,9 @@ src: "lazarus/day022_speread"
 lazarus_day: 22
 post: "/posts/lazarus-day022-spreadsheet-viewer"
 download: "/downloads/samples/spreadsheet-viewer.zip"
+bugs:
+  - text: "`As **Byte`（ポインターのポインター）が構文エラーになりました。ActiveBasic 4.24 では使える書き方です。この作品では `*VoidPtr` で代わりをしています。"
+    fixed: "0.4.2"
 ---
 
 罫線・塗り・まとめたセルも出ます。書き換えはできず、数式は計算しないで、保存されている答えを見せます。

@@ -14,6 +14,8 @@ src: "lazarus/day017_CryptEditor"
 lazarus_day: 17
 post: "/posts/lazarus-day017-crypt-editor"
 download: "/downloads/samples/crypt-editor.zip"
+bugs:
+  - text: "`String$(n, s)` が、`n` が大きいととても遅くなります。長さが 2 倍になると、時間は約 4 倍です。長い文章を暗号にするテストで見つかりました。"
 ---
 
 AES-256 と SHA-256 を、Windows の暗号の部品（bcrypt.dll）から呼んでいます。

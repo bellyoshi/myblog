@@ -26,6 +26,14 @@
       {{ with $p.post }}{{ with $.Site.GetPage . }}<tr><th>くわしい記事</th><td><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ if $p.lazarus_day }}<br><small>もとになった Lazarus チャレンジ {{ $p.lazarus_day }} 日目の記事です。記事の zip は、Pascal で書いたもとの版です。</small>{{ end }}</td></tr>{{ else }}{{ errorf "samples: 記事が見つかりません: %s (%s)" $p.post $.File.Path }}{{ end }}{{ end }}
       {{ with $p.web_original }}<tr><th>もとの版</th><td><a href="{{ . | relURL }}">ブラウザーで動かす</a>（Pas2JS 版。見た目や動きが少し違います）</td></tr>{{ end }}
     </table>
+    {{/* この作品で見つかった ActBa64 のバグ。front matter の bugs に text と fixed（直した版）を書く。まだ直っていなければ fixed を書かない */}}
+    {{ with $p.bugs }}{{ $now := split $.Site.Params.actba64Version "." }}
+    {{ $nowN := add (mul (int (index $now 0)) 10000) (mul (int (index $now 1)) 100) (int (index $now 2)) }}
+    <h2>見つかった ActBa64 のバグ</h2>
+    <p>この作品を作ったり動かしたりする中で見つかった、ActBa64 の側のバグです。</p>
+    <ul class="work-bugs">{{ range . }}
+      <li>{{ .text | $.Page.RenderString }}<br><small>{{ with .fixed }}{{ $f := split . "." }}{{ if gt (add (mul (int (index $f 0)) 10000) (mul (int (index $f 1)) 100) (int (index $f 2))) $nowN }}次の v{{ . }} で直る予定です{{ else }}v{{ . }} で直しました{{ end }}{{ else }}まだ直っていません{{ end }}</small></li>{{ end }}
+    </ul>{{ end }}
     {{ $me := . }}
     {{ with .CurrentSection }}{{ $near := where (where .Pages "Params.genre" $p.genre) "RelPermalink" "ne" $me.RelPermalink }}
     {{ with first 4 $near.ByWeight }}<h2>同じジャンルの作品</h2>
