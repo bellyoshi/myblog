@@ -18,6 +18,8 @@ ActBa64 のサンプルに、ウェブブラウザーを足しました（sample
 
 ## ダウンロード
 
+{{< browser-warning >}}
+
 - **[actba64browser0.0.1.zip](/downloads/actba64browser0.0.1.zip)**（約 350 KB）
 - **中身:** `browser.exe`（v0.0.1）と、**ソース一式**（`browser.abp`・各段の `.sbp`・段ごとのテスト `*_test.abp`）、`README.txt`
 - **動く環境:** Windows（64 ビットの exe）。画像は GDI+、https は WinHTTP を使うので、どちらも Windows に入っているものです。

@@ -93,6 +93,8 @@ JsRun のテストと、速い小道を確かめる 62 個の小さな例も、�
 
 ## 自作ブラウザー v0.0.5
 
+{{< browser-warning >}}
+
 JIT を入れたブラウザーを v0.0.5 として配ります。ソースは `JsJit.sbp` が増えて 17 個です。
 
 - **[actba64browser0.0.5.zip](/downloads/actba64browser0.0.5.zip)**（約 390 KB。`browser.exe` とソース一式、`README.txt`）

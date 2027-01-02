@@ -91,6 +91,8 @@ ActBa64 自身のビルドを JsRun で動かすと、271 秒たったところ�
 
 ## 自作ブラウザー v0.0.8
 
+{{< browser-warning >}}
+
 上限なしにしたのが v0.0.7、JIT の機械語を小さくしたのが v0.0.8 です。黒い窓と止まる窓は、v0.0.6 で直しました。
 
 - **[actba64browser0.0.8.zip](/downloads/actba64browser0.0.8.zip)**（約 390 KB。`browser.exe` とソース一式、`README.txt`）

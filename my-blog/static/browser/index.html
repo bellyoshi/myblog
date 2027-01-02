@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>自作ブラウザー | Active Basic By Yoshi 2nd</title>
-<meta name="description" content="ActBa64 で一から書いたウェブブラウザーのトップページ。最新版 v0.0.9 のダウンロード、使い方、これまでの版と記事、中のしくみをまとめています。exe とソース付き。">
+<meta name="description" content="ActBa64 で一から書いたウェブブラウザーのトップページ。最新版 v0.1.0 のダウンロード、使い方、これまでの版と記事、中のしくみをまとめています。exe とソース付き。">
 <meta property="og:title" content="自作ブラウザー">
-<meta property="og:description" content="BASIC で一から書いたウェブブラウザー。最新版のダウンロードと、これまでの版と記事。">
+<meta property="og:description" content="BASIC で一から書いたウェブブラウザー。ActBa64 の実験場です。最新版のダウンロードと、これまでの版と記事。">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="/css/head.css?v=f9025f2a">
 <link rel="stylesheet" href="/css/retro.css?v=9104ca4f">
@@ -35,6 +35,9 @@ h2.box-title { margin: 0; font-size: 16px; font-weight: normal; }
 .b-new { padding: 1px 6px; background: #ee1188; color: #fff; font-size: 12px; }
 .b-steps { margin: 0; padding-left: 1.5em; }
 .b-steps li { margin-bottom: 6px; }
+.b-warn { margin: 10px 0 4px; border: 3px solid #c80000; background: #fff; color: #b00000; }
+.b-warn p { margin: 8px 10px; }
+.b-warn p.b-warn-head { margin: 0; padding: 5px 10px; background: #c80000; color: #fff; font-weight: bold; }
 .b-steps code { font-family: "MS Gothic", "ＭＳ ゴシック", monospace; }
 </style>
 <link rel="stylesheet" href="/css/crumb.css?v=6888ed6a">
@@ -57,13 +60,13 @@ h2.box-title { margin: 0; font-size: 16px; font-weight: normal; }
   <div class="top-head">
     <div class="top-catch">
       <h1 class="b-title">自作ブラウザー</h1>
-      <p class="catch-sub">BASIC で、ブラウザーを一から書く。</p>
+      <p class="catch-sub">BASIC で、ブラウザーを一から書く。<br>ActBa64 の実験場。</p>
     </div>
     <nav class="choices" aria-label="自作ブラウザーの入口">
       <div class="choice-col">
-        <a class="choice blue" href="/downloads/actba64browser0.0.9.zip">
+        <a class="choice blue" href="/downloads/actba64browser0.1.0.zip">
           <span class="choice-title">手元で使いたい人</span>
-          <span class="choice-body"><img src="/basic/img/b_smile.png" alt="" width="56" height="56"><span class="choice-text"><b>最新版 v0.0.9</b><br>Windows 用 zip（約 500 KB）・ソース付き</span></span>
+          <span class="choice-body"><img src="/basic/img/b_smile.png" alt="" width="56" height="56"><span class="choice-text"><b>最新版 v0.1.0</b><br>Windows 用 zip（約 570 KB）・ソース付き</span></span>
           <span class="choice-go">zip を保存する ↓</span>
         </a>
         <p class="choice-sub">保存したあとは <a href="#use">動かし方</a></p>
@@ -87,17 +90,30 @@ h2.box-title { margin: 0; font-size: 16px; font-weight: normal; }
     </nav>
     <div class="top-intro">
       <p>URL を分けるところから、HTTP、HTML、CSS、画面の並べ方、JavaScript、WebAssembly まで、<a href="/">ActBa64</a> で書いたウェブブラウザーです。ほかのブラウザーの部品は使っていません。</p>
+      <p>ふだん使いのブラウザーを目指すものではなく、ActBa64 でどこまで大きなプログラムが書けるかを試すためのものです。</p>
     </div>
   </div>
 
   <div class="cols">
     <div class="col main-col">
       <div class="box blue">
-        <h2 class="box-title">いまの姿（v0.0.9）</h2>
+        <h2 class="box-title">いまの姿（v0.1.0）</h2>
         <div class="box-body b-pad">
-          <p class="b-shot"><img src="/images/browser-v009/new.webp" alt="自作ブラウザー v0.0.9 でこのサイトのトップページを開いた画面。3 色のカードと、2 列に並んだ講座の欄が出ている" width="1307" height="925"></p>
-          <p>このサイトのトップページを開いたところです。v0.0.9 で、ページの外にある CSS を読み、flex や grid で並べられるようになりました。WebAssembly も、x64 の機械語にして動かします。</p>
-          <p class="more"><a href="/posts/actba64-browser-v009/">→ v0.0.9 の記事を読む</a></p>
+          <p class="b-shot"><img src="/images/browser-v010/race.webp" alt="自作ブラウザー v0.1.0 でプレイグラウンドを開いた画面。左にうさぎと亀のレースのソース、右の黒い欄に、走っている亀と兎が出ている" width="1307" height="991"></p>
+          <p><a href="/actba64/playground/">プレイグラウンド</a>で、うさぎと亀のレースを動かしているところです。v0.1.0 で、自分のブラウザーの中で ActBa64 のプログラムをコンパイルし、そのまま実行できるようになりました。</p>
+          <p class="more"><a href="/posts/actba64-browser-v010/">→ v0.1.0 の記事を読む</a></p>
+        </div>
+      </div>
+
+      <div class="box pink" id="lab">
+        <h2 class="box-title">ActBa64 の実験場</h2>
+        <div class="box-body b-pad">
+          <p>大きいプログラムを書くと、小さい見本では出会わない不具合に当たります。ブラウザーを作って、ActBa64 のほうも直りました。</p>
+          <ul class="b-list">
+            <li><b>大きいページを読む</b>: 文字列の大きな配列を埋めると、止まったように遅くなるのが見つかった（ActBa64 0.3.3 で修正）</li>
+            <li><b>JavaScript の構文を読む</b>: 引数の無い関数が自分を呼べないのが見つかった（ActBa64 0.4.0 で修正）</li>
+            <li><b>ActBa64 を中で動かす</b>: このブラウザーの中で ActBa64 自身をビルドし、ネイティブ版と同じ exe ができた（<a href="/posts/actba64-loop-progress4/">記事</a>）</li>
+          </ul>
         </div>
       </div>
 
@@ -105,7 +121,10 @@ h2.box-title { margin: 0; font-size: 16px; font-weight: normal; }
         <h2 class="box-title">これまでの版</h2>
         <div class="box-body b-pad">
           <ul class="b-vers">
-            <li><b>v0.0.9</b> <span class="b-new">最新</span> <small>2027-01-01</small> <a href="/downloads/actba64browser0.0.9.zip">zip</a>
+            <li><b>v0.1.0</b> <span class="b-new">最新</span> <small>2027-01-02</small> <a href="/downloads/actba64browser0.1.0.zip">zip</a>
+              <span class="what">プレイグラウンドで、コンパイルと実行ができる。Worker と Promise に対応</span>
+              <a href="/posts/actba64-browser-v010/">自分のブラウザーで、自分の言語が動いた</a></li>
+            <li><b>v0.0.9</b> <small>2027-01-01</small> <a href="/downloads/actba64browser0.0.9.zip">zip</a>
               <span class="what">外の CSS・flex・grid に対応。WebAssembly が動く</span>
               <a href="/posts/actba64-browser-v009/">自分のサイトがきれいに出て、WebAssembly も動く</a></li>
             <li><b>v0.0.8</b> <small>2026-12-22</small> <a href="/downloads/actba64browser0.0.8.zip">zip</a>
@@ -147,6 +166,7 @@ h2.box-title { margin: 0; font-size: 16px; font-weight: normal; }
             <li>上のアドレス欄に URL を入れて Enter</li>
           </ol>
           <p><small>「←」か Alt+← で前のページに戻ります。Windows（64 ビット）用で、インストールは要りません。</small></p>
+          <div class="b-warn"><p class="b-warn-head">重要：実験用です</p><p>知らないサイトを安全に開くための備えは、十分ではありません。</p><p><b>パスワードや個人情報は入れないでください。</b></p></div>
         </div>
       </div>
       <div class="box green">
@@ -158,6 +178,8 @@ h2.box-title { margin: 0; font-size: 16px; font-weight: normal; }
             <li>PNG・JPEG・GIF・BMP・WebP の画像</li>
             <li>フォームの入力と送信</li>
             <li>JavaScript と WebAssembly</li>
+            <li>Worker・Promise・fetch</li>
+            <li><a href="/actba64/playground/">プレイグラウンド</a>のサンプル 1〜5</li>
           </ul>
         </div>
       </div>
@@ -168,9 +190,10 @@ h2.box-title { margin: 0; font-size: 16px; font-weight: normal; }
             <li>表（<code>&lt;table&gt;</code>）と float</li>
             <li>CSS の背景画像・<code>:hover</code></li>
             <li>ファイルの送信</li>
-            <li>Worker・Promise・fetch・canvas</li>
+            <li>iframe と canvas</li>
+            <li>プログラムの実行中の <code>Input</code></li>
           </ul>
-          <p><small>このため、<a href="/actba64/playground/">プレイグラウンド</a>のページはまだ動きません。次の目標です。</small></p>
+          <p><small>このため、プレイグラウンドの「大富豪」や RPG のような、窓のプログラムはまだ動きません。次の目標です。</small></p>
         </div>
       </div>
       <div class="box blue">

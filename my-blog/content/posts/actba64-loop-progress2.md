@@ -78,6 +78,8 @@ ActBa64 のテストのうち 588 本をネイティブと `-js` の両方で動
 
 ## 自作ブラウザー v0.0.4
 
+{{< browser-warning >}}
+
 JsRun の変更を入れたブラウザーを v0.0.4 として配ります。新しい actba64.js は v0.0.3 でも動きますが、2^31 をこえる値で遅い道を通るので、v0.0.4 を使ってください。
 
 - **[actba64browser0.0.4.zip](/downloads/actba64browser0.0.4.zip)**（約 360 KB。`browser.exe` とソース一式、`README.txt`）

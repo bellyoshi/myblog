@@ -92,6 +92,8 @@ ActBa64 の `String` は、代入しても中身を写さず、同じ場所を�
 
 ## 自作ブラウザー v0.0.2
 
+{{< browser-warning >}}
+
 ここまでの JsRun の変更を入れたブラウザーを、v0.0.2 として配ります。
 
 - **[actba64browser0.0.2.zip](/downloads/actba64browser0.0.2.zip)**（約 360 KB。`browser.exe` とソース一式、`README.txt`）
