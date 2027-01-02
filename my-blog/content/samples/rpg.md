@@ -14,6 +14,7 @@ lines: 1449
 src: "rpg"
 post: "/posts/actba64-rpg-prototype"
 download: "/downloads/actbarpg0.0.1.zip"
+playground: "/actba64/playground/#7-rpg"
 ---
 
 目を覚ますと、そこは書きかけの BASIC のゲームの中。あちこちバグった世界を、自分のコードで直しながら進みます。

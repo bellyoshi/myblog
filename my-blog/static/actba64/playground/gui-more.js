@@ -133,32 +133,6 @@ W.DrawTextW = function () {
   ret32(total);
 };
 
-// BMP ファイルを読む（圧縮の無い 8・24・32 ビット。大きさはそのまま）。ファイルはリンクの &file= で渡す
-W.LoadImageW = function () {
-  if (r8 !== 0 || (argL(5) & 0x10) === 0) throw new Error('LoadImage は BMP ファイルだけです');
-  var H = HOST_OVERRIDE, fd = H.open(wstr(dx), false), make = document.createElement, pic = null;
-  if (fd < 0) { ret32(0); return; }
-  var b = new Uint8Array(H.size(fd)), v = new DataView(b.buffer);
-  H.read(fd, b, b.length); H.close(fd);
-  if (b.length < 54 || b[0] !== 0x42 || b[1] !== 0x4d) { ret32(0); return; }
-  var w = v.getInt32(18, true), rows = v.getInt32(22, true), h = Math.abs(rows), bits = v.getUint16(28, true);
-  var from = v.getUint32(10, true), pal = 14 + v.getUint32(14, true), line = ((w * bits + 31) >> 5) * 4;
-  if ((bits !== 8 && bits !== 24 && bits !== 32) || v.getUint32(30, true) !== 0) throw new Error('この形の BMP は読めません');
-  if (w <= 0 || from + line * h > b.length) { ret32(0); return; }
-  var c = document.createElement('canvas'), ctx, img;
-  c.width = w; c.height = h; ctx = c.getContext('2d'); img = ctx.createImageData(w, h);
-  for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
-    var at = from + (rows > 0 ? h - 1 - y : y) * line + x * (bits >> 3), to = (y * w + x) * 4;
-    if (bits === 8) at = pal + 4 * b[at];
-    img.data[to] = b[at + 2]; img.data[to + 1] = b[at + 1]; img.data[to + 2] = b[at]; img.data[to + 3] = 255;
-  }
-  ctx.putImageData(img, 0, 0);
-  // gdi.js が作るビットマップの canvas を受け取って、そこへ写す
-  document.createElement = function () { return pic = make.apply(document, arguments); };
-  try { scratch(0, function () { call(W.CreateCompatibleBitmap, 0, w, h, 0); }); } finally { delete document.createElement; }
-  pic.getContext('2d').drawImage(c, 0, 0);
-};
-
 // A 版。UTF-8 の字を UTF-16 に直して、W 版を呼ぶ
 function wide(p, n, go) {
   var t = '', i;

@@ -254,7 +254,9 @@ function printErr(text) {
   for (var r = from; r <= row; r++) { lines[r].err = true; touch(lines[r]); }
 }
 function onOut(m) { print(m.chunks.map(function (c) { return decoder.decode(c, { stream: true }); }).join('')); }
+var turn = 0;            // 実行が終わるたびに 1 増える
 function idle(msg) {
+  turn++;
   $('run').disabled = false; $('stop').disabled = true; $('lineBox').hidden = $('keyBox').hidden = true; $('status').textContent = msg;
   if (runner) { runner.terminate(); runner = null; }
   closeWindow();
@@ -277,7 +279,14 @@ function startProgram(js, ms) {
   $('status').textContent = 'コンパイル ' + ms + ' ms / 実行中…'; $('stop').disabled = false;
   decoder = new TextDecoder();
   js = decoder.decode(js);
-  if (/"CreateWindowEx[AW]"/.test(js)) { startWindow(js, ms); return; }
+  if (/"CreateWindowEx[AW]"/.test(js)) {
+    var s = DATA.samples[$('sample').value], now = turn;
+    loadAssets(s, function (assets) {
+      if (now !== turn) return;   // 読んでいる間に停止した
+      if (assets) startWindow(js, ms, s, assets); else { printErr('画像を読み込めませんでした: ' + s.assets); idle('実行エラー'); }
+    });
+    return;
+  }
   runner = makeWorker(js, 128, 16);
   runner.onerror = function (e) { printErr(e.message); idle('実行エラー'); };
   runner.onmessage = function (ev) {
@@ -303,9 +312,9 @@ function startProgram(js, ms) {
 // iframe からは localStorage が使えないので、ファイルはこのページが預かる
 var frame = null, frameMs = 0, STORE = 'playground/';
 // iframe の中で、webgui/host.js のすぐ後に動く
-function frameSetup(name, files) {
+function frameSetup(name, files, assets) {
   function tell(m) { parent.postMessage(m, '*'); }
-  GUI.name = name;
+  GUI.name = name; GUI.files = assets;
   GUI.store = {
     get: function (k) { return Object.prototype.hasOwnProperty.call(files, k) ? files[k] : null; },
     set: function (k, s) { files[k] = s; tell({ type: 'save', key: k, data: s }); },
@@ -330,11 +339,20 @@ function filesFor(name) {
   } catch (e) { /* 使えないブラウザーでは、記録なしで始める */ }
   return files;
 }
-function startWindow(js, ms) {
+// サンプルが使う画像など（assets-*.js）。初めて実行するときに読む
+function loadAssets(s, done) {
+  if (!s.assets) { done({}); return; }
+  if (DATA.assets[s.assets]) { done(DATA.assets[s.assets]); return; }
+  var tag = document.createElement('script');
+  tag.onload = tag.onerror = function () { tag.remove(); done(DATA.assets[s.assets]); };
+  tag.src = s.assets;
+  document.head.append(tag);
+}
+function startWindow(js, ms, s0, assets) {
   // 開いたプログラムの記録は、同じ名前のサンプルと分ける
-  var s0 = DATA.samples[$('sample').value], name = (s0.mine ? 'file-' : '') + s0.name.replace(/^\d+-|\.abp$/g, ''), g = DATA.gui;
+  var name = (s0.mine ? 'file-' : '') + s0.name.replace(/^\d+-|\.abp$/g, ''), g = DATA.gui;
   // HTML の中に置くので、スクリプトの終わりやコメントに見える並びを崩す（webgui/build.mjs と同じ）
-  var scripts = [g['host.js'], '(' + frameSetup + ')(' + JSON.stringify(name) + ',' + JSON.stringify(filesFor(name)) + ');',
+  var scripts = [g['host.js'], '(' + frameSetup + ')(' + JSON.stringify(name) + ',' + JSON.stringify(filesFor(name)) + ',' + JSON.stringify(assets) + ');',
     js, g['gdi.js'], g['window.js'], 'GUI.start();'].map(function (s) {
     return '<script>\n' + s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--') + '\n</' + 'script>';
   }).join('\n');

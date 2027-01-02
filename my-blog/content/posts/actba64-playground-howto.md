@@ -42,6 +42,7 @@ author: "ブログ管理者"
 | [4-sleep](/actba64/playground/#4-sleep) | カウントダウン |
 | [5-race](/actba64/playground/#5-race) | うさぎと亀のレース |
 | [6-daifugo](/actba64/playground/#6-daifugo) | 窓のゲーム「大富豪」 |
+| [7-rpg](/actba64/playground/#7-rpg) | あくとばちゃんの RPG（キーボードで遊ぶ） |
 
 ## 自分で書いて動かす
 
