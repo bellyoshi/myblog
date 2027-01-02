@@ -1,5 +1,6 @@
 {{ define "main" }}
 <div class="page">
+  {{ partial "crumb.html" . }}
   <div class="box green">
     <div class="box-title">{{ if eq .Title "Posts" }}記事一覧{{ else }}{{ .Title }}{{ end }}</div>
     <div class="box-body">

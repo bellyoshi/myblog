@@ -10,8 +10,10 @@ body { display: flex; align-items: center; justify-content: center; }
 #screen { display: block; outline: none; touch-action: none; user-select: none; -webkit-user-select: none; }
 #notice { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 10px 16px; background: #7a2020; color: #fff; font: 14px/1.6 sans-serif; }
 </style>
+<link rel="stylesheet" href="/css/crumb.css?v=6888ed6a">
 </head>
 <body>
+<nav class="crumb crumb-bar" aria-label="パンくずリスト"><a href="/">トップ</a> &gt; <a href="/samples/">サンプル作品集</a> &gt; <a href="/samples/?g=ゲーム">ゲーム</a> &gt; <a href="/samples/badon/">赤竜の槍 ― バドンへの道</a> &gt; <span aria-current="page">ブラウザーで遊ぶ</span></nav>
 <canvas id="screen" width="1" height="1" tabindex="0"></canvas>
 <p id="notice" role="alert" hidden></p>
 <script>
@@ -119557,7 +119559,7 @@ W.PlaySoundW = function () {
 // 縦横の比を保って、窓いっぱいに広げる
 function layout() {
   if (!width) return;
-  var k = Math.min(window.innerWidth / width, window.innerHeight / height);
+  var k = Math.min(window.innerWidth / width, (window.innerHeight - 30) / height);
   canvas.style.width = Math.floor(width * k) + 'px';
   canvas.style.height = Math.floor(height * k) + 'px';
 }

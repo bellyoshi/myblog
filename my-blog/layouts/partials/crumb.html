@@ -1,0 +1,16 @@
+{{- /* パンくずリスト。静的ページ（static の HTML）の分は scripts/breadcrumbs.py が同じ形で書き込む */ -}}
+{{- $trail := slice (dict "name" "トップ" "url" ("/" | relURL)) -}}
+{{- $name := .Title -}}
+{{- if .IsSection -}}
+  {{- if eq .Section "posts" }}{{ $name = "記事一覧" }}{{ end -}}
+{{- else if eq .Section "samples" -}}
+  {{- $url := "/samples/" | relURL -}}
+  {{- $trail = $trail | append (dict "name" "サンプル作品集" "url" $url) -}}
+  {{- with .Params.genre }}{{ $trail = $trail | append (dict "name" . "url" (printf "%s?g=%s" $url .)) }}{{ end -}}
+{{- else if eq .RelPermalink ("/posts/actba64-course-reading-order/" | relURL) -}}
+  {{- /* 講座の入口。各講座のパンくずの「講座」がここを指す */ -}}
+  {{- $name = "講座" -}}
+{{- else if eq .Section "posts" -}}
+  {{- $trail = $trail | append (dict "name" "記事一覧" "url" ("/posts/" | relURL)) -}}
+{{- end -}}
+<nav class="crumb" aria-label="パンくずリスト">{{ range $trail }}<a href="{{ .url }}">{{ .name }}</a> &gt; {{ end }}<span aria-current="page">{{ $name }}</span></nav>

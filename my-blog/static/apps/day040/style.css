@@ -1,4 +1,4 @@
-body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f2f5; margin: 0; }
+body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: calc(100vh - 30px); background: #f0f2f5; margin: 0; }
 #game-container { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; width: 320px; }
 button { margin: 5px; padding: 15px; font-size: 1.2rem; cursor: pointer; border: none; border-radius: 8px; transition: 0.2s; }
 .num-btn { background: #007bff; color: white; width: 60px; }

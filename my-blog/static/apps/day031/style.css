@@ -10,7 +10,7 @@ body, html {
 .container {
     display: flex;
     width: 100vw;
-    height: 100vh;
+    height: 100%;
 }
 
 /* 共通設定：左右50%分割 */

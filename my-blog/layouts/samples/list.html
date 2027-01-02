@@ -1,6 +1,7 @@
 {{ define "main" }}
 {{ $genres := slice "ゲーム" "パズル" "盤・カード" "エディター" "ビューアー" "道具" "音" "絵と図形" "部品の見本" }}
 <div class="page works">
+  {{ partial "crumb.html" . }}
   <div class="post-head">
     <h1 class="post-title">{{ .Title }}</h1>
   </div>

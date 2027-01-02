@@ -1,0 +1,11 @@
+/* パンくずリスト（ブログ・講座・道具のページで共通） */
+.crumb { margin: 0 0 8px; font-size: 0.85em; line-height: 1.5; color: #666; overflow-wrap: anywhere; }
+
+/* 画面いっぱいに作ってある道具（プレイグラウンド） */
+.crumb-tool { margin: 0; color: inherit; }
+
+/* 作品のページの上に出す帯。作品の配置を変えないように固定し、その高さだけページを下げる */
+.crumb-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; box-sizing: border-box; height: 30px; margin: 0; padding: 0 12px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; white-space: nowrap; text-align: left; font: 13px/30px sans-serif; background: #0b1428; color: #c8d4e8; }
+.crumb-bar a:link, .crumb-bar a:visited { color: #c8d4e8; }
+.crumb-bar a:hover, .crumb-bar a:focus-visible { color: #fff; }
+html:has(> body > .crumb-bar) { box-sizing: border-box; padding-top: 30px; }

@@ -6,6 +6,7 @@
 <title>ActBa64 のしくみ講座</title>
 <link rel="stylesheet" href="style.css?v=1">
 <link rel="stylesheet" href="/css/head.css?v=f9025f2a">
+<link rel="stylesheet" href="/css/crumb.css?v=6888ed6a">
 </head>
 <body>
 <!-- site-head -->
@@ -21,7 +22,7 @@
 </header>
 <!-- /site-head -->
 <div class="page">
-<div class="crumb"><a href="/">Active Basic By Yoshi 2nd</a></div>
+<nav class="crumb" aria-label="パンくずリスト"><a href="/">トップ</a> &gt; <a href="/posts/actba64-course-reading-order/">講座</a> &gt; <span aria-current="page">ActBa64 のしくみ講座</span></nav>
 <h1>ActBa64 のしくみ講座 ― actba64.exe の中を歩く</h1>
 <p>ActBa64 のコンパイラー actba64.exe は、304 個のファイル、6 万 1373 行の ActiveBasic のソースでできていて、ActBa64 自身でコンパイルされています。この講座では、そのソースを読みながら、ソースが前処理・字句解析・構文解析・中間表現（IR）・機械語を通って exe になるまでを、1 段ずつたどります。中の様子は、トークン・構文木・IR・機械語を表示するように少しだけ書き足した「観察用の actba64」で、実際に見ていきます。</p>
 <div class="cast">

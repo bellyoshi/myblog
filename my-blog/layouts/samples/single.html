@@ -3,9 +3,9 @@
 {{ $pending := false }}
 {{ range .Site.Params.samplesPendingSource }}{{ if and $p.src (hasPrefix $p.src .) }}{{ $pending = true }}{{ end }}{{ end }}
 <div class="page">
+  {{ partial "crumb.html" . }}
   <div class="post-head">
     <h1 class="post-title">{{ .Title }}</h1>
-    <div class="post-meta"><a href="{{ "/samples/" | relURL }}">サンプル作品集</a> ／ <a href="{{ "/samples/" | relURL }}?g={{ $p.genre }}">{{ $p.genre }}</a></div>
   </div>
   <div class="post-body">
     <p>{{ $p.lead }}。</p>
